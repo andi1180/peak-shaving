@@ -4,6 +4,7 @@ import {
   gridProfileContainsPv,
   minBillableKwFallsBackToZero,
   parseNetzebeneDraftValue,
+  readDraftEstimatedPvPeakMode,
   readDraftFinancialParams,
 } from './metering-point-draft'
 
@@ -158,5 +159,15 @@ describe('minBillableKwFallsBackToZero — dieselbe Bedingung wie mapDraftToTari
         minBillableKw: 30,
       }),
     ).toBe(true)
+  })
+})
+
+describe('readDraftEstimatedPvPeakMode', () => {
+  it('liest den Modus; ohne oder mit unbekanntem Wert gilt `blocked`', () => {
+    expect(readDraftEstimatedPvPeakMode({ estimatedPvPeakMode: 'measured_peaks' })).toBe('measured_peaks')
+    expect(readDraftEstimatedPvPeakMode({ estimatedPvPeakMode: 'blocked' })).toBe('blocked')
+    for (const raw of [undefined, null, '', true, 'net_peaks']) {
+      expect(readDraftEstimatedPvPeakMode({ estimatedPvPeakMode: raw })).toBe('blocked')
+    }
   })
 })

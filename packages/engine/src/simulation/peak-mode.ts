@@ -1,4 +1,6 @@
-import type { LoadProfile } from 'shared'
+import type { EstimatedPvPeakMode, LoadProfile } from 'shared'
+
+export type { EstimatedPvPeakMode }
 
 /**
  * Spitzenkappung bei GESCHÄTZTER, vom Lastgang abgezogener PV (`pvSource: 'estimated'`).
@@ -16,10 +18,9 @@ import type { LoadProfile } from 'shared'
  * Das Nachladen bis zur Reserve ist dagegen pessimistisch begrenzt: gemessener Bezug + Ladeleistung
  * ≤ Schwelle, auch im PV-Überschuss (`runCombinedDispatch`, `measuredDraws`). Damit folgt der
  * Ladestand der Reserve, die auf demselben gemessenen Lastgang gerechnet ist.
+ *
+ * Liefert den gemessenen Lastgang der Spitzenseite — nur im aktiven Modus, sonst `undefined`.
  */
-export type EstimatedPvPeakMode = 'blocked' | 'measured_peaks'
-
-/** Der gemessene Lastgang der Spitzenseite — nur im aktiven Modus, sonst `undefined`. */
 export function measuredPeakLoad(
   loadProfile: LoadProfile,
   options: { estimatedPvPeakMode?: EstimatedPvPeakMode; measuredLoad?: LoadProfile },

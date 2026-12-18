@@ -1,0 +1,113 @@
+import { readFileSync } from 'node:fs'
+import type { LevySchedule } from 'shared'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+
+import type { MeteringPointAnalysisRun } from '../../src/analysis/run-from-draft'
+import { buildGeneratedPvSeriesFile } from '../../src/pv-reference/generated-series'
+import { expectGolden } from './expect-golden'
+import {
+  BASE_DRAFT,
+  BATTERY_CATALOG,
+  buildLoadProfileCsv,
+  buildPvHourlySeries,
+  buildSpotPrices,
+  GRID_TARIFF_ROWS,
+  PLANNED_PV_DRAFT,
+} from './gewerbe-geplante-pv-kappung/fixture'
+
+vi.mock('server-only', () => ({}))
+
+/**
+ * Golden File — Gewerbe NE 6 mit geplanter PV und Spitzenkappung über den Wizard-Pfad, synthetisch.
+ * Zwei Läufe desselben Entwurfs: mit `estimatedPvPeakMode: 'measured_peaks'` und ohne den Schlüssel.
+ * Herkunft und Kennzahlen: `gewerbe-geplante-pv-kappung/README.md`.
+ */
+
+const DIR = new URL('./gewerbe-geplante-pv-kappung/', import.meta.url)
+const TIMEOUT_MS = 120_000
+
+const csv = buildLoadProfileCsv()
+const spotPrices = buildSpotPrices()
+const levies = JSON.parse(readFileSync(new URL('levies.json', DIR), 'utf8')) as LevySchedule
+
+async function run(draft: Record<string, unknown>, pvJson = ''): Promise<MeteringPointAnalysisRun> {
+  const { runAnalysisFromMeteringPointDraft } = await import('../../src/analysis/run-from-draft')
+  return runAnalysisFromMeteringPointDraft(
+    'zaehlpunkt',
+    {
+      batteryCatalog: BATTERY_CATALOG,
+      readMeteringPoint: async () => ({ draft, sourceDocumentId: 'lastgang' }),
+      readDocument: async (id) => ({
+        bytes: new TextEncoder().encode(id === 'lastgang' ? csv : pvJson).buffer as ArrayBuffer,
+        filename: id === 'lastgang' ? 'lastgang.csv' : 'pv-erzeugung.json',
+      }),
+      fetchTariffPricing: async () => ({ gridTariffRows: GRID_TARIFF_ROWS, spotPrices, levies }),
+    },
+    { category: 'gewerbe' },
+  )
+}
+
+const goldenValue = ({
+  result,
+  estimatedPvMetadata,
+  gridProfileContainsPv,
+}: MeteringPointAnalysisRun) => ({
+  result,
+  estimatedPvMetadata,
+  gridProfileContainsPv,
+})
+
+/** Lange Rechenstrecken am Stück lassen den vitest-Worker in CI mit „onTaskUpdate" ablaufen. */
+const releaseEventLoop = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+
+describe('Golden File — Gewerbe, geplante PV mit Spitzenkappung', () => {
+  let withoutPv: MeteringPointAnalysisRun
+  let measuredPeaks: MeteringPointAnalysisRun
+  let blocked: MeteringPointAnalysisRun
+
+  beforeAll(async () => {
+    withoutPv = await run(BASE_DRAFT)
+    await releaseEventLoop()
+    const pvJson = buildGeneratedPvSeriesFile({
+      hourlySeries: buildPvHourlySeries(),
+      timestamps: withoutPv.loadProfile.readings.map((r) => r.ts),
+      weatherYears: { from: 2014, to: 2023 },
+      smoothingOptimismPercent: 4.9,
+    }).text
+    measuredPeaks = await run(
+      { ...PLANNED_PV_DRAFT, estimatedPvPeakMode: 'measured_peaks' },
+      pvJson,
+    )
+    await releaseEventLoop()
+    blocked = await run(PLANNED_PV_DRAFT, pvJson)
+  }, TIMEOUT_MS)
+  afterEach(releaseEventLoop)
+
+  it('Entwurf mit `measured_peaks`: exakt das eingefrorene Ergebnis', () => {
+    expectGolden(new URL('expected-measured-peaks.json', DIR), goldenValue(measuredPeaks))
+  })
+
+  it('derselbe Entwurf ohne Schlüssel (`blocked`): exakt das eingefrorene Ergebnis', () => {
+    expectGolden(new URL('expected-blocked.json', DIR), goldenValue(blocked))
+  })
+
+  it('⚠ Pessimismus-Regel: Leistungs-Ersparnis je Gerät wie ohne PV, im Lauf `blocked` 0', () => {
+    expect(measuredPeaks.loadProfile.pvSource).toBe('estimated')
+    expect(measuredPeaks.result.assumptions.estimatedPvPeakMode).toBe('measured_peaks')
+    expect(measuredPeaks.result.current.billedKw).toBe(withoutPv.result.current.billedKw)
+
+    const entryOf = ({ result }: MeteringPointAnalysisRun, id: string) =>
+      result.perBattery.find((e) => e.battery.id === id)!
+    for (const { id } of BATTERY_CATALOG) {
+      const plain = entryOf(withoutPv, id)
+      const active = entryOf(measuredPeaks, id)
+      expect(active.leistungspreisSavingPerYear).toBeCloseTo(plain.leistungspreisSavingPerYear, 8)
+      expect(active.eagDemandSavingPerYear).toBeCloseTo(plain.eagDemandSavingPerYear!, 8)
+      // Gegenprobe: die Gleichheit ist nicht 0 = 0.
+      expect(plain.leistungspreisSavingPerYear).toBeGreaterThan(100)
+      expect(plain.eagDemandSavingPerYear).toBeGreaterThan(10)
+      expect(entryOf(blocked, id).leistungspreisSavingPerYear).toBe(0)
+      expect(entryOf(blocked, id).eagDemandSavingPerYear ?? 0).toBe(0)
+    }
+  })
+})

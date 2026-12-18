@@ -417,6 +417,21 @@ export function pvIsInLoadProfile(draft: Record<string, unknown>): boolean {
   return readPvStage(draft) === 'existing'
 }
 
+/** Spitzenkappung bei geschätzter, abgezogener PV — Bedeutung der Modi: `engine/src/simulation/peak-mode.ts`. */
+export const ESTIMATED_PV_PEAK_MODES = ['blocked', 'measured_peaks'] as const
+export type EstimatedPvPeakMode = (typeof ESTIMATED_PV_PEAK_MODES)[number]
+
+/** Optionaler Entwurfsschlüssel des Modus; wirkt nur, wenn die Schätzreihe tatsächlich abgezogen wird. */
+export const ESTIMATED_PV_PEAK_MODE_DRAFT_KEY = 'estimatedPvPeakMode'
+
+/** Der Modus des Entwurfs — fehlt er oder ist er unbekannt, gilt `'blocked'` (keine Spitzenkappung). */
+export function readDraftEstimatedPvPeakMode(draft: Record<string, unknown>): EstimatedPvPeakMode {
+  const raw = draft[ESTIMATED_PV_PEAK_MODE_DRAFT_KEY]
+  return (ESTIMATED_PV_PEAK_MODES as readonly unknown[]).includes(raw)
+    ? (raw as EstimatedPvPeakMode)
+    : 'blocked'
+}
+
 /** Was der Rechenlauf über Lastgang und PV-Reihen beobachtet hat (`shared` kennt `engine` nicht). */
 export type GridProfilePvObservation = {
   /** Lastgang aus einer Datei, kein Standardprofil. */

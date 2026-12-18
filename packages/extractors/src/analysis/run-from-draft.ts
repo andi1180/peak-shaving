@@ -11,6 +11,7 @@ import {
   pvGeneratorEligibility,
   utcMsToLocalFields,
   type CalculatorPayload,
+  type ComputeAnalysisOptions,
   type DataQuality,
   type DraftTariffMappingOptions,
   type ParsedPv,
@@ -34,6 +35,7 @@ import {
   PV_UPLOAD_DRAFT_KEYS,
   pvIsInLoadProfile,
   readDraftFinancialParams,
+  readDraftEstimatedPvPeakMode,
   readDraftHorizonYears,
   readPvStage,
   tariffWayCosts,
@@ -567,10 +569,17 @@ export async function runAnalysisFromMeteringPointDraft(
     annualValue?.devices && annualScenarioCarriesChapter(annualValue, pvInput)
       ? annualValue.devices.map((d) => d.batteryId)
       : undefined
-  let result = computeOrRefuse(payload, horizonYears, ports.batteryCatalog, { ranking })
+  // Spitzenkappung mit geplanter PV: nur bei abgezogener Schätzreihe, Spitzen aus dem gemessenen Lastgang.
+  const peakOptions: ComputeAnalysisOptions =
+    estimatedPv !== null && readDraftEstimatedPvPeakMode(point.draft) === 'measured_peaks'
+      ? { estimatedPvPeakMode: 'measured_peaks', measuredLoad: parsed.profile }
+      : {}
+  let result = computeOrRefuse(payload, horizonYears, ports.batteryCatalog, { ranking, ...peakOptions })
   const annualBasis = annualBasisApplies(annualValue, comparisonOf(result), pvInput)
   // Nur wenn der gemessene Lauf keinen Monatsvergleich trägt (kein Kapitel) — dann linear nachrechnen.
-  if (ranking && !annualBasis) result = computeOrRefuse(payload, horizonYears, ports.batteryCatalog)
+  if (ranking && !annualBasis) {
+    result = computeOrRefuse(payload, horizonYears, ports.batteryCatalog, peakOptions)
+  }
   const annualScenarioOut = annualValue && !annualBasis ? withoutAnnualBasis(annualValue) : annualValue
 
   /*
