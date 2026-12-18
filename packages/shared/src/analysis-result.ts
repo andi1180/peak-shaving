@@ -497,6 +497,11 @@ export type AnalysisResult = {
      */
     eagDemandRateParts?: EagDemandRatePart[]
     /**
+     * Gesetzt GENAU DANN, wenn die Spitzenkappung trotz geschätzter PV gerechnet ist: alle Spitzen
+     * stammen dann aus dem gemessenen Lastgang ohne PV-Abzug. Additiv, kein Versionssprung.
+     */
+    estimatedPvPeakMode?: 'measured_peaks'
+    /**
      * Name und Konditionen (netto) des dynamischen Tarifs, 1:1 aus dem Input — gesetzt GENAU DANN,
      * wenn der Input einen gültigen trägt. Fehlt das Feld, nennt der Report aWATTar (Fassung ≤ 19).
      */

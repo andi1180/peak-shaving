@@ -135,6 +135,7 @@ export function ownTariffDispatch(
   tariffParams: TariffParams,
   planning: DispatchPlanning | undefined,
   pricing?: Pick<TariffPricingInputs, 'gridTariffRows'>,
+  measuredLoad?: LoadProfile,
 ): DispatchResult {
   const physics = toPhysics(battery)
   const draws = drawSeries(loadProfile)
@@ -143,6 +144,7 @@ export function ownTariffDispatch(
     battery,
     tariffParams,
     pricing,
+    measuredLoad,
   )
   const plan = planning ?? dispatchPlanningFor(loadProfile)
   return runSurplusOptimizedDispatch({
@@ -167,9 +169,12 @@ export function ownTariffStorageOf(
   tariffParams: TariffParams,
   planning: DispatchPlanning | undefined,
   pricing?: Pick<TariffPricingInputs, 'gridTariffRows'>,
+  measuredLoad?: LoadProfile,
 ): OwnTariffStorageField {
   if (!context.ok) return { ownTariffStorage: null, ownTariffStorageReason: context.reason }
-  if (peakShavingBlockers(loadProfile, battery, tariffParams, pricing).length === 0) {
+  if (
+    peakShavingBlockers(loadProfile, battery, tariffParams, pricing, measuredLoad).length === 0
+  ) {
     return { ownTariffStorage: null, ownTariffStorageReason: 'peak_shaving_active' }
   }
 
@@ -201,6 +206,7 @@ export function ownTariffStorageOf(
     tariffParams,
     planning,
     pricing,
+    measuredLoad,
   )
   const draws = drawSeries(loadProfile)
   const dh = context.prices.deltaHours

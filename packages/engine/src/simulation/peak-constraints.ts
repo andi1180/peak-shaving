@@ -37,16 +37,25 @@ export function peakConstraints(
   battery: BatteryCandidate,
   tariffParams: TariffParams,
   pricing?: Pick<TariffPricingInputs, 'gridTariffRows'>,
+  /** Modus `measured_peaks`: Schwelle und Reserve aus diesem Lastgang statt aus dem Netto-Lastgang. */
+  measuredLoad?: LoadProfile,
 ): PeakConstraints {
   const physics = toPhysics(battery)
-  const draws = drawSeries(loadProfile)
+  const peakLoad = measuredLoad ?? loadProfile
+  const draws = drawSeries(peakLoad)
   const periodOfInterval = periodIndexByInterval(loadProfile, tariffParams.billingModel)
-  const peakShavingDisabled = isPeakShavingDisabled(loadProfile, battery, tariffParams, pricing)
+  const peakShavingDisabled = isPeakShavingDisabled(
+    loadProfile,
+    battery,
+    tariffParams,
+    pricing,
+    measuredLoad,
+  )
 
   // 1. Kapp-Suche (§3.6.1). Ohne Spitzenkappung → `cap = ∞` je Contract-Slot.
   const capKwByPeriod = peakShavingDisabled
     ? new Array<number>(periodSlotCount(tariffParams.billingModel)).fill(Infinity)
-    : searchCaps(loadProfile, physics, tariffParams.billingModel).capKwByPeriod
+    : searchCaps(peakLoad, physics, tariffParams.billingModel).capKwByPeriod
   const capForInterval = capForIntervalSeries(capKwByPeriod, periodOfInterval)
 
   // 2. Spitzen-Reserve (§3.6-Kasten). Bei `cap = ∞` ergäbe `computeSocFloor` ohnehin überall 0.

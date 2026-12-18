@@ -46,6 +46,7 @@ import {
   pvCoverageWarning,
   simulateBattery,
 } from './simulation'
+import { measuredPeakLoad, type EstimatedPvPeakMode } from './simulation/peak-mode'
 
 /*
  * Die EINE Rechenkette (§3.4–§3.9) hinter jedem Analyse-Lauf — bis zum 16.09.2026 app-lokal in
@@ -258,6 +259,7 @@ function buildExistingBatteryAnalysis(
   horizonYears: number,
   catalog: BatteryCandidate[],
   planning: DispatchPlanning,
+  measuredLoad: LoadProfile | undefined,
 ): ExistingBatteryOutcome | undefined {
   const existing = payload.existingBattery?.battery
   if (!existing) return undefined
@@ -267,10 +269,10 @@ function buildExistingBatteryAnalysis(
   const pricing = payload.tariffPricing
   const levies = leviesOf(payload)
   // Profil-, nicht batterieabhängig — einmal für alle Läufe (dieselbe Menge wie `peaks.top`).
-  const topPeaks = topPeaksKw(loadProfile)
+  const topPeaks = topPeaksKw(measuredLoad ?? loadProfile)
 
-  const sim = simulateBattery(loadProfile, existing, payload.tariff, pvProfile, pricing, planning)
-  const savings = computeBatterySavings(loadProfile, existing, payload.tariff, sim, pricing, levies)
+  const sim = simulateBattery(loadProfile, existing, payload.tariff, pvProfile, pricing, planning, measuredLoad)
+  const savings = computeBatterySavings(loadProfile, existing, payload.tariff, sim, pricing, levies, measuredLoad)
   const { eagDemandSavingPerYear, ...savingsEntry } = savings
   const entry: BatteryResultEntry = {
     battery: existing,
@@ -281,8 +283,8 @@ function buildExistingBatteryAnalysis(
 
   const addonScenarios: AddonBatteryScenario[] = catalog.map((addon) => {
     const combined = combineBatteries(existing, addon)
-    const cSim = simulateBattery(loadProfile, combined, payload.tariff, pvProfile, pricing, planning)
-    const cSav = computeBatterySavings(loadProfile, combined, payload.tariff, cSim, pricing, levies)
+    const cSim = simulateBattery(loadProfile, combined, payload.tariff, pvProfile, pricing, planning, measuredLoad)
+    const cSav = computeBatterySavings(loadProfile, combined, payload.tariff, cSim, pricing, levies, measuredLoad)
 
     const leistungspreisSavingPerYear =
       cSav.leistungspreisSavingPerYear - savings.leistungspreisSavingPerYear
@@ -342,6 +344,13 @@ export type ComputeAnalysisOptions = {
    * was am empfohlenen Gerät hängt (Monatsreihe „mit Speicher", Obergrenze, Wirkungsgrad), folgt ihr.
    */
   ranking?: readonly string[]
+  /** Spitzenkappung bei geschätzter PV. Fehlt = `'blocked'` (s. `simulation/peak-mode.ts`). */
+  estimatedPvPeakMode?: EstimatedPvPeakMode
+  /**
+   * Der Lastgang VOR dem PV-Abzug, mit denselben Zeitstempeln wie `payload.load.profile`. Pflicht im
+   * Modus `'measured_peaks'` bei geschätzter PV, sonst nicht gesetzt (und nie gelesen).
+   */
+  measuredLoad?: LoadProfile
 }
 
 export function computeAnalysis(
@@ -352,12 +361,16 @@ export function computeAnalysis(
 ): AnalysisResult {
   const loadProfile = payload.load.profile
   const pvProfile = payload.pv?.profile
+  const measuredLoad = measuredPeakLoad(loadProfile, options)
 
   // --- current/peaks: ECHTER Engine-Aufruf (§3.4/§3.5) ---
-  const { current: scalarCurrent, peaks } = analyzeCurrentPeaks(loadProfile, payload.tariff)
+  const { current: scalarCurrent, peaks } = analyzeCurrentPeaks(
+    measuredLoad ?? loadProfile,
+    payload.tariff,
+  )
   // Netzentgelt-Zeile mit Benutzungsdauer-Stufen: Ist-Leistungsteil = Stufenkorrektur N (Schritt 8b).
   const currentTier = tieredOrRefuse(
-    currentNetworkTier(loadProfile, payload.tariff, payload.tariffPricing),
+    currentNetworkTier(loadProfile, payload.tariff, payload.tariffPricing, measuredLoad),
     payload.tariff,
   )
   const current = currentTier
@@ -459,7 +472,13 @@ export function computeAnalysis(
   const hasPriceSeries = evaluatePriceSeries(loadProfile, payload.tariff, payload.tariffPricing)
   const planning = hasPriceSeries ? dispatchPlanningFor(loadProfile) : HINDSIGHT_PLANNING
 
-  const existing = buildExistingBatteryAnalysis(payload, horizonYears, catalog, planning)
+  const existing = buildExistingBatteryAnalysis(
+    payload,
+    horizonYears,
+    catalog,
+    planning,
+    measuredLoad,
+  )
 
   // --- perBattery/recommendation: ECHTER Engine-Aufruf (§3.6–§3.8) ---
   // `financial` ist bereits vollständig optional gebaut (§3.9) — fehlt es, reicht `undefined`
@@ -483,6 +502,7 @@ export function computeAnalysis(
     leviesOf(payload),
     planning,
     options.ranking,
+    measuredLoad,
   )
 
   // Zusätzlich je Gerät: der Speicherwert im eigenen Tarif — nach der Reihung, die er nicht berührt.
@@ -496,6 +516,7 @@ export function computeAnalysis(
       payload.tariff,
       planning,
       payload.tariffPricing,
+      measuredLoad,
     ),
   }))
 
@@ -558,6 +579,7 @@ export function computeAnalysis(
             pvProfile,
             payload.tariffPricing,
             HINDSIGHT_PLANNING,
+            measuredLoad,
           ).dispatch.gridAfterKw,
         )?.spotWithBatteryEur
       : undefined
@@ -630,6 +652,7 @@ export function computeAnalysis(
         : {}),
       ...(levyComponents.length > 0 ? { levyComponents } : {}),
       ...(eagDemandRateParts ? { eagDemandRateParts } : {}),
+      ...(measuredLoad ? { estimatedPvPeakMode: 'measured_peaks' as const } : {}),
       ...(dynamicTariff
         ? {
             dynamicTariff: {

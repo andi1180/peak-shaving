@@ -50,7 +50,8 @@ export type LoadSource = z.infer<typeof loadSourceSchema>
  * Feld setzt: die Kopplungsfunktion `applyEstimatedPv` (`packages/engine/src/pv-generation/`).
  *
  * ⚠ Das Feld ist NICHT folgenlos: `peakShavingBlockers` liest es und schaltet die
- * Leistungspreis-Dimension hart ab (Blocker-Grund `estimated_pv`). Eine Spitzenkappung auf einem
+ * Leistungspreis-Dimension hart ab (Blocker-Grund `estimated_pv`) — ausser im ausdrücklichen Modus
+ * `measured_peaks`, der die Spitzen aus dem gemessenen Lastgang nimmt. Eine Spitzenkappung auf einem
  * Lastgang, dessen Spitzen zur Hälfte aus einer Schätzung stammen, wäre eine Ersparnis auf eine
  * Spitze, die so nie gemessen wurde.
  */
