@@ -110,6 +110,25 @@ describe('mapDraftToTariffParams', () => {
     expect(DEFAULT_DRAFT_BILLING_MODEL).toBe('monthly_max_sum')
   })
 
+  it('reicht den Lieferanten-Aufschlag durch und lässt ihn bei 0 samt Bezeichnung weg', () => {
+    const label = 'Mehraufwand Preiszonentrennung'
+    const base = mapDraftToTariffParams(DRAFT)
+    expect(
+      mapDraftToTariffParams({
+        ...DRAFT,
+        supplierSurchargeCtPerKwh: 2.48,
+        supplierSurchargeLabel: label,
+      }),
+    ).toEqual({ ...base, supplierSurchargeCtPerKwh: 2.48, supplierSurchargeLabel: label })
+    expect(
+      mapDraftToTariffParams({
+        ...DRAFT,
+        supplierSurchargeCtPerKwh: 0,
+        supplierSurchargeLabel: label,
+      }),
+    ).toStrictEqual(base)
+  })
+
   it('⚠ nimmt ein im Entwurf BESTÄTIGTES Abrechnungsmodell — der Vorgabewert ist nur das letzte Glied', () => {
     /*
      * Bis zum 22.09.2026 stand `billingModel` in KEINER Schlüsselliste dieser Datei: die

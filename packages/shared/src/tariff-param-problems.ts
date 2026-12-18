@@ -15,6 +15,8 @@ export const TARIFF_PARAM_LABELS = {
   netzebene: 'Netzebene',
   arbeitspreisNetzCtPerKwh: 'Netz-Arbeitspreis (ct/kWh)',
   energyPriceNightCtPerKwh: 'Nachttarif (ct/kWh)',
+  supplierSurchargeCtPerKwh: 'Aufschlag Lieferant (ct/kWh)',
+  supplierSurchargeLabel: 'Bezeichnung des Aufschlags',
   supplierBaseFeeEurPerMonth: 'Grundgebühr des Lieferanten (€/Monat)',
   einspeiseverguetungCtPerKwh: 'Einspeisevergütung (ct/kWh)',
   supplierTariff: 'Liefertarif bekannt/unbekannt',

@@ -471,6 +471,12 @@ export type AnalysisResult = {
     horizonYears: number
     /** `null` bei unbekanntem Liefertarif (`TariffParams.supplierTariff: 'unknown'`). */
     energyPriceCtPerKwh: number | null
+    /**
+     * Aufschlag des heutigen Lieferanten (netto, nicht im Arbeitspreis enthalten) samt Bezeichnung —
+     * gesetzt GENAU DANN, wenn mit einem gerechnet ist. Additiv, kein Versionssprung.
+     */
+    supplierSurchargeCtPerKwh?: number
+    supplierSurchargeLabel?: string
     /** `null`, wenn nicht angegeben — dann speist der Lastgang nicht ein (sonst Abbruch). */
     einspeiseverguetungCtPerKwh: number | null
     /** `null`, wenn kein Leistungspreis anfällt (`TariffParams.billingModel`). */

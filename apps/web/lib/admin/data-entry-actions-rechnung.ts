@@ -9,6 +9,7 @@ import {
   NETZBETREIBER_DRAFT_KEY,
   NETZEBENEN,
   SUPPLIER_PRICE_BASIS_DRAFT_KEY,
+  SUPPLIER_SURCHARGE_LABEL_MAX,
   hasMeteringVariant,
   netFromEntered,
   type BillingModel,
@@ -21,6 +22,8 @@ import {
   INVOICE_SKIPPED_KEY,
   MANUAL_PRICE_BASIS_FIELD,
   MANUAL_TARIFF_NUMBER_FIELDS,
+  SUPPLIER_SURCHARGE_FIELD,
+  SUPPLIER_SURCHARGE_LABEL_FIELD,
   draftFieldFor,
   isSupplierPriceField,
   netzebeneDraftValue,
@@ -671,6 +674,21 @@ export async function saveMeteringPointManualTariffAction(
     // ⚠ Über `draftFieldFor`, nicht über den rohen Schlüssel: der Jahresverbrauch heisst im Entwurf
     // anders, und der Standardprofil-Zweig schreibt ihn unter genau diesem Namen.
     values.push({ field: draftFieldFor(key), value })
+  }
+
+  // Immer netto, unabhängig von der gewählten Preisbasis; 0 nimmt einen eingetragenen Aufschlag zurück.
+  const surcharge = readManualNumber(formData, SUPPLIER_SURCHARGE_FIELD)
+  if (surcharge === null) {
+    fieldErrors[SUPPLIER_SURCHARGE_FIELD] = 'Bitte eine Zahl ab 0 eintragen, z. B. 2,5.'
+  } else if (surcharge !== undefined) {
+    values.push({ field: SUPPLIER_SURCHARGE_FIELD, value: surcharge })
+  }
+  const surchargeLabel = String(formData.get(SUPPLIER_SURCHARGE_LABEL_FIELD) ?? '').trim()
+  if (surchargeLabel.length > SUPPLIER_SURCHARGE_LABEL_MAX) {
+    fieldErrors[SUPPLIER_SURCHARGE_LABEL_FIELD] =
+      `Bitte höchstens ${SUPPLIER_SURCHARGE_LABEL_MAX} Zeichen eintragen.`
+  } else if (surchargeLabel !== '') {
+    values.push({ field: SUPPLIER_SURCHARGE_LABEL_FIELD, value: surchargeLabel })
   }
 
   const connection = readGridConnectionFields(formData)

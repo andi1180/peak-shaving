@@ -246,6 +246,14 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 `apps/website/middleware.ts` weist jede Anfrage (Seiten, RSC, Server Actions; ausgenommen `_next/static`, `_next/image`, `brand/`, `report-fonts/`) ohne gültiges Token im Query-Parameter `zugang` mit 401 ab; coolin.at stellt es nur nach der Admin-Prüfung aus (`shared/calculator-access.ts`, HMAC-SHA256, 12 h). Fail-closed: ohne `CALCULATOR_ACCESS_SECRET` (beide Vercel-Projekte, gleicher Wert) 401 für alle. Alle Antworten tragen `X-Robots-Tag: noindex, nofollow` (`next.config.mjs`), bewusst keine robots.txt.
 **⚠** Eine neue Navigation innerhalb der Rechner-App muss den Parameter mitführen, sonst endet sie in 401; Messläufe gegen die Live-URL brauchen ein Token.
 
+### Aufschlag Lieferant ct/kWh (18.12.2026)
+
+`TariffParams.supplierSurchargeCtPerKwh`/`supplierSurchargeLabel` (netto, nur bei `supplierTariff: 'known'`, Wizard-Handeingabe, nicht
+im Scan) liegen auf jedem Energiepreis des IST-Tarifs: Arbeits-, Nacht- und Fensterpreis, immer über `withSupplierSurcharge` (`shared/tariff.ts`),
+in Wien samt Gebrauchsabgabe. Nicht auf Börse, Vergleichstarif, Netz, Einspeisung. Leer oder 0 → Feld fehlt, Ergebnis bitgleich; im Formular
+nimmt 0 einen Aufschlag zurück (leer lässt ihn stehen). Report: eigene Zeile „Aufschlag Lieferant" in „Tarifkomponenten", auch beim
+Privatkunden netto genannt. `ENGINE_VERSION` 1.9.10-mvp, kein Bündel-Sprung. **⚠** Wer den Ist-Arbeitspreis neu liest, nimmt die Hilfsfunktion.
+
 ### Assistent: Verhalten am Werkzeuglimit und bei leerer Antwort (10.10.2026)
 
 Gilt für Energieberater und Kunden-Chat (gemeinsame Schleife `apps/web/lib/project-chat/agent.ts`).

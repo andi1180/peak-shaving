@@ -1062,6 +1062,28 @@ describe('saveMeteringPointManualTariffAction — zwei von sieben Feldern', () =
     expect(draft).toEqual(EXISTING)
   })
 
+  it('speichert den Lieferanten-Aufschlag netto, der Arbeitspreis bleibt unberührt', async () => {
+    const surcharge = (value: string, label: string) =>
+      saveMeteringPointManualTariffAction(
+        {},
+        manualForm({
+          priceBasis: 'gross',
+          supplierSurchargeCtPerKwh: value,
+          supplierSurchargeLabel: label,
+        }),
+      )
+    expect((await surcharge('-1', 'x'.repeat(81))).fieldErrors).toMatchObject({
+      supplierSurchargeCtPerKwh: expect.any(String),
+      supplierSurchargeLabel: expect.any(String),
+    })
+    expect(draft).toEqual(EXISTING)
+
+    expect((await surcharge('2,48', ' Preiszonentrennung ')).fieldErrors).toBeUndefined()
+    expect(draft.supplierSurchargeCtPerKwh).toBe(2.48)
+    expect(draft.supplierSurchargeLabel).toBe('Preiszonentrennung')
+    expect(draft.energyPriceCtPerKwh).toBe(24.5)
+  })
+
   it('bricht VOR jedem Schreibvorgang ab, wenn eine Eingabe unbrauchbar ist', async () => {
     const state = await saveMeteringPointManualTariffAction(
       {},

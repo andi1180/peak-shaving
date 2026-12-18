@@ -50,6 +50,7 @@ import {
   BILLING_MODEL_HINTS,
   BILLING_MODEL_LABELS,
   INVOICE_MERGE_FIELD_LABELS,
+  SUPPLIER_SURCHARGE_LABEL_MAX,
   VAT_INCLUSIVE_LABEL,
   type Country,
   type GridOperatorOption,
@@ -65,7 +66,11 @@ import {
 } from '@/lib/admin/data-entry-actions'
 import { billingModelApplies } from '@/lib/project-chat/billing-model'
 import { ADMIN_INITIAL_STATE } from '@/lib/admin/schema'
-import type { ManualTariffDraft } from '@/lib/admin/invoice-extractions'
+import {
+  SUPPLIER_SURCHARGE_FIELD,
+  SUPPLIER_SURCHARGE_LABEL_FIELD,
+  type ManualTariffDraft,
+} from '@/lib/admin/invoice-extractions'
 import {
   DataEntryGridConnectionFields,
   EMPTY_GRID_CONNECTION,
@@ -100,7 +105,11 @@ function fieldLabel(key: NumberFieldKey): string {
 
 /** Ob über den Netzanschluss hinaus schon ein Tarifwert (oder ein bestätigtes Modell) erfasst ist. */
 function hasStoredTariffValues(initial: ManualTariffDraft): boolean {
-  return initial.billingModelConfirmed || Object.values(initial.numbers).some((text) => text !== '')
+  return (
+    initial.billingModelConfirmed ||
+    initial.supplierSurcharge !== '' ||
+    Object.values(initial.numbers).some((text) => text !== '')
+  )
 }
 
 type Phase = 'connection' | 'choice' | 'tariff'
@@ -457,6 +466,23 @@ export function DataEntryInvoiceManual({
                 inputMode="numeric"
                 defaultValue={initial.numbers.energyPriceCtPerKwh}
                 error={fieldError('energyPriceCtPerKwh')}
+              />
+              <AdminField
+                id="manual-supplier-surcharge"
+                name={SUPPLIER_SURCHARGE_FIELD}
+                label="Zusätzlicher Aufschlag Lieferant (ct/kWh, netto)"
+                inputMode="numeric"
+                defaultValue={initial.supplierSurcharge}
+                error={fieldError(SUPPLIER_SURCHARGE_FIELD)}
+                hint="Nur ausfüllen, wenn die Rechnung zusätzlich zum Arbeitspreis einen verbrauchsabhängigen Aufschlag zeigt, z. B. Preiszonentrennung. Monatlich schwankende Beträge als Durchschnitt in ct/kWh eintragen."
+              />
+              <AdminField
+                id="manual-supplier-surcharge-label"
+                name={SUPPLIER_SURCHARGE_LABEL_FIELD}
+                label="Bezeichnung des Aufschlags (optional)"
+                maxLength={SUPPLIER_SURCHARGE_LABEL_MAX}
+                defaultValue={initial.supplierSurchargeLabel}
+                error={fieldError(SUPPLIER_SURCHARGE_LABEL_FIELD)}
               />
               <AdminField
                 id="manual-energy-price-night"

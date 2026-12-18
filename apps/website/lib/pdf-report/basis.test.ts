@@ -1041,6 +1041,41 @@ describe('Tarifkomponenten — Werte aus Rechnungen', () => {
     expect(cells(tableFor(15.697, {}), 'tariff_energy_price')?.[0]).toBe('15,70 ct/kWh')
   })
 
+  it('zeigt den Lieferanten-Aufschlag direkt unter dem unveränderten Arbeitspreis, sonst keine Zeile', () => {
+    const surchargeTable = (extra: Partial<PdfReportAnalysis['assumptions']>) => {
+      const analysis = analysisWithSupplierFee(3.99)
+      analysis.assumptions = { ...analysis.assumptions, energyPriceCtPerKwh: 16.2, ...extra }
+      return buildBasisChapter({
+        title: 'Wirtschaftlichkeitsanalyse Batteriespeicher',
+        subtitle: 'Auf Basis Ihres Viertelstunden-Lastgangs',
+        period: '01.01.2025 – 31.12.2025',
+        printedAt: '17.09.2026',
+        analysis,
+        loadProfile: LOAD_PROFILE,
+        tariffSource: TARIFF_SOURCE_UNTRACKED,
+        tariffVintage: null,
+        priceFromInvoice: true,
+      }).tariffComponents
+    }
+    const without = surchargeTable({})
+    const named = surchargeTable({
+      supplierSurchargeCtPerKwh: 2.48,
+      supplierSurchargeLabel: 'Mehraufwand Preiszonentrennung',
+    })
+    const index = named.rows.findIndex((row) => row.key === 'tariff_supplier_surcharge')
+
+    expect(named.rows[index]?.cells).toEqual([
+      'Aufschlag Lieferant',
+      '2,48 ct/kWh netto (Mehraufwand Preiszonentrennung)',
+      'Angabe',
+    ])
+    expect(named.rows[index - 1]?.key).toBe('tariff_energy_price')
+    expect(named.rows.filter((_, i) => i !== index)).toEqual(without.rows)
+    expect(
+      cells(surchargeTable({ supplierSurchargeCtPerKwh: 2.48 }), 'tariff_supplier_surcharge')?.[0],
+    ).toBe('2,48 ct/kWh netto')
+  })
+
   it('nennt die Rechnung als Herkunft nur mit dem jeweiligen Kennzeichen', () => {
     const invoice = 'aus Ihren Rechnungen (Energieseite)'
     const manual = 'aus Ihren Angaben (Energieseite)'

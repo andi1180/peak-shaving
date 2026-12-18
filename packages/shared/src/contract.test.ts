@@ -103,6 +103,19 @@ describe('tariffParamsSchema', () => {
     expect(tariffParamsSchema.safeParse(rest).success).toBe(false)
   })
 
+  it('Aufschlag Lieferant: erlaubt bei „known", abgewiesen bei „unknown", negativ und zu langer Bezeichnung', () => {
+    const { energyPriceCtPerKwh: _omit, ...ohnePreis } = valid
+    const ok = (t: Record<string, unknown>) => tariffParamsSchema.safeParse(t).success
+    const label = { supplierSurchargeLabel: 'Mehraufwand Preiszonentrennung' }
+    expect(ok({ ...valid, supplierSurchargeCtPerKwh: 2.48, ...label })).toBe(true)
+    expect(ok({ ...valid, supplierSurchargeCtPerKwh: -1 })).toBe(false)
+    expect(ok({ ...valid, supplierSurchargeLabel: 'x'.repeat(81) })).toBe(false)
+    const unknown = { ...ohnePreis, supplierTariff: 'unknown' }
+    expect(ok(unknown)).toBe(true)
+    expect(ok({ ...unknown, supplierSurchargeCtPerKwh: 2.48 })).toBe(false)
+    expect(ok({ ...unknown, ...label })).toBe(false)
+  })
+
   it('Liefertarif: Arbeitspreis Pflicht bei „known", verboten bei „unknown"; Modell null nur ohne Leistungspreis', () => {
     const { energyPriceCtPerKwh: _omit, ...ohnePreis } = valid
     expect(tariffParamsSchema.safeParse(ohnePreis).success).toBe(false)

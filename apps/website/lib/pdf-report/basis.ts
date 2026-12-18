@@ -1305,6 +1305,20 @@ function supplierFeeRow(analysis: PdfReportAnalysis, fromInvoice: boolean): Repo
   ]
 }
 
+/** Aufschlag des heutigen Lieferanten — nur, wenn mit einem gerechnet ist. Immer netto genannt. */
+function supplierSurchargeRow(analysis: PdfReportAnalysis): ReportTableRow[] {
+  const { supplierSurchargeCtPerKwh: surcharge, supplierSurchargeLabel: label } =
+    analysis.assumptions
+  if (!surcharge) return []
+  return [
+    dataRow('tariff_supplier_surcharge', [
+      'Aufschlag Lieferant',
+      `${formatCtPerKwh(surcharge)} netto${label ? ` (${label})` : ''}`,
+      'Angabe',
+    ]),
+  ]
+}
+
 /** Konditionen des Vergleichstarifs — nur mit Monatsvergleich, wie `supplierFeeRow`. */
 function dynamicTariffRow(
   analysis: PdfReportAnalysis,
@@ -1386,6 +1400,7 @@ export function buildTariffComponents(input: PdfReportInput): ReportTable {
           : formatCtPerKwh(a.energyPriceCtPerKwh),
         input.priceFromInvoice ? SUPPLIER_INVOICE_STATUS : SUPPLIER_STATUS,
       ]),
+      ...supplierSurchargeRow(input.analysis),
       dataRow('tariff_einspeiseverguetung', [
         'Einspeisevergütung',
         input.gridProfileContainsPv === true

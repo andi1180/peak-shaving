@@ -8,7 +8,12 @@ import type {
   TariffPricingInputs,
   TimeOfUseWindow,
 } from 'shared'
-import { findLevyPeriod, perKwhComponentsCtPerKwh, resolveDynamicTariff } from 'shared'
+import {
+  findLevyPeriod,
+  perKwhComponentsCtPerKwh,
+  resolveDynamicTariff,
+  withSupplierSurcharge,
+} from 'shared'
 
 import { AnalysisRefusedError } from '../refusal'
 
@@ -558,7 +563,7 @@ export function intervalTariffRates(
     return ratesFromCombinedPrices(loadProfile, combined.prices)
   }
 
-  const std = tariffParams.energyPriceCtPerKwh
+  const std = withSupplierSurcharge(tariffParams, tariffParams.energyPriceCtPerKwh)
   const count = loadProfile.readings.length
 
   if (pricing) {
@@ -597,7 +602,7 @@ export function intervalTariffRates(
   const windows = effectiveWindows(tariffParams).map((w) => ({
     from: parseHhMm(w.from),
     to: parseHhMm(w.to),
-    ctPerKwh: w.ctPerKwh,
+    ctPerKwh: withSupplierSurcharge(tariffParams, w.ctPerKwh),
   }))
 
   const rateCtPerKwh: number[] = new Array(count)

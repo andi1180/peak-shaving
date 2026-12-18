@@ -172,6 +172,8 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   subsidyProgramAmounts: 'money',
   supplierBaseFeeEur: 'money',
   supplierFeeEurPerMonth: 'money',
+  // Im Report ausdrücklich netto genannt, nie umgerechnet.
+  supplierSurchargeCtPerKwh: 'other',
   taxBenefit: 'money',
   taxRatePercent: 'other',
   thresholdHours: 'other',
