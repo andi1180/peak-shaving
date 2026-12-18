@@ -354,6 +354,17 @@ describe('readManualTariffDraft', () => {
     expect(manualTariffDraftIsEmpty(values)).toBe(false)
   })
 
+  it('zeigt den Lieferanten-Aufschlag netto, auch wenn die Preise brutto eingetragen sind', () => {
+    const values = readManualTariffDraft({
+      supplierPriceBasis: 'gross',
+      supplierSurchargeCtPerKwh: 2.48,
+      supplierSurchargeLabel: 'Preiszonentrennung',
+    })
+    expect(values.supplierSurcharge).toBe('2,48')
+    expect(values.supplierSurchargeLabel).toBe('Preiszonentrennung')
+    expect(manualTariffDraftIsEmpty(values)).toBe(false)
+  })
+
   it('macht aus einem leeren oder unbrauchbaren Entwurf leere Felder statt geratener', () => {
     expect(manualTariffDraftIsEmpty(readManualTariffDraft({}))).toBe(true)
 

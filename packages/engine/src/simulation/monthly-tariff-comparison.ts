@@ -1,4 +1,9 @@
-import { AWATTAR_BASE_FEE, findLevyPeriod, resolveDynamicTariff } from 'shared'
+import {
+  AWATTAR_BASE_FEE,
+  findLevyPeriod,
+  resolveDynamicTariff,
+  withSupplierSurcharge,
+} from 'shared'
 import type {
   GridTariffRowInput,
   LevyPeriodInput,
@@ -193,7 +198,11 @@ function monthlyComparisonOf(
   const currentSide =
     tariffParams.supplierTariff === 'unknown'
       ? null
-      : combinedIntervalPrices(loadProfile, pricing, tariffParams.energyPriceCtPerKwh)
+      : combinedIntervalPrices(
+          loadProfile,
+          pricing,
+          withSupplierSurcharge(tariffParams, tariffParams.energyPriceCtPerKwh),
+        )
   if (currentSide !== null && 'blocker' in currentSide) return undefined
 
   /*

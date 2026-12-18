@@ -169,6 +169,9 @@ export const SUPPLIER_TARIFF_STATES = ['known', 'unknown'] as const
 export const supplierTariffStateSchema = z.enum(SUPPLIER_TARIFF_STATES)
 export type SupplierTariffState = z.infer<typeof supplierTariffStateSchema>
 
+/** Längste Bezeichnung des Lieferanten-Aufschlags. */
+export const SUPPLIER_SURCHARGE_LABEL_MAX = 80
+
 /** Tarifparameter aus der Netzrechnung — „Die Rechnung ist die Wahrheit" (§3.1). */
 const tariffParamsObjectSchema = z.object({
   /** Bekannter oder unbekannter Liefertarif — s. `SUPPLIER_TARIFF_STATES`. `undefined` = `'known'`. */
@@ -183,6 +186,13 @@ const tariffParamsObjectSchema = z.object({
   /** Bezugs-Arbeitspreis — Pflicht bei `supplierTariff: 'known'`, verboten bei `'unknown'`. */
   energyPriceCtPerKwh: z.number().nonnegative().optional(),
   energyPriceNightCtPerKwh: z.number().nonnegative().optional(), // Nacht-/Niedertarif
+  /**
+   * Verbrauchsabhängiger Aufschlag des heutigen Lieferanten zusätzlich zum Arbeitspreis (netto, z. B.
+   * Preiszonentrennung). Nie in `energyPriceCtPerKwh` eingerechnet; gerechnet wird über
+   * `withSupplierSurcharge`.
+   */
+  supplierSurchargeCtPerKwh: z.number().nonnegative().optional(),
+  supplierSurchargeLabel: z.string().max(SUPPLIER_SURCHARGE_LABEL_MAX).optional(),
   timeOfUseWindows: z.array(timeOfUseWindowSchema).optional(),
   dynamicPriceProfile: z.unknown().optional(), // [v2] Spot-/dynamische Preise (Arbitrage)
   /**
@@ -247,12 +257,16 @@ type SupplierTariffFields =
   | 'energyPriceCtPerKwh'
   | 'energyPriceNightCtPerKwh'
   | 'timeOfUseWindows'
+  | 'supplierSurchargeCtPerKwh'
+  | 'supplierSurchargeLabel'
   | 'supplierBaseFeeEurPerMonth'
 
 const SUPPLIER_ONLY_FIELDS = [
   'energyPriceCtPerKwh',
   'energyPriceNightCtPerKwh',
   'timeOfUseWindows',
+  'supplierSurchargeCtPerKwh',
+  'supplierSurchargeLabel',
   'supplierBaseFeeEurPerMonth',
 ] as const
 
@@ -267,6 +281,8 @@ export type TariffParams = Omit<z.infer<typeof tariffParamsObjectSchema>, Suppli
         energyPriceCtPerKwh: number
         energyPriceNightCtPerKwh?: number
         timeOfUseWindows?: TimeOfUseWindow[]
+        supplierSurchargeCtPerKwh?: number
+        supplierSurchargeLabel?: string
         supplierBaseFeeEurPerMonth?: number
       }
     | {
@@ -274,12 +290,25 @@ export type TariffParams = Omit<z.infer<typeof tariffParamsObjectSchema>, Suppli
         energyPriceCtPerKwh?: undefined
         energyPriceNightCtPerKwh?: undefined
         timeOfUseWindows?: undefined
+        supplierSurchargeCtPerKwh?: undefined
+        supplierSurchargeLabel?: undefined
         supplierBaseFeeEurPerMonth?: undefined
       }
   )
 
 /** Die bekannte Variante — für Wege, die ausschliesslich mit einem Arbeitspreis rechnen. */
 export type KnownSupplierTariffParams = Extract<TariffParams, { energyPriceCtPerKwh: number }>
+
+/**
+ * Ein Energiepreis des IST-Tarifs inklusive Lieferanten-Aufschlag — für Arbeitspreis, Nachtpreis und
+ * Zeitfenster-Preise gleich. Nicht für Börsenpreis, Vergleichstarif, Netzentgelt oder Einspeisung.
+ */
+export function withSupplierSurcharge(
+  tariff: Pick<KnownSupplierTariffParams, 'supplierSurchargeCtPerKwh'>,
+  energyPriceCtPerKwh: number,
+): number {
+  return energyPriceCtPerKwh + (tariff.supplierSurchargeCtPerKwh ?? 0)
+}
 
 export const tariffParamsSchema = Object.assign(
   tariffParamsObjectSchema

@@ -616,6 +616,14 @@ export function computeAnalysis(
       horizonYears,
       billingModel: payload.tariff.billingModel,
       energyPriceCtPerKwh: payload.tariff.energyPriceCtPerKwh ?? null,
+      ...(payload.tariff.supplierSurchargeCtPerKwh
+        ? {
+            supplierSurchargeCtPerKwh: payload.tariff.supplierSurchargeCtPerKwh,
+            ...(payload.tariff.supplierSurchargeLabel
+              ? { supplierSurchargeLabel: payload.tariff.supplierSurchargeLabel }
+              : {}),
+          }
+        : {}),
       einspeiseverguetungCtPerKwh: payload.tariff.einspeiseverguetungCtPerKwh ?? null,
       ...(leviesOf(payload)?.locationAssumed
         ? { levyLocationAssumed: leviesOf(payload)!.locationAssumed }

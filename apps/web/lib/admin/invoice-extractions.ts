@@ -537,6 +537,13 @@ export const MANUAL_TARIFF_NUMBER_FIELDS = [
   'annualConsumptionKwh',
 ] as const satisfies readonly InvoiceMergeFieldKey[]
 
+/**
+ * Der Lieferanten-Aufschlag in Formular und Entwurf. Nicht Teil von `MANUAL_TARIFF_NUMBER_FIELDS`:
+ * der Rechnungs-Scan kennt ihn nicht, und er wird immer netto eingetragen (keine Basis-Umrechnung).
+ */
+export const SUPPLIER_SURCHARGE_FIELD = 'supplierSurchargeCtPerKwh'
+export const SUPPLIER_SURCHARGE_LABEL_FIELD = 'supplierSurchargeLabel'
+
 /** Der erfasste Stand eines Zählpunkts, fertig als Formularwerte der Handeingabe. */
 export type ManualTariffDraft = {
   /**
@@ -569,6 +576,9 @@ export type ManualTariffDraft = {
   billingModelConfirmed: boolean
   /** Die sieben Zahlenfelder als Eingabetext, Schlüssel wie im Formular. */
   numbers: Record<(typeof MANUAL_TARIFF_NUMBER_FIELDS)[number], string>
+  /** Der Lieferanten-Aufschlag (immer netto) und seine Bezeichnung als Eingabetext. */
+  supplierSurcharge: string
+  supplierSurchargeLabel: string
 }
 
 /**
@@ -623,6 +633,7 @@ export function readManualTariffDraft(
       : hasPrices
         ? ''
         : defaultPriceBasis
+  const surchargeLabelRaw = draft[SUPPLIER_SURCHARGE_LABEL_FIELD]
   const netzebeneRaw = draft.netzebene
   const variantRaw = draft.meteringVariant
 
@@ -665,6 +676,8 @@ export function readManualTariffDraft(
         ? variantRaw
         : '',
     numbers,
+    supplierSurcharge: manualNumberText(draft[SUPPLIER_SURCHARGE_FIELD]),
+    supplierSurchargeLabel: typeof surchargeLabelRaw === 'string' ? surchargeLabelRaw : '',
   }
 }
 
@@ -689,6 +702,7 @@ export function manualTariffDraftIsEmpty(values: ManualTariffDraft): boolean {
     // Prüfung sonst für jeden Zählpunkt `false` — die Station klappte die Handeingabe dann auch
     // dort auf, wo nachweislich nichts erfasst ist.
     !values.billingModelConfirmed &&
-    Object.values(values.numbers).every((text) => text === '')
+    Object.values(values.numbers).every((text) => text === '') &&
+    values.supplierSurcharge === ''
   )
 }

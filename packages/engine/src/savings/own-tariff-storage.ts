@@ -6,6 +6,7 @@ import type {
   TariffParams,
   TariffPricingInputs,
 } from 'shared'
+import { withSupplierSurcharge } from 'shared'
 
 import { utcMsToLocalFields } from '../parser/datetime'
 import { feedInTariffCtPerKwh, hasFeedIn } from '../refusal'
@@ -83,7 +84,11 @@ export function ownTariffContext(
   if (tariffParams.supplierTariff === 'unknown')
     return { ok: false, reason: 'supplier_tariff_unknown' }
   if (!pricing) return { ok: false, reason: 'no_price_data' }
-  const own = combinedIntervalPrices(loadProfile, pricing, tariffParams.energyPriceCtPerKwh)
+  const own = combinedIntervalPrices(
+    loadProfile,
+    pricing,
+    withSupplierSurcharge(tariffParams, tariffParams.energyPriceCtPerKwh),
+  )
   if ('blocker' in own) return { ok: false, reason: 'no_price_data' }
   if (hasTimeOfUseWindows(tariffParams)) return { ok: false, reason: 'time_of_use_tariff' }
 

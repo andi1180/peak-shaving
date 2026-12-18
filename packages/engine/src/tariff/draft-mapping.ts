@@ -86,7 +86,7 @@ const INVOICE_SKIPPED_DRAFT_KEY = 'invoiceSkipped'
 /**
  * Die Entwurfs-Schlüssel, die namensgleich in den Contract gehen.
  *
- * ⚠ NEUN, UND SIE WERDEN EINZELN AUFGEZÄHLT statt den ganzen Entwurf durchzureichen. zod entfernt
+ * ⚠ SIE WERDEN EINZELN AUFGEZÄHLT statt den ganzen Entwurf durchzureichen. zod entfernt
  * unbekannte Schlüssel stillschweigend — der Entwurf würde also auch als Ganzes „passen", und
  * jeder Seiteneintrag (`_provenance`, `_invoiceExtractions`, die PV-Felder) liefe unbemerkt mit
  * hinein. Eine benannte Liste macht aus dem, was in die Rechnung eingeht, eine Entscheidung.
@@ -102,6 +102,8 @@ const DRAFT_TARIFF_KEYS = [
   'energyPriceNightCtPerKwh',
   'einspeiseverguetungCtPerKwh',
   'supplierBaseFeeEurPerMonth',
+  'supplierSurchargeCtPerKwh',
+  'supplierSurchargeLabel',
 ] as const
 
 export type DraftTariffMappingOptions = {
@@ -153,6 +155,13 @@ export function mapDraftToTariffParams(
     // optionalen Feld als Typfehler auf — gemeint ist „keine Angabe".
     if (value === undefined || value === null) continue
     candidate[key] = value
+  }
+  // Leer oder 0 heisst „kein Aufschlag": beide Felder entfallen, das Ergebnis bleibt objektgleich.
+  if (!candidate.supplierSurchargeCtPerKwh) {
+    delete candidate.supplierSurchargeCtPerKwh
+    delete candidate.supplierSurchargeLabel
+  } else if (candidate.supplierSurchargeLabel === '') {
+    delete candidate.supplierSurchargeLabel
   }
 
   /*
