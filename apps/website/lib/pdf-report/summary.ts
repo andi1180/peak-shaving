@@ -40,6 +40,7 @@ import type { ReportBuildContext } from './context'
 import type { ExecutiveSummary } from './executive-summary'
 import { PROJECTED_BASIS_WORDS } from './executive-summary-copy'
 import { feedInCreditEur } from './feed-in-credit'
+import { peaksAreMeasured } from './peak-load'
 import { hasPvValueChapter } from './pv-value'
 import { seasonalSwitchReviewOf, switchPlanStageOf } from './seasonal-switch'
 import { block, ref, t, REF_PLACE, type ReportText } from './report-text'
@@ -925,6 +926,8 @@ export function buildPvPointer(
    */
   pvChapterPresent = false,
   gridProfileContainsPv = false,
+  /** Modus `measured_peaks`: bei den Lastspitzen ist die geplante PV nicht angerechnet. */
+  peaksMeasured = false,
 ): ReportText | null {
   if (hasPv !== true) return null
 
@@ -935,6 +938,9 @@ export function buildPvPointer(
    * schreiben hiesse, eine Schätzung als Messung auszugeben — und zwar an der Stelle, die die
    * Lesart ALLER Kostenreihen setzt.
    */
+  if (pvStage === 'planned' && peaksMeasured) {
+    return t`Ihre geplante PV-Anlage ist bei den Energiekosten bereits berücksichtigt: ihre Erzeugung ist aus Standort und Anlagendaten geschätzt und vom gemessenen Netzbezug abgezogen — sie senkt Ihre Energiekosten in allen Wegen, aber nicht gleich stark: Eine selbst erzeugte Kilowattstunde spart im Fixtarif den vollen Arbeitspreis, bei einem Börsenpreis-Tarif nur den Börsenpreis der jeweiligen Stunde. Der Abstand zwischen den Tarifen verändert sich dadurch. Bei den Lastspitzen ist sie vorsichtshalber nicht angerechnet: dort gilt der gemessene Lastgang.`
+  }
   if (pvStage === 'planned') {
     return t`Ihre geplante PV-Anlage ist in diesen Zahlen bereits berücksichtigt: ihre Erzeugung ist aus Standort und Anlagendaten geschätzt und vom gemessenen Netzbezug abgezogen — sie senkt Ihre Kosten in allen Wegen, aber nicht gleich stark: Eine selbst erzeugte Kilowattstunde spart im Fixtarif den vollen Arbeitspreis, bei einem Börsenpreis-Tarif nur den Börsenpreis der jeweiligen Stunde. Der Abstand zwischen den Tarifen verändert sich dadurch.`
   }
@@ -1180,6 +1186,8 @@ export function buildStandardProfileNotice(
  */
 export function buildEstimatedPvNotice(
   summary: EstimatedPvSummary | undefined,
+  /** Modus `measured_peaks`: die Lastspitzen sind gemessen, die Kappung ist gerechnet. */
+  peaksMeasured = false,
 ): ReportNotice | null {
   if (!summary) return null
 
@@ -1210,8 +1218,12 @@ export function buildEstimatedPvNotice(
         `${formatPercent(PV_TEN_YEAR_SMOOTHING_OPTIMISM_PERCENT)} höher aus als beim Mittel der ` +
         'einzeln gerechneten Jahre — die Schätzung ist also eher etwas zu optimistisch als zu ' +
         'vorsichtig.',
-      'Weil damit auch jede Lastspitze zur Hälfte geschätzt ist, weist der Report keine ' +
-        'Leistungspreis-Ersparnis aus. Für eine gemessene Aussage: Lastgang mit Einspeisung beim ' +
+      (peaksMeasured
+        ? 'Die Lastspitzen stammen aus dem gemessenen Lastgang; die geplante PV ist dort ' +
+          'vorsichtshalber nicht angerechnet.'
+        : 'Weil damit auch jede Lastspitze zur Hälfte geschätzt ist, weist der Report keine ' +
+          'Leistungspreis-Ersparnis aus.') +
+        ' Für eine gemessene Aussage: Lastgang mit Einspeisung beim ' +
         'Netzbetreiber anfordern (Viertelstundenwerte, Bezug und Einspeisung).',
     ],
   }
@@ -1226,7 +1238,7 @@ export function buildEstimatedPvNotice(
 function buildNotices(input: SummaryInput): ReportNotice[] {
   return [
     buildStandardProfileNotice(input.loadProfile, input.analysis.current),
-    buildEstimatedPvNotice(input.estimatedPv),
+    buildEstimatedPvNotice(input.estimatedPv, peaksAreMeasured(input.analysis)),
     buildPartialYearNotice(input.analysis),
     buildLargeGapNotice(input.analysis),
   ].filter((n): n is ReportNotice => n !== null)
@@ -1282,6 +1294,7 @@ export function buildReportSummary(
       input.pvStage,
       context ? context.hasPvValue : hasPvValueChapter(analysis),
       input.gridProfileContainsPv === true,
+      peaksAreMeasured(analysis),
     ),
     /*
      * Ohne einen einzigen durchgerechneten Kandidaten gibt es auch die Zusatzspeicher-Frage nicht.

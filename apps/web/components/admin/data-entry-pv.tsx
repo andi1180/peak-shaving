@@ -57,6 +57,7 @@ import Link from 'next/link'
 import { Loader2 } from 'lucide-react'
 
 import { COUNTRY_LABELS, type Country } from 'shared/country'
+import { readDraftEstimatedPvPeakMode } from 'shared'
 
 import { Button } from '@/components/ui/button'
 import { FieldHint, Label } from '@/components/ui/input'
@@ -81,6 +82,7 @@ import { ADMIN_INITIAL_STATE, type AdminState } from '@/lib/admin/schema'
 import { COMPANY } from '@/lib/nav'
 import { AdminError, AdminSuccess } from './ui'
 import { DataEntryPvArray } from './data-entry-pv-array'
+import { DataEntryPvPeakMode } from './data-entry-pv-peak-mode'
 
 const FIELD_ID = 'dateneingabe-pv-erzeugung-datei'
 
@@ -374,6 +376,14 @@ export function DataEntryPv({
                   'deshalb NICHT abgezogen (das zählte dieselbe Energie zweimal); die Analyse ' +
                   'rechnet den echten Lastgang.'}
             </p>
+          )}
+
+          {pvStage === 'planned' && (
+            <DataEntryPvPeakMode
+              projectId={projectId}
+              meteringPointId={meteringPoint.id}
+              mode={readDraftEstimatedPvPeakMode(meteringPoint.draft)}
+            />
           )}
 
           {/*

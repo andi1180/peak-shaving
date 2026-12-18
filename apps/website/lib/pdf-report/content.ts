@@ -245,6 +245,12 @@ export const LOAD_INTRO =
   'Ihr Netzbezug über den ausgewerteten Zeitraum, in Viertelstundenwerten — die tatsächliche ' +
   'Grundlage für alle Zahlen in dieser Auswertung.'
 
+/** Dasselbe im Modus `measured_peaks`: die Kurve trägt die Energie, nicht die Lastspitzen. */
+export const LOAD_INTRO_MEASURED_PEAKS =
+  'Ihr Netzbezug über den ausgewerteten Zeitraum nach Abzug der geschätzten PV-Erzeugung, in ' +
+  'Viertelstundenwerten — die Grundlage der Energiekosten. Die Lastspitzen kommen aus dem ' +
+  'gemessenen Lastgang, ohne die geplante PV.'
+
 /**
  * D7 — das Kapitel zwischen Lastgang und Empfehlung: die Wege, den heutigen Stromtarif zu
  * verlassen, mit dem Balkendiagramm aus dem Urbanz-Referenz-PDF (S. 5–6, nur Struktur/Optik).

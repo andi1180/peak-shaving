@@ -24,6 +24,7 @@ import { dailyPeaksOf } from './daily-peaks'
 import { detailChartPlan } from './detail'
 import type { LoadInput } from './executive-summary-load-chart'
 import { amortizationYearsOf, headlineStorageOf } from './headline-storage'
+import { peakLoadProfileOf } from './peak-load'
 import { peakShavingChartData } from './peak-shaving-chart'
 import { SHOW_ANNUAL_SCENARIO_CHAPTER } from './report-flags'
 import { seasonalSwitchReviewOf } from './seasonal-switch'
@@ -473,11 +474,11 @@ function loadOf(input: PdfReportInput, storage: ExecutiveSummaryStorage | null):
   const analysis = input.analysis
   const capSegments =
     storage && storage.peakEur > 0
-      ? (peakShavingChartData(analysis, input.loadProfile, buildWaysChapter(analysis, input))
+      ? (peakShavingChartData(analysis, peakLoadProfileOf(input), buildWaysChapter(analysis, input))
           ?.capSegments ?? null)
       : null
   return {
-    dailyPeaks: dailyPeaksOf(input.loadProfile),
+    dailyPeaks: dailyPeaksOf(peakLoadProfileOf(input)),
     capSegments,
     ...(input.country ? { country: input.country } : {}),
   }

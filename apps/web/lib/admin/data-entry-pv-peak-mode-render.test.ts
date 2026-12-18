@@ -1,0 +1,72 @@
+import * as React from 'react'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+
+import type { MeteringPointSummary } from './metering-points'
+
+/** Die Checkbox „Lastspitzen vorsichtig rechnen" in der PV-Station: nur bei geplanter PV, Stand aus dem Entwurf. */
+vi.mock('@/lib/admin/data-entry-actions', () => ({
+  addPvArraysFromScanAction: async () => ({}),
+  deleteMeteringPointPvAction: async () => ({}),
+  deleteMeteringPointPvArrayAction: async () => ({}),
+  extractPvArrayTextAction: async () => ({}),
+  generatePvProfileAction: async () => ({}),
+  saveMeteringPointPvArrayAction: async () => ({}),
+  saveMeteringPointPvChoiceAction: async () => ({}),
+  saveMeteringPointPvPeakModeAction: async () => ({}),
+  scanPvDesignAction: async () => ({}),
+  uploadMeteringPointPvProfileAction: async () => ({}),
+}))
+
+// Der Test-Transformer nutzt die klassische JSX-Laufzeit: `React` muss vor dem Import global stehen.
+;(globalThis as { React?: typeof React }).React = React
+
+const { DataEntryPv } = await import('@/components/admin/data-entry-pv')
+
+const LABEL =
+  'Lastspitzen vorsichtig rechnen: geplante PV bei den Spitzen nicht anrechnen (empfohlen)'
+
+function render(draft: Record<string, unknown>): string {
+  return renderToStaticMarkup(
+    createElement(DataEntryPv, {
+      projectId: '11111111-2222-4333-8444-555555555555',
+      meteringPoint: {
+        id: '66666666-7777-4888-8999-aaaaaaaaaaaa',
+        draft,
+        coveredFrom: null,
+        coveredTo: null,
+      } as unknown as MeteringPointSummary,
+      meteringPointNumber: 1,
+      maxBytes: 1,
+      designMaxBytes: 1,
+      customerLabel: 'Test',
+      postalCode: null,
+      country: 'AT',
+      nextHref: null,
+    }),
+  )
+}
+
+const checkbox = (html: string) => /<input[^>]*name="peakMode"[^>]*>/.exec(html)?.[0]
+
+describe('PV-Station — Lastspitzen bei geplanter PV', () => {
+  const planned = { hasPv: true, pvStage: 'planned' }
+
+  it('angehakt nur bei gespeichertem `measured_peaks`; ohne Schlüssel und bei `blocked` aus', () => {
+    const on = render({ ...planned, estimatedPvPeakMode: 'measured_peaks' })
+    expect(on).toContain(LABEL)
+    expect(on).toContain('rechnet der Report bei geplanter PV keine Spitzenkappung.')
+    expect(checkbox(on)).toContain('checked=""')
+    for (const draft of [planned, { ...planned, estimatedPvPeakMode: 'blocked' }]) {
+      expect(checkbox(render(draft))).toBeDefined()
+      expect(checkbox(render(draft))).not.toContain('checked')
+    }
+  })
+
+  it('fehlt ohne Antwort, ohne PV und bei bestehender PV', () => {
+    for (const draft of [{}, { hasPv: false }, { hasPv: true, pvStage: 'existing' }, { hasPv: true }]) {
+      expect(checkbox(render(draft))).toBeUndefined()
+    }
+  })
+})

@@ -21,6 +21,7 @@ import { DEMO_BATTERY_CATALOG } from 'shared/fixtures'
 
 import { setDraftField } from '@/lib/project-chat/draft'
 import { invoiceDraftValues } from './invoice-extractions'
+import { buildGeneratedPvSeriesFile } from '../../../../packages/extractors/src/pv-reference/generated-series'
 
 const rpc = vi.fn()
 const readProjectDocument = vi.fn()
@@ -237,6 +238,46 @@ describe('createReportRenderRequestAction', () => {
     const call = rpc.mock.calls.find(([fn]) => fn === 'create_report_render_request')
     const meta = call![1].p_report_input_meta as Record<string, unknown>
     expect(meta.netzbetreiber).toBe('wiener_netze')
+  })
+
+  it('geplante PV: die gemessene Reihe reist nur im Modus `measured_peaks` mit', async () => {
+    const timestamps = Array.from({ length: 96 }, (_, i) =>
+      new Date(Date.UTC(2025, 2, 16, 23, 0) + i * 15 * 60_000).toISOString(),
+    )
+    const pvJson = buildGeneratedPvSeriesFile({
+      hourlySeries: [Array.from({ length: 8760 }, () => 5)],
+      timestamps,
+      weatherYears: { from: 2014, to: 2023 },
+      smoothingOptimismPercent: 4.9,
+    }).text
+    readProjectDocument.mockImplementation(async (id: string) => ({
+      ok: true,
+      bytes: new TextEncoder().encode(id === 'pv-1' ? pvJson : loadProfileCsv()).buffer,
+      filename: id === 'pv-1' ? 'pv.json' : 'lastgang-2025.csv',
+      contentType: 'text/plain',
+    }))
+    const planned = {
+      ...DRAFT,
+      hasPv: true,
+      pvStage: 'planned',
+      pvProfileSource: 'generated',
+      pvGeneratedDocumentId: 'pv-1',
+    }
+    const transferFor = async (draft: Record<string, unknown>) => {
+      rpc.mockReset()
+      withWrappers(draft)
+      expect((await createReportRenderRequestAction({}, form())).formError).toBeUndefined()
+      return rpc.mock.calls.find(([fn]) => fn === 'create_report_render_request')![1]
+    }
+
+    const active = await transferFor({ ...planned, estimatedPvPeakMode: 'measured_peaks' })
+    const measured = active.p_report_input_meta.measuredGridPowerKw as number[]
+    const net = active.p_load_profile.readings as { gridPowerKw: number }[]
+    expect(measured).toHaveLength(96)
+    expect(Math.max(...measured)).toBe(48)
+    expect(Math.max(...net.map((r) => r.gridPowerKw))).toBe(43)
+
+    expect((await transferFor(planned)).p_report_input_meta).not.toHaveProperty('measuredGridPowerKw')
   })
 
   it('Quelle, Angebotsdatum und Brutto-Eingabe des Vergleichstarifs reisen in die Übergabe', async () => {

@@ -305,6 +305,11 @@ export async function createReportRenderRequestAction(
     pvOutageMonths: run.pvOutageMonths,
     // Bestands-PV nur als gesenkter Bezug im Lastgang — nur `true` wird vermerkt (fehlt = bisheriges Verhalten).
     ...(run.gridProfileContainsPv ? { gridProfileContainsPv: true } : {}),
+    // Nur im Modus `measured_peaks`: die Spitzen des Reports kommen aus der gemessenen Reihe. Nur die
+    // Leistungen — Zeitstempel und Reihenfolge sind die des übergebenen Lastgangs.
+    ...(run.measuredLoadProfile
+      ? { measuredGridPowerKw: run.measuredLoadProfile.readings.map((r) => r.gridPowerKw) }
+      : {}),
     /*
      * D9 — DIE ZWEI ROHEN HERKUNFTSANGABEN DER TARIFSEITE.
      *

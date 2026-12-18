@@ -62,6 +62,7 @@ import {
 } from './content'
 import type { ReportBuildContext } from './context'
 import { distinctInvoicePeriods, formatInvoiceRanges, mergeInvoiceRanges } from './invoice-periods'
+import { peaksAreMeasured } from './peak-load'
 import { hasPvValueChapter } from './pv-value'
 import { comparisonTariffHintsOf, type ComparisonTariffHintsInput } from './seasonal-switch'
 import { block, ref, t, REF_PLACE, type ReportText } from './report-text'
@@ -779,6 +780,7 @@ function loadProfileRows(
   period: string | null,
   coveredDays: number,
   estimatedPv: EstimatedPvSummary | undefined,
+  peaksMeasured: boolean,
 ): ReportTableRow[] {
   const rows: ReportTableRow[] = [
     groupRow('group_load', 'Lastgang'),
@@ -818,6 +820,16 @@ function loadProfileRows(
         'Die PV-Hälfte dieses Lastgangs ist NICHT gemessen, sondern aus Standort und Anlagendaten ' +
           'gerechnet und in den Netzbezug eingerechnet.',
         weather,
+      ]),
+    )
+  }
+  if (peaksMeasured) {
+    rows.push(
+      dataRow('load_peaks', [
+        'Lastspitzen',
+        'gemessen. Geplante PV bei den Spitzen nicht angerechnet (vorsichtige Annahme); sie senkt ' +
+          'nur die Energiekosten.',
+        period ?? NOT_RECORDED,
       ]),
     )
   }
@@ -1123,6 +1135,7 @@ export function buildDataSources(input: PdfReportInput): ReportTable {
         input.period,
         input.analysis.dataQuality.coveredDays,
         input.estimatedPv,
+        peaksAreMeasured(input.analysis),
       ),
       ...tariffRows(
         input.tariffSource,
@@ -1570,6 +1583,23 @@ export function pvOutageMethodItem(months: PvOutageMonth[]): BasisMethodItem {
   }
 }
 
+/** Modus `measured_peaks`: die Regel hinter den Spitzen — nur, wo ein Leistungspreis sie bewertet. */
+function measuredPeaksMethodItem(analysis: PdfReportAnalysis): BasisMethodItem | null {
+  if (!peaksAreMeasured(analysis) || !hasDemandChargeComponent(analysis.current)) return null
+  return {
+    id: 'method_measured_peaks',
+    kind: 'text',
+    title: 'Lastspitzen bei geplanter PV',
+    body:
+      'Ihre Lastspitzen heute, die Kappschwelle, die Reserve des Speichers und die abgerechnete ' +
+      'Spitze mit dem Speicher kommen aus dem gemessenen Lastgang. Die geplante PV ist dabei nicht ' +
+      'angerechnet, als ob sie im Moment der Spitze nichts liefert: eine vorsichtige Annahme, sie ' +
+      'senkt hier nur die Energiekosten. Der Speicher hält im gerechneten Fahrplan eine Reserve ' +
+      'für die Spitzen zurück. Im Betrieb regelt sein Steuergerät laufend am Zähler und reagiert, ' +
+      'wenn die PV kurzfristig weniger liefert.',
+  }
+}
+
 /** Die Liste. Leer heisst: keine Kennzahl hat diesen Report erreicht — s. Kopf. */
 function buildMethodPerMetric(
   analysis: PdfReportAnalysis,
@@ -1599,6 +1629,9 @@ function buildMethodPerMetric(
       })
     }
   }
+
+  const measuredPeaks = measuredPeaksMethodItem(analysis)
+  if (measuredPeaks) items.push(measuredPeaks)
 
   /* Am HINWEIS gemessen und nicht an `hasPv`/`pvOutageMonths`: eine Bedingung, ein Ort. */
   if (pvOutage && pvOutageMonths) items.push(pvOutageMethodItem(pvOutageMonths))

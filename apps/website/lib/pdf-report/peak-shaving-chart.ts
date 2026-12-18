@@ -80,7 +80,7 @@ export function peakShavingChartData(
 }
 
 /** Die Bildunterschrift — die Anzahl steht immer dabei, die Begrenzung nur, wenn sie greift. */
-export function peakShavingChartCaption(data: PeakShavingChartData): string {
+export function peakShavingChartCaption(data: PeakShavingChartData, peaksMeasured = false): string {
   const count = new Intl.NumberFormat('de-AT').format(data.totalPoints)
   const limited =
     data.totalPoints > data.points.length
@@ -89,6 +89,7 @@ export function peakShavingChartCaption(data: PeakShavingChartData): string {
   return (
     `Rote Punkte: Viertelstunden, die über der Kappschwelle${data.annualMax ? '' : ' ihres Monats'} lagen — der Speicher ` +
     `begrenzt sie auf die Schwelle. Die Linie zeigt die Schwelle${data.annualMax ? '' : ' je Monat'}. ` +
-    `${count} Viertelstunden liegen über der Schwelle.${limited}`
+    `${count} Viertelstunden liegen über der Schwelle.${limited}` +
+    (peaksMeasured ? ' Gezeigt ist der gemessene Lastgang, ohne die geplante PV.' : '')
   )
 }

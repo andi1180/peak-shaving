@@ -3,6 +3,7 @@ import type { Country, PvSource, PvStage } from 'shared'
 
 import { formatEur, formatKw, formatKwh1, formatKwp, formatPercent } from '@/lib/format'
 import { dynamicTariffOf, hasDemandChargeComponent } from '@/lib/report-copy'
+import { peaksAreMeasured } from './peak-load'
 import type { ReportNotice, ReportRow, ReportStatement } from './statement'
 import { ownTariffCostTodayOf, summaryWaysOf, unknownTariffWaysOf } from './summary'
 import type { PdfReportAnalysis, PdfReportInput, PdfReportTariffSource } from './types'
@@ -145,7 +146,12 @@ const NO_LEISTUNGSPREIS_HEAD =
  * dem Auftrag übernommen. Die übrigen drei Kombinationen sind ungetestet (kein Live-Fall mit
  * Leistungspreis > 0 bislang).
  */
-export function buildFramingNotice(analysis: PdfReportAnalysis, hasBattery: boolean): ReportNotice {
+export function buildFramingNotice(
+  analysis: PdfReportAnalysis,
+  hasBattery: boolean,
+  /** Geplante PV ist abgezogen und der Modus `measured_peaks` nicht aktiv: keine Spitzenkappung. */
+  peakShavingBlockedByPlannedPv = false,
+): ReportNotice {
   const tariffName = dynamicTariffOf(analysis).name
   // Ohne Börsenseite gibt es keinen Tarifwechsel: die Ersparnis kommt allein aus der Steuerung.
   const sources =
@@ -155,7 +161,10 @@ export function buildFramingNotice(analysis: PdfReportAnalysis, hasBattery: bool
           `Steuerung ${who} in Ihrem heutigen Tarif.`
       : null
   const body = hasDemandChargeComponent(analysis.current)
-    ? hasBattery
+    ? peakShavingBlockedByPlannedPv
+      ? 'Ihr Anschluss hat einen Leistungspreis-Bestandteil. Bei geplanter PV ist die Kappung der ' +
+        'Lastspitzen in diesem Report nicht gerechnet.'
+      : hasBattery
       ? 'Ihr Anschluss hat einen Leistungspreis-Bestandteil. Ihre Batterie kann hier zusätzlich ' +
         'Kosten senken, indem sie Verbrauchsspitzen kappt — ein Hebel unabhängig vom gewählten Tarif.'
       : 'Ihr Anschluss hat einen Leistungspreis-Bestandteil. Ein Batteriespeicher kann hier ' +
@@ -194,6 +203,7 @@ export function buildConsumptionTodayStatement(
   pvSource: PvSource | undefined,
   gridProfileContainsPv = false,
 ): ReportStatement {
+  const peaksMeasured = peaksAreMeasured(analysis)
   const ways = summaryWaysOf(analysis) ?? ownTariffCostTodayOf(analysis)
 
   /*
@@ -212,11 +222,13 @@ export function buildConsumptionTodayStatement(
    * beiden Aussagen auseinanderlaufen, und sie widersprächen einander im selben Dokument. Der
    * öffentliche Rechner (`apps/website`) kennt die Stufe zudem gar nicht, koppelt aber ebenso.
    *
+   * Im Modus `measured_peaks` stammt die Zahl aus dem gemessenen Lastgang — dann stimmt „gemessen".
+   *
    * ⚠ NUR DAS LABEL. Die ZAHL bleibt unverändert — sie ist die Spitze des gerechneten Lastgangs,
    * und genau die trägt den Leistungspreis.
    */
   const peakLabel =
-    pvSource === 'estimated'
+    pvSource === 'estimated' && !peaksMeasured
       ? 'Höchste Verbrauchsspitze (nach Abzug der geschätzten PV-Erzeugung)'
       : gridProfileContainsPv
         ? 'Höchste gemessene Bezugsspitze'
@@ -239,7 +251,10 @@ export function buildConsumptionTodayStatement(
       neutralRow('Zeitraum', `${analysis.dataQuality.coveredDays} gemessene Tage`),
       neutralRow(peakLabel, formatKw(analysis.current.annualPeakKw)),
     ],
-    body: '',
+    body: peaksMeasured
+      ? 'Lastspitzen aus dem gemessenen Lastgang; die geplante PV ist bei den Spitzen ' +
+        'vorsichtshalber nicht angerechnet.'
+      : '',
   }
 }
 
@@ -289,7 +304,14 @@ export function buildPrerequisitesChapter(input: PdfReportInput): PrerequisitesC
 
   return {
     overview: buildOverviewStatement(input),
-    framing: buildFramingNotice(analysis, hasBattery),
+    framing: buildFramingNotice(
+      analysis,
+      hasBattery,
+      // An der Stufe, nicht nur am Abzug: der öffentliche Rechner kennt „geplant" nicht.
+      input.pvStage === 'planned' &&
+        input.loadProfile.pvSource === 'estimated' &&
+        !peaksAreMeasured(analysis),
+    ),
     consumption: buildConsumptionTodayStatement(
       analysis,
       input.loadProfile.pvSource,
