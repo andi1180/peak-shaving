@@ -1,0 +1,4842 @@
+{
+ "result": {
+  "current": {
+   "annualPeakKw": 161.975,
+   "monthlyPeaksKw": [
+    139.158,
+    99.019,
+    161.975,
+    80.456,
+    74.17500000000001,
+    115.62100000000001,
+    71.433,
+    78.24000000000001,
+    90.136,
+    96.705,
+    108.544,
+    100.848
+   ],
+   "billedKw": 1216.31,
+   "leistungspreisCostPerYear": 6689.705,
+   "eagGrundpreisCostPerYear": 550.468027045662
+  },
+  "peaks": {
+   "top": [
+    {
+     "ts": "2026-03-18T11:15:00.000Z",
+     "kw": 161.975
+    },
+    {
+     "ts": "2026-01-14T05:30:00.000Z",
+     "kw": 139.158
+    },
+    {
+     "ts": "2026-06-09T09:45:00.000Z",
+     "kw": 115.62100000000001
+    },
+    {
+     "ts": "2026-01-01T11:00:00.000Z",
+     "kw": 109.034
+    },
+    {
+     "ts": "2026-01-01T11:15:00.000Z",
+     "kw": 109.034
+    },
+    {
+     "ts": "2026-01-01T11:30:00.000Z",
+     "kw": 109.034
+    },
+    {
+     "ts": "2026-01-01T11:45:00.000Z",
+     "kw": 109.034
+    },
+    {
+     "ts": "2026-01-01T10:00:00.000Z",
+     "kw": 108.696
+    },
+    {
+     "ts": "2026-01-01T10:15:00.000Z",
+     "kw": 108.696
+    },
+    {
+     "ts": "2026-01-01T10:30:00.000Z",
+     "kw": 108.696
+    }
+   ],
+   "distribution": {
+    "byWeekday": [
+     108.544,
+     115.62100000000001,
+     161.975,
+     109.034,
+     106.426,
+     19,
+     19
+    ],
+    "byHour": [
+     19,
+     19,
+     19,
+     19,
+     19,
+     19,
+     139.158,
+     52.991,
+     50.423,
+     48.415,
+     47.102,
+     115.62100000000001,
+     161.975,
+     78.081,
+     49.791,
+     52.217,
+     55.707,
+     58.915,
+     19,
+     19,
+     19,
+     19,
+     19,
+     19
+    ],
+    "byMonth": [
+     139.158,
+     99.019,
+     161.975,
+     80.456,
+     74.17500000000001,
+     115.62100000000001,
+     71.433,
+     78.24000000000001,
+     90.136,
+     96.705,
+     108.544,
+     100.848
+    ]
+   }
+  },
+  "perBattery": [
+   {
+    "battery": {
+     "id": "synthetisch-30-15",
+     "name": "Synthetik 30 kWh / 15 kW",
+     "manufacturer": "Synthetik",
+     "class": "commercial",
+     "usableCapacityKwh": 30,
+     "maxPowerKw": 15,
+     "roundTripEfficiency": 0.9,
+     "pricePerKwh": 420,
+     "inverterIncluded": true,
+     "requiresFoundation": false,
+     "controlType": "dynamic"
+    },
+    "newBilledKw": 1216.31,
+    "leistungspreisSavingPerYear": 0,
+    "energySavingPerYear": 996.907507374639,
+    "energySavingOverCoveredPeriod": 996.907507374639,
+    "energySavingBasis": "full_price",
+    "annualizationFactor": 1,
+    "coveredDays": 365,
+    "totalSavingPerYear": 996.907507374639,
+    "totalInvestment": 12600,
+    "subsidyAmount": 0,
+    "taxBenefit": 0,
+    "taxEffectsIncluded": false,
+    "netInvestment": 12600,
+    "amortizationYears": 12.639086281115652,
+    "netSavingOverHorizon": -2630.9249262536105,
+    "warnings": [
+     "Geschätzte PV-Erzeugung: die Erzeugungskurve stammt nicht aus Ihrer Anlage, sondern aus einem Zehn-Jahres-Mittel des EU-Dienstes PVGIS für Ihren Standort und Ihre Auslegung. Sie wurde vom Verbrauch abgezogen — damit ist jede Lastspitze dieses Lastgangs zur Hälfte eine Schätzung, und die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Eigenverbrauch und Lastverschiebung bleiben aussagekräftig, sind aber ebenfalls eine Schätzung. Für die Leistungspreis-Dimension bitte einen Lastgang mit gemessener Einspeisung hochladen."
+    ],
+    "notices": [],
+    "dispatchTrace": {
+     "capKwByPeriod": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "caughtPeaks": [],
+     "representativeDays": [
+      {
+       "date": "2026-06-13",
+       "label": "pv_strong",
+       "intervals": [
+        {
+         "ts": "2026-06-12T22:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T22:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T22:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T22:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:00:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:15:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:30:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:45:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T05:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 2.07585
+        },
+        {
+         "ts": "2026-06-13T05:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 4.1517
+        },
+        {
+         "ts": "2026-06-13T05:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 6.22755
+        },
+        {
+         "ts": "2026-06-13T05:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 8.3034
+        },
+        {
+         "ts": "2026-06-13T06:00:00.000Z",
+         "gridPowerKw": -25.224999999999994,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 15,
+         "socKwh": 11.6784
+        },
+        {
+         "ts": "2026-06-13T06:15:00.000Z",
+         "gridPowerKw": -25.224999999999994,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 15,
+         "socKwh": 15.0534
+        },
+        {
+         "ts": "2026-06-13T06:30:00.000Z",
+         "gridPowerKw": -25.224999999999994,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 15,
+         "socKwh": 18.4284
+        },
+        {
+         "ts": "2026-06-13T06:45:00.000Z",
+         "gridPowerKw": -25.224999999999994,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 15,
+         "socKwh": 21.8034
+        },
+        {
+         "ts": "2026-06-13T07:00:00.000Z",
+         "gridPowerKw": -52.18700000000001,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 15,
+         "socKwh": 25.1784
+        },
+        {
+         "ts": "2026-06-13T07:15:00.000Z",
+         "gridPowerKw": -52.18700000000001,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 15,
+         "socKwh": 28.5534
+        },
+        {
+         "ts": "2026-06-13T07:30:00.000Z",
+         "gridPowerKw": -60.75766666666668,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 6.429333333333334,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T07:45:00.000Z",
+         "gridPowerKw": -67.18700000000001,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T08:00:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T08:15:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T08:30:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T08:45:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T09:00:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T09:15:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T09:30:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T09:45:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T10:00:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T10:15:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T10:30:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T10:45:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T11:00:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T11:15:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T11:30:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T11:45:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T12:00:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T12:15:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T12:30:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T12:45:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T13:00:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T13:15:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T13:30:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T13:45:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T14:00:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T14:15:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T14:30:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T14:45:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T15:00:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T15:15:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T15:30:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T15:45:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T16:00:00.000Z",
+         "gridPowerKw": 6.279,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T16:15:00.000Z",
+         "gridPowerKw": 6.279,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T16:30:00.000Z",
+         "gridPowerKw": 6.279,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T16:45:00.000Z",
+         "gridPowerKw": 6.279,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T17:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T17:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T17:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 30
+        },
+        {
+         "ts": "2026-06-13T17:45:00.000Z",
+         "gridPowerKw": 4,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -15,
+         "socKwh": 26.25
+        },
+        {
+         "ts": "2026-06-13T18:00:00.000Z",
+         "gridPowerKw": 4,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -15,
+         "socKwh": 22.5
+        },
+        {
+         "ts": "2026-06-13T18:15:00.000Z",
+         "gridPowerKw": 4,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -15,
+         "socKwh": 18.75
+        },
+        {
+         "ts": "2026-06-13T18:30:00.000Z",
+         "gridPowerKw": 4,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -15,
+         "socKwh": 15
+        },
+        {
+         "ts": "2026-06-13T18:45:00.000Z",
+         "gridPowerKw": 4,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -15,
+         "socKwh": 11.25
+        },
+        {
+         "ts": "2026-06-13T19:00:00.000Z",
+         "gridPowerKw": 4,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -15,
+         "socKwh": 7.5
+        },
+        {
+         "ts": "2026-06-13T19:15:00.000Z",
+         "gridPowerKw": 4,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -15,
+         "socKwh": 3.75
+        },
+        {
+         "ts": "2026-06-13T19:30:00.000Z",
+         "gridPowerKw": 4,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -15,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T19:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T20:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T20:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T20:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T20:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T21:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T21:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T21:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T21:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        }
+       ]
+      }
+     ],
+     "batteryFlowByHourMonth": [
+      [
+       0,
+       0,
+       0,
+       43.75,
+       29.166666666666664,
+       43.75,
+       29.166666666666664,
+       43.75,
+       29.166666666666664,
+       29.166666666666664,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       -3.75,
+       -13.9695,
+       -39.06225,
+       -13.741,
+       -21.891999999999996,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       6.061999999999998,
+       19.243,
+       -38.56299999999999,
+       -5.282,
+       0.13899999999999935,
+       -8.039000000000005,
+       -19.335000000000008,
+       -15,
+       0,
+       0.7139999999999986,
+       0
+      ],
+      [
+       3.9750000000000014,
+       36.26800000000001,
+       60.514000000000024,
+       37.29,
+       88.6763333333333,
+       109.74416666666666,
+       77.70444444444445,
+       94.3136666666667,
+       13.016000000000005,
+       21.359,
+       20.467,
+       0
+      ],
+      [
+       18.895000000000007,
+       57.33833333333334,
+       87.05799999999998,
+       105.89533333333335,
+       202.53033333333343,
+       231.84799999999996,
+       214.89500000000004,
+       181.7116666666666,
+       75.82300000000004,
+       47.648999999999994,
+       47.281000000000006,
+       7.573000000000004
+      ],
+      [
+       29.512999999999984,
+       53.55333333333332,
+       89.07100000000004,
+       163.61766666666665,
+       217.8063333333333,
+       220.41233333333338,
+       248.18133333333338,
+       217.53400000000013,
+       112.80233333333332,
+       69.29366666666668,
+       56.55833333333334,
+       17.00100000000001
+      ],
+      [
+       35.19799999999999,
+       18.856,
+       15.022333333333336,
+       25.89133333333332,
+       -111.09316666666669,
+       -106.58129999999994,
+       -122.96796666666665,
+       -135.85126666666667,
+       34.59499999999999,
+       40.53466666666666,
+       36.787000000000006,
+       21.781000000000002
+      ],
+      [
+       17.41166666666666,
+       2.596,
+       0.042333333333333355,
+       -67.38326666666667,
+       -29.048700000000036,
+       -28.74495555555555,
+       -18.860300000000024,
+       -51.55099999999998,
+       11.751000000000001,
+       19.777666666666654,
+       11.41,
+       18.924000000000003
+      ],
+      [
+       180.17133333333334,
+       146.25,
+       153.6033333333333,
+       178.72299999999996,
+       207.00377777777783,
+       198.3300000000001,
+       211.67522222222223,
+       210.32700000000006,
+       84.29958333333332,
+       51.19700000000001,
+       168.046,
+       173.9483333333333
+      ],
+      [
+       288.75,
+       240,
+       232.5,
+       205.928,
+       170.72255555555554,
+       131.25655555555556,
+       161.6165555555557,
+       220.66899999999998,
+       136.80966666666666,
+       188.02200000000005,
+       255.43900000000002,
+       270
+      ],
+      [
+       359.41933333333327,
+       305.743,
+       298.36266666666666,
+       121.92300000000002,
+       100.01000000000002,
+       88.80022222222222,
+       101.7395,
+       123.38177777777781,
+       213.75,
+       251.0306666666667,
+       336.6309999999999,
+       398.5886666666666
+      ],
+      [
+       0,
+       0,
+       14.583333333333332,
+       188.6456666666667,
+       159.23133333333334,
+       118.28191666666662,
+       135.0482222222222,
+       143.219,
+       272.1534166666667,
+       247.80300000000008,
+       0,
+       42.184000000000005
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       -116.25,
+       -105,
+       -105,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       -26.25,
+       -112.5,
+       -116.25
+      ],
+      [
+       -465,
+       -420,
+       -431.25,
+       -112.5,
+       -116.25,
+       -112.5,
+       -116.25,
+       -116.25,
+       -112.5,
+       -195,
+       -450,
+       -465
+      ],
+      [
+       -348.75,
+       -315,
+       -360,
+       -450,
+       -465,
+       -450,
+       -465,
+       -465,
+       -450,
+       -438.75,
+       -337.5,
+       -348.75
+      ],
+      [
+       22.5,
+       15,
+       -18.75,
+       -337.5,
+       -348.75,
+       -337.5,
+       -348.75,
+       -348.75,
+       -337.5,
+       -262.5,
+       15,
+       15
+      ],
+      [
+       33.75,
+       22.5,
+       22.5,
+       22.5,
+       15,
+       22.5,
+       15,
+       22.5,
+       15,
+       26.25,
+       26.25,
+       22.5
+      ],
+      [
+       43.75,
+       29.166666666666664,
+       29.166666666666664,
+       33.75,
+       22.5,
+       33.75,
+       22.5,
+       33.75,
+       22.5,
+       37.083333333333336,
+       42.08333333333333,
+       29.166666666666664
+      ]
+     ],
+     "monthlyChargePrice": {
+      "chargeCtPerKwh": [
+       13.320935247096756,
+       12.97314400250001,
+       12.165459188124998,
+       11.714798988138263,
+       11.56400886507418,
+       11.724569459933138,
+       11.55156118654342,
+       11.761144947237506,
+       12.010180073437532,
+       12.646901887187488,
+       13.510785783278717,
+       14.623333619344248
+      ],
+      "dischargeCtPerKwh": [
+       18.823193548387092,
+       19.02335714285714,
+       18.796406249999997,
+       18.07714254375826,
+       17.657954621789486,
+       17.50059119462957,
+       17.590269755092983,
+       17.306169607817836,
+       18.7938125,
+       18.856031250000004,
+       19.098500000000005,
+       19.858129032258066
+      ],
+      "averageCtPerKwh": [
+       14.588309139784899,
+       14.589038690476151,
+       14.181710632570601,
+       13.955883333333428,
+       13.696490591397886,
+       13.568674999999848,
+       13.61611155913973,
+       13.834442204301167,
+       14.175849999999926,
+       14.435361073825355,
+       14.813058333333258,
+       15.681817204301044
+      ],
+      "chargedKwh": [
+       1033.3333333333337,
+       933.3333333333333,
+       1066.6666666666667,
+       1182.1773333333335,
+       1232.5396666666645,
+       1244.236888888889,
+       1239.1867777777777,
+       1325.268444444445,
+       1066.6666666666667,
+       1066.6666666666677,
+       1016.6666666666667,
+       1016.6666666666679
+      ],
+      "dischargedKwh": [
+       930,
+       840,
+       960,
+       1063.9596000000001,
+       1109.2857000000001,
+       1119.8132000000005,
+       1115.2680999999998,
+       1192.7415999999996,
+       960,
+       960,
+       900,
+       930
+      ]
+     }
+    },
+    "ownTariffStorage": {
+     "savingPerYear": 657.4275792651752,
+     "savingOverCoveredPeriod": 657.4275792651752,
+     "basis": "full_price",
+     "selfConsumptionGainKwh": 6133.5826944445325,
+     "gridChargeKwh": 16.666666666666668,
+     "feedInKwh": 23112.413555555446,
+     "planner": "surplus_dp"
+    }
+   },
+   {
+    "battery": {
+     "id": "synthetisch-60-30",
+     "name": "Synthetik 60 kWh / 30 kW",
+     "manufacturer": "Synthetik",
+     "class": "commercial",
+     "usableCapacityKwh": 60,
+     "maxPowerKw": 30,
+     "roundTripEfficiency": 0.9,
+     "pricePerKwh": 360,
+     "inverterIncluded": true,
+     "requiresFoundation": false,
+     "controlType": "dynamic"
+    },
+    "newBilledKw": 1216.31,
+    "leistungspreisSavingPerYear": 0,
+    "energySavingPerYear": 1890.0898481376607,
+    "energySavingOverCoveredPeriod": 1890.0898481376607,
+    "energySavingBasis": "full_price",
+    "annualizationFactor": 1,
+    "coveredDays": 365,
+    "totalSavingPerYear": 1890.0898481376607,
+    "totalInvestment": 21600,
+    "subsidyAmount": 0,
+    "taxBenefit": 0,
+    "taxEffectsIncluded": false,
+    "netInvestment": 21600,
+    "amortizationYears": 11.42802815500166,
+    "netSavingOverHorizon": -2699.1015186233926,
+    "warnings": [
+     "Geschätzte PV-Erzeugung: die Erzeugungskurve stammt nicht aus Ihrer Anlage, sondern aus einem Zehn-Jahres-Mittel des EU-Dienstes PVGIS für Ihren Standort und Ihre Auslegung. Sie wurde vom Verbrauch abgezogen — damit ist jede Lastspitze dieses Lastgangs zur Hälfte eine Schätzung, und die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Eigenverbrauch und Lastverschiebung bleiben aussagekräftig, sind aber ebenfalls eine Schätzung. Für die Leistungspreis-Dimension bitte einen Lastgang mit gemessener Einspeisung hochladen."
+    ],
+    "notices": [],
+    "dispatchTrace": {
+     "capKwByPeriod": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "caughtPeaks": [],
+     "representativeDays": [
+      {
+       "date": "2026-06-13",
+       "label": "pv_strong",
+       "intervals": [
+        {
+         "ts": "2026-06-12T22:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T22:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T22:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T22:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:00:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:15:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:30:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:45:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T05:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 2.07585
+        },
+        {
+         "ts": "2026-06-13T05:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 4.1517
+        },
+        {
+         "ts": "2026-06-13T05:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 6.22755
+        },
+        {
+         "ts": "2026-06-13T05:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 8.3034
+        },
+        {
+         "ts": "2026-06-13T06:00:00.000Z",
+         "gridPowerKw": -10.224999999999994,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 30,
+         "socKwh": 15.0534
+        },
+        {
+         "ts": "2026-06-13T06:15:00.000Z",
+         "gridPowerKw": -10.224999999999994,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 30,
+         "socKwh": 21.8034
+        },
+        {
+         "ts": "2026-06-13T06:30:00.000Z",
+         "gridPowerKw": -10.224999999999994,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 30,
+         "socKwh": 28.5534
+        },
+        {
+         "ts": "2026-06-13T06:45:00.000Z",
+         "gridPowerKw": -10.224999999999994,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 30,
+         "socKwh": 35.303399999999996
+        },
+        {
+         "ts": "2026-06-13T07:00:00.000Z",
+         "gridPowerKw": -37.18700000000001,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 30,
+         "socKwh": 42.053399999999996
+        },
+        {
+         "ts": "2026-06-13T07:15:00.000Z",
+         "gridPowerKw": -37.18700000000001,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 30,
+         "socKwh": 48.803399999999996
+        },
+        {
+         "ts": "2026-06-13T07:30:00.000Z",
+         "gridPowerKw": -37.18700000000001,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 30,
+         "socKwh": 55.553399999999996
+        },
+        {
+         "ts": "2026-06-13T07:45:00.000Z",
+         "gridPowerKw": -47.42433333333333,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 19.762666666666682,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T08:00:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T08:15:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T08:30:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T08:45:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T09:00:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T09:15:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T09:30:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T09:45:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T10:00:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T10:15:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T10:30:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T10:45:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T11:00:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T11:15:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T11:30:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T11:45:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T12:00:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T12:15:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T12:30:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T12:45:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T13:00:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T13:15:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T13:30:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T13:45:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T14:00:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T14:15:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T14:30:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T14:45:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T15:00:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T15:15:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T15:30:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T15:45:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 60
+        },
+        {
+         "ts": "2026-06-13T16:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 58.43025
+        },
+        {
+         "ts": "2026-06-13T16:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 56.8605
+        },
+        {
+         "ts": "2026-06-13T16:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 55.29075
+        },
+        {
+         "ts": "2026-06-13T16:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 53.721000000000004
+        },
+        {
+         "ts": "2026-06-13T17:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 48.971000000000004
+        },
+        {
+         "ts": "2026-06-13T17:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 44.221000000000004
+        },
+        {
+         "ts": "2026-06-13T17:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 39.471000000000004
+        },
+        {
+         "ts": "2026-06-13T17:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 34.721000000000004
+        },
+        {
+         "ts": "2026-06-13T18:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 29.971000000000004
+        },
+        {
+         "ts": "2026-06-13T18:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 25.221000000000004
+        },
+        {
+         "ts": "2026-06-13T18:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 20.471000000000004
+        },
+        {
+         "ts": "2026-06-13T18:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 15.721000000000004
+        },
+        {
+         "ts": "2026-06-13T19:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 10.971000000000004
+        },
+        {
+         "ts": "2026-06-13T19:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 6.221000000000004
+        },
+        {
+         "ts": "2026-06-13T19:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 1.4710000000000036
+        },
+        {
+         "ts": "2026-06-13T19:45:00.000Z",
+         "gridPowerKw": 13.115999999999985,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -5.8840000000000146,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T20:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T20:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T20:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T20:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T21:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T21:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T21:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T21:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        }
+       ]
+      }
+     ],
+     "batteryFlowByHourMonth": [
+      [
+       0,
+       0,
+       0,
+       87.5,
+       58.33333333333333,
+       87.5,
+       58.33333333333333,
+       87.5,
+       58.33333333333333,
+       58.33333333333333,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       -9.5,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       -25.005000000000003,
+       -67.5,
+       -42.939,
+       -72.08300000000001,
+       -39.3615,
+       -70.338,
+       -15,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       6.061999999999998,
+       10.776333333333323,
+       -83.56299999999999,
+       -20.282,
+       -20.36099999999999,
+       -23.039,
+       -49.335000000000015,
+       -60,
+       -15,
+       0.7139999999999986,
+       0
+      ],
+      [
+       3.9750000000000014,
+       38.73900000000001,
+       89.84450000000004,
+       81.279,
+       136.49666666666664,
+       174.4685555555556,
+       110.86966666666669,
+       152.9365555555556,
+       5.608999999999998,
+       6.359000000000009,
+       20.467,
+       0
+      ],
+      [
+       18.895000000000007,
+       71.46199999999999,
+       151.69916666666668,
+       181.56100000000004,
+       289.9150000000002,
+       367.224,
+       313.8430000000001,
+       276.961,
+       118.42350000000005,
+       64.52699999999997,
+       48.988,
+       7.573000000000004
+      ],
+      [
+       29.512999999999984,
+       79.15366666666668,
+       129.6473333333334,
+       266.5786666666665,
+       414.4906666666667,
+       427.6686666666666,
+       461.76166666666666,
+       383.42800000000005,
+       187.7543333333333,
+       119.44966666666667,
+       69.92099999999999,
+       17.00100000000001
+      ],
+      [
+       35.19799999999999,
+       70.471,
+       96.1576666666667,
+       32.47233333333333,
+       -34.581833333333385,
+       -106.58129999999994,
+       -76.70963333333337,
+       -89.49561666666668,
+       105.02333333333334,
+       83.40366666666665,
+       73.93566666666669,
+       21.781000000000002
+      ],
+      [
+       32.01199999999999,
+       49.3963333333333,
+       43.57899999999995,
+       34.102000000000004,
+       -18.869333333333362,
+       -28.4756,
+       -28.031700000000008,
+       -24.225983333333353,
+       55.13233333333331,
+       64.11233333333332,
+       51.519000000000005,
+       18.924000000000003
+      ],
+      [
+       382.217,
+       316.34666666666664,
+       324.81816666666685,
+       271.79566666666676,
+       320.1492222222223,
+       388.75933333333336,
+       364.86355555555565,
+       345.3510000000001,
+       115.74391666666665,
+       110.24866666666668,
+       365.67466666666655,
+       340.399
+      ],
+      [
+       586.1730000000001,
+       491.956,
+       495.5336666666667,
+       295.1003333333334,
+       237.8197777777778,
+       225.2839166666666,
+       240.08122222222232,
+       334.6458888888887,
+       276.8507500000001,
+       381.52099999999996,
+       539.3551666666665,
+       593.5552500000001
+      ],
+      [
+       778.6836666666665,
+       609.7466666666667,
+       594.0608333333333,
+       327.4746666666668,
+       286.91125000000005,
+       228.6758888888889,
+       270.93911111111106,
+       277.4305833333333,
+       478.81499999999994,
+       538.7803333333333,
+       696.0921666666666,
+       818.5827499999998
+      ],
+      [
+       0,
+       0,
+       29.166666666666664,
+       480.6993333333333,
+       386.2290833333334,
+       256.52377777777775,
+       363.291,
+       364.12308333333334,
+       611.5925555555555,
+       519.9316666666667,
+       0,
+       82.184
+      ],
+      [
+       -404.83799999999997,
+       -363.094,
+       -355.62099999999987,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       -95.23625,
+       -388.11299999999994,
+       -413.3475000000001
+      ],
+      [
+       -484.5,
+       -437,
+       -457.78100000000006,
+       -275.0317499999999,
+       -298.26099999999997,
+       -266.2465000000002,
+       -287.03675000000004,
+       -300.9867499999999,
+       -304.1632500000001,
+       -365.83025000000004,
+       -470.25,
+       -479.75
+      ],
+      [
+       -484.5,
+       -437,
+       -494,
+       -570,
+       -589,
+       -570,
+       -589,
+       -589,
+       -570,
+       -555.75,
+       -470.25,
+       -479.75
+      ],
+      [
+       -486.16200000000015,
+       -442.90600000000006,
+       -507.37899999999996,
+       -522.5,
+       -527.25,
+       -532,
+       -532,
+       -527.25,
+       -489.25,
+       -481.51375,
+       -471.387,
+       -487.1525
+      ],
+      [
+       45,
+       30,
+       -15.219000000000008,
+       -432.46825,
+       -445.48900000000003,
+       -431.7534999999999,
+       -451.9632499999998,
+       -442.76325,
+       -436.58674999999994,
+       -346.6697499999999,
+       30,
+       30
+      ],
+      [
+       67.5,
+       45,
+       45,
+       45,
+       30,
+       45,
+       30,
+       45,
+       30,
+       52.5,
+       52.5,
+       45
+      ],
+      [
+       87.5,
+       58.33333333333333,
+       58.33333333333333,
+       67.5,
+       45,
+       67.5,
+       45,
+       67.5,
+       45,
+       74.16666666666667,
+       84.16666666666666,
+       58.33333333333333
+      ]
+     ],
+     "monthlyChargePrice": {
+      "chargeCtPerKwh": [
+       13.31848375258064,
+       12.920109909821436,
+       12.026237356261754,
+       11.586556975606053,
+       11.310175376125683,
+       11.480330565781047,
+       11.24453140525356,
+       11.569371685506516,
+       11.834024681499503,
+       12.589503553750017,
+       13.492507503770508,
+       14.623175006393444
+      ],
+      "dischargeCtPerKwh": [
+       18.823193548387117,
+       19.023357142857158,
+       18.791790538906266,
+       18.66781818181823,
+       18.283842723580577,
+       18.066694131268452,
+       18.140571328160444,
+       18.0022712141385,
+       18.794677081691695,
+       18.856031250000008,
+       19.0985,
+       19.858129032258063
+      ],
+      "averageCtPerKwh": [
+       14.588309139784899,
+       14.589038690476151,
+       14.181710632570601,
+       13.955883333333428,
+       13.696490591397886,
+       13.568674999999848,
+       13.61611155913973,
+       13.834442204301167,
+       14.175849999999926,
+       14.435361073825355,
+       14.813058333333258,
+       15.681817204301044
+      ],
+      "chargedKwh": [
+       2066.6666666666665,
+       1866.6666666666674,
+       2136.1166666666695,
+       2199.9999999999986,
+       2286.7283333333326,
+       2316.032388888889,
+       2318.4072222222217,
+       2414.8151111111115,
+       2132.7805555555574,
+       2133.3333333333335,
+       2033.3333333333346,
+       2033.333333333335
+      ],
+      "dischargedKwh": [
+       1860,
+       1679.9999999999998,
+       1922.5050000000003,
+       1979.9999999999993,
+       2058.0555,
+       2084.4291500000013,
+       2086.5664999999995,
+       2173.333599999999,
+       1919.5025000000003,
+       1920.0000000000011,
+       1800,
+       1860.0000000000005
+      ]
+     }
+    },
+    "ownTariffStorage": {
+     "savingPerYear": 1090.2796816314985,
+     "savingOverCoveredPeriod": 1090.2796816314985,
+     "basis": "full_price",
+     "selfConsumptionGainKwh": 10175.452361111129,
+     "gridChargeKwh": 33.333333333333336,
+     "feedInKwh": 19070.54388888885,
+     "planner": "surplus_dp"
+    }
+   },
+   {
+    "battery": {
+     "id": "synthetisch-100-50",
+     "name": "Synthetik 100 kWh / 50 kW",
+     "manufacturer": "Synthetik",
+     "class": "commercial",
+     "usableCapacityKwh": 100,
+     "maxPowerKw": 50,
+     "roundTripEfficiency": 0.9,
+     "pricePerKwh": 320,
+     "inverterIncluded": true,
+     "requiresFoundation": false,
+     "controlType": "dynamic"
+    },
+    "newBilledKw": 1216.31,
+    "leistungspreisSavingPerYear": 0,
+    "energySavingPerYear": 2641.11575747998,
+    "energySavingOverCoveredPeriod": 2641.11575747998,
+    "energySavingBasis": "full_price",
+    "annualizationFactor": 1,
+    "coveredDays": 365,
+    "totalSavingPerYear": 2641.11575747998,
+    "totalInvestment": 32000,
+    "subsidyAmount": 0,
+    "taxBenefit": 0,
+    "taxEffectsIncluded": false,
+    "netInvestment": 32000,
+    "amortizationYears": 12.116091431953286,
+    "netSavingOverHorizon": -5588.8424252002005,
+    "warnings": [
+     "Geschätzte PV-Erzeugung: die Erzeugungskurve stammt nicht aus Ihrer Anlage, sondern aus einem Zehn-Jahres-Mittel des EU-Dienstes PVGIS für Ihren Standort und Ihre Auslegung. Sie wurde vom Verbrauch abgezogen — damit ist jede Lastspitze dieses Lastgangs zur Hälfte eine Schätzung, und die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Eigenverbrauch und Lastverschiebung bleiben aussagekräftig, sind aber ebenfalls eine Schätzung. Für die Leistungspreis-Dimension bitte einen Lastgang mit gemessener Einspeisung hochladen."
+    ],
+    "notices": [],
+    "dispatchTrace": {
+     "capKwByPeriod": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "caughtPeaks": [],
+     "representativeDays": [
+      {
+       "date": "2026-06-13",
+       "label": "pv_strong",
+       "intervals": [
+        {
+         "ts": "2026-06-12T22:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 10.036999999999978
+        },
+        {
+         "ts": "2026-06-12T22:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 5.286999999999978
+        },
+        {
+         "ts": "2026-06-12T22:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 0.5369999999999777
+        },
+        {
+         "ts": "2026-06-12T22:45:00.000Z",
+         "gridPowerKw": 16.85200000000009,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -2.147999999999911,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-12T23:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T00:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T01:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T02:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T03:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:00:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:15:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:30:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T04:45:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 0
+        },
+        {
+         "ts": "2026-06-13T05:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 2.07585
+        },
+        {
+         "ts": "2026-06-13T05:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 4.1517
+        },
+        {
+         "ts": "2026-06-13T05:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 6.22755
+        },
+        {
+         "ts": "2026-06-13T05:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 8.3034
+        },
+        {
+         "ts": "2026-06-13T06:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 40.224999999999994,
+         "socKwh": 17.354025
+        },
+        {
+         "ts": "2026-06-13T06:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 40.224999999999994,
+         "socKwh": 26.404649999999997
+        },
+        {
+         "ts": "2026-06-13T06:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 40.224999999999994,
+         "socKwh": 35.45527499999999
+        },
+        {
+         "ts": "2026-06-13T06:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 40.224999999999994,
+         "socKwh": 44.50589999999999
+        },
+        {
+         "ts": "2026-06-13T07:00:00.000Z",
+         "gridPowerKw": -17.187000000000012,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 50,
+         "socKwh": 55.75589999999999
+        },
+        {
+         "ts": "2026-06-13T07:15:00.000Z",
+         "gridPowerKw": -17.187000000000012,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 50,
+         "socKwh": 67.0059
+        },
+        {
+         "ts": "2026-06-13T07:30:00.000Z",
+         "gridPowerKw": -17.187000000000012,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 50,
+         "socKwh": 78.2559
+        },
+        {
+         "ts": "2026-06-13T07:45:00.000Z",
+         "gridPowerKw": -17.187000000000012,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 50,
+         "socKwh": 89.5059
+        },
+        {
+         "ts": "2026-06-13T08:00:00.000Z",
+         "gridPowerKw": -41.635555555555555,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 46.640444444444455,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T08:15:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T08:30:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T08:45:00.000Z",
+         "gridPowerKw": -88.27600000000001,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T09:00:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T09:15:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T09:30:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T09:45:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T10:00:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T10:15:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T10:30:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T10:45:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T11:00:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T11:15:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T11:30:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T11:45:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T12:00:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T12:15:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T12:30:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T12:45:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T13:00:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T13:15:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T13:30:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T13:45:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T14:00:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T14:15:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T14:30:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T14:45:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T15:00:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T15:15:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T15:30:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T15:45:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 100
+        },
+        {
+         "ts": "2026-06-13T16:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 98.43025
+        },
+        {
+         "ts": "2026-06-13T16:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 96.8605
+        },
+        {
+         "ts": "2026-06-13T16:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 95.29075
+        },
+        {
+         "ts": "2026-06-13T16:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 93.721
+        },
+        {
+         "ts": "2026-06-13T17:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 88.971
+        },
+        {
+         "ts": "2026-06-13T17:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 84.221
+        },
+        {
+         "ts": "2026-06-13T17:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 79.471
+        },
+        {
+         "ts": "2026-06-13T17:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 74.721
+        },
+        {
+         "ts": "2026-06-13T18:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 69.971
+        },
+        {
+         "ts": "2026-06-13T18:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 65.221
+        },
+        {
+         "ts": "2026-06-13T18:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 60.471000000000004
+        },
+        {
+         "ts": "2026-06-13T18:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 55.721000000000004
+        },
+        {
+         "ts": "2026-06-13T19:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 50.971000000000004
+        },
+        {
+         "ts": "2026-06-13T19:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 46.221000000000004
+        },
+        {
+         "ts": "2026-06-13T19:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 41.471000000000004
+        },
+        {
+         "ts": "2026-06-13T19:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 36.721000000000004
+        },
+        {
+         "ts": "2026-06-13T20:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 36.721000000000004
+        },
+        {
+         "ts": "2026-06-13T20:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 36.721000000000004
+        },
+        {
+         "ts": "2026-06-13T20:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 31.971000000000004
+        },
+        {
+         "ts": "2026-06-13T20:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 31.971000000000004
+        },
+        {
+         "ts": "2026-06-13T21:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 27.221000000000004
+        },
+        {
+         "ts": "2026-06-13T21:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 22.471000000000004
+        },
+        {
+         "ts": "2026-06-13T21:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 17.721000000000004
+        },
+        {
+         "ts": "2026-06-13T21:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 12.971000000000004
+        }
+       ]
+      }
+     ],
+     "batteryFlowByHourMonth": [
+      [
+       0,
+       0,
+       -26.495000000000005,
+       -258.0332222222222,
+       -304.39466666666664,
+       -231.9911111111111,
+       -306.20866666666666,
+       -265.92866666666674,
+       -306.34855555555555,
+       -157.1974444444445,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       -23.75,
+       -14.25,
+       -28.5,
+       -52.25,
+       -19,
+       -47.5,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       -30.467000000000006,
+       -42.75,
+       -33.25,
+       -42.75,
+       -38,
+       -47.5,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       -40.12875,
+       -150,
+       -50.439,
+       -112.08300000000003,
+       -49.982,
+       -88.78399999999999,
+       -100,
+       -25,
+       0,
+       0
+      ],
+      [
+       0,
+       6.061999999999998,
+       16.027499999999996,
+       -55.233499999999985,
+       -17.598499999999998,
+       -3.3610000000000007,
+       -20.45225,
+       -46.65825000000001,
+       -54.36450000000001,
+       -35.01375,
+       0.7139999999999986,
+       0
+      ],
+      [
+       3.9750000000000014,
+       38.73900000000001,
+       112.51258333333332,
+       72.4495,
+       148.2225,
+       220.99300000000005,
+       126.89825000000006,
+       162.38825000000006,
+       11.621000000000002,
+       12.41500000000001,
+       20.467,
+       0
+      ],
+      [
+       18.895000000000007,
+       71.46199999999999,
+       168.325,
+       218.74200000000008,
+       357.57533333333356,
+       464.51622222222215,
+       360.0995555555554,
+       363.1771111111111,
+       115.56450000000001,
+       64.52699999999997,
+       48.988,
+       7.573000000000004
+      ],
+      [
+       29.512999999999984,
+       94.641,
+       231.769111111111,
+       356.4952222222221,
+       532.5573333333333,
+       635.1444444444443,
+       625.6742222222219,
+       516.3893333333333,
+       223.99999999999994,
+       126.89675,
+       69.92099999999999,
+       17.00100000000001
+      ],
+      [
+       35.19799999999999,
+       99.42811111111115,
+       115.67022222222221,
+       172.04144444444438,
+       196.39161111111105,
+       -58.90966666666664,
+       121.52212222222225,
+       161.91633333333334,
+       191.18522222222222,
+       155.70011111111114,
+       78.80600000000004,
+       21.781000000000002
+      ],
+      [
+       32.01199999999999,
+       65.95700000000001,
+       94.44,
+       34.102000000000004,
+       97.73244444444437,
+       -17.155099999999997,
+       73.07722222222225,
+       73.1951111111111,
+       122.09611111111109,
+       91.15311111111114,
+       62.513111111111115,
+       18.924000000000003
+      ],
+      [
+       497.217,
+       450.36800000000005,
+       586.4894999999997,
+       281.7740000000002,
+       433.02911111111126,
+       582.6285555555555,
+       522.6061111111112,
+       418.8431111111109,
+       182.56036111111112,
+       138.87600000000003,
+       462.8509999999999,
+       460.399
+      ],
+      [
+       982.7165000000001,
+       841.2599999999999,
+       864.076222222222,
+       407.59400000000005,
+       357.5388611111111,
+       402.3928055555555,
+       361.23022222222204,
+       413.0414444444445,
+       456.04997222222215,
+       542.8011111111111,
+       903.6097500000001,
+       926.4070000000002
+      ],
+      [
+       1308.297944444444,
+       1041.2384444444442,
+       1042.589944444444,
+       738.7522499999998,
+       539.4820000000001,
+       492.42647222222223,
+       522.2723611111111,
+       532.277,
+       888.6812500000002,
+       886.9242222222222,
+       1204.11125,
+       1351.5909999999997
+      ],
+      [
+       0,
+       0,
+       99.06033333333333,
+       1013.6164166666663,
+       706.2080277777777,
+       528.8721111111112,
+       654.5115277777776,
+       727.3189999999998,
+       1095.9394166666666,
+       921.9693333333332,
+       0,
+       132.65177777777777
+      ],
+      [
+       -1249.4310000000005,
+       -1126.1879999999996,
+       -1111.2420000000002,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       -282.097,
+       -1196.2260000000006,
+       -1286.6950000000006
+      ],
+      [
+       -589,
+       -532,
+       -573.5619999999994,
+       -366.7089999999999,
+       -354.09200000000004,
+       -298.3060000000001,
+       -335.0369999999999,
+       -353.47899999999976,
+       -405.5509999999998,
+       -458.54400000000004,
+       -570,
+       -589
+      ],
+      [
+       -589,
+       -532,
+       -589,
+       -570,
+       -589,
+       -570,
+       -589,
+       -589,
+       -570,
+       -589,
+       -570,
+       -589
+      ],
+      [
+       -435.245,
+       -392,
+       -449,
+       -570,
+       -589,
+       -570,
+       -589,
+       -589,
+       -570,
+       -555.5,
+       -423,
+       -428
+      ],
+      [
+       50,
+       50,
+       -57,
+       -570,
+       -589,
+       -570,
+       -589,
+       -589,
+       -570,
+       -431,
+       25,
+       50
+      ],
+      [
+       112.5,
+       32.25,
+       -20,
+       -33.25,
+       -47.5,
+       -80.75,
+       -66.5,
+       -52.25,
+       -4.75,
+       37.5,
+       87.5,
+       75
+      ],
+      [
+       140.85111111111112,
+       56.53822222222226,
+       -44.76377777777776,
+       -310.25,
+       -410.75,
+       -357.25,
+       -410.75,
+       -341.75,
+       -357.25,
+       -113.88888888888889,
+       135.0433333333333,
+       97.22222222222223
+      ]
+     ],
+     "monthlyChargePrice": {
+      "chargeCtPerKwh": [
+       13.333043912198304,
+       12.85239002080932,
+       11.91660083433785,
+       11.31868716347138,
+       10.921616063304707,
+       11.079245267441863,
+       10.833074194077257,
+       11.342573801637839,
+       11.66367360633655,
+       12.490523694457952,
+       13.507421328397331,
+       14.608716555486938
+      ],
+      "dischargeCtPerKwh": [
+       18.829924328844733,
+       18.846098604378284,
+       18.399678803956363,
+       17.404082291969065,
+       17.404816914710135,
+       17.034053709679586,
+       17.314196755035503,
+       17.392768772917,
+       17.51413569416065,
+       18.035522153248312,
+       19.123771167349066,
+       19.841537065954096
+      ],
+      "averageCtPerKwh": [
+       14.588309139784899,
+       14.589038690476151,
+       14.181710632570601,
+       13.955883333333428,
+       13.696490591397886,
+       13.568674999999848,
+       13.61611155913973,
+       13.834442204301167,
+       14.175849999999926,
+       14.435361073825355,
+       14.813058333333258,
+       15.681817204301044
+      ],
+      "chargedKwh": [
+       3211.1755555555565,
+       2931.3777777777796,
+       3521.0888888888876,
+       3558.1011111111143,
+       3534.9305555555507,
+       3620.217333333339,
+       3549.1167777777837,
+       3602.277777777781,
+       3485.5377777777767,
+       3248.5655555555536,
+       3099.5244444444475,
+       3158.55
+      ],
+      "dischargedKwh": [
+       2862.676000000001,
+       2665.621999999999,
+       3155.5370000000025,
+       3203.0099999999998,
+       3179.717500000002,
+       3258.0496000000026,
+       3194.1551,
+       3244.581000000001,
+       3136.1039999999994,
+       2917.0440000000003,
+       2759.2259999999997,
+       2892.6950000000006
+      ]
+     }
+    },
+    "ownTariffStorage": {
+     "savingPerYear": 1525.2637008432794,
+     "savingOverCoveredPeriod": 1525.2637008432794,
+     "basis": "full_price",
+     "selfConsumptionGainKwh": 14237.955249999957,
+     "gridChargeKwh": 55.55555555555556,
+     "feedInKwh": 15008.041000000021,
+     "planner": "surplus_dp"
+    }
+   },
+   {
+    "battery": {
+     "id": "synthetisch-200-100",
+     "name": "Synthetik 200 kWh / 100 kW",
+     "manufacturer": "Synthetik",
+     "class": "commercial",
+     "usableCapacityKwh": 200,
+     "maxPowerKw": 100,
+     "roundTripEfficiency": 0.9,
+     "pricePerKwh": 280,
+     "inverterIncluded": true,
+     "requiresFoundation": false,
+     "controlType": "dynamic"
+    },
+    "newBilledKw": 1216.31,
+    "leistungspreisSavingPerYear": 0,
+    "energySavingPerYear": 3473.4413355100114,
+    "energySavingOverCoveredPeriod": 3473.4413355100114,
+    "energySavingBasis": "full_price",
+    "annualizationFactor": 1,
+    "coveredDays": 365,
+    "totalSavingPerYear": 3473.4413355100114,
+    "totalInvestment": 56000,
+    "subsidyAmount": 0,
+    "taxBenefit": 0,
+    "taxEffectsIncluded": false,
+    "netInvestment": 56000,
+    "amortizationYears": 16.12233937205029,
+    "netSavingOverHorizon": -21265.586644899886,
+    "warnings": [
+     "Geschätzte PV-Erzeugung: die Erzeugungskurve stammt nicht aus Ihrer Anlage, sondern aus einem Zehn-Jahres-Mittel des EU-Dienstes PVGIS für Ihren Standort und Ihre Auslegung. Sie wurde vom Verbrauch abgezogen — damit ist jede Lastspitze dieses Lastgangs zur Hälfte eine Schätzung, und die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Eigenverbrauch und Lastverschiebung bleiben aussagekräftig, sind aber ebenfalls eine Schätzung. Für die Leistungspreis-Dimension bitte einen Lastgang mit gemessener Einspeisung hochladen."
+    ],
+    "notices": [],
+    "dispatchTrace": {
+     "capKwByPeriod": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "caughtPeaks": [],
+     "representativeDays": [
+      {
+       "date": "2026-06-13",
+       "label": "pv_strong",
+       "intervals": [
+        {
+         "ts": "2026-06-12T22:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 47.28600000000006
+        },
+        {
+         "ts": "2026-06-12T22:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 42.53600000000006
+        },
+        {
+         "ts": "2026-06-12T22:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 37.78600000000006
+        },
+        {
+         "ts": "2026-06-12T22:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-12T23:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-12T23:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-12T23:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-12T23:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T00:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T00:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T00:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T00:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T01:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T01:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T01:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T01:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T02:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T02:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T02:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T02:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T03:00:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T03:15:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T03:30:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T03:45:00.000Z",
+         "gridPowerKw": 19,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T04:00:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T04:15:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T04:30:00.000Z",
+         "gridPowerKw": 10.974,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": 0,
+         "socKwh": 33.03600000000006
+        },
+        {
+         "ts": "2026-06-13T04:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 8.026,
+         "batteryPowerKw": -10.974,
+         "socKwh": 30.292500000000057
+        },
+        {
+         "ts": "2026-06-13T05:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 32.368350000000056
+        },
+        {
+         "ts": "2026-06-13T05:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 34.44420000000006
+        },
+        {
+         "ts": "2026-06-13T05:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 36.52005000000006
+        },
+        {
+         "ts": "2026-06-13T05:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 28.226,
+         "batteryPowerKw": 9.225999999999999,
+         "socKwh": 38.595900000000064
+        },
+        {
+         "ts": "2026-06-13T06:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 40.224999999999994,
+         "socKwh": 47.64652500000006
+        },
+        {
+         "ts": "2026-06-13T06:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 40.224999999999994,
+         "socKwh": 56.69715000000006
+        },
+        {
+         "ts": "2026-06-13T06:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 40.224999999999994,
+         "socKwh": 65.74777500000006
+        },
+        {
+         "ts": "2026-06-13T06:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 59.224999999999994,
+         "batteryPowerKw": 40.224999999999994,
+         "socKwh": 74.79840000000006
+        },
+        {
+         "ts": "2026-06-13T07:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 67.18700000000001,
+         "socKwh": 89.91547500000006
+        },
+        {
+         "ts": "2026-06-13T07:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 67.18700000000001,
+         "socKwh": 105.03255000000006
+        },
+        {
+         "ts": "2026-06-13T07:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 67.18700000000001,
+         "socKwh": 120.14962500000006
+        },
+        {
+         "ts": "2026-06-13T07:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 86.18700000000001,
+         "batteryPowerKw": 67.18700000000001,
+         "socKwh": 135.26670000000007
+        },
+        {
+         "ts": "2026-06-13T08:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 88.27600000000001,
+         "socKwh": 155.12880000000007
+        },
+        {
+         "ts": "2026-06-13T08:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 88.27600000000001,
+         "socKwh": 174.99090000000007
+        },
+        {
+         "ts": "2026-06-13T08:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 88.27600000000001,
+         "socKwh": 194.85300000000007
+        },
+        {
+         "ts": "2026-06-13T08:45:00.000Z",
+         "gridPowerKw": -65.40044444444474,
+         "pvGenerationKw": 107.27600000000001,
+         "batteryPowerKw": 22.875555555555263,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T09:00:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T09:15:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T09:30:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T09:45:00.000Z",
+         "gridPowerKw": -102.054,
+         "pvGenerationKw": 121.054,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T10:00:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T10:15:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T10:30:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T10:45:00.000Z",
+         "gridPowerKw": -107.582,
+         "pvGenerationKw": 126.582,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T11:00:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T11:15:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T11:30:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T11:45:00.000Z",
+         "gridPowerKw": -104.48400000000001,
+         "pvGenerationKw": 123.48400000000001,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T12:00:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T12:15:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T12:30:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T12:45:00.000Z",
+         "gridPowerKw": -92.971,
+         "pvGenerationKw": 111.971,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T13:00:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T13:15:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T13:30:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T13:45:00.000Z",
+         "gridPowerKw": -73.827,
+         "pvGenerationKw": 92.827,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T14:00:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T14:15:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T14:30:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T14:45:00.000Z",
+         "gridPowerKw": -48.357,
+         "pvGenerationKw": 67.357,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T15:00:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T15:15:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T15:30:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T15:45:00.000Z",
+         "gridPowerKw": -18.296999999999997,
+         "pvGenerationKw": 37.297,
+         "batteryPowerKw": 0,
+         "socKwh": 200
+        },
+        {
+         "ts": "2026-06-13T16:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 198.43025
+        },
+        {
+         "ts": "2026-06-13T16:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 196.8605
+        },
+        {
+         "ts": "2026-06-13T16:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 195.29075
+        },
+        {
+         "ts": "2026-06-13T16:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 12.721,
+         "batteryPowerKw": -6.279,
+         "socKwh": 193.721
+        },
+        {
+         "ts": "2026-06-13T17:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 188.971
+        },
+        {
+         "ts": "2026-06-13T17:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 184.221
+        },
+        {
+         "ts": "2026-06-13T17:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 179.471
+        },
+        {
+         "ts": "2026-06-13T17:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 174.721
+        },
+        {
+         "ts": "2026-06-13T18:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 169.971
+        },
+        {
+         "ts": "2026-06-13T18:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 165.221
+        },
+        {
+         "ts": "2026-06-13T18:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 160.471
+        },
+        {
+         "ts": "2026-06-13T18:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 155.721
+        },
+        {
+         "ts": "2026-06-13T19:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 150.971
+        },
+        {
+         "ts": "2026-06-13T19:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 146.221
+        },
+        {
+         "ts": "2026-06-13T19:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 141.471
+        },
+        {
+         "ts": "2026-06-13T19:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 136.721
+        },
+        {
+         "ts": "2026-06-13T20:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 131.971
+        },
+        {
+         "ts": "2026-06-13T20:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 127.221
+        },
+        {
+         "ts": "2026-06-13T20:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 122.471
+        },
+        {
+         "ts": "2026-06-13T20:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 117.721
+        },
+        {
+         "ts": "2026-06-13T21:00:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 112.971
+        },
+        {
+         "ts": "2026-06-13T21:15:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 108.221
+        },
+        {
+         "ts": "2026-06-13T21:30:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 103.471
+        },
+        {
+         "ts": "2026-06-13T21:45:00.000Z",
+         "gridPowerKw": 0,
+         "pvGenerationKw": 0,
+         "batteryPowerKw": -19,
+         "socKwh": 98.721
+        }
+       ]
+      }
+     ],
+     "batteryFlowByHourMonth": [
+      [
+       0,
+       0,
+       -76,
+       -328.23222222222233,
+       -467.7888888888889,
+       -410.76444444444445,
+       -464.2344444444444,
+       -399.6555555555557,
+       -379.79555555555555,
+       -179.2784444444444,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       -38,
+       -57,
+       -38,
+       -57,
+       -38,
+       -57,
+       -38,
+       -19,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       -38,
+       -57,
+       -38,
+       -57,
+       -38,
+       -57,
+       -38,
+       -14.25,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       -38,
+       -57,
+       -38,
+       -57,
+       -38,
+       -57,
+       -38,
+       -19,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       -38,
+       -57,
+       -38,
+       -57,
+       -38,
+       -57,
+       -38,
+       -14.25,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       -54.28125,
+       -61.75,
+       -99.75,
+       -171,
+       -71.25,
+       -123.5,
+       -38,
+       -14.25,
+       0,
+       0
+      ],
+      [
+       0,
+       -12.2345,
+       -211.05325,
+       -522.6572500000002,
+       -513.5479999999999,
+       -758.8055000000003,
+       -637.4595000000005,
+       -537.4772500000003,
+       -213.63025000000002,
+       -41.757,
+       0,
+       0
+      ],
+      [
+       0,
+       -12.1125,
+       -122.37699999999997,
+       -605.1972499999999,
+       -506.28525,
+       -382.00424999999973,
+       -538.5497499999999,
+       -516.2164999999999,
+       -459.06225,
+       -98.84175000000002,
+       0.7139999999999986,
+       0
+      ],
+      [
+       -16.52625,
+       -16.958749999999988,
+       100.08150000000012,
+       54.005499999999955,
+       88.52799999999998,
+       220.99300000000005,
+       72.29300000000009,
+       115.37125000000019,
+       -246.6445000000001,
+       -92.27000000000002,
+       -17.213,
+       0
+      ],
+      [
+       -36.01474999999999,
+       27.678749999999937,
+       202.497,
+       219.2470000000001,
+       385.6490000000001,
+       551.851,
+       398.57099999999986,
+       379.15500000000003,
+       29.412750000000024,
+       -56.066694444444394,
+       16.61849999999999,
+       -36.03825
+      ],
+      [
+       29.512999999999984,
+       94.641,
+       280.7609999999999,
+       424.0159999999999,
+       674.19,
+       865.2106666666665,
+       722.2411111111112,
+       669.7773333333334,
+       223.99999999999994,
+       85.03499999999988,
+       69.92099999999999,
+       17.00100000000001
+      ],
+      [
+       35.19799999999999,
+       105.03500000000003,
+       244.61333333333317,
+       256.49961111111105,
+       321.17322222222214,
+       227.19794444444432,
+       288.931,
+       333.4092222222223,
+       240.133,
+       160.53400000000005,
+       78.80600000000004,
+       21.781000000000002
+      ],
+      [
+       32.01199999999999,
+       99.21,
+       200.30944444444458,
+       221.0996111111111,
+       228.621,
+       65.76422222222207,
+       172.77700000000002,
+       197.87611111111093,
+       204.7214444444445,
+       170.68800000000005,
+       73.62200000000004,
+       18.924000000000003
+      ],
+      [
+       22.21699999999999,
+       153.75000000000006,
+       631.0959444444441,
+       295.9757777777782,
+       598.5720000000008,
+       614.6990000000001,
+       680.3543333333337,
+       485.5859999999998,
+       237.69791666666674,
+       105.26722222222239,
+       56.12200000000003,
+       10.399000000000001
+      ],
+      [
+       657.2855000000001,
+       796.5557499999999,
+       2168.038,
+       704.5677499999999,
+       714.2691944444442,
+       758.3772499999998,
+       781.1585000000001,
+       690.9788888888891,
+       977.7610000000004,
+       688.557,
+       626.1235,
+       601.4070000000002
+      ],
+      [
+       2408.777833333334,
+       1913.8652499999998,
+       2381.320055555555,
+       1896.2780000000002,
+       1521.381222222222,
+       1212.9800000000005,
+       1515.8955,
+       1515.6753333333336,
+       1929.6987500000007,
+       1454.903555555555,
+       2161.9905555555556,
+       2151.984611111111
+      ],
+      [
+       0,
+       -135.24574999999996,
+       -634.016333333333,
+       2155.598027777777,
+       1804.895083333333,
+       1731.1876388888888,
+       1771.2669444444446,
+       1941.332222222222,
+       2313.078277777777,
+       1706.0417222222222,
+       0,
+       254.04066666666665
+      ],
+      [
+       -1346.832000000002,
+       -1207.0130000000006,
+       -1233.7920000000004,
+       -739.3009999999992,
+       -698.9120000000003,
+       -645.1719999999999,
+       -694.5070000000001,
+       -682.919999999999,
+       -854.3840000000004,
+       -814.9300000000005,
+       -1288.4010000000003,
+       -1399.0250000000005
+      ],
+      [
+       -589,
+       -532,
+       -573.5619999999994,
+       -366.7089999999999,
+       -354.09200000000004,
+       -298.3060000000001,
+       -335.0369999999999,
+       -353.47899999999976,
+       -405.5509999999998,
+       -463.29400000000004,
+       -570,
+       -589
+      ],
+      [
+       -579.5,
+       -532,
+       -589,
+       -570,
+       -589,
+       -570,
+       -589,
+       -589,
+       -570,
+       -574.75,
+       -570,
+       -584.25
+      ],
+      [
+       -509.28,
+       -471.62499999999994,
+       -589,
+       -570,
+       -589,
+       -570,
+       -589,
+       -589,
+       -570,
+       -574.4949999999999,
+       -482.80399999999986,
+       -521.9659999999999
+      ],
+      [
+       0,
+       -47.5,
+       -517.75,
+       -570,
+       -589,
+       -570,
+       -589,
+       -589,
+       -570,
+       -456,
+       0,
+       0
+      ],
+      [
+       145.25,
+       5,
+       -513,
+       -513,
+       -551,
+       -513,
+       -551,
+       -532,
+       -532,
+       -254,
+       75,
+       150
+      ],
+      [
+       213.50022222222222,
+       77.61852777777779,
+       -266.8119777777779,
+       -513,
+       -551,
+       -513,
+       -551,
+       -532,
+       -532,
+       -206.86444444444442,
+       169.89666666666662,
+       143.1226666666668
+      ]
+     ],
+     "monthlyChargePrice": {
+      "chargeCtPerKwh": [
+       13.196840134969138,
+       12.662301018889185,
+       11.817760420407803,
+       10.982096313944039,
+       10.35594204821962,
+       10.367636193000097,
+       10.15080338415519,
+       10.852971229486334,
+       11.496152681878682,
+       12.363344056965415,
+       13.391081622382519,
+       14.45305540840136
+      ],
+      "dischargeCtPerKwh": [
+       18.724405369293148,
+       18.242549689384497,
+       16.50546844668763,
+       15.941832494842446,
+       15.899459379928517,
+       15.849039821113388,
+       15.814778014963315,
+       15.941128547140524,
+       15.95940746847197,
+       16.805743865171912,
+       19.04335409036695,
+       19.773374166935255
+      ],
+      "averageCtPerKwh": [
+       14.588309139784899,
+       14.589038690476151,
+       14.181710632570601,
+       13.955883333333428,
+       13.696490591397886,
+       13.568674999999848,
+       13.61611155913973,
+       13.834442204301167,
+       14.175849999999926,
+       14.435361073825355,
+       14.813058333333258,
+       15.681817204301044
+      ],
+      "chargedKwh": [
+       3586.0055555555564,
+       3550.707777777781,
+       6695.424666666676,
+       6468.2655555555475,
+       6491.835833333337,
+       6380.635277777786,
+       6558.406944444432,
+       6521.020555555556,
+       6452.11583333333,
+       4842.073166666663,
+       3381.6507222222262,
+       3383.806944444444
+      ],
+      "dischargedKwh": [
+       3119.405000000001,
+       3244.0430000000015,
+       6019.352199999988,
+       5828.825000000004,
+       5815.933249999992,
+       5762.426750000007,
+       5916.95625000001,
+       5864.107500000003,
+       5818.680249999994,
+       4364.344000000002,
+       2981.254499999999,
+       3145.4262500000045
+      ]
+     }
+    },
+    "ownTariffStorage": {
+     "savingPerYear": 2241.1316024788503,
+     "savingOverCoveredPeriod": 2241.1316024788503,
+     "basis": "full_price",
+     "selfConsumptionGainKwh": 20925.63524999999,
+     "gridChargeKwh": 111.11111111111111,
+     "feedInKwh": 8320.36099999999,
+     "planner": "surplus_dp"
+    }
+   }
+  ],
+  "recommendation": {
+   "batteryId": "synthetisch-30-15",
+   "rationale": {
+    "code": "best_net_saving",
+    "totalSavingPerYear": 996.907507374639,
+    "amortizationYears": 12.639086281115652,
+    "netSavingOverHorizon": -2630.9249262536105,
+    "horizonYears": 10
+   }
+  },
+  "assumptions": {
+   "roundTripEfficiency": 0.9,
+   "horizonYears": 10,
+   "billingModel": "monthly_max_sum",
+   "energyPriceCtPerKwh": 11.5,
+   "supplierSurchargeCtPerKwh": 2.48,
+   "einspeiseverguetungCtPerKwh": 5,
+   "eagDemandRateParts": [
+    {
+     "year": 2025,
+     "eurPerKwYear": 7.358,
+     "days": 31
+    },
+    {
+     "year": 2026,
+     "eurPerKwYear": 5.252,
+     "days": 334
+    }
+   ]
+  },
+  "tariffOptimization": {
+   "computable": true,
+   "monthlyComparison": {
+    "currentTariffEur": [
+     3809.7845933900326,
+     3064.024041316521,
+     2927.862743990082,
+     2276.4797130856427,
+     2009.8971038401698,
+     1779.7477811356446,
+     1956.8048425701795,
+     2051.5740235901726,
+     2623.306797443096,
+     3156.659319130093,
+     3529.6785730755405,
+     4089.3568783401965
+    ],
+    "spotWithoutControlEur": [
+     3169.0574907701416,
+     2549.15432065659,
+     2383.7253297401453,
+     1822.049767365631,
+     1596.7641838001311,
+     1400.1370219156217,
+     1561.854745070143,
+     1636.4982932101398,
+     2114.062690045617,
+     2568.4713011301333,
+     2991.3181731056084,
+     3491.1789219701304
+    ],
+    "spotWithBatteryEur": [
+     3123.5660314034676,
+     2494.650254899918,
+     2308.450974680143,
+     1717.1829806422975,
+     1479.836525758138,
+     1282.6534604573426,
+     1442.8682065492994,
+     1517.849626063358,
+     2030.0516314456108,
+     2500.8354973834753,
+     2941.6354058122765,
+     3447.7841363101184
+    ],
+    "coveredMonths": 12,
+    "fixedCosts": {
+     "networkBaseFeeEur": 0,
+     "meteringFeeEur": 660,
+     "eagFlatFeeEur": 553.3600000000002,
+     "usageChargeOnFixedEur": 0,
+     "supplierBaseFeeEur": 144,
+     "awattarBaseFeeEur": 57.47999999999999,
+     "supplierFeeEurPerMonth": 12,
+     "awattarFeeEurPerMonth": 4.79,
+     "coveredDays": 365
+    },
+    "spotWithBatteryHindsightEur": [
+     3120.6114980701327,
+     2494.650254899918,
+     2304.7432681628075,
+     1716.431390044963,
+     1477.2865150801397,
+     1280.3969366507304,
+     1440.298604149354,
+     1515.451724500691,
+     2029.5132751762776,
+     2497.8620640501413,
+     2941.6354058122765,
+     3447.7841363101184
+    ]
+   }
+  },
+  "dataQuality": {
+   "coveredDays": 365,
+   "coveredMonths": 12,
+   "gapsInterpolated": 0,
+   "largestGapSlots": 0,
+   "warnings": [
+    "Die Zeitstempel bezeichnen das Ende des Messintervalls (Spalte „Messzeitpunkt“) und wurden auf den Intervallbeginn umgerechnet.",
+    "source ist „import_only\" ohne PV-Profil: Die Eigenverbrauchs- und Lastverschiebungs-Ersparnis ist nicht beurteilbar und kann unterschätzt sein (keine Einspeise-/PV-Daten)."
+   ]
+  }
+ },
+ "estimatedPvMetadata": {
+  "smoothingOptimismPercent": 4.9,
+  "weatherYears": {
+   "from": 2014,
+   "to": 2023
+  }
+ },
+ "gridProfileContainsPv": false
+}

@@ -384,6 +384,29 @@ describe('runAnalysisFromMeteringPointDraft', () => {
     expect(geplant.result.current.billedKw).toBe(36)
   })
 
+  it('`estimatedPvPeakMode` wirkt nur bei abgezogener Schätzreihe: Spitzen dann aus dem gemessenen Lastgang', async () => {
+    const ohne = await runAnalysisFromMeteringPointDraft('mp-1', ports())
+    const seriesJson = generatedSeriesJson(ohne.loadProfile.readings.map((r) => r.ts))
+    const json = async (draft: Record<string, unknown>) =>
+      JSON.stringify(await runAnalysisFromMeteringPointDraft('mp-1', generatedPorts(seriesJson, draft)))
+    const planned = { ...GENERATED_DRAFT, hasPv: true, pvStage: 'planned' }
+    const MODE = { estimatedPvPeakMode: 'measured_peaks' }
+
+    // Geplante PV: ohne Schlüssel = `blocked`, mit `measured_peaks` wird gekappt und gekennzeichnet.
+    const blocked = await json(planned)
+    expect(await json({ ...planned, estimatedPvPeakMode: 'blocked' })).toBe(blocked)
+    expect(blocked).not.toContain('estimatedPvPeakMode')
+    const active = JSON.parse(await json({ ...planned, ...MODE })) as typeof ohne
+    expect(active.result.assumptions.estimatedPvPeakMode).toBe('measured_peaks')
+    expect(active.result.current).toEqual(ohne.result.current)
+    expect(active.result.perBattery.some((e) => e.leistungspreisSavingPerYear > 0)).toBe(true)
+
+    // Ohne PV und mit bestehender PV wird nichts abgezogen — der Schlüssel bewegt kein Byte.
+    for (const draft of [DRAFT, { ...GENERATED_DRAFT, hasPv: true, pvStage: 'existing' }]) {
+      expect(await json({ ...draft, ...MODE })).toBe(await json(draft))
+    }
+  })
+
   it('bricht ab, wenn die abgelegte Reihe zu einem anderen Lastgang gehört', async () => {
     const ohne = await runAnalysisFromMeteringPointDraft('mp-1', ports())
     // Ein um einen Tag verschobener Zeitstempel: positionsweise addiert fiele das nirgends auf.

@@ -1,0 +1,24 @@
+{
+ "periods": [
+  {
+   "validFrom": "2025-01-01",
+   "validUntil": "2025-12-31",
+   "elektrizitaetsabgabeCtPerKwh": 1.5,
+   "eagFoerderbeitragCtPerKwh": 0.28900000000000003,
+   "eagFoerderbeitragGrundpreisAmount": 7.358,
+   "eagFoerderbeitragGrundpreisUnit": "eur_per_kw_year",
+   "eagPauschaleEurPerYear": 553.36,
+   "gebrauchsabgabeRate": 0
+  },
+  {
+   "validFrom": "2026-01-01",
+   "validUntil": "2026-12-31",
+   "elektrizitaetsabgabeCtPerKwh": 0.82,
+   "eagFoerderbeitragCtPerKwh": 0.20900000000000002,
+   "eagFoerderbeitragGrundpreisAmount": 5.252,
+   "eagFoerderbeitragGrundpreisUnit": "eur_per_kw_year",
+   "eagPauschaleEurPerYear": 553.36,
+   "gebrauchsabgabeRate": 0
+  }
+ ]
+}

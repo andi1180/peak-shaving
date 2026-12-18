@@ -157,8 +157,9 @@ synthetischer Lastgang, Tarif von Hand: 9,5 ct / 50 €/kW·a / `monthly_max_sum
 Netzentgelte/Spotpreise/Katalog am 23.09.2026 per `anon` eingefroren, 2025er Netzverlust nach der
 Tippfehler-Korrektur 0,7 ct):** `billedKw` **606,52** (bis zur chronologischen Monatszählung, 18.12.2026: 606,56),
 31 Katalog-Kandidaten, Leistungspreis 2.527,17 €/Jahr, Empfehlung `6845c64d…` (**Kostal & Dyness
-Retrofit L**, **2.224 €/Jahr, Amortisation 4,92 Jahre, netto 11.288 € über 10 Jahre** seit PR 2a
-(Tagesplanung respektiert die Spitzen-Reserve, 25.09.2026) — davor 2.083 €/5,26/9.883 € seit der
+Retrofit L**, **2.164,74 €/Jahr, Amortisation 5,06 Jahre, netto 10.697 € über 10 Jahre** seit der
+aWATTar-Beschaffungskomponente 1,5 ct (#473, 14.10.2026), Stand 18.12.2026 — davor 2.224 €/4,92/11.288 € seit PR 2a
+(Tagesplanung respektiert die Spitzen-Reserve, 25.09.2026), davor 2.083 €/5,26/9.883 € seit der
 Vorabend-Planung (§3.7-Revision PR 2, 25.09.2026), davor 2.114 €/5,18/10.193 € seit der
 §3.7-Revision PR 1, davor 2.144 €/5,11/10.490 € seit Abgaben Phase 2a, davor 2.009 €/5,45/9.139 €; mit dem fehlerhaften Netzverlust 7 ct waren es
 1.875 €/5,84/7.803 €). Die Bewegung kommt aus der Gebrauchsabgabe auf Energie (Lastverschiebung
@@ -209,7 +210,11 @@ Grund für ein Update).
 Quelle ist der Urbanz-Lauf vom 24.09.2026, anonymisiert (Lastgang × 0,93, PLZ 1010). Eingefroren ist
 der volle Lauf, einschliesslich der bekannt fehlerhaften Jahres-Hochrechnung und PV-Rekonstruktion;
 Details in der README dort. Ab jetzt läuft auch der Wizard-Pfad auf Engine-Ebene automatisch, von
-Hand bleibt nur der Report-Aufbau. `pnpm golden:update` erneuert beide Fälle.
+Hand bleibt nur der Report-Aufbau. `pnpm golden:update` erneuert alle Golden-Fälle.
+
+**Dritter Golden-Fall `gewerbe-geplante-pv-kappung` — `[GEBAUT, 18.12.2026]`:** ebenfalls Wizard-Pfad
+(`packages/extractors/test/golden/`), vollständig synthetisch: NE 6 in NÖ, geplante PV aus zwei Flächen,
+je ein Ergebnis mit `estimatedPvPeakMode: 'measured_peaks'` und ohne den Schlüssel.
 
 **Grundsatz: Jeder korrekt laufende Kundenfall kommt anonymisiert ins Golden File.**
 
@@ -259,13 +264,17 @@ Schwellenlinien der Diagramme (`load-chart.tsx`, `peak-shaving-chart.ts`) gruppi
 Bei doppeltem Kalendermonat zeigt die Schwellenlinie im Diagramm vorerst die höhere der beiden Schwellen; wird mit der Monatsspitzen-Tabelle (Schritt 5) chronologisch. Der Jahreslauf der
 Hochrechnung endet am letzten Messtag und trägt deshalb meist einen doppelten Monat.
 
-### Spitzenkappung mit geplanter PV — Modus `measured_peaks`, nur Engine (18.12.2026)
+### Spitzenkappung mit geplanter PV — Modus `measured_peaks` (18.12.2026)
 
 `computeAnalysis(…, { estimatedPvPeakMode: 'measured_peaks', measuredLoad })`; fehlt der Modus, gilt `'blocked'` (Blocker `estimated_pv`,
 unverändert). **Pessimismus-Regel:** die PV darf eine abgerechnete Spitze nie senken — Spitzen heute, Schwelle, Reserve und abgerechnete
 Spitze mit Speicher (= Monatsschwelle) kommen aus `measuredLoad` (vor dem PV-Abzug), Fahrplan und Energie laufen auf dem Netto-Lastgang, ein
 Dispatch (`engine/src/simulation/peak-mode.ts`). Kennzeichnung `assumptions.estimatedPvPeakMode`, nur wenn aktiv. `ENGINE_VERSION` 1.9.11-mvp,
-kein Bündel-Sprung. Noch setzt niemand den Modus (Schalter und Report: 2a-2).
+kein Bündel-Sprung.
+**Entwurfsschlüssel `estimatedPvPeakMode`** (`'blocked'` | `'measured_peaks'`, optional; fehlend oder unbekannt = `'blocked'`): gelesen nur über
+`readDraftEstimatedPvPeakMode` (`shared/metering-point-draft.ts`) in `run-from-draft.ts`, das den gemessenen Lastgang (nach den Anlagenberichten,
+vor dem PV-Abzug) als `measuredLoad` mitgibt. Er wirkt nur, wenn die Schätzreihe abgezogen wird; der Report-Weg läuft darüber mit. Noch setzt ihn
+keine Oberfläche, und der Report benennt den Modus nicht (Teil B). Der Jahreslauf (Teiljahr) rechnet weiter `'blocked'` — sein Kapitel entfällt bei PV.
 **Bewusst akzeptiert (Wechselwirkung a):** Laden „im Schatten der PV" — ein reales EMS regelt am Zähler und nimmt die Ladeleistung zurück.
 Das Nachladen bis zur Reserve ist pessimistisch begrenzt (gemessener Bezug + Ladeleistung ≤ Schwelle) und läuft im Modus auch im
 PV-Überschuss aus dem Netz (`measuredDraws` in `runCombinedDispatch`); ohne den Modus lädt ein Überschuss-Intervall weiter nur aus der PV.
