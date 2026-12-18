@@ -9,7 +9,7 @@ import {
   type TariffParams,
   type TariffPricingInputs,
 } from 'shared'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { computeAnalysis, type ComputeAnalysisOptions } from '../compute-analysis'
 import { parseLoadProfile } from '../parser'
@@ -30,6 +30,10 @@ import {
  * Modus `estimatedPvPeakMode: 'measured_peaks'` (`simulation/peak-mode.ts`): die geschätzte PV darf
  * eine abgerechnete Spitze nie senken. Alle Lastgänge und PV-Reihen hier sind synthetisch.
  */
+
+/** Lange Rechenstrecken am Stück lassen den vitest-Worker in CI mit „onTaskUpdate" ablaufen. */
+const releaseEventLoop = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+afterEach(releaseEventLoop)
 
 const tariff: TariffParams = {
   billingModel: 'monthly_max_sum',
@@ -240,13 +244,14 @@ describe('⚠ Kern-Invariante über den ganzen Katalog (Bäckerei-Lastgang, synt
 
   // Nicht bitgleich: ohne PV liest der Lauf die Spitze aus dem Dispatch (Rundung ~1e-12 kW), der
   // Modus nimmt die Schwelle selbst. Verglichen wird auf ein Millionstel Cent.
-  it('30 von 31 Geräten: dieselbe Leistungspreis- und EAG-Ersparnis wie ohne PV', () => {
+  it('30 von 31 Geräten: dieselbe Leistungspreis- und EAG-Ersparnis wie ohne PV', async () => {
     const others = catalog.filter((b) => b.id !== ST510)
     expect(others).toHaveLength(30)
     for (const battery of others) {
       const { withoutPv, withPv } = savingsPair(battery)
       expect(withPv[0]).toBeCloseTo(withoutPv[0], 8)
       expect(withPv[1]).toBeCloseTo(withoutPv[1], 8)
+      await releaseEventLoop()
     }
   }, 60_000)
 
