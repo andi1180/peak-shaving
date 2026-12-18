@@ -22,7 +22,7 @@ import type { DataQuality } from './parser'
 import { utcMsToLocalFields } from './parser/datetime'
 import { analyzeCurrentPeaks, topPeaksKw } from './peaks'
 import { installationCoverageOf, recommendBattery } from './recommendation'
-import { eagDemandChargePerYear, tariffSwitchPlanOf } from './tariff'
+import { eagDemandChargePerYear, eagDemandRatePartsOf, tariffSwitchPlanOf } from './tariff'
 import { calculateRoi, subsidyProgramAssumptionsOf, taxAssumptionsOf } from './roi'
 import {
   computeBatterySavings,
@@ -586,6 +586,12 @@ export function computeAnalysis(
 
   // Nur Namen, mitgeschrieben fürs Report; ein leerer Plan (Österreich) lässt das Feld weg.
   const levyComponents = levyComponentsOf(loadProfile, leviesOf(payload))
+  // Nur ausweisen, wo der EAG-Satz je kW auch in eine Zahl dieses Ergebnisses eingegangen ist.
+  const eagDemandRateParts =
+    eagGrundpreisCostPerYear !== undefined ||
+    [...perBattery, existing?.analysis.entry].some((e) => e?.eagDemandSavingPerYear !== undefined)
+      ? eagDemandRatePartsOf(loadProfile, leviesOf(payload))
+      : undefined
   const dynamicTariff = payload.tariffPricing ? resolveDynamicTariff(payload.tariffPricing) : undefined
 
   return {
@@ -615,6 +621,7 @@ export function computeAnalysis(
         ? { levyLocationAssumed: leviesOf(payload)!.locationAssumed }
         : {}),
       ...(levyComponents.length > 0 ? { levyComponents } : {}),
+      ...(eagDemandRateParts ? { eagDemandRateParts } : {}),
       ...(dynamicTariff
         ? {
             dynamicTariff: {

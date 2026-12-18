@@ -116,6 +116,7 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   energyPriceCtPerKwh: 'price',
   energySavingOverCoveredPeriod: 'money',
   energySavingPerYear: 'money',
+  eurPerKwYear: 'money',
   eurPerKwh: 'money',
   estimatedAnnualConsumptionKwh: 'other',
   estimatedGenerationKwh: 'other',

@@ -435,6 +435,10 @@ Golden-Fälle unverändert (Leistungspreis 0 → Blocker bzw. EAG-Einheit `eur_p
 Bündel-Fassung 16); Weg 5 im PDF zeigt Leistungspreis + Gebrauchsabgabe + EAG mit Aufschlüsselung (`peakShavingSavingOf`).
 **⚠ Offen:** CSV und Bildschirm-Report weisen den EAG-Anteil nicht getrennt aus; `annualScenario.ways.peakShavingSavingEur`
 (Kapitel ausgeblendet) trägt weiter nur den Leistungspreis.
+**Fenster über zwei Jahressätze (18.12.2026):** bisher entfiel der Beitrag still aus Ist-Kosten und Ersparnis; jetzt gilt der nach
+Kalendertagen gewichtete Satz (`eagDemandRateOf`, `engine/src/tariff/eag-demand-charge.ts`), ein einzelner Satz geht unverändert durch.
+Gewichtet wurde GENAU DANN, wenn `assumptions.eagDemandRateParts` gesetzt ist (Report: Hinweis in „Bekannte Einschränkungen").
+Tage ohne belegten Satz zählen nicht mit. `ENGINE_VERSION` 1.9.9-mvp, kein Bündel-Sprung.
 
 ### Förderung „€ pro kWh" je Gerät mit Programmdeckeln (27.09.2026)
 

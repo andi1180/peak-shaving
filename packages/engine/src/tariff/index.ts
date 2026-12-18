@@ -13,7 +13,7 @@ export { mapDraftToTariffParams, DEFAULT_DRAFT_BILLING_MODEL } from './draft-map
 export type { DraftTariffMappingOptions } from './draft-mapping'
 // Die zweite kW-gebundene Jahresgrösse neben dem Leistungspreis (21.09.2026): der GRUNDPREIS-Teil
 // des EAG-Förderbeitrags. Steht bewusst AUSSERHALB der Monatsreihen — s. Modulkopf.
-export { eagDemandChargePerYear } from './eag-demand-charge'
+export { eagDemandChargePerYear, eagDemandRatePartsOf } from './eag-demand-charge'
 export { usageLevyFactor } from './usage-levy'
 export { computeSwitchPlan, DEFAULT_SWITCH_RULES } from './switch-plan'
 export type { SwitchPlanTariff } from './switch-plan'

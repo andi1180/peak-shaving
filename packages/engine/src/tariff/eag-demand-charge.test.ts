@@ -1,8 +1,8 @@
-import { buildLevySchedule } from 'shared'
+import { buildLevySchedule, demandChargePerYear } from 'shared'
 import type { LoadProfile, TariffPricingInputs } from 'shared'
 import { describe, expect, it } from 'vitest'
 
-import { eagDemandChargePerYear } from './eag-demand-charge'
+import { eagDemandChargePerYear, eagDemandRatePartsOf } from './eag-demand-charge'
 
 /**
  * Der Grundpreis-Teil des EAG-Förderbeitrags als Jahresgrösse — gemessen an den ECHTEN belegten
@@ -64,40 +64,44 @@ describe('eagDemandChargePerYear', () => {
     ).toBeUndefined()
   })
 
-  it('ein Fenster über einen SATZWECHSEL hat KEINE eine Jahreszahl', () => {
-    /*
-     * Der Förderbeitrag wird je Tarifjahr neu festgesetzt. Einen der beiden Sätze stellvertretend
-     * auszugeben wäre für die andere Hälfte des Zeitraums falsch — dieselbe Haltung wie bei der
-     * periodengenauen Gebrauchsabgabe.
-     *
-     * ⚠ Der Plan ist HIER VON HAND gebaut und nicht aus `buildLevySchedule` geholt, und das ist ein
-     * Befund und keine Bequemlichkeit: die Elektrizitätsabgabe ist heute NUR für 2026 belegt, ein
-     * 2025/2026-Fenster trägt deshalb überhaupt keinen 2025er-Abgabenzeitraum (gemessen). Mit den
-     * heutigen Sätzen ist dieser Zweig also gar nicht erreichbar — mit den 2027ern wird er es.
-     */
-    const period = (validFrom: string, validUntil: string | null, amount: number) => ({
-      validFrom,
-      validUntil,
-      elektrizitaetsabgabeCtPerKwh: 0.1,
-      eagFoerderbeitragCtPerKwh: 0.209,
-      eagFoerderbeitragGrundpreisAmount: amount,
-      eagFoerderbeitragGrundpreisUnit: 'eur_per_kw_year' as const,
-      eagPauschaleEurPerYear: 553.36,
-      gebrauchsabgabeRate: 0.07,
-    })
-    const span = profile('2025-12-30T23:00:00Z', '2026-06-30T22:00:00Z')
+  it('Fenster 01.12.2025–30.11.2026 an NE 6: nach Tagen gewichteter Satz aus beiden Tarifjahren', () => {
+    const span = profile('2025-11-30T23:00:00Z', '2026-11-30T22:45:00Z')
+    const p = pricing(6, null, '2025-12-01', '2026-11-30')
+    const rateOf = (year: string) =>
+      p.levies!.periods.find((x) => x.validFrom.startsWith(year))!.eagFoerderbeitragGrundpreisAmount
+    const [r2025, r2026] = [rateOf('2025'), rateOf('2026')]
+    expect([r2025, r2026]).toEqual([7.358, NE6_RATE_EUR_PER_KW_YEAR])
 
+    expect(eagDemandChargePerYear(span, p, BILLED_KW, 'annual_max')).toBeCloseTo(
+      ((r2025 * 31 + r2026 * 334) / 365) * BILLED_KW,
+      9,
+    )
+    // Der Wechsel der Gebrauchsabgabe am 01.03.2026 teilt 2026 im Plan, aber nicht in den Teilsätzen.
+    expect(eagDemandRatePartsOf(span, p.levies)).toEqual([
+      { year: 2025, eurPerKwYear: r2025, days: 31 },
+      { year: 2026, eurPerKwYear: r2026, days: 334 },
+    ])
+  })
+
+  it('ein Fenster ganz in 2026 rechnet mit dem unveränderten Satz und trägt keine Teilsätze', () => {
+    const span = profile('2026-01-31T23:00:00Z', '2026-10-31T22:45:00Z')
+    const p = pricing(6, null, '2026-02-01', '2026-10-31')
+    expect(eagDemandChargePerYear(span, p, BILLED_KW, 'annual_max')).toBe(
+      demandChargePerYear(BILLED_KW, NE6_RATE_EUR_PER_KW_YEAR, 'annual_max', 2),
+    )
+    expect(eagDemandRatePartsOf(span, p.levies)).toBeUndefined()
+  })
+
+  it('wechselt im Fenster die EINHEIT des Satzes, entsteht keine Zahl', () => {
+    const span = profile('2025-11-30T23:00:00Z', '2026-11-30T22:45:00Z')
+    const p = pricing(6, null, '2025-12-01', '2026-11-30')
+    const periods = p.levies!.periods.map((x) =>
+      x.validFrom.startsWith('2025')
+        ? { ...x, eagFoerderbeitragGrundpreisUnit: 'eur_per_year' as const }
+        : x,
+    )
     expect(
-      eagDemandChargePerYear(
-        span,
-        {
-          gridTariffRows: null,
-          spotPrices: null,
-          levies: { periods: [period('2025-01-01', '2025-12-31', 7.358), period('2026-01-01', null, 5.252)] },
-        },
-        BILLED_KW,
-        'annual_max',
-      ),
+      eagDemandChargePerYear(span, { levies: { ...p.levies!, periods } }, BILLED_KW, 'annual_max'),
     ).toBeUndefined()
   })
 
