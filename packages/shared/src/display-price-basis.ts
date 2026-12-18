@@ -106,6 +106,7 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   currentTariffEur: 'money',
   database: 'other',
   days: 'other',
+  daysInWindow: 'other',
   dischargeCtPerKwh: 'price',
   depreciationYears: 'other',
   dischargedKwh: 'other',
@@ -151,6 +152,7 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   networkBaseFeeEur: 'money',
   newBilledKw: 'other',
   originalKw: 'other',
+  peakKw: 'other',
   peakShavingEagEur: 'money',
   peakShavingSavingEur: 'money',
   pricePerKwh: 'money',
@@ -185,6 +187,7 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   usageChargeOnFixedEur: 'money',
   usageHours: 'other',
   valueEur: 'money',
+  weight: 'other',
   withPvEur: 'money',
   withoutPvEur: 'money',
   // Tarifwechsel-Plan: Monatsindizes und Anteil bleiben, die Beträge tragen USt wie ihre Reihen.

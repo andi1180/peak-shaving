@@ -1,14 +1,7 @@
 import type { BatteryCandidate, LoadProfile, TariffParams, TariffPricingInputs } from 'shared'
 
 import { searchCaps } from './cap-search'
-import {
-  capForIntervalSeries,
-  drawSeries,
-  intervalHours,
-  periodIndexByInterval,
-  periodSlotCount,
-  toPhysics,
-} from './helpers'
+import { drawSeries, intervalHours, periodSlotCount, toPhysics } from './helpers'
 import { isPeakShavingDisabled } from './peak-shaving'
 import { computeSocFloor } from './reserve'
 
@@ -22,9 +15,9 @@ import { computeSocFloor } from './reserve'
  * beiden Zahlen liegt damit allein an der Prognose.
  */
 export type PeakConstraints = {
-  /** Kapp-Schwelle je Contract-Slot (§3.10): Länge 1 (`annual_max`) / 12 (`monthly_*`). */
+  /** Kapp-Schwelle je Contract-Slot (§3.10): Länge 1 (`annual_max`) / 12 (`monthly_*`), s. `searchCaps`. */
   capKwByPeriod: number[]
-  /** Dieselben Schwellen, aufgelöst je Intervall. */
+  /** Die geltende Schwelle je Intervall — aus der eigenen Periode, nicht aus dem Slot. */
   capForInterval: number[]
   /** Spitzen-Reserve je Intervall (kWh). */
   socFloorKwh: number[]
@@ -43,7 +36,6 @@ export function peakConstraints(
   const physics = toPhysics(battery)
   const peakLoad = measuredLoad ?? loadProfile
   const draws = drawSeries(peakLoad)
-  const periodOfInterval = periodIndexByInterval(loadProfile, tariffParams.billingModel)
   const peakShavingDisabled = isPeakShavingDisabled(
     loadProfile,
     battery,
@@ -53,10 +45,12 @@ export function peakConstraints(
   )
 
   // 1. Kapp-Suche (§3.6.1). Ohne Spitzenkappung → `cap = ∞` je Contract-Slot.
-  const capKwByPeriod = peakShavingDisabled
-    ? new Array<number>(periodSlotCount(tariffParams.billingModel)).fill(Infinity)
-    : searchCaps(peakLoad, physics, tariffParams.billingModel).capKwByPeriod
-  const capForInterval = capForIntervalSeries(capKwByPeriod, periodOfInterval)
+  const { capKwByPeriod, capForInterval } = peakShavingDisabled
+    ? {
+        capKwByPeriod: new Array<number>(periodSlotCount(tariffParams.billingModel)).fill(Infinity),
+        capForInterval: new Array<number>(draws.length).fill(Infinity),
+      }
+    : searchCaps(peakLoad, physics, tariffParams.billingModel)
 
   // 2. Spitzen-Reserve (§3.6-Kasten). Bei `cap = ∞` ergäbe `computeSocFloor` ohnehin überall 0.
   const socFloorKwh = peakShavingDisabled

@@ -3,6 +3,7 @@ import { demandChargePerYear, type AnalysisResult, type LoadProfile, type Tariff
 import { getTariffStrategy } from '../tariff/strategy'
 import {
   coveredMonthCount,
+  monthlyPeaksChronoField,
   peakDistribution,
   positiveAnnualPeakKw,
   positiveMonthlyPeaksKw,
@@ -32,7 +33,13 @@ export function analyzeCurrentPeaks(
   )
 
   return {
-    current: { annualPeakKw, monthlyPeaksKw, billedKw, leistungspreisCostPerYear },
+    current: {
+      annualPeakKw,
+      monthlyPeaksKw,
+      ...monthlyPeaksChronoField(loadProfile),
+      billedKw,
+      leistungspreisCostPerYear,
+    },
     peaks: {
       top: topPeaksKw(loadProfile),
       distribution: peakDistribution(loadProfile),

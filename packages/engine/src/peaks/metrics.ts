@@ -1,6 +1,11 @@
-import type { LoadProfile, PeakDistribution } from 'shared'
+import { MONTHS_PER_YEAR, type AnalysisResult, type LoadProfile, type PeakDistribution } from 'shared'
 
 import { utcMsToLocalFields } from '../parser/datetime'
+import {
+  chronologicalMonths,
+  hasRepeatedCalendarMonth,
+  type ChronologicalMonth,
+} from './chronological-months'
 
 // Spitzenerkennung (§3.4). Reine, deterministische Funktionen über den Ist-Lastgang.
 // Nur der POSITIVE Anteil von `gridPowerKw` zählt als Bezug — Einspeisung (negativ)
@@ -21,9 +26,9 @@ export function positiveAnnualPeakKw(loadProfile: LoadProfile): number {
 /**
  * 12 Monats-Höchstwerte des Bezugs (§3.4), Index 0 = Jänner.
  * Monatsgrenzen nach LOKALER Zeit (`loadProfile.timezoneMeta`), nicht UTC — österreichische
- * Abrechnungsperioden folgen der lokalen Wanduhr, nicht dem UTC-Kalendertag. Setzt (wie das
- * übrige MVP) einen einzelnen abgedeckten Jahrgang voraus; mehrjährige Profile würden sich
- * hier über den Monatsindex überlagern.
+ * Abrechnungsperioden folgen der lokalen Wanduhr, nicht dem UTC-Kalendertag. Nur für die ANZEIGE:
+ * kommt ein Kalendermonat zweimal vor, steht hier das Maximum. Abgerechnet wird chronologisch
+ * (`coveredMonthlyPeaksKw`).
  */
 export function positiveMonthlyPeaksKw(loadProfile: LoadProfile): number[] {
   const peaks = new Array(12).fill(0) as number[]
@@ -37,41 +42,61 @@ export function positiveMonthlyPeaksKw(loadProfile: LoadProfile): number[] {
   return peaks
 }
 
-/**
- * Monats-Höchstwerte des Bezugs NUR für BELEGTE Monate (§3.5), in Kalenderreihenfolge.
- * Ein Monat gilt als belegt, sobald er mindestens EINEN Messwert trägt — auch wenn seine
- * Bezugsspitze 0 ist (ein reiner Einspeise-Monat ist ein echter 0-kW-Bezugsmonat, keine
- * „keine Angabe"). Monate GANZ OHNE Messwert erscheinen NICHT (kein 0-Eintrag).
- *
- * Bewusst getrennt von `positiveMonthlyPeaksKw` (das 12 Elemente indexiert nach Monat liefern
- * MUSS — Contract `current.monthlyPeaksKw`/§3.4-Verteilung): die Tarif-Strategien `monthly_max_*`
- * (§3.5) mitteln/summieren über GENAU die belegten Monate. Bei Teiljahres-Daten (z. B. 7 Tage in
- * EINEM Monat) sonst der Kernfehler: ein realer Peak wird unter `monthly_max_average` durch elf
- * strukturelle Nullen der leeren Monate auf ~1/12 verdünnt (2,8 kW → 0,2 kW). Für `monthly_max_sum`
- * ändert der Ausschluss den Wert nicht (leere Monate = 0 tragen zur Summe ohnehin nichts bei),
- * hält die Semantik aber konsistent „nur belegte Monate zählen".
- */
-export function coveredMonthlyPeaksKw(loadProfile: LoadProfile): number[] {
-  const peaks = new Array(12).fill(0) as number[]
-  const covered = new Array(12).fill(false) as boolean[]
-  for (const r of loadProfile.readings) {
-    const { month } = utcMsToLocalFields(Date.parse(r.ts), loadProfile.timezoneMeta)
-    const idx = month - 1
-    covered[idx] = true
+/** Die Bezugsspitze je chronologischem Monat, in der Reihenfolge von `chronologicalMonths`. */
+function chronologicalPeaks(loadProfile: LoadProfile): Array<ChronologicalMonth & { peakKw: number }> {
+  const { months, monthOfInterval } = chronologicalMonths(loadProfile)
+  const peaks = new Array<number>(months.length).fill(0)
+  loadProfile.readings.forEach((r, i) => {
+    const m = monthOfInterval[i]!
     const d = drawKw(r.gridPowerKw)
-    if (d > (peaks[idx] ?? 0)) peaks[idx] = d
+    if (d > peaks[m]!) peaks[m] = d
+  })
+  return months.map((m, i) => ({ ...m, peakKw: peaks[i]! }))
+}
+
+/**
+ * Abgerechnete Bezugsspitze je BELEGTEM Kalendermonat (§3.5), in Kalenderreihenfolge. Ein Monat gilt
+ * als belegt, sobald er mindestens EINEN Messwert trägt — auch mit Bezugsspitze 0 (reiner
+ * Einspeise-Monat). Monate GANZ OHNE Messwert erscheinen NICHT: ein Teiljahr verdünnte die Spitze
+ * unter `monthly_max_average` sonst durch strukturelle Nullen.
+ *
+ * Kommt ein Kalendermonat zweimal vor, hat jeder Teil seine eigene Spitze, und der Wert ist ihr
+ * nach Tagen gewichtetes Mittel (`chronologicalMonths`) — nicht ihr Maximum wie in
+ * `positiveMonthlyPeaksKw`, das nur die Anzeige speist. Die Mindestleistung greift je Teil.
+ */
+export function coveredMonthlyPeaksKw(loadProfile: LoadProfile, minBillableKw = 0): number[] {
+  const billed = new Array<number | undefined>(MONTHS_PER_YEAR).fill(undefined)
+  for (const { month, share, peakKw } of chronologicalPeaks(loadProfile)) {
+    billed[month - 1] = (billed[month - 1] ?? 0) + Math.max(peakKw, minBillableKw) * share
   }
-  const result: number[] = []
-  for (let i = 0; i < 12; i++) if (covered[i]) result.push(peaks[i] ?? 0)
-  return result
+  return billed.filter((kw): kw is number => kw !== undefined)
+}
+
+/** Anzahl der Kalendermonate mit mindestens einem Messwert — die Monate, die `billedKw` abdeckt. */
+export function coveredMonthCount(loadProfile: LoadProfile): number {
+  return new Set(chronologicalMonths(loadProfile).months.map((m) => m.month)).size
+}
+
+/**
+ * Das Contract-Feld `current.monthlyPeaksChrono` — nur gesetzt, wenn ein Kalendermonat mehrfach
+ * vorkommt; alle übrigen Ergebnisse bleiben bitgleich.
+ */
+export function monthlyPeaksChronoField(
+  loadProfile: LoadProfile,
+): Pick<AnalysisResult['current'], 'monthlyPeaksChrono'> {
+  const peaks = chronologicalPeaks(loadProfile)
+  if (!hasRepeatedCalendarMonth(peaks)) return {}
+  return {
+    monthlyPeaksChrono: peaks.map(({ year, month, daysInWindow, share, peakKw }) => ({
+      yearMonth: `${year}-${String(month).padStart(2, '0')}`,
+      peakKw,
+      daysInWindow,
+      weight: share / MONTHS_PER_YEAR,
+    })),
+  }
 }
 
 /** [ANNAHME] N=10 — im Pflichtenheft §3.4 nicht beziffert, folgt CLAUDE_PEAKSHAVING.md. */
-/** Anzahl der Kalendermonate mit mindestens einem Messwert — die Monate, die `billedKw` abdeckt. */
-export function coveredMonthCount(loadProfile: LoadProfile): number {
-  return coveredMonthlyPeaksKw(loadProfile).length
-}
-
 export const TOP_PEAKS_N = 10
 
 /** Top-N Bezugsspitzen mit Zeitstempel, absteigend sortiert (§3.4). */

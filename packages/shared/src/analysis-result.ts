@@ -403,10 +403,26 @@ export type InstallationCoverageLimitation = {
 /** Ein Jahressatz des EAG-Förderbeitrags Leistung (netto) und seine Tage im Auswertungsfenster. */
 export type EagDemandRatePart = { year: number; eurPerKwYear: number; days: number }
 
+/** Ein chronologischer Monat des Lastgangs mit seiner Bezugsspitze. */
+export type MonthlyPeakChrono = {
+  /** `YYYY-MM`, lokale Zeit. */
+  yearMonth: string
+  peakKw: number
+  /** Kalendertage des Monats im Messfenster. */
+  daysInWindow: number
+  /** Gewicht in der Jahressumme: 1/12 × eigene Tage ÷ Tage aller gleichen Kalendermonate im Fenster. */
+  weight: number
+}
+
 export type AnalysisResult = {
   current: {
     annualPeakKw: number
     monthlyPeaksKw: number[] // 12
+    /**
+     * Die Monatsspitzen chronologisch (Jahr + Monat) — nur gesetzt, wenn das Fenster einen
+     * Kalendermonat mehrfach enthält (dann trägt `monthlyPeaksKw` dort das Maximum).
+     */
+    monthlyPeaksChrono?: MonthlyPeakChrono[]
     billedKw: number // gem. billingModel (§3.5)
     leistungspreisCostPerYear: number
     /** Stufenergebnis des Ist-Lastgangs; nur bei Netzentgelt-Zeilen mit Stufen (dann = `correctionEur`). */

@@ -69,11 +69,17 @@ export const monthlyMaxAverageStrategy: TariffStrategy = {
  * Die Mindestleistung greift JE MONAT, weil jeder Monat einzeln abgerechnet wird; gegen die Summe
  * verglichen, verschwände ein Sockel über den Monatsspitzen fast ganz. Das äussere `withMinimum`
  * trägt nur den Fall ohne belegten Monat.
+ *
+ * Ein doppelt vorkommender Kalendermonat geht EINMAL in die Summe ein, als tagesgewichtetes Mittel
+ * seiner beiden Teile (`coveredMonthlyPeaksKw`). Mit `demandChargeKwPerYear` (÷ 12, × 12/belegte
+ * Kalendermonate) ergibt das Σ Spitze × Gewicht × Jahressatz.
  */
 export const monthlyMaxSumStrategy: TariffStrategy = {
   billedKw(loadProfile, params) {
-    const perMonth = coveredMonthlyPeaksKw(loadProfile).map((kw) => withMinimum(kw, params.minBillableKw))
-    return withMinimum(sum(perMonth), params.minBillableKw)
+    return withMinimum(
+      sum(coveredMonthlyPeaksKw(loadProfile, params.minBillableKw)),
+      params.minBillableKw,
+    )
   },
 }
 

@@ -1,12 +1,12 @@
 import type { BillingModel, LoadProfile } from 'shared'
 
 import {
+  billingPeriods,
   drawSeries,
   intervalHours,
   intervalIndicesByPeriod,
   maxPositiveDraw,
   orderedPeriodIds,
-  periodIndexByInterval,
   periodSlotCount,
   startSoc,
   type BatteryPhysics,
@@ -55,8 +55,14 @@ export function searchCapForPeriod(
 }
 
 export type CapSearchResult = {
-  /** Kapp-Schwelle je Contract-Slot (§3.10/`DispatchTrace.capKwByPeriod`): Länge 1 (`annual_max`) bzw. 12 (`monthly_*`). 0 für nicht abgedeckte Monate. */
+  /**
+   * Kapp-Schwelle je Contract-Slot (§3.10/`DispatchTrace.capKwByPeriod`): Länge 1 (`annual_max`) bzw.
+   * 12 (`monthly_*`). 0 für nicht abgedeckte Monate. Nur Anzeige: kommt ein Kalendermonat zweimal
+   * vor, steht hier die höhere seiner Schwellen; gerechnet wird mit `capForInterval`.
+   */
   capKwByPeriod: number[]
+  /** Die Schwelle der eigenen Periode je Intervall. */
+  capForInterval: number[]
   /** Debug/Transparenz: End-SoC nach jeder Periode in chronologischer Reihenfolge (der sequenzielle Übertrag). */
   periodEndSocKwh: number[]
 }
@@ -64,7 +70,7 @@ export type CapSearchResult = {
 /**
  * Kapp-Suche über das GANZE Jahr, sequenziell (§3.6.1). Start-SoC der ersten Periode = 50 %
  * der Kapazität; danach übernimmt jede Periode den echten End-SoC der Vorperiode. `monthly_*`
- * mittelt/summiert später über die 12 Monats-Caps (das übernimmt die TariffStrategy, §3.5, auf
+ * mittelt/summiert später über die Monats-Caps (das übernimmt die TariffStrategy, §3.5, auf
  * dem gekappten Profil — hier nur die Caps selbst).
  */
 export function searchCaps(
@@ -74,11 +80,12 @@ export function searchCaps(
 ): CapSearchResult {
   const draws = drawSeries(loadProfile)
   const deltaH = intervalHours(loadProfile)
-  const periodOfInterval = periodIndexByInterval(loadProfile, billingModel)
+  const { periodOfInterval, slotOfPeriod } = billingPeriods(loadProfile, billingModel)
   const indicesByPeriod = intervalIndicesByPeriod(periodOfInterval)
   const order = orderedPeriodIds(periodOfInterval)
 
   const capKwByPeriod = new Array<number>(periodSlotCount(billingModel)).fill(0)
+  const capByPeriodId = new Array<number>(slotOfPeriod.length).fill(0)
   const periodEndSocKwh: number[] = []
 
   let carrySoc = startSoc(physics) // §3.6.1 [ANNAHME]: 50 % am 1.1.
@@ -86,11 +93,13 @@ export function searchCaps(
     const indices = indicesByPeriod.get(periodId) ?? []
     const periodDraws = indices.map((i) => draws[i] ?? 0)
     const { capKw, endSocKwh } = searchCapForPeriod(periodDraws, carrySoc, physics, deltaH)
-    // periodId ist bei annual_max 0, bei monthly_* der Monatsindex 0..11 → passt genau auf den Contract-Slot.
-    capKwByPeriod[periodId] = capKw
+    capByPeriodId[periodId] = capKw
+    const slot = slotOfPeriod[periodId]!
+    capKwByPeriod[slot] = Math.max(capKwByPeriod[slot]!, capKw)
     periodEndSocKwh.push(endSocKwh)
     carrySoc = endSocKwh // ECHTER SoC-Übertrag (kein Reset) — das ist der Kern von §3.6.1.
   }
 
-  return { capKwByPeriod, periodEndSocKwh }
+  const capForInterval = periodOfInterval.map((p) => capByPeriodId[p]!)
+  return { capKwByPeriod, capForInterval, periodEndSocKwh }
 }
