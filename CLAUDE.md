@@ -246,6 +246,21 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 `apps/website/middleware.ts` weist jede Anfrage (Seiten, RSC, Server Actions; ausgenommen `_next/static`, `_next/image`, `brand/`, `report-fonts/`) ohne gültiges Token im Query-Parameter `zugang` mit 401 ab; coolin.at stellt es nur nach der Admin-Prüfung aus (`shared/calculator-access.ts`, HMAC-SHA256, 12 h). Fail-closed: ohne `CALCULATOR_ACCESS_SECRET` (beide Vercel-Projekte, gleicher Wert) 401 für alle. Alle Antworten tragen `X-Robots-Tag: noindex, nofollow` (`next.config.mjs`), bewusst keine robots.txt.
 **⚠** Eine neue Navigation innerhalb der Rechner-App muss den Parameter mitführen, sonst endet sie in 401; Messläufe gegen die Live-URL brauchen ein Token.
 
+### Spitzenkappung mit geplanter PV — Modus `measured_peaks`, nur Engine (18.12.2026)
+
+`computeAnalysis(…, { estimatedPvPeakMode: 'measured_peaks', measuredLoad })`; fehlt der Modus, gilt `'blocked'` (Blocker `estimated_pv`,
+unverändert). **Pessimismus-Regel:** die PV darf eine abgerechnete Spitze nie senken — Spitzen heute, Schwelle, Reserve und abgerechnete
+Spitze mit Speicher (= Monatsschwelle) kommen aus `measuredLoad` (vor dem PV-Abzug), Fahrplan und Energie laufen auf dem Netto-Lastgang, ein
+Dispatch (`engine/src/simulation/peak-mode.ts`). Kennzeichnung `assumptions.estimatedPvPeakMode`, nur wenn aktiv. `ENGINE_VERSION` 1.9.11-mvp,
+kein Bündel-Sprung. Noch setzt niemand den Modus (Schalter und Report: 2a-2).
+**Bewusst akzeptiert (Wechselwirkung a):** Laden „im Schatten der PV" — ein reales EMS regelt am Zähler und nimmt die Ladeleistung zurück.
+**⚠ OFFEN, vor dem Einschalten zu klären: (a)** Im PV-Überschuss lädt `runCombinedDispatch` (Schritt 3) nur aus dem Überschuss, die Reserve
+rechnet dort aber mit Netz-Nachladen. Der Ladezustand fällt dadurch unter die Reserve; bei knappem Überschuss vor einer Abendspitze wird die
+Schwelle überschritten, die der Modus kreditiert (zwei `it.fails` in `estimated-pv-measured-peaks.test.ts`). **(b)** Ist die Reserve schon am
+Start höher als der Start-SoC (Sungrow ST510 am Bäckerei-Lastgang), kreditiert der Modus mehr als der Lauf ohne PV. **(c)** Schritt 2b: die
+PV-optimierte Ladeplanung bei aktiver Kappung fehlt, der Energie-Anteil ist deshalb niedriger. **(d)** Bei Benutzungsdauer-Stufen kommt die
+Leistung aus dem gemessenen, die Energiemenge aus dem Netto-Lastgang — die Ersparnis gleicht dort nicht exakt der ohne PV.
+
 ### Aufschlag Lieferant ct/kWh (18.12.2026)
 
 `TariffParams.supplierSurchargeCtPerKwh`/`supplierSurchargeLabel` (netto, nur bei `supplierTariff: 'known'`, Wizard-Handeingabe, nicht

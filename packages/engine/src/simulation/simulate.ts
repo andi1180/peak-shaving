@@ -113,6 +113,8 @@ export function simulateBattery(
   pricing?: TariffPricingInputs,
   /** Fehlt sie, wird sie hier gebildet — Aufrufer mit mehreren Geräten reichen sie einmal je Lauf. */
   planning?: DispatchPlanning,
+  /** Modus `measured_peaks` (`peak-mode.ts`): Spitzenseite aus diesem Lastgang, Fahrplan auf `loadProfile`. */
+  measuredLoad?: LoadProfile,
 ): BatterySimulationResult {
   const physics = toPhysics(battery)
   const deltaH = intervalHours(loadProfile)
@@ -128,6 +130,7 @@ export function simulateBattery(
     battery,
     tariffParams,
     pricing,
+    measuredLoad,
   )
 
   // 3. Kombinierter Dispatch (§3.6). Günstige Tarif-Fenster (§3.7 Schritt 5a) steuern das
@@ -208,13 +211,23 @@ export function simulateBattery(
       )
 
   // 4. Neuer abgerechneter kW-Wert via die bereits gebaute TariffStrategy (§3.5) auf dem gekappten Profil.
-  const cappedProfile: LoadProfile = {
-    ...loadProfile,
-    readings: loadProfile.readings.map((r, i) => ({
-      ts: r.ts,
-      gridPowerKw: dispatch.gridAfterKw[i] ?? r.gridPowerKw,
-    })),
-  }
+  //    Modus `measured_peaks`: die Monatsschwelle selbst, also der an ihr gekappte gemessene Lastgang —
+  //    der Netzbezug des Fahrplans läge um die PV tiefer, und die darf die Spitze nicht senken.
+  const cappedProfile: LoadProfile = measuredLoad
+    ? {
+        ...measuredLoad,
+        readings: measuredLoad.readings.map((r, i) => ({
+          ts: r.ts,
+          gridPowerKw: Math.min(r.gridPowerKw, capForInterval[i] ?? Infinity),
+        })),
+      }
+    : {
+        ...loadProfile,
+        readings: loadProfile.readings.map((r, i) => ({
+          ts: r.ts,
+          gridPowerKw: dispatch.gridAfterKw[i] ?? r.gridPowerKw,
+        })),
+      }
   const newBilledKw = getTariffStrategy(tariffParams.billingModel).billedKw(cappedProfile, tariffParams)
 
   // Brutto-PV (optional): NUR ausgerichtet + konsistenzgeprüft, kein Physik-Eingriff (s. Kopf-Kommentar).

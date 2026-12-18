@@ -116,6 +116,7 @@ function buildPerBatteryEntry(
   pricing: TariffPricingInputs | undefined,
   levies: LevySchedule | undefined,
   planning: DispatchPlanning | undefined,
+  measuredLoad: LoadProfile | undefined,
 ): PerBatteryOutcome {
   // PvProfile ändert Dispatch/Ersparnis NICHT (s. `simulateBattery`) — es reichert nur den Trace um die
   // echte Brutto-PV an. `computeBatterySavings` nutzt denselben `sim` (dessen Dispatch pv-unabhängig ist).
@@ -124,10 +125,10 @@ function buildPerBatteryEntry(
   // welchen Stunden geladen wird (`isCheapWindow` im Dispatch) und womit eine verschobene kWh
   // bewertet wird. Es muss deshalb an BEIDE Stellen — die Simulation und die Buchhaltung darüber;
   // nur an eine gereicht rechnete die eine gegen einen anderen Preis als die andere.
-  const sim = simulateBattery(loadProfile, battery, tariffParams, pvProfile, pricing, planning)
-  const savings = computeBatterySavings(loadProfile, battery, tariffParams, sim, pricing, levies)
+  const sim = simulateBattery(loadProfile, battery, tariffParams, pvProfile, pricing, planning, measuredLoad)
+  const savings = computeBatterySavings(loadProfile, battery, tariffParams, sim, pricing, levies, measuredLoad)
   const roi = calculateRoi(battery, savings.totalSavingPerYear, horizonYears, financialParams)
-  const powerLimited = isPowerLimited(loadProfile, battery, tariffParams, sim.capKwByPeriod)
+  const powerLimited = isPowerLimited(measuredLoad ?? loadProfile, battery, tariffParams, sim.capKwByPeriod)
 
   const entry = {
     battery,
@@ -194,12 +195,14 @@ export function recommendBattery(
   planning?: DispatchPlanning,
   /** Vorgegebene Reihung (Geräte-IDs, beste zuerst), z. B. aus dem Jahreslauf; fehlende IDs folgen nach der Regel unten. */
   ranking?: readonly string[],
+  /** Modus `measured_peaks` (`peak-mode.ts`): die Spitzenseite jedes Geräts aus diesem Lastgang. */
+  measuredLoad?: LoadProfile,
 ): RecommendationResult {
   // Top-Peaks (§3.4) sind profil-, nicht batterieabhängig — einmal für den ganzen Katalog rechnen und
   // je Kandidat in `buildDispatchTrace` injizieren (dieselbe Menge, die `AnalysisResult.peaks.top` zeigt).
-  const topPeaks = topPeaksKw(loadProfile)
+  const topPeaks = topPeaksKw(measuredLoad ?? loadProfile)
   const outcomes = catalog.map((battery) =>
-    buildPerBatteryEntry(loadProfile, battery, tariffParams, horizonYears, financialParams, topPeaks, pvProfile, pricing, levies, planning),
+    buildPerBatteryEntry(loadProfile, battery, tariffParams, horizonYears, financialParams, topPeaks, pvProfile, pricing, levies, planning, measuredLoad),
   )
 
   // Unveränderte Regel, nur auf dem Paar statt auf dem Eintrag — s. `PerBatteryOutcome`.

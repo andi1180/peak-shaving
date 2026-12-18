@@ -158,6 +158,10 @@ Prüfung nach genau diesem Muster**. Der Grund ist derselbe: eine Spitzenkappung
 Netz-Lastgang gerechnet wird, dessen Spitzen zur Hälfte aus einer Schätzung stammen, wäre eine
 Ersparnis auf eine Spitze, die so nie gemessen wurde.
 
+> **Revision 18.12.2026:** Die Sperre bleibt die Vorgabe. Daneben gibt es den ausdrücklichen Modus
+> `measured_peaks`, der alle Spitzen aus dem gemessenen Lastgang ohne PV-Abzug nimmt (die PV senkt
+> dort nie eine abgerechnete Spitze) — Regel und offene Punkte in der Root-`CLAUDE.md`.
+
 **Der Blocker-Grund heißt `'estimated_pv'`** — zweiwortig wie `static_control`, `standard_profile`
 und `no_demand_charge`, und er benennt wie diese die Achse: das Produkt (Steuerung), die Datenlage
 (Lastgang), die Abrechnung (Tarif), und nun die **Erzeugungsseite**. Je Grund ein eigener Warnsatz;

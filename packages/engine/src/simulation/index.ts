@@ -19,6 +19,7 @@ export { runPeakProtection } from './peak-protection'
 // gemeinsam benutzt.
 export { peakShavingBlockers, isPeakShavingDisabled } from './peak-shaving'
 export type { PeakShavingBlocker } from './peak-shaving'
+export { measuredPeakLoad, type EstimatedPvPeakMode } from './peak-mode'
 export { buildDispatchTrace } from './trace'
 export { alignPvGrossToLoad, pvConsistencyWarning, pvCoverageWarning } from './pv'
 // Delta 4 (B21-3b): der kombinierte Intervallpreis. `evaluateTariffOptimization` ist der Weg für

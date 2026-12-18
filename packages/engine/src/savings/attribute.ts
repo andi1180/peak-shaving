@@ -77,14 +77,26 @@ export function computeBatterySavings(
   pricing?: TariffPricingInputs,
   /** Abgabenplan für die Gebrauchsabgabe auf den Leistungspreis, auch ohne Tarifvergleich. */
   levies?: LevySchedule | null,
+  /** Modus `measured_peaks` (`peak-mode.ts`): abgerechnete Leistung aus diesem Lastgang. */
+  measuredLoad?: LoadProfile,
 ): BatterySavings {
-  const sim = precomputed ?? simulateBattery(loadProfile, battery, tariffParams, undefined, pricing)
+  const sim =
+    precomputed ??
+    simulateBattery(
+      loadProfile,
+      battery,
+      tariffParams,
+      undefined,
+      pricing,
+      undefined,
+      measuredLoad,
+    )
 
   const strategy = getTariffStrategy(tariffParams.billingModel)
-  const oldBilledKw = strategy.billedKw(loadProfile, tariffParams)
+  const oldBilledKw = strategy.billedKw(measuredLoad ?? loadProfile, tariffParams)
   // Stufenzeile: der Leistungsteil ist die Stufenkorrektur N, die Zeile gewinnt gegen den Entwurfs-LP.
   const currentTier = tieredOrRefuse(
-    currentNetworkTier(loadProfile, tariffParams, pricing),
+    currentNetworkTier(loadProfile, tariffParams, pricing, measuredLoad),
     tariffParams,
   )
   let networkTier: NetworkTierSummary | undefined
@@ -137,7 +149,13 @@ export function computeBatterySavings(
   let newBilledKw: number
   let leistungspreisSavingPerYear: number
   let eagDemandSavingPerYear = 0
-  const blockers = peakShavingBlockers(loadProfile, battery, tariffParams, pricing)
+  const blockers = peakShavingBlockers(
+    loadProfile,
+    battery,
+    tariffParams,
+    pricing,
+    measuredLoad,
+  )
   if (blockers.length > 0) {
     newBilledKw = oldBilledKw
     leistungspreisSavingPerYear = 0

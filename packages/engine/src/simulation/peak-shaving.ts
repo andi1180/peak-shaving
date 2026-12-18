@@ -63,6 +63,8 @@ export function peakShavingBlockers(
   battery: BatteryCandidate,
   tariffParams: TariffParams,
   pricing?: Pick<TariffPricingInputs, 'gridTariffRows'>,
+  /** Modus `measured_peaks`: der Lastgang ohne PV-Abzug, an dem die Spitzen hängen (`peak-mode.ts`). */
+  measuredLoad?: LoadProfile,
 ): PeakShavingBlocker[] {
   const blockers: PeakShavingBlocker[] = []
   if (battery.controlType === 'static') blockers.push('static_control')
@@ -75,11 +77,11 @@ export function peakShavingBlockers(
    * Fall „echter Lastgang ohne Einspeisespalte + geschätzte PV", für den es sonst gar keinen
    * Blocker gäbe.
    */
-  if (loadProfile.pvSource === 'estimated') blockers.push('estimated_pv')
+  if (loadProfile.pvSource === 'estimated' && !measuredLoad) blockers.push('estimated_pv')
   // Eine Netzentgelt-Zeile mit Benutzungsdauer-Stufen hat einen Leistungsteil, auch bei Entwurfs-LP 0.
   if (
     tariffParams.leistungspreisEurPerKwYear === 0 &&
-    !hasTieredDemandCharge(loadProfile, tariffParams, pricing)
+    !hasTieredDemandCharge(loadProfile, tariffParams, pricing, measuredLoad)
   )
     blockers.push('no_demand_charge')
   return blockers
@@ -91,6 +93,7 @@ export function isPeakShavingDisabled(
   battery: BatteryCandidate,
   tariffParams: TariffParams,
   pricing?: Pick<TariffPricingInputs, 'gridTariffRows'>,
+  measuredLoad?: LoadProfile,
 ): boolean {
-  return peakShavingBlockers(loadProfile, battery, tariffParams, pricing).length > 0
+  return peakShavingBlockers(loadProfile, battery, tariffParams, pricing, measuredLoad).length > 0
 }

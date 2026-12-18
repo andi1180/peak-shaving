@@ -81,10 +81,12 @@ export function currentNetworkTier(
   loadProfile: LoadProfile,
   tariffParams: TariffParams,
   pricing: Pick<TariffPricingInputs, 'gridTariffRows'> | undefined,
+  /** Lastgang der abgerechneten Leistung, wenn er vom Energie-Lastgang abweicht (`peak-mode.ts`). */
+  peakLoad: LoadProfile = loadProfile,
 ): NetworkTierResult {
   const rows = pricing?.gridTariffRows ?? null
   if (!rows || rows.length === 0) return { kind: 'no_tiers' }
-  const billedKw = getTariffStrategy(tariffParams.billingModel).billedKw(loadProfile, tariffParams)
+  const billedKw = getTariffStrategy(tariffParams.billingModel).billedKw(peakLoad, tariffParams)
   const cached = currentCache.get(loadProfile)
   if (cached && cached.rows === rows && cached.billedKw === billedKw) return cached.result
   const draws = loadProfile.readings.map((reading) => reading.gridPowerKw)
@@ -117,8 +119,9 @@ export function hasTieredDemandCharge(
   loadProfile: LoadProfile,
   tariffParams: TariffParams,
   pricing: Pick<TariffPricingInputs, 'gridTariffRows'> | undefined,
+  peakLoad?: LoadProfile,
 ): boolean {
-  return currentNetworkTier(loadProfile, tariffParams, pricing).kind === 'tiered'
+  return currentNetworkTier(loadProfile, tariffParams, pricing, peakLoad).kind === 'tiered'
 }
 
 export function networkTierSummary(result: TieredNetworkResult): NetworkTierSummary {
