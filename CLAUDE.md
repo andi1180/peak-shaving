@@ -285,8 +285,15 @@ geplanter PV nennt „Voraussetzungen" die fehlende Kappung. Snapshot-Fälle `ge
 Das Nachladen bis zur Reserve ist pessimistisch begrenzt (gemessener Bezug + Ladeleistung ≤ Schwelle) und läuft im Modus auch im
 PV-Überschuss aus dem Netz (`measuredDraws` in `runCombinedDispatch`); ohne den Modus lädt ein Überschuss-Intervall weiter nur aus der PV.
 **Benutzungsdauer-Stufen:** die Stufe folgt aus Netto-Energie ÷ gemessener Spitze — mit PV sinkt die Benutzungsdauer, so wird es auch abgerechnet.
-**⚠ OFFEN:** Schritt 2b: die PV-optimierte Ladeplanung bei aktiver Kappung fehlt, der Energie-Anteil ist niedriger. Der Befund „Schwelle nicht
-haltbar bei doppeltem Kalendermonat" (Sungrow ST510) ist behoben, s. Abschnitt darüber.
+**Ladeplanung (Schritt 2b, `ENGINE_VERSION` 1.9.13-mvp, kein Bündel-Sprung):** im Modus plant auch bei aktiver Kappung die PV-Planung
+(`runSurplusOptimizedDispatch`), sofern Einspeisung und Preisreihe da sind; Auswahl in `simulate.ts` an `measuredLoad`. Ladegrenze dort ist
+Schwelle − Last (bei Überschuss also mehr als die Schwelle). Unter der Reserve gilt dieselbe Nachladegrenze (`IntervalState.measuredKw`).
+**Rückblick-Obergrenze im Modus** = Optimum über den ganzen Zeitraum (`simulation/optimal-control.ts`, 400 SoC-Stufen, ~0,5 s je Analyse),
+ausgewiesen wird max(Optimum, Wert der Ladesteuerung); der Report-Text hängt an `assumptions.estimatedPvPeakMode`. Ohne Modus ist sie
+weiter der bisherige Planer mit echten Werten — kein Optimum, kann deshalb unter dem Wert liegen.
+**Backlog:** bestehende PV mit Kappung auf dieselbe Planung und Obergrenze (eigener Folge-PR, ändert Zahlen bestehender Fälle; dort hält der
+Fahrplan Schwelle und Reserve heute nicht immer) · E1f: über der Schwelle mehr entladen als zum Kappen nötig (ändert eine Dispatch-Regel).
+Der Befund „Schwelle nicht haltbar bei doppeltem Kalendermonat" (Sungrow ST510) ist behoben, s. Abschnitt darüber.
 
 ### Aufschlag Lieferant ct/kWh (18.12.2026)
 

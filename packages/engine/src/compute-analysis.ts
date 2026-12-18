@@ -12,6 +12,7 @@ import {
   type LevySchedule,
   type LoadProfile,
   resolveDynamicTariff,
+  sumCovered,
   type PvProfile,
   type TariffOptimizationStatus,
   type TariffParams,
@@ -46,6 +47,7 @@ import {
   pvCoverageWarning,
   simulateBattery,
 } from './simulation'
+import { optimalControlGridKw } from './simulation/optimal-control'
 import { measuredPeakLoad, type EstimatedPvPeakMode } from './simulation/peak-mode'
 
 /*
@@ -560,10 +562,12 @@ export function computeAnalysis(
   /*
    * Weg 4 ist `spotWithBatteryEur` selbst — derselbe vorausschauende Fahrplan wie jede Ersparnis.
    * Die Obergrenze (Planung mit dem gemessenen Tag) entsteht nur für das gezeigte Gerät, in einem
-   * zusätzlichen Lauf, und nur wenn die Reihe tatsächlich vorausschauend geplant ist.
+   * zusätzlichen Lauf, und nur wenn die Reihe tatsächlich vorausschauend geplant ist. Im Modus
+   * `measured_peaks` ist sie das Optimum über den ganzen Zeitraum (`optimalControlGridKw`), und weil
+   * das auf einem SoC-Raster gerechnet ist, mindestens der Wert der Ladesteuerung selbst.
    */
   const comparisonBattery = existing?.analysis.entry.battery ?? perBattery[0]?.battery
-  const hindsightSeries =
+  const hindsightCandidate =
     monthlyComparison?.spotWithBatteryEur &&
     payload.tariffPricing &&
     comparisonBattery &&
@@ -572,17 +576,32 @@ export function computeAnalysis(
           loadProfile,
           payload.tariff,
           payload.tariffPricing,
-          simulateBattery(
-            loadProfile,
-            comparisonBattery,
-            payload.tariff,
-            pvProfile,
-            payload.tariffPricing,
-            HINDSIGHT_PLANNING,
-            measuredLoad,
-          ).dispatch.gridAfterKw,
+          measuredLoad
+            ? optimalControlGridKw(
+                loadProfile,
+                comparisonBattery,
+                payload.tariff,
+                payload.tariffPricing,
+                measuredLoad,
+              )
+            : simulateBattery(
+                loadProfile,
+                comparisonBattery,
+                payload.tariff,
+                pvProfile,
+                payload.tariffPricing,
+                HINDSIGHT_PLANNING,
+              ).dispatch.gridAfterKw,
         )?.spotWithBatteryEur
       : undefined
+  const controlledSeries = monthlyComparison?.spotWithBatteryEur
+  const hindsightSeries =
+    measuredLoad &&
+    hindsightCandidate &&
+    controlledSeries &&
+    sumCovered(hindsightCandidate) > sumCovered(controlledSeries)
+      ? controlledSeries
+      : hindsightCandidate
 
   // Fehlen nur die Konditionen des dynamischen Tarifs: „Ihr Tarif heute" ohne Börsenseite am Blocker.
   const ownTariffComparison =

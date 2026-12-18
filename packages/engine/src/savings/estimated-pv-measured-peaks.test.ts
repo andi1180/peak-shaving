@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import {
   buildLevySchedule,
+  sumCovered,
   type AnalysisResult,
   type BatteryCandidate,
   type GridTariffRowInput,
@@ -197,6 +198,32 @@ describe('Schwelle und Reserve halten im vollen Fahrplan auf dem Netto-Lastgang'
   ])('%s', (_, { load, pvKw }, prices) => {
     for (const battery of PEAK_DEVICES) {
       expect(violations(load, pvKw, battery, prices)).toEqual({ overCap: 0, belowReserve: 0 })
+    }
+  })
+
+  it('Wert der Ladesteuerung ≤ Obergrenze, und der PV-Plan schlägt die Tages-Rangfolge', () => {
+    const measuredLoad = midday.load
+    const netLoad = applyEstimatedPv(measuredLoad, midday.pvKw)
+    for (const battery of PEAK_DEVICES) {
+      const status = computeAnalysis(
+        {
+          tariff,
+          tariffPricing: pricing,
+          levies,
+          pv: null,
+          load: { fileName: 'synthetisch.csv', profile: netLoad, dataQuality: NO_DATA_ISSUES },
+        },
+        10,
+        [battery],
+        { estimatedPvPeakMode: 'measured_peaks', measuredLoad },
+      ).tariffOptimization
+      const months = status?.computable === true ? status.monthlyComparison : undefined
+      const value = sumCovered(months!.spotWithoutControlEur) - sumCovered(months!.spotWithBatteryEur!)
+      const bound =
+        sumCovered(months!.spotWithoutControlEur) - sumCovered(months!.spotWithBatteryHindsightEur!)
+      expect(bound).toBeGreaterThan(value)
+      // Vor der PV-Planung (Tages-Rangfolge): 1.132 / 1.970 / 2.969 €.
+      expect(value).toBeGreaterThan({ 30: 1400, 60: 2400, 120: 3700 }[battery.usableCapacityKwh]!)
     }
   })
 

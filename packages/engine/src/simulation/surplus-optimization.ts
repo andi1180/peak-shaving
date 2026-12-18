@@ -8,8 +8,9 @@ import { clamp, EPS, type BatteryPhysics } from './helpers'
 /**
  * Ladesteuerung bei PV-Überschuss: rollierende Kostenminimierung (dynamische Programmierung über
  * den SoC), statt der Tages-Rangfolge, die den Überschuss nicht kennt (`daily-price-order.ts:132`).
- * Aufgerufen nur aus `simulateBattery`, wenn der Lastgang einspeist, eine echte Preiskurve vorliegt
- * und die Spitzenkappung gesperrt ist; sonst läuft der bisherige Dispatch unverändert.
+ * Aufgerufen aus `simulateBattery`, wenn der Lastgang einspeist, eine echte Preiskurve vorliegt und
+ * die Spitzenkappung gesperrt ist oder im Modus `measured_peaks` läuft (`peak-mode.ts`); sonst läuft
+ * der bisherige Dispatch unverändert.
  *
  * Zielfunktion: Summe von `intervalEnergyCostEur` über den Horizont — dieselbe Bewertung, aus der
  * die Energie-Ersparnis entsteht (`energyCostEur`: Bezug zum Intervallpreis, Einspeisung zur
@@ -26,11 +27,9 @@ import { clamp, EPS, type BatteryPhysics } from './helpers'
  * Restkosten minimiert; beides ist stückweise linear in der Leistung, das Minimum liegt an einem
  * Knick (Grenze, 0, genau gedeckter Bezug bzw. eingelagerter Überschuss, SoC auf einer Stufe).
  *
- * Spitzenschutz: `simulateBattery` ruft den Pfad nur bei gesperrter Spitzenkappung auf (cap = ∞,
- * Reserve 0) — bei tiefer Kappung verfehlt ein Plan auf der Prognose die Ladefenster unter der
- * Schwelle, und der bisherige Pfad rechnete dort für viele Geräte mehr. Die Regeln sind trotzdem
- * hier hinterlegt (Kappung zuerst, Netzladung nur unter `cap`, nie unter die Reserve), damit ein
- * Aufruf mit Kappung physikalisch zulässig bleibt.
+ * Spitzenschutz: Kappung zuerst, Netzbezug beim Laden nie über `cap`, nie unter die Reserve. Im Modus
+ * `measured_peaks` bleibt das Nachladen bis zur Reserve zusätzlich so klein, dass die Schwelle ohne
+ * jede PV hielte (`IntervalState.measuredKw`). Ohne Kappung ist cap = ∞ und die Reserve 0.
  *
  * Randwert: zwischen den Plänen ist eine kWh am Horizontende so viel wert, wie das Wiederauffüllen
  * kostet (günstigster bekannter Preis des letzten Plantags, mindestens die Einspeisevergütung —
@@ -68,6 +67,11 @@ export type HorizonPlanInput = {
   /** Wert einer kWh, die am Horizontende im Speicher liegt (ct/kWh). */
   terminalValueCtPerKwh?: number
   states?: number
+  /**
+   * Über der Schwelle genau den Kappungsbedarf entladen, wie `decideInterval` es ausführt. Ohne
+   * Angabe nimmt der Plan dort freie Entladung an — als Optimum wäre er dann keines.
+   */
+  exactPeakDischarge?: boolean
 }
 
 export type HorizonPlan = {
@@ -101,7 +105,14 @@ const socAfter = (soc: number, kw: number, deltaH: number, eta: number) =>
   soc + (kw > 0 ? kw * deltaH * eta : kw * deltaH)
 
 /** Ein Intervall: Bezug, Preis, Kapp-Schwelle und Mindest-SoC am Intervallende. */
-export type IntervalState = { drawKw: number; priceCt: number; capKw: number; minEndSocKwh: number }
+export type IntervalState = {
+  drawKw: number
+  priceCt: number
+  capKw: number
+  minEndSocKwh: number
+  /** Modus `measured_peaks`: gemessener Bezug ohne PV-Abzug — begrenzt das Nachladen bis zur Reserve. */
+  measuredKw?: number
+}
 
 /**
  * Wer bei exakt gleichen Kosten gewinnt. Ohne Angabe: Halten vor Entladen (bisheriges Verhalten,
@@ -130,12 +141,17 @@ export function decideInterval(
 
   const step = plan.stepKwh
   const maxDischargeKw = Math.max(0, Math.min(P, draw, (soc - floorNext) / deltaH))
-  const maxChargeKw = Math.max(0, Math.min(P, cap - Math.max(0, draw), (C - soc) / (deltaH * eta)))
+  const belowReserve = soc < floorNext - EPS
+  let maxChargeKw = Math.max(0, Math.min(P, cap - draw, (C - soc) / (deltaH * eta)))
+  if (belowReserve && interval.measuredKw !== undefined) {
+    // Reserve-Nachladen wie in `runCombinedDispatch`: der reine Überschuss, sonst gemessen unter `cap`.
+    const measuredHeadroomKw = Math.max(0, cap - Math.max(0, interval.measuredKw))
+    maxChargeKw = Math.min(maxChargeKw, Math.max(-draw, measuredHeadroomKw))
+  }
   // Unter der Spitzen-Reserve muss nachgeladen werden, soweit es die Grenzen zulassen.
-  const minKw =
-    soc < floorNext - EPS
-      ? Math.min(maxChargeKw, (floorNext - soc) / (deltaH * eta))
-      : -maxDischargeKw
+  const minKw = belowReserve
+    ? Math.min(maxChargeKw, (floorNext - soc) / (deltaH * eta))
+    : -maxDischargeKw
   let bestKw = 0
   let best = Infinity
   const consider = (kw: number) => {
@@ -249,7 +265,7 @@ export function planHorizon(input: HorizonPlanInput): HorizonPlan {
       for (let s = 0; s <= S; s++) {
         const soc = s * step
         const maxDis = Math.min(P, Math.max(0, f), soc / deltaH)
-        const maxCh = Math.max(0, Math.min(P, cap - Math.max(0, f), (C - soc) / (deltaH * eta)))
+        const maxCh = Math.max(0, Math.min(P, cap - f, (C - soc) / (deltaH * eta)))
         const candidates = f < 0 ? [-maxDis, maxCh, Math.min(maxCh, -f)] : [-maxDis, maxCh]
         for (const kw of candidates) {
           const v =
@@ -257,6 +273,15 @@ export function planHorizon(input: HorizonPlanInput): HorizonPlan {
             interpolate(W, 0, S, step, socAfter(soc, kw, deltaH, eta))
           if (v < nv[s]!) nv[s] = v
         }
+      }
+    }
+    if (input.exactPeakDischarge && f > cap) {
+      for (let s = 0; s <= S; s++) {
+        const soc = s * step
+        const kw = -Math.min(f - cap, P, soc / deltaH)
+        nv[s] =
+          intervalEnergyCostEur(f + kw, deltaH, price, feedInCtPerKwh) +
+          interpolate(W, 0, S, step, socAfter(soc, kw, deltaH, eta))
       }
     }
     const swap = V
@@ -332,6 +357,10 @@ export type SurplusDispatchInput = {
   states?: number
   /** Nur der Lauf im eigenen Tarif setzt `discharge`; ohne Angabe bitgleich zum bisherigen Verhalten. */
   tieBreak?: TieBreak
+  /** Modus `measured_peaks`: gemessener Bezug ohne PV-Abzug (`IntervalState.measuredKw`). */
+  measuredDraws?: number[]
+  /** EIN exakter Plan über den ganzen Zeitraum statt der täglichen Neuplanung — Rückblick-Obergrenze. */
+  fullHorizon?: boolean
 }
 
 /** Planungszeitpunkte und Horizontenden: Lastgang-Beginn, dann jeder Tag ab 14:00 lokal. */
@@ -413,7 +442,16 @@ export function runSurplusOptimizedDispatch(input: SurplusDispatchInput): Dispat
   for (let i = 0; i < n; i++) minEnd[i] = i + 1 < n ? (socFloorKwh[i + 1] ?? 0) : 0
 
   let soc = clamp(input.startSocKwh, 0, physics.usableCapacityKwh)
-  for (const { start, end, horizonEnd } of planningWindows(input.loadProfile)) {
+  // Obergrenze: Reserve im Plan auf die SoC-Stufe abgerundet — zwischen zwei Stufen interpoliert der
+  // Strafterm sonst eine Verletzung, wo keine ist. Die Ausführung hält die exakte Reserve.
+  const stepKwh = physics.usableCapacityKwh / (input.states ?? SOC_STATES)
+  const planMinEnd = input.fullHorizon
+    ? minEnd.map((kwh) => Math.floor(kwh / stepKwh + EPS) * stepKwh)
+    : minEnd
+  const windows = input.fullHorizon
+    ? [{ start: 0, end: n, horizonEnd: n }]
+    : planningWindows(input.loadProfile)
+  for (const { start, end, horizonEnd } of windows) {
     const plan = planHorizon({
       planKw: planKw.slice(start, horizonEnd),
       drawCtPerKwh: drawCtPerKwh.slice(start, horizonEnd),
@@ -422,11 +460,12 @@ export function runSurplusOptimizedDispatch(input: SurplusDispatchInput): Dispat
       deltaH,
       startSocKwh: soc,
       capKw: capForInterval.slice(start, horizonEnd),
-      minEndSocKwh: minEnd.subarray(start, horizonEnd),
+      minEndSocKwh: planMinEnd.subarray(start, horizonEnd),
       terminalMinSocKwh: horizonEnd === n ? input.startSocKwh : 0,
       terminalValueCtPerKwh:
         horizonEnd === n ? 0 : terminalValueCt(drawCtPerKwh, horizonEnd, deltaH, feedInCtPerKwh),
       states: input.states,
+      exactPeakDischarge: input.fullHorizon,
     })
     soc = executePlan(
       plan,
@@ -435,6 +474,7 @@ export function runSurplusOptimizedDispatch(input: SurplusDispatchInput): Dispat
         priceCt: drawCtPerKwh[start + t]!,
         capKw: capForInterval[start + t] ?? Infinity,
         minEndSocKwh: minEnd[start + t]!,
+        measuredKw: input.measuredDraws?.[start + t],
       }),
       0,
       end - start,
