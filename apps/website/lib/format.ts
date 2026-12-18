@@ -71,6 +71,11 @@ export function formatEur2(value: number): string {
   return de({ style: 'currency', currency: 'EUR', minimumFractionDigits: 2 }).format(value)
 }
 
+/** Jahressatz je Kilowatt mit drei Nachkommastellen, wie im Preisblatt — „7,358 €/kW·a". */
+export function formatEurPerKwYear(value: number): string {
+  return `${de({ minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value)} €/kW·a`
+}
+
 /** Ganze Stunden, z. B. Benutzungsdauer. */
 export function formatHours(value: number): string {
   return de({ maximumFractionDigits: 0 }).format(value)

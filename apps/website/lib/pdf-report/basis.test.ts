@@ -949,6 +949,24 @@ describe('buildBasisChapter — Bekannte Einschränkungen (D9)', () => {
     expect(projected.hints[1]).toContain('kältesten verfügbaren Zeitraum')
   })
 
+  it('nennt die Teilsätze des EAG-Förderbeitrags Leistung — nur wenn gewichtet wurde', () => {
+    const weighted = basisFor({
+      ...FULL_ANALYSIS,
+      assumptions: {
+        ...FULL_ANALYSIS.assumptions,
+        eagDemandRateParts: [
+          { year: 2025, eurPerKwYear: 7.358, days: 31 },
+          { year: 2026, eurPerKwYear: 5.252, days: 334 },
+        ],
+      },
+    }).limitations
+    expect(weighted.hints).toContain(
+      'EAG-Förderbeitrag Leistung: nach Tagen gewichtet aus 7,358 €/kW·a (2025, 31 Tage) und ' +
+        '5,252 €/kW·a (2026, 334 Tage).',
+    )
+    expect(basisFor(FULL_ANALYSIS).limitations.hints.join(' ')).not.toContain('nach Tagen gewichtet')
+  })
+
   it('weist die ohne Standort angenommene Wiener Gebrauchsabgabe aus — und nur dann', () => {
     const assumed = basisFor({
       ...FULL_ANALYSIS,

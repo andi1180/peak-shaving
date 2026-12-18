@@ -400,6 +400,9 @@ export type InstallationCoverageLimitation = {
   withoutInstallation: string[]
 }
 
+/** Ein Jahressatz des EAG-Förderbeitrags Leistung (netto) und seine Tage im Auswertungsfenster. */
+export type EagDemandRatePart = { year: number; eurPerKwYear: number; days: number }
+
 export type AnalysisResult = {
   current: {
     annualPeakKw: number
@@ -426,8 +429,8 @@ export type AnalysisResult = {
      *
      * `undefined` heisst „nicht bezifferbar" und ausdrücklich nicht `0`: keine Abgabensätze
      * übergeben, kein Satz für den Zeitraum belegt, der Satz ist ein fixer Jahresbetrag
-     * (NE 7 ohne Leistungsmessung — dann steckt er bereits in `MonthlyFixedCosts.eagFlatFeeEur`),
-     * oder der Zeitraum überquert einen Satzwechsel und hat damit gar keine EINE Jahreszahl.
+     * (NE 7 ohne Leistungsmessung — dann steckt er bereits in `MonthlyFixedCosts.eagFlatFeeEur`).
+     * Über einen Satzwechsel gilt der tagesgewichtete Satz (`assumptions.eagDemandRateParts`).
      * Additiv und optional — wie `monthlyComparison` erzwingt das keinen `bundleVersion`-Sprung.
      */
     eagGrundpreisCostPerYear?: number
@@ -482,6 +485,11 @@ export type AnalysisResult = {
      * nur Namen. Fehlt das Feld, nennt der Report die österreichischen Abgaben (Fassung ≤ 18).
      */
     levyComponents?: LevyComponentLabel[]
+    /**
+     * Die Teilsätze des EAG-Förderbeitrags Leistung — gesetzt GENAU DANN, wenn der Zeitraum über
+     * einen Satzwechsel läuft und deshalb nach Tagen gewichtet wurde. Additiv, kein Versionssprung.
+     */
+    eagDemandRateParts?: EagDemandRatePart[]
     /**
      * Name und Konditionen (netto) des dynamischen Tarifs, 1:1 aus dem Input — gesetzt GENAU DANN,
      * wenn der Input einen gültigen trägt. Fehlt das Feld, nennt der Report aWATTar (Fassung ≤ 19).

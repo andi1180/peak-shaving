@@ -327,6 +327,51 @@ describe('Gebrauchsabgabe auf die Leistungspreis-Ersparnis OHNE Tarifvergleich',
   })
 })
 
+describe('EAG-Förderbeitrag Leistung bei einem Fenster über den Jahreswechsel', () => {
+  it('steht in Ist-Kosten und Ersparnis je Gerät, samt Teilsätzen; innerhalb 2026 ohne Teilsätze', () => {
+    const run = (shiftDays: number, from: string, to: string) => {
+      const base = buildPayload(false)
+      const profile = {
+        ...base.load.profile,
+        readings: base.load.profile.readings.map((r) => ({
+          ...r,
+          ts: new Date(Date.parse(r.ts) + shiftDays * 86_400_000).toISOString(),
+        })),
+      }
+      const levies = buildLevySchedule('wiener_netze', 6, from, to, null, {
+        category: 'gewerbe',
+        postalCode: '1010',
+      })
+      return computeAnalysis(
+        {
+          ...base,
+          pv: null,
+          load: { ...base.load, profile },
+          tariffPricing: { gridTariffRows: null, spotPrices: null, levies },
+        },
+        GATE_HORIZON_YEARS,
+        GATE_CATALOG,
+      )
+    }
+    const eagSavings = (r: ReturnType<typeof run>) =>
+      r.perBattery.map((p) => p.eagDemandSavingPerYear ?? 0)
+
+    const across = run(683, '2025-12-15', '2026-01-31') // 01.02.2024 → 15.12.2025
+    const parts = across.assumptions.eagDemandRateParts!
+    expect(parts.map((p) => [p.year, p.eurPerKwYear])).toEqual([
+      [2025, 7.358],
+      [2026, 5.252],
+    ])
+    expect(parts[0]!.days).toBe(17)
+    expect(across.current.eagGrundpreisCostPerYear).toBeGreaterThan(0)
+    expect(Math.max(...eagSavings(across))).toBeGreaterThan(0)
+
+    const within = run(731, '2026-02-01', '2026-02-28')
+    expect(within.assumptions).not.toHaveProperty('eagDemandRateParts')
+    expect(Math.max(...eagSavings(within))).toBeGreaterThan(0)
+  })
+})
+
 describe('Installationspauschale (K4)', () => {
   const withInstallation = (catalog: BatteryCandidate[]) =>
     catalog.map((b) => ({ ...b, installationCost: 1900 }))

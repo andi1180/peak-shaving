@@ -25,7 +25,15 @@ import {
   VAT_INCLUSIVE_LABEL,
 } from 'shared'
 
-import { formatCtPerKwh, formatDateOnly, formatEur, formatEur2, formatHours, formatPercent } from '@/lib/format'
+import {
+  formatCtPerKwh,
+  formatDateOnly,
+  formatEur,
+  formatEur2,
+  formatEurPerKwYear,
+  formatHours,
+  formatPercent,
+} from '@/lib/format'
 import {
   hasDemandChargeComponent,
   dynamicTariffHintKind,
@@ -1652,6 +1660,18 @@ export function buildLimitations(
       'Gebrauchsabgabe Wien angenommen — Standort nicht angegeben. Sie fällt nur für Anschlüsse ' +
         'im Wiener Gemeindegebiet an; liegt Ihr Anschluss ausserhalb Wiens, sind die Kosten um ' +
         'diesen Posten zu hoch angesetzt.',
+    )
+  }
+
+  const eagParts = analysis.assumptions.eagDemandRateParts
+  if (eagParts) {
+    const named = eagParts.map(
+      (p) =>
+        `${formatEurPerKwYear(p.eurPerKwYear)} (${p.year}, ${p.days} ${p.days === 1 ? 'Tag' : 'Tage'})`,
+    )
+    hints.push(
+      'EAG-Förderbeitrag Leistung: nach Tagen gewichtet aus ' +
+        `${named.slice(0, -1).join(', ')} und ${named[named.length - 1]}.`,
     )
   }
 
