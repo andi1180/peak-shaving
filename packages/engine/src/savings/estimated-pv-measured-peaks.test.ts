@@ -4,6 +4,7 @@ import {
   buildLevySchedule,
   type AnalysisResult,
   type BatteryCandidate,
+  type GridTariffRowInput,
   type LoadProfile,
   type TariffParams,
   type TariffPricingInputs,
@@ -11,9 +12,13 @@ import {
 import { describe, expect, it } from 'vitest'
 
 import { computeAnalysis, type ComputeAnalysisOptions } from '../compute-analysis'
+import { parseLoadProfile } from '../parser'
 import { applyEstimatedPv } from '../pv-generation'
+import { runCombinedDispatch } from '../simulation/dispatch'
 import { peakConstraints } from '../simulation/peak-constraints'
 import { simulateBattery } from '../simulation/simulate'
+import { annualizationFactor } from './annualization'
+import { computeBatterySavings } from './attribute'
 import {
   middayPeakLoad,
   PEAK_DEVICES,
@@ -49,6 +54,7 @@ const pricing: TariffPricingInputs = {
 
 const measured = middayPeakLoad(120)
 const net = applyEstimatedPv(measured, syntheticPvKw(measured, 120))
+const NO_DATA_ISSUES = { warnings: [] } as unknown as AnalysisResult['dataQuality']
 const CATALOG: BatteryCandidate[] = [...PEAK_DEVICES, STATIC_DEVICE]
 const MEASURED_PEAKS: ComputeAnalysisOptions = {
   estimatedPvPeakMode: 'measured_peaks',
@@ -69,7 +75,7 @@ function analyze(
       load: {
         fileName: 'synthetisch.csv',
         profile,
-        dataQuality: { warnings: [] } as unknown as AnalysisResult['dataQuality'],
+        dataQuality: NO_DATA_ISSUES,
       },
     },
     10,
@@ -82,18 +88,24 @@ const entryOf = (result: AnalysisResult, id: string) =>
   result.perBattery.find((e) => e.battery.id === id)!
 
 /** Verletzungen von Schwelle und Reserve, gemessen an den Schranken des gemessenen Lastgangs. */
-function violations(load: LoadProfile, pvKw: number[], battery: BatteryCandidate) {
+function violations(
+  load: LoadProfile,
+  pvKw: number[],
+  battery: BatteryCandidate,
+  prices: TariffPricingInputs | undefined,
+) {
   const netLoad = applyEstimatedPv(load, pvKw)
-  const { capForInterval, socFloorKwh } = peakConstraints(netLoad, battery, tariff, undefined, load)
-  const { dispatch } = simulateBattery(
+  const { capForInterval, socFloorKwh } = peakConstraints(netLoad, battery, tariff, prices, load)
+  const { dispatch, priceCurveComputable } = simulateBattery(
     netLoad,
     battery,
     tariff,
     undefined,
-    undefined,
+    prices,
     undefined,
     load,
   )
+  expect(priceCurveComputable).toBe(prices !== undefined)
   return {
     overCap: dispatch.gridAfterKw.filter((kw, i) => kw > capForInterval[i]! + 1e-6).length,
     belowReserve: dispatch.socKwh.filter((soc, i) => soc < (socFloorKwh[i + 1] ?? 0) - 1e-6).length,
@@ -155,38 +167,149 @@ describe('Modus `measured_peaks` mit geschätzter PV', () => {
   })
 })
 
-/*
- * `it.fails` = bekannter, offener Befund: im PV-Überschuss lädt der Dispatch nur aus dem Überschuss
- * (Schritt 3) und nie aus dem Netz nach, die Reserve rechnet dort aber mit Netz-Nachladen. Die Tests
- * schlagen um, sobald das behoben ist — dann `.fails` entfernen.
- */
-describe('Schwelle und Reserve im Fahrplan auf dem Netto-Lastgang', () => {
-  const load = middayPeakLoad()
-  const pvKw = syntheticPvKw(load, 120)
+/** 90 Tage: tagsüber knapper PV-Überschuss (0,5 kW), direkt danach eine Abendspitze ohne PV. */
+function eveningPeakCase() {
+  const hourOf = (i: number) => (i % 96) / 4
+  const base = middayPeakLoad(90)
+  const load: LoadProfile = {
+    ...base,
+    readings: base.readings.map((r, i) => ({
+      ts: r.ts,
+      gridPowerKw: hourOf(i) >= 17 && hourOf(i) < 18 ? 100 : 10,
+    })),
+  }
+  return { load, pvKw: load.readings.map((_, i) => (hourOf(i) >= 7 && hourOf(i) < 17 ? 10.5 : 0)) }
+}
 
-  it('Mittagsspitzen: der Netzbezug überschreitet die Schwelle nie', () => {
-    for (const battery of PEAK_DEVICES) expect(violations(load, pvKw, battery).overCap).toBe(0)
-  })
+describe('Schwelle und Reserve halten im vollen Fahrplan auf dem Netto-Lastgang', () => {
+  const year = middayPeakLoad()
+  const midday = { load: year, pvKw: syntheticPvKw(year, 120) }
 
-  it.fails('OFFEN: Mittagsspitzen — der Ladezustand bleibt über der Reserve', () => {
-    for (const battery of PEAK_DEVICES) expect(violations(load, pvKw, battery).belowReserve).toBe(0)
-  })
-
-  it.fails('OFFEN: Abendspitze nach knappem PV-Überschuss — der Netzbezug hält die Schwelle', () => {
-    const hourOf = (i: number) => (i % 96) / 4
-    const evening: LoadProfile = {
-      ...measured,
-      readings: measured.readings.map((r, i) => ({
-        ts: r.ts,
-        gridPowerKw: hourOf(i) >= 17 && hourOf(i) < 18 ? 100 : 10,
-      })),
-    }
-    const slightSurplus = evening.readings.map((_, i) =>
-      hourOf(i) >= 7 && hourOf(i) < 17 ? 10.5 : 0,
-    )
+  it.each([
+    ['Mittagsspitzen, Preissteuerung', midday, pricing],
+    ['Mittagsspitzen, Nachttarif', midday, undefined],
+    ['Abendspitze nach knappem Überschuss, Preissteuerung', eveningPeakCase(), pricing],
+    ['Abendspitze nach knappem Überschuss, Nachttarif', eveningPeakCase(), undefined],
+  ])('%s', (_, { load, pvKw }, prices) => {
     for (const battery of PEAK_DEVICES) {
-      expect(violations(evening, slightSurplus, battery).overCap).toBe(0)
+      expect(violations(load, pvKw, battery, prices)).toEqual({ overCap: 0, belowReserve: 0 })
     }
+  })
+
+  it('das Reserve-Nachladen im Überschuss hielte die Schwelle auch ohne jede PV', () => {
+    // Reserve 20 kWh am Intervallende, 5 kW Überschuss, gemessen 30 kW Bezug, Schwelle 50 kW.
+    const physics = { usableCapacityKwh: 100, maxPowerKw: 60, roundTripEfficiency: 1 }
+    const run = (measuredDraws?: number[]) =>
+      runCombinedDispatch([-5, 0], [50, 50], [0, 20], physics, 0, 0.25, undefined, undefined, measuredDraws)
+    expect(run([30, 30]).batteryPowerKw[0]).toBe(20) // 50 − 30, nicht die möglichen 55
+    expect(run().batteryPowerKw[0]).toBe(5) // ohne den Modus wie bisher nur der Überschuss
+  })
+})
+
+describe('⚠ Kern-Invariante über den ganzen Katalog (Bäckerei-Lastgang, synthetische PV 100 kWp)', () => {
+  const golden = (name: string) => new URL(`../../test/golden/baeckerei/${name}`, import.meta.url)
+  const parsed = parseLoadProfile({
+    content: readFileSync(golden('lastgang.csv'), 'utf8'),
+    format: 'csv',
+  })
+  if (!parsed.ok) throw new Error('Lastgang der Bäckerei ist nicht lesbar')
+  const load = parsed.profile
+  const catalog = JSON.parse(
+    readFileSync(golden('battery-catalog.json'), 'utf8'),
+  ) as BatteryCandidate[]
+  const ST510 = 'b693d47e-d53b-470f-8e3e-174cc1b8947b'
+
+  const netLoad = applyEstimatedPv(load, syntheticPvKw(load, 100))
+
+  function savingsPair(battery: BatteryCandidate) {
+    const of = (profile: LoadProfile, measuredLoad?: LoadProfile) => {
+      const sim = simulateBattery(
+        profile,
+        battery,
+        tariff,
+        undefined,
+        pricing,
+        undefined,
+        measuredLoad,
+      )
+      const s = computeBatterySavings(profile, battery, tariff, sim, pricing, levies, measuredLoad)
+      return [s.leistungspreisSavingPerYear, s.eagDemandSavingPerYear] as const
+    }
+    return { withoutPv: of(load), withPv: of(netLoad, load) }
+  }
+
+  // Nicht bitgleich: ohne PV liest der Lauf die Spitze aus dem Dispatch (Rundung ~1e-12 kW), der
+  // Modus nimmt die Schwelle selbst. Verglichen wird auf ein Millionstel Cent.
+  it('30 von 31 Geräten: dieselbe Leistungspreis- und EAG-Ersparnis wie ohne PV', () => {
+    const others = catalog.filter((b) => b.id !== ST510)
+    expect(others).toHaveLength(30)
+    for (const battery of others) {
+      const { withoutPv, withPv } = savingsPair(battery)
+      expect(withPv[0]).toBeCloseTo(withoutPv[0], 8)
+      expect(withPv[1]).toBeCloseTo(withoutPv[1], 8)
+    }
+  }, 60_000)
+
+  // Das Messfenster trägt den Januar zweimal (ab 05.01.2025, bis 04.01.2026); die Kapp-Suche fasst
+  // beide zusammen und übergibt dem Februar einen zu hohen Ladezustand. Die Februar-Schwelle ist
+  // dann nicht haltbar: ohne PV bricht der Fahrplan sie, der Modus kreditiert sie.
+  it.fails('OFFEN: Sungrow ST510 — Schwelle aus der Kapp-Suche ist nicht haltbar', () => {
+    const { withoutPv, withPv } = savingsPair(catalog.find((b) => b.id === ST510)!)
+    expect(withPv[0]).toBeCloseTo(withoutPv[0], 8)
+  })
+})
+
+describe('Netzentgelt mit Benutzungsdauer-Stufen', () => {
+  it('die Stufe folgt aus Netto-Energie ÷ gemessener Spitze', () => {
+    const load = middayPeakLoad(120)
+    const pvKw = syntheticPvKw(load, 120)
+    const profile = applyEstimatedPv(load, pvKw)
+    const tierRow: GridTariffRowInput = {
+      validFrom: '2025-01-01',
+      validUntil: null,
+      netzverlustCtPerKwh: 0,
+      grundpreisAmount: 22.75,
+      grundpreisUnit: 'eur_per_kw_year',
+      priceBasis: 'net',
+      tierThresholdHours: 1600, // 22,75 + 0,0371 × 1600 = 82,11
+      tier2LeistungspreisEurPerKwYear: 82.11,
+      tier2ArbeitspreisCtPerKwh: 4.09,
+      windows: [
+        {
+          label: 'normal',
+          monthDayFrom: null,
+          monthDayTo: null,
+          timeFrom: '00:00:00',
+          timeTo: '24:00:00',
+          ctPerKwh: 7.8,
+        },
+      ],
+    }
+    const tierPricing = { gridTariffRows: [tierRow], spotPrices: null, levies: { periods: [] } }
+    const run = (p: LoadProfile, options?: ComputeAnalysisOptions) =>
+      computeAnalysis(
+        {
+          tariff: { ...tariff, billingModel: 'annual_max' },
+          tariffPricing: tierPricing,
+          pv: null,
+          load: { fileName: 'synthetisch.csv', profile: p, dataQuality: NO_DATA_ISSUES },
+        },
+        10,
+        PEAK_DEVICES,
+        options,
+      ).current.networkTier!
+
+    const annualKwh = (p: LoadProfile) =>
+      p.readings.reduce((sum, r) => sum + Math.max(0, r.gridPowerKw) * 0.25, 0) *
+      annualizationFactor(p)
+    const measuredPeakKw = Math.max(...load.readings.map((r) => r.gridPowerKw))
+
+    const withPv = run(profile, { estimatedPvPeakMode: 'measured_peaks', measuredLoad: load })
+    expect(withPv.usageHours).toBeCloseTo(annualKwh(profile) / measuredPeakKw, 6)
+    expect(withPv.usageHours!).toBeLessThan(run(load).usageHours!)
+    // Die gesunkene Benutzungsdauer wechselt hier die Stufe.
+    expect(run(load).tier).toBe(2)
+    expect(withPv.tier).toBe(1)
   })
 })
 

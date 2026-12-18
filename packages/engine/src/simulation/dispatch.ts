@@ -70,6 +70,12 @@ export function runCombinedDispatch(
   deltaH: number,
   preferChargeInterval?: boolean[],
   priceOrder?: { chargeCeilingKwh: number[]; priceFloorKwh: number[] },
+  /**
+   * Modus `measured_peaks` (`peak-mode.ts`): gemessener Bezug ohne PV-Abzug. Nur damit lädt auch ein
+   * Überschuss-Intervall aus dem Netz bis zur Reserve nach, und jedes Reserve-Nachladen bleibt so
+   * klein, dass die Schwelle selbst ohne jede PV hielte.
+   */
+  measuredDraws?: number[],
 ): DispatchResult {
   const { usableCapacityKwh, maxPowerKw, roundTripEfficiency: eta } = physics
   const n = draws.length
@@ -102,7 +108,17 @@ export function runCombinedDispatch(
     } else if (draw < 0) {
       // Schritt 3 — PV-Überschuss laden (Eigenverbrauch). Wirkungsgrad auf die Ladung.
       const freeKwh = usableCapacityKwh - soc
-      const chargeKw = Math.min(-draw, maxPowerKw, freeKwh / (deltaH * eta))
+      let chargeKw = Math.min(-draw, maxPowerKw, freeKwh / (deltaH * eta))
+      if (measuredDraws && soc + chargeKw * deltaH * eta < floorNext - EPS) {
+        const headroomKw = Math.max(0, cap - Math.max(0, measuredDraws[i] ?? 0))
+        const reserveKw = Math.min(
+          maxPowerKw,
+          headroomKw,
+          (floorNext - soc) / (deltaH * eta),
+          freeKwh / (deltaH * eta),
+        )
+        chargeKw = Math.max(chargeKw, reserveKw)
+      }
       soc += chargeKw * deltaH * eta
       batteryKw = chargeKw
     } else if (preferCharge) {
@@ -138,7 +154,7 @@ export function runCombinedDispatch(
       // Abzug der Ladeverluste ein sicheres Verlustgeschäft.
       const deficitKwh = floorNext - soc
       if (deficitKwh > EPS) {
-        const headroomKw = Math.max(0, cap - Math.max(0, draw))
+        const headroomKw = Math.max(0, cap - Math.max(0, measuredDraws?.[i] ?? draw))
         const freeKwh = usableCapacityKwh - soc
         const neededChargeKw = deficitKwh / (deltaH * eta)
         const chargeKw = Math.min(maxPowerKw, headroomKw, neededChargeKw, freeKwh / (deltaH * eta))

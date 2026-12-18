@@ -208,6 +208,7 @@ export function simulateBattery(
         deltaH,
         isCheapWindow,
         priceOrder,
+        measuredLoad && drawSeries(measuredLoad),
       )
 
   // 4. Neuer abgerechneter kW-Wert via die bereits gebaute TariffStrategy (§3.5) auf dem gekappten Profil.

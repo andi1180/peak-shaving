@@ -12,6 +12,10 @@ import type { LoadProfile } from 'shared'
  * Bewusst akzeptiert: der Fahrplan lädt auch „im Schatten der PV", also mit einer Ladeleistung, die
  * nur dank der Erzeugung unter der Schwelle bleibt. Ein reales EMS regelt am Zähler und nimmt sie
  * zurück, wenn die PV einbricht; die Spitzensicherheit hängt an Schwelle und Reserve.
+ *
+ * Das Nachladen bis zur Reserve ist dagegen pessimistisch begrenzt: gemessener Bezug + Ladeleistung
+ * ≤ Schwelle, auch im PV-Überschuss (`runCombinedDispatch`, `measuredDraws`). Damit folgt der
+ * Ladestand der Reserve, die auf demselben gemessenen Lastgang gerechnet ist.
  */
 export type EstimatedPvPeakMode = 'blocked' | 'measured_peaks'
 

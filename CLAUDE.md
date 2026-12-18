@@ -254,12 +254,13 @@ Spitze mit Speicher (= Monatsschwelle) kommen aus `measuredLoad` (vor dem PV-Abz
 Dispatch (`engine/src/simulation/peak-mode.ts`). Kennzeichnung `assumptions.estimatedPvPeakMode`, nur wenn aktiv. `ENGINE_VERSION` 1.9.11-mvp,
 kein Bündel-Sprung. Noch setzt niemand den Modus (Schalter und Report: 2a-2).
 **Bewusst akzeptiert (Wechselwirkung a):** Laden „im Schatten der PV" — ein reales EMS regelt am Zähler und nimmt die Ladeleistung zurück.
-**⚠ OFFEN, vor dem Einschalten zu klären: (a)** Im PV-Überschuss lädt `runCombinedDispatch` (Schritt 3) nur aus dem Überschuss, die Reserve
-rechnet dort aber mit Netz-Nachladen. Der Ladezustand fällt dadurch unter die Reserve; bei knappem Überschuss vor einer Abendspitze wird die
-Schwelle überschritten, die der Modus kreditiert (zwei `it.fails` in `estimated-pv-measured-peaks.test.ts`). **(b)** Ist die Reserve schon am
-Start höher als der Start-SoC (Sungrow ST510 am Bäckerei-Lastgang), kreditiert der Modus mehr als der Lauf ohne PV. **(c)** Schritt 2b: die
-PV-optimierte Ladeplanung bei aktiver Kappung fehlt, der Energie-Anteil ist deshalb niedriger. **(d)** Bei Benutzungsdauer-Stufen kommt die
-Leistung aus dem gemessenen, die Energiemenge aus dem Netto-Lastgang — die Ersparnis gleicht dort nicht exakt der ohne PV.
+Das Nachladen bis zur Reserve ist pessimistisch begrenzt (gemessener Bezug + Ladeleistung ≤ Schwelle) und läuft im Modus auch im
+PV-Überschuss aus dem Netz (`measuredDraws` in `runCombinedDispatch`); ohne den Modus lädt ein Überschuss-Intervall weiter nur aus der PV.
+**Benutzungsdauer-Stufen:** die Stufe folgt aus Netto-Energie ÷ gemessener Spitze — mit PV sinkt die Benutzungsdauer, so wird es auch abgerechnet.
+**⚠ OFFEN: (a)** Enthält das Fenster einen Kalendermonat zweimal (Bäckerei: 05.01.2025–04.01.2026), fasst `searchCaps` beide Teile zusammen
+und übergibt dem Folgemonat einen falschen Ladezustand; die Schwelle ist dann nicht immer haltbar (Sungrow ST510). Der Lauf ohne PV misst den
+Bruch im Fahrplan, der Modus kreditiert die Schwelle und damit zu viel (`it.fails` in `estimated-pv-measured-peaks.test.ts`); Fenster ohne
+doppelten Monat sind nicht betroffen. **(b)** Schritt 2b: die PV-optimierte Ladeplanung bei aktiver Kappung fehlt, der Energie-Anteil ist niedriger.
 
 ### Aufschlag Lieferant ct/kWh (18.12.2026)
 
