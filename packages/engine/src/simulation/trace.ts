@@ -1,7 +1,7 @@
-import type { DispatchTrace, LoadProfile, MonthlyChargePrice, TariffParams } from 'shared'
+import type { DispatchTrace, LoadProfile, MonthlyChargePrice } from 'shared'
 
 import { utcMsToLocalFields } from '../parser/datetime'
-import { capForIntervalSeries, drawSeries, intervalHours, periodIndexByInterval } from './helpers'
+import { drawSeries, intervalHours } from './helpers'
 import type { BatterySimulationResult } from './simulate'
 
 /**
@@ -41,7 +41,6 @@ type CaughtPeak = { ts: string; originalKw: number; residualKw: number; index: n
 
 export function buildDispatchTrace(
   loadProfile: LoadProfile,
-  tariffParams: TariffParams,
   sim: BatterySimulationResult,
   topPeaks: Array<{ ts: string; kw: number }>,
 ): DispatchTrace {
@@ -49,8 +48,6 @@ export function buildDispatchTrace(
   const draws = drawSeries(loadProfile)
   const deltaH = intervalHours(loadProfile)
   const tz = loadProfile.timezoneMeta
-  const periodOfInterval = periodIndexByInterval(loadProfile, tariffParams.billingModel)
-  const capForInterval = capForIntervalSeries(sim.capKwByPeriod, periodOfInterval)
   const { socKwh, gridAfterKw, batteryPowerKw } = sim.dispatch
 
   // ts → Intervall-Index (Zeitstempel sind im 15-min-Gitter eindeutig).
@@ -69,7 +66,7 @@ export function buildDispatchTrace(
     const i = indexByTs.get(peak.ts)
     if (i == null) continue
     const draw = draws[i] ?? 0
-    const cap = capForInterval[i] ?? Infinity
+    const cap = sim.capForInterval[i] ?? Infinity
     const residual = gridAfterKw[i] ?? draw
     if (draw > cap + EPS && draw - residual > EPS) {
       caught.push({ ts: peak.ts, originalKw: draw, residualKw: residual, index: i })

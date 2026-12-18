@@ -70,17 +70,17 @@ function isPowerLimited(
   loadProfile: LoadProfile,
   battery: BatteryCandidate,
   tariffParams: TariffParams,
-  capKwByPeriod: number[],
+  capForInterval: number[],
 ): boolean {
   const draws = drawSeries(loadProfile)
   const periodOfInterval = periodIndexByInterval(loadProfile, tariffParams.billingModel)
   const indicesByPeriod = intervalIndicesByPeriod(periodOfInterval)
 
-  for (const [periodId, indices] of indicesByPeriod) {
+  for (const indices of indicesByPeriod.values()) {
     const periodPeak = maxPositiveDraw(indices.map((i) => draws[i] ?? 0))
     if (periodPeak <= 0) continue // keine Spitze in dieser Periode → nichts zu kappen
 
-    const cap = capKwByPeriod[periodId] ?? 0
+    const cap = capForInterval[indices[0]!] ?? 0
     const powerLimitedCap = periodPeak - battery.maxPowerKw
     const isTight = Math.abs(cap - powerLimitedCap) <= POWER_LIMIT_TOLERANCE_KW
     if (powerLimitedCap > POWER_LIMIT_TOLERANCE_KW && isTight) return true
@@ -128,7 +128,7 @@ function buildPerBatteryEntry(
   const sim = simulateBattery(loadProfile, battery, tariffParams, pvProfile, pricing, planning, measuredLoad)
   const savings = computeBatterySavings(loadProfile, battery, tariffParams, sim, pricing, levies, measuredLoad)
   const roi = calculateRoi(battery, savings.totalSavingPerYear, horizonYears, financialParams)
-  const powerLimited = isPowerLimited(measuredLoad ?? loadProfile, battery, tariffParams, sim.capKwByPeriod)
+  const powerLimited = isPowerLimited(measuredLoad ?? loadProfile, battery, tariffParams, sim.capForInterval)
 
   const entry = {
     battery,
@@ -147,7 +147,7 @@ function buildPerBatteryEntry(
     notices: buildNotices(battery, powerLimited),
     // §6.2-Charts: aus demselben `sim`-Lauf extrahiert (keine Zweitsimulation). `topPeaks` ist
     // profil- (nicht batterie-)abhängig → in `recommendBattery` einmal gerechnet, hier injiziert.
-    dispatchTrace: buildDispatchTrace(loadProfile, tariffParams, sim, topPeaks),
+    dispatchTrace: buildDispatchTrace(loadProfile, sim, topPeaks),
   }
 
   // Die Reihe stammt aus DEMSELBEN `sim`-Lauf wie der Eintrag darüber (kein zweiter Dispatch) und

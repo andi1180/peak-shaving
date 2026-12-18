@@ -155,8 +155,8 @@ Vorher-Lauf gegen einen anderen Cloud-Stand als der Nachher-Lauf, und die Differ
 Datenbank, nicht der Code. **Referenzstand 23.09.2026 — Bäckerei aus dem Golden File (s. unten;
 synthetischer Lastgang, Tarif von Hand: 9,5 ct / 50 €/kW·a / `monthly_max_sum` / Einspeisung 0,
 Netzentgelte/Spotpreise/Katalog am 23.09.2026 per `anon` eingefroren, 2025er Netzverlust nach der
-Tippfehler-Korrektur 0,7 ct):** `billedKw` **606,56**,
-31 Katalog-Kandidaten, Leistungspreis 2.527,33 €/Jahr, Empfehlung `6845c64d…` (**Kostal & Dyness
+Tippfehler-Korrektur 0,7 ct):** `billedKw` **606,52** (bis zur chronologischen Monatszählung, 18.12.2026: 606,56),
+31 Katalog-Kandidaten, Leistungspreis 2.527,17 €/Jahr, Empfehlung `6845c64d…` (**Kostal & Dyness
 Retrofit L**, **2.224 €/Jahr, Amortisation 4,92 Jahre, netto 11.288 € über 10 Jahre** seit PR 2a
 (Tagesplanung respektiert die Spitzen-Reserve, 25.09.2026) — davor 2.083 €/5,26/9.883 € seit der
 Vorabend-Planung (§3.7-Revision PR 2, 25.09.2026), davor 2.114 €/5,18/10.193 € seit der
@@ -246,6 +246,19 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 `apps/website/middleware.ts` weist jede Anfrage (Seiten, RSC, Server Actions; ausgenommen `_next/static`, `_next/image`, `brand/`, `report-fonts/`) ohne gültiges Token im Query-Parameter `zugang` mit 401 ab; coolin.at stellt es nur nach der Admin-Prüfung aus (`shared/calculator-access.ts`, HMAC-SHA256, 12 h). Fail-closed: ohne `CALCULATOR_ACCESS_SECRET` (beide Vercel-Projekte, gleicher Wert) 401 für alle. Alle Antworten tragen `X-Robots-Tag: noindex, nofollow` (`next.config.mjs`), bewusst keine robots.txt.
 **⚠** Eine neue Navigation innerhalb der Rechner-App muss den Parameter mitführen, sonst endet sie in 401; Messläufe gegen die Live-URL brauchen ein Token.
 
+### Monatszählung chronologisch (18.12.2026)
+
+Abrechnung (`monthly_*`), Schwellensuche/Reserve und EAG-Förderbeitrag Leistung zählen Monate mit Jahr; einzige Quelle ist
+`chronologicalMonths` (`engine/src/peaks/chronological-months.ts`). **Gewicht** eines Monats in der Jahressumme = 1/12 × eigene Tage im Fenster ÷
+Tage aller Monate mit demselben Kalendermonat; ohne doppelten Kalendermonat genau 1/12 und das Ergebnis bitgleich. `billedKw` trägt die
+Gewichtung schon (ein doppelter Monat geht einmal als tagesgewichtetes Mittel ein, Mindestleistung je Teil), `coveredMonths` zählt weiter
+Kalendermonate, `demandChargeKwPerYear` ist unverändert. `current.monthlyPeaksChrono` steht nur bei doppeltem Monat im Ergebnis;
+`monthlyPeaksKw` bleibt das Maximum je Kalendermonat. `annual_max` rechnet unverändert. `ENGINE_VERSION` 1.9.12-mvp, kein Bündel-Sprung.
+**⚠** Gerechnet wird mit `capForInterval`, nie mit `capKwByPeriod` (12 Anzeige-Plätze, bei doppeltem Monat die höhere Schwelle). **Offen:** die
+Schwellenlinien der Diagramme (`load-chart.tsx`, `peak-shaving-chart.ts`) gruppieren noch nach Kalendermonat ohne Jahr.
+Bei doppeltem Kalendermonat zeigt die Schwellenlinie im Diagramm vorerst die höhere der beiden Schwellen; wird mit der Monatsspitzen-Tabelle (Schritt 5) chronologisch. Der Jahreslauf der
+Hochrechnung endet am letzten Messtag und trägt deshalb meist einen doppelten Monat.
+
 ### Spitzenkappung mit geplanter PV — Modus `measured_peaks`, nur Engine (18.12.2026)
 
 `computeAnalysis(…, { estimatedPvPeakMode: 'measured_peaks', measuredLoad })`; fehlt der Modus, gilt `'blocked'` (Blocker `estimated_pv`,
@@ -257,10 +270,8 @@ kein Bündel-Sprung. Noch setzt niemand den Modus (Schalter und Report: 2a-2).
 Das Nachladen bis zur Reserve ist pessimistisch begrenzt (gemessener Bezug + Ladeleistung ≤ Schwelle) und läuft im Modus auch im
 PV-Überschuss aus dem Netz (`measuredDraws` in `runCombinedDispatch`); ohne den Modus lädt ein Überschuss-Intervall weiter nur aus der PV.
 **Benutzungsdauer-Stufen:** die Stufe folgt aus Netto-Energie ÷ gemessener Spitze — mit PV sinkt die Benutzungsdauer, so wird es auch abgerechnet.
-**⚠ OFFEN: (a)** Enthält das Fenster einen Kalendermonat zweimal (Bäckerei: 05.01.2025–04.01.2026), fasst `searchCaps` beide Teile zusammen
-und übergibt dem Folgemonat einen falschen Ladezustand; die Schwelle ist dann nicht immer haltbar (Sungrow ST510). Der Lauf ohne PV misst den
-Bruch im Fahrplan, der Modus kreditiert die Schwelle und damit zu viel (`it.fails` in `estimated-pv-measured-peaks.test.ts`); Fenster ohne
-doppelten Monat sind nicht betroffen. **(b)** Schritt 2b: die PV-optimierte Ladeplanung bei aktiver Kappung fehlt, der Energie-Anteil ist niedriger.
+**⚠ OFFEN:** Schritt 2b: die PV-optimierte Ladeplanung bei aktiver Kappung fehlt, der Energie-Anteil ist niedriger. Der Befund „Schwelle nicht
+haltbar bei doppeltem Kalendermonat" (Sungrow ST510) ist behoben, s. Abschnitt darüber.
 
 ### Aufschlag Lieferant ct/kWh (18.12.2026)
 

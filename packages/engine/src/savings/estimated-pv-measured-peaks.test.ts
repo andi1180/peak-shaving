@@ -255,12 +255,12 @@ describe('⚠ Kern-Invariante über den ganzen Katalog (Bäckerei-Lastgang, synt
     }
   }, 60_000)
 
-  // Das Messfenster trägt den Januar zweimal (ab 05.01.2025, bis 04.01.2026); die Kapp-Suche fasst
-  // beide zusammen und übergibt dem Februar einen zu hohen Ladezustand. Die Februar-Schwelle ist
-  // dann nicht haltbar: ohne PV bricht der Fahrplan sie, der Modus kreditiert sie.
-  it.fails('OFFEN (Folge-PR „Monatszählung chronologisch“): Sungrow ST510 — Schwelle nicht haltbar', () => {
+  // Das Messfenster trägt den Januar zweimal (ab 05.01.2025, bis 04.01.2026). Als EIN Monat gesucht,
+  // ging der Februar von einem zu hohen Ladezustand aus, und seine Schwelle war nicht haltbar.
+  it('Sungrow ST510 (Nr. 31): ebenso, bei zwei getrennten Jännern', () => {
     const { withoutPv, withPv } = savingsPair(catalog.find((b) => b.id === ST510)!)
     expect(withPv[0]).toBeCloseTo(withoutPv[0], 8)
+    expect(withPv[1]).toBeCloseTo(withoutPv[1], 8)
   })
 })
 

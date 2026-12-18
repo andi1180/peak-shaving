@@ -34,7 +34,7 @@ const SPIKE_DATE = '2024-02-10'
 function trace(lp: LoadProfile, battery = GATE_DYNAMIC_BATTERY, tariff: TariffParams = flatTariff('annual_max')) {
   const topPeaks = topPeaksKw(lp)
   const sim = simulateBattery(lp, battery, tariff)
-  return { topPeaks, sim, dt: buildDispatchTrace(lp, tariff, sim, topPeaks) }
+  return { topPeaks, sim, dt: buildDispatchTrace(lp, sim, topPeaks) }
 }
 
 /** ts → ursprünglicher (signierter) Netzbezug, für die Energiebilanz-Rückrechnung. */

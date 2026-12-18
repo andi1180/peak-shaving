@@ -10,3 +10,5 @@ export {
   peakDistribution,
   TOP_PEAKS_N,
 } from './metrics'
+export { chronologicalMonths } from './chronological-months'
+export type { ChronologicalMonth, ChronologicalMonths } from './chronological-months'

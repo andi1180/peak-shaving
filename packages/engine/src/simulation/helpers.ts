@@ -5,7 +5,7 @@ import {
   type LoadProfile,
 } from 'shared'
 
-import { utcMsToLocalFields } from '../parser/datetime'
+import { chronologicalMonths } from '../peaks/chronological-months'
 
 // Interne Hilfsgrößen der SoC-Simulation (§3.6/§3.6.1). Rein & deterministisch, kein I/O.
 
@@ -57,36 +57,44 @@ export function maxPositiveDraw(draws: number[]): number {
   return max
 }
 
+export type BillingPeriods = {
+  /** Je Intervall der Index seiner Abrechnungsperiode. */
+  periodOfInterval: number[]
+  /** Je Periode ihr Slot in `capKwByPeriod` (0 bei `annual_max`, Kalendermonat 0..11 bei `monthly_*`). */
+  slotOfPeriod: number[]
+}
+
 /**
- * Abrechnungsperioden-Zuordnung je Intervall (§3.6.1). `annual_max` → alle Intervalle Periode 0;
- * `monthly_*` → nach LOKALEM Monat (0..11), konsistent mit der TariffStrategy (§3.5) und der
- * §3.4-Gruppierung (`positiveMonthlyPeaksKw`), die ebenfalls lokale Wanduhr nutzen — nicht UTC.
- * Setzt (wie das übrige MVP) einen einzelnen abgedeckten Jahrgang voraus.
+ * Abrechnungsperioden (§3.6.1). `annual_max` → eine Periode; `monthly_*` → die CHRONOLOGISCHEN
+ * Monate (Jahr + Monat, lokale Zeit) aus derselben Funktion wie die TariffStrategy (§3.5). Zwei
+ * Perioden können sich also einen Slot teilen.
  */
+export function billingPeriods(
+  loadProfile: LoadProfile,
+  billingModel: BillingModel | null,
+): BillingPeriods {
+  if (effectiveBillingModel(billingModel) === 'annual_max') {
+    return { periodOfInterval: loadProfile.readings.map(() => 0), slotOfPeriod: [0] }
+  }
+  const { months, monthOfInterval } = chronologicalMonths(loadProfile)
+  return { periodOfInterval: monthOfInterval, slotOfPeriod: months.map((m) => m.month - 1) }
+}
+
+/** Abrechnungsperiode je Intervall, s. `billingPeriods`. */
 export function periodIndexByInterval(
   loadProfile: LoadProfile,
   billingModel: BillingModel | null,
 ): number[] {
-  if (effectiveBillingModel(billingModel) === 'annual_max') return loadProfile.readings.map(() => 0)
-  return loadProfile.readings.map(
-    (r) => utcMsToLocalFields(Date.parse(r.ts), loadProfile.timezoneMeta).month - 1,
-  )
+  return billingPeriods(loadProfile, billingModel).periodOfInterval
 }
 
 /** Contract-Länge von `capKwByPeriod` (§3.10/`DispatchTrace`): 1 bei `annual_max`, 12 bei `monthly_*`. */
 export const periodSlotCount = (billingModel: BillingModel | null): number =>
   effectiveBillingModel(billingModel) === 'annual_max' ? 1 : 12
 
-/** Per-Intervall-Kappschwelle aus den Perioden-Caps (annual: 1 Slot, monthly: 12 Slots nach Monat). */
-export const capForIntervalSeries = (
-  capKwByPeriod: number[],
-  periodOfInterval: number[],
-): number[] => periodOfInterval.map((p) => capKwByPeriod[p] ?? Infinity)
-
 /**
  * Intervall-Indizes je Periode, in chronologischer Reihenfolge (Reihenfolge des Auftretens).
- * Für ein sortiertes Einjahresprofil erscheinen Monate aufsteigend (mit Lücken für fehlende
- * Monate) — genau die Reihenfolge, in der die sequenzielle Kapp-Suche (§3.6.1) laufen muss.
+ * Genau die Reihenfolge, in der die sequenzielle Kapp-Suche (§3.6.1) laufen muss.
  */
 export function intervalIndicesByPeriod(periodOfInterval: number[]): Map<number, number[]> {
   const byPeriod = new Map<number, number[]>()

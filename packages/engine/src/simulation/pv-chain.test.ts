@@ -99,7 +99,7 @@ describe('§3.1 PvProfile-Kette — Bilanz-Invariante MIT PV (4. Strom geschloss
   it('Peak 50 kW → cap 30 (leistungsbegrenzt), Bilanz 60 = grid(30) + Entladung(20) + PV-Eigenverbrauch(10)', () => {
     const topPeaks = topPeaksKw(lp)
     const sim = simulateBattery(lp, battery, tariff, pv)
-    const dt = buildDispatchTrace(lp, tariff, sim, topPeaks)
+    const dt = buildDispatchTrace(lp, sim, topPeaks)
 
     expect(sim.capKwByPeriod[0]!).toBeCloseTo(30, 2) // 50 − maxPowerKw(20), leistungsbegrenzt
 
@@ -141,7 +141,7 @@ describe('§3.1 PvProfile-Kette — Bilanz-Invariante MIT PV (4. Strom geschloss
   it('nie negativer Verbrauch über den GANZEN Tag (Bilanz an allen 96 Slots geschlossen)', () => {
     const topPeaks = topPeaksKw(lp)
     const sim = simulateBattery(lp, battery, tariff, pv)
-    const dt = buildDispatchTrace(lp, tariff, sim, topPeaks)
+    const dt = buildDispatchTrace(lp, sim, topPeaks)
     const day = dt.representativeDays.find((d) => d.label === 'worst_caught_peak')!
     for (const iv of day.intervals) {
       const verbrauch = iv.gridPowerKw - iv.batteryPowerKw + iv.pvGenerationKw
@@ -157,7 +157,7 @@ describe('§3.1 PvProfile-Kette — Trace pvGenerationKw = echte Brutto-PV (Fall
 
   it('MIT PvProfile: PV-Slots tragen die Brutto-PV (20), nicht die Einspeisung (16)', () => {
     const sim = simulateBattery(lp, GATE_DYNAMIC_BATTERY, tariff, consistentPvProfile())
-    const dt = buildDispatchTrace(lp, tariff, sim, topPeaks)
+    const dt = buildDispatchTrace(lp, sim, topPeaks)
     const pvDay = dt.representativeDays.find((d) => d.label === 'pv_strong')!
     expect(pvDay).toBeDefined()
     const withGross = pvDay.intervals.filter((iv) => iv.pvGenerationKw > EPS)
@@ -167,7 +167,7 @@ describe('§3.1 PvProfile-Kette — Trace pvGenerationKw = echte Brutto-PV (Fall
 
   it('OHNE PvProfile: Fallback auf die Einspeisung (16) — Regression zum bisherigen Verhalten', () => {
     const sim = simulateBattery(lp, GATE_DYNAMIC_BATTERY, tariff) // kein PvProfile
-    const dt = buildDispatchTrace(lp, tariff, sim, topPeaks)
+    const dt = buildDispatchTrace(lp, sim, topPeaks)
     const pvDay = dt.representativeDays.find((d) => d.label === 'pv_strong')!
     const withPv = pvDay.intervals.filter((iv) => iv.pvGenerationKw > EPS)
     expect(withPv.length).toBeGreaterThan(0)

@@ -64,6 +64,7 @@ function handSim(
   }
   return {
     capKwByPeriod: [Infinity],
+    capForInterval: batteryPowerKw.map(() => Infinity),
     newBilledKw: 0,
     socFloorKwh: batteryPowerKw.map(() => 0),
     dispatch: {
@@ -120,7 +121,7 @@ function handCase() {
     rates[i] = 40
   }
   const sim = handSim(load, power, rates)
-  return { load, sim, trace: buildDispatchTrace(load, FLAT_TARIFF, sim, topPeaksKw(load)) }
+  return { load, sim, trace: buildDispatchTrace(load, sim, topPeaksKw(load)) }
 }
 
 describe('Stunden-Heatmap — Netto-Batteriefluss je (Stunde × Monat)', () => {
@@ -172,7 +173,7 @@ describe('Stunden-Heatmap — Netto-Batteriefluss je (Stunde × Monat)', () => {
       source: 'import_only',
     }
     const sim = handSim(load, [8], [10])
-    const grid = buildDispatchTrace(load, FLAT_TARIFF, sim, topPeaksKw(load)).batteryFlowByHourMonth!
+    const grid = buildDispatchTrace(load, sim, topPeaksKw(load)).batteryFlowByHourMonth!
 
     expect(grid[0]![0]).toBeCloseTo(2, 12) // 8 kW × 0,25 h — Jänner, Stunde 0 (Wien)
     expect(grid[23]![11]).toBeNull() // Dezember, Stunde 23 — die UTC-Lesart, hier leer
@@ -242,7 +243,7 @@ describe('Ø-Ladepreis je Monat — gewichtet, netzseitig, mit Vergleichswert', 
   it('gemessener Monat OHNE Ladevorgang: Menge 0, Preis `null` (nie eine 0 als Preis)', () => {
     const load = oneDayUtc('2025-03-01T00:00:00Z')
     const sim = handSim(load, new Array<number>(96).fill(0), new Array<number>(96).fill(30))
-    const price = buildDispatchTrace(load, FLAT_TARIFF, sim, topPeaksKw(load)).monthlyChargePrice!
+    const price = buildDispatchTrace(load, sim, topPeaksKw(load)).monthlyChargePrice!
 
     expect(price.chargedKwh[2]).toBe(0) // gemessen: es wurde nichts geladen
     expect(price.chargeCtPerKwh[2]).toBeNull() // 0 ct wäre ein Preis, den nie jemand bezahlt hat
@@ -257,7 +258,7 @@ describe('Ø-Ladepreis je Monat — gewichtet, netzseitig, mit Vergleichswert', 
     // ist dann durchgehend der Standard-Arbeitspreis; eine Auswertung darüber zeigte in jedem Monat
     // dieselbe Zahl und behauptete, die Ladesteuerung bringe nichts.
     const sim = handSim(load, power, new Array<number>(96).fill(25), false)
-    const trace = buildDispatchTrace(load, FLAT_TARIFF, sim, topPeaksKw(load))
+    const trace = buildDispatchTrace(load, sim, topPeaksKw(load))
 
     expect(trace.monthlyChargePrice).toBeUndefined()
     expect(trace.batteryFlowByHourMonth![0]![2]).toBeCloseTo(2, 12)
@@ -338,7 +339,7 @@ function chainCase() {
   const pricing: TariffPricingInputs = { gridTariffRows: [FLAT_GRID], spotPrices, levies: LEVIES_NONE }
   const sim = simulateBattery(load, CHAIN_BATTERY, FLAT_TARIFF, undefined, pricing)
   expect(sim.priceCurveComputable).toBe(true)
-  return { load, sim, trace: buildDispatchTrace(load, FLAT_TARIFF, sim, topPeaksKw(load)) }
+  return { load, sim, trace: buildDispatchTrace(load, sim, topPeaksKw(load)) }
 }
 
 /** Die Stunde mit der grössten NETTO-Ladung in diesem Monat. */

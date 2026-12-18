@@ -278,7 +278,7 @@ function buildExistingBatteryAnalysis(
     battery: existing,
     ...savingsEntry,
     ...eagDemandSavingField(eagDemandSavingPerYear),
-    dispatchTrace: buildDispatchTrace(loadProfile, payload.tariff, sim, topPeaks),
+    dispatchTrace: buildDispatchTrace(loadProfile, sim, topPeaks),
   }
 
   const addonScenarios: AddonBatteryScenario[] = catalog.map((addon) => {

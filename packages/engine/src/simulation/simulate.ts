@@ -23,6 +23,8 @@ import { hasPriceSeries, intervalTariffRates } from './tou'
 export type BatterySimulationResult = {
   /** Kapp-Schwelle je Contract-Slot (§3.10): Länge 1 (`annual_max`) / 12 (`monthly_*`). 0 = Monat nicht abgedeckt. */
   capKwByPeriod: number[]
+  /** Die im Fahrplan geltende Kapp-Schwelle je Intervall. */
+  capForInterval: number[]
   /** Neuer ABGERECHNETER kW-Wert — via TariffStrategy (§3.5) auf dem gekappten Profil, inkl. Mindestleistung. */
   newBilledKw: number
   /** Spitzen-Reserve-Trajektorie `socFloor(t)` (§3.6, kWh je Intervall). */
@@ -236,6 +238,7 @@ export function simulateBattery(
 
   return {
     capKwByPeriod,
+    capForInterval,
     newBilledKw,
     socFloorKwh,
     dispatch,
