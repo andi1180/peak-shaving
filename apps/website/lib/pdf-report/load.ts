@@ -74,12 +74,18 @@ export function buildLoadMetrics(
   loadProfile: LoadProfile,
   analysis: Pick<PdfReportAnalysis, 'current' | 'dataQuality'>,
   gridProfileContainsPv = false,
+  /** Modus `measured_peaks`: Ø und Spitze des Lastfaktors beide aus dem gemessenen Lastgang. */
+  measuredLoadProfile?: LoadProfile,
 ): LoadMetrics | null {
   const coveredDays = analysis.dataQuality.coveredDays
   if (coveredDays <= 0) return null
 
   const totalKwh = totalGridImportKwh(loadProfile)
-  const factor = loadFactorPercent(totalKwh, coveredDays, analysis.current.annualPeakKw)
+  const factor = loadFactorPercent(
+    measuredLoadProfile ? totalGridImportKwh(measuredLoadProfile) : totalKwh,
+    coveredDays,
+    analysis.current.annualPeakKw,
+  )
   // Bei abgezogener PV-Schätzung ist die Summe Netzbezug, nicht Verbrauch — Bedingung wie in `prerequisites.ts`.
   const estimatedPv = loadProfile.pvSource === 'estimated'
   // Bestands-PV nur im Netzbezug: dieselben Netzbezug-Zeilen, ohne „nach geplanter PV".
@@ -104,7 +110,9 @@ export function buildLoadMetrics(
       : [
           {
             ...neutralRow('Lastfaktor', formatPercent(factor)),
-            hint: gridOnly
+            hint: measuredLoadProfile
+              ? `Gemessen, ohne geplante PV: Ø Leistung im Verhältnis zur Spitze von ${formatKw(analysis.current.annualPeakKw)}`
+              : gridOnly
               ? `Ø Bezugsleistung im Verhältnis zur Bezugsspitze von ${formatKw(analysis.current.annualPeakKw)}`
               : `Ø Leistung im Verhältnis zur Spitze von ${formatKw(analysis.current.annualPeakKw)}`,
           },

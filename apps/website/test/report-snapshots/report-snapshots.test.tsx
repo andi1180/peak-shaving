@@ -11,6 +11,7 @@ import {
   computeSwitchPlan,
   mapDraftToExistingBatteryInput,
   mapDraftToTariffParams,
+  parseLoadProfile,
 } from 'engine'
 import type { MeteringPointAnalysisPorts } from 'extractors'
 import {
@@ -39,12 +40,18 @@ import {
   type ExecutiveSummaryVariant,
 } from '@/lib/pdf-report/executive-summary'
 import { EXECUTIVE_SUMMARY_CASES } from '@/test/executive-summary-cases'
+import { buildGeneratedPvSeriesFile } from '../../../../packages/extractors/src/pv-reference/generated-series'
+import * as plannedPv from '../../../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung/fixture'
 import { ReportDocument } from '@/lib/pdf-report/document'
+import { dailyPeaksOf } from '@/lib/pdf-report/daily-peaks'
 import { buildReportLayout } from '@/lib/pdf-report/layout'
 import { createPageNumberSink } from '@/lib/pdf-report/page-numbers'
+import { peakLoadProfileOf } from '@/lib/pdf-report/peak-load'
+import { peakShavingChartData } from '@/lib/pdf-report/peak-shaving-chart'
 import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
 import { buildReportRegistry } from '@/lib/pdf-report/registry'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
+import { buildWaysChapter } from '@/lib/pdf-report/ways'
 
 vi.mock('server-only', () => ({}))
 
@@ -70,11 +77,22 @@ type SnapshotCase = {
   /** Felder über jedem eingefrorenen Preisstand (Varianten). */
   pricingPatch?: Partial<TariffPricingInputs>
   /** Zusätzliche Prüfung am Ergebnis des Laufs (netto, wie gerechnet). */
-  checkResult?: (result: AnalysisResult) => void
+  checkResult?: (result: AnalysisResult, input: PdfReportInput) => void
   /** Variante der Vorderseite „Auf einen Blick". */
   executiveSummary: ExecutiveSummaryVariant
   /** Erwarteter Schalter `gridProfileContainsPv` aus dem Lauf (Vorgabe: false). */
   gridProfileContainsPv?: boolean
+  /** Eingaben aus Code statt aus `dir` (synthetischer Golden-Fall, der keine Dateien trägt). */
+  inputs?: () => Promise<CaseInputs>
+  /** Texte, die im PDF (Leerraum zusammengezogen) stehen müssen bzw. nicht stehen dürfen. */
+  textChecks?: { contains: string[]; absent: string[] }
+}
+
+type CaseInputs = {
+  draft: Record<string, unknown>
+  catalog: BatteryCandidate[]
+  documents: Record<string, { filename: string; text: string }>
+  pricing: TariffPricingInputs
 }
 
 const APP = path.resolve(import.meta.dirname, '../..')
@@ -102,6 +120,52 @@ const GEWERBE: SnapshotCase = {
   priceDisplay: 'net',
   catalogMetaFile: 'battery-catalog-meta.json',
   executiveSummary: 'tarif-unbekannt-ohne-speicher',
+}
+
+const PLANNED_PV_GOLDEN = path.resolve(
+  APP,
+  '../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung',
+)
+
+/** Die Eingaben des Golden-Falls `gewerbe-geplante-pv-kappung`, aus derselben Fixture. */
+async function plannedPvInputs(): Promise<CaseInputs> {
+  const csv = plannedPv.buildLoadProfileCsv()
+  const parsed = parseLoadProfile({ content: csv, fileName: 'lastgang.csv' })
+  if (!parsed.ok) throw new Error('Lastgang der Golden-Fixture nicht lesbar')
+  return {
+    draft: plannedPv.PLANNED_PV_DRAFT,
+    catalog: plannedPv.BATTERY_CATALOG,
+    documents: {
+      lastgang: { filename: 'lastgang.csv', text: csv },
+      'pv-erzeugung': {
+        filename: 'pv-erzeugung.json',
+        text: buildGeneratedPvSeriesFile({
+          hourlySeries: plannedPv.buildPvHourlySeries(),
+          timestamps: parsed.profile.readings.map((r) => r.ts),
+          weatherYears: { from: 2014, to: 2023 },
+          smoothingOptimismPercent: 4.9,
+        }).text,
+      },
+    },
+    pricing: {
+      gridTariffRows: plannedPv.GRID_TARIFF_ROWS,
+      spotPrices: plannedPv.buildSpotPrices(),
+      levies: JSON.parse(readFileSync(path.join(PLANNED_PV_GOLDEN, 'levies.json'), 'utf8')),
+    },
+  }
+}
+
+const PLANNED_PV: SnapshotCase = {
+  name: 'gewerbe-geplante-pv-kappung',
+  dir: PLANNED_PV_GOLDEN,
+  inputs: plannedPvInputs,
+  runAt: '2026-12-18T08:00:00.000Z',
+  documents: {},
+  customerLabel: 'Referenzfall geplante PV',
+  category: 'gewerbe',
+  priceDisplay: 'net',
+  catalogMetaFile: null,
+  executiveSummary: 'tarif-und-speicher',
 }
 
 // Varianten mit den Annahmen der Tarif-Station: Förderung und Horizont reisen über den Entwurf.
@@ -202,6 +266,43 @@ const CASES: SnapshotCase[] = [
     name: 'privat-bestand-pv-wien.steuerwerte-ignoriert',
     snapshot: PRIVAT.name,
     draftPatch: { taxRatePercent: 23, investitionsfreibetragPercent: 20, depreciationYears: 10 },
+  },
+  // Geplante PV, NE 6 mit Leistungspreis: einmal mit Spitzen aus dem gemessenen Lastgang, einmal ohne Kappung.
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.measured-peaks',
+    draftPatch: { estimatedPvPeakMode: 'measured_peaks' },
+    // Jede gezeigte Spitze stammt aus der gemessenen Reihe; die Netto-Reihe liegt darunter.
+    checkResult: (result, input) => {
+      const peakOf = (days: { peakKw: number }[]) => Math.max(...days.map((d) => d.peakKw))
+      expect(result.assumptions.estimatedPvPeakMode).toBe('measured_peaks')
+      expect(peakOf(buildExecutiveSummary(input).load.dailyPeaks)).toBe(result.current.annualPeakKw)
+      expect(peakOf(dailyPeaksOf(input.loadProfile))).toBeLessThan(result.current.annualPeakKw)
+      const pointsOf = (profile: PdfReportInput['loadProfile']) =>
+        peakShavingChartData(input.analysis, profile, buildWaysChapter(input.analysis, input))!
+          .totalPoints
+      expect(pointsOf(peakLoadProfileOf(input))).toBeGreaterThan(pointsOf(input.loadProfile))
+    },
+    textChecks: {
+      contains: [
+        'Lastspitzen aus dem gemessenen Lastgang; die geplante PV ist bei den Spitzen vorsichtshalber nicht angerechnet.',
+        'Lastspitzen bei geplanter PV',
+        'Ø Monatsspitze heute 136,7 kW',
+      ],
+      absent: ['nach Abzug der geschätzten PV-Erzeugung)', 'nicht gerechnet und nicht kreditiert'],
+    },
+  },
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.blocked',
+    executiveSummary: 'speicher-lohnt-nicht',
+    textChecks: {
+      contains: [
+        'Bei geplanter PV ist die Kappung der Lastspitzen in diesem Report nicht gerechnet.',
+        'Höchste Verbrauchsspitze (nach Abzug der geschätzten PV-Erzeugung) 162 kW',
+      ],
+      absent: ['indem er Verbrauchsspitzen kappt', 'Lastspitzen bei geplanter PV'],
+    },
   },
 ]
 
@@ -358,13 +459,19 @@ function windowKey(request: Pick<TariffPricingRequest, 'window' | 'intervalMinut
 /** Der Wizard-Lauf mit eingefrorenen Ports — derselbe Aufbau wie im Golden-Test des Privatfalls. */
 async function runCase(c: SnapshotCase) {
   const { runAnalysisFromMeteringPointDraft } = await import('extractors')
-  const draft = { ...readJson<Record<string, unknown>>(c, 'draft.json'), ...c.draftPatch }
-  const catalog = readJson<BatteryCandidate[]>(c, 'battery-catalog.json')
+  const inputs = await c.inputs?.()
+  const draft = {
+    ...(inputs?.draft ?? readJson<Record<string, unknown>>(c, 'draft.json')),
+    ...c.draftPatch,
+  }
+  const catalog = inputs?.catalog ?? readJson<BatteryCandidate[]>(c, 'battery-catalog.json')
   const pricingByWindow = new Map(
-    readJson<{ request: TariffPricingRequest; pricing: TariffPricingInputs }[]>(
-      c,
-      'tariff-pricing.json',
-    ).map(({ request, pricing }) => [windowKey(request), pricing]),
+    inputs
+      ? []
+      : readJson<{ request: TariffPricingRequest; pricing: TariffPricingInputs }[]>(
+          c,
+          'tariff-pricing.json',
+        ).map(({ request, pricing }) => [windowKey(request), pricing]),
   )
   // Wie `report-render-actions.ts`: die Netzentgelt-Zeilen des LETZTEN Preisabrufs gehen in die Übergabe.
   let lastPricing: TariffPricingInputs | null = null
@@ -374,6 +481,13 @@ async function runCase(c: SnapshotCase) {
     readMeteringPoint: async () => ({ draft, sourceDocumentId: 'lastgang' }),
     readDocument: async (documentId) => {
       await yieldToEventLoop()
+      const inline = inputs?.documents[documentId]
+      if (inline) {
+        return {
+          bytes: new TextEncoder().encode(inline.text).buffer as ArrayBuffer,
+          filename: inline.filename,
+        }
+      }
       const filename = c.documents[documentId]
       if (filename === undefined) return null
       const bytes = readFileSync(path.join(c.dir, filename))
@@ -384,7 +498,7 @@ async function runCase(c: SnapshotCase) {
     },
     fetchTariffPricing: async (request) => {
       await yieldToEventLoop()
-      const pricing = pricingByWindow.get(windowKey(request))
+      const pricing = inputs?.pricing ?? pricingByWindow.get(windowKey(request))
       if (pricing === undefined)
         throw new Error(`Kein eingefrorener Preisstand für ${windowKey(request)}`)
       lastPricing = { ...pricing, ...c.pricingPatch }
@@ -469,6 +583,9 @@ export async function renderSnapshots(
         batteryCatalogMeta: catalogMeta,
         priceDisplay: c.priceDisplay,
         ...(run.gridProfileContainsPv ? { gridProfileContainsPv: true } : {}),
+        ...(run.measuredLoadProfile
+          ? { measuredGridPowerKw: run.measuredLoadProfile.readings.map((r) => r.gridPowerKw) }
+          : {}),
       },
     }),
   ) as unknown
@@ -571,7 +688,10 @@ describe('Report-Snapshots der Referenzfälle', () => {
       if (/subsidy/i.test(Object.keys(c.draftPatch ?? {}).join(' '))) {
         if (!pdfText.includes('Lohnt sich ein zusätzlicher Speicher?')) expect(blocks).toBeGreaterThan(0)
       }
-      c.checkResult?.(result)
+      c.checkResult?.(result, input)
+      const flat = pdfText.replace(/\s+/g, ' ')
+      for (const text of c.textChecks?.contains ?? []) expect(flat, text).toContain(text)
+      for (const text of c.textChecks?.absent ?? []) expect(flat, text).not.toContain(text)
       checkSnapshot(`${c.snapshot ?? c.name}.screen.html`, screenHtml)
     })
   }

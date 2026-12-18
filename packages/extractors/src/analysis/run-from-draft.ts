@@ -207,6 +207,11 @@ export type MeteringPointAnalysisRun = {
    * (`gridProfileContainsPv`, shared). Eine Angabe für den Report, keine Rechengrösse.
    */
   gridProfileContainsPv: boolean
+  /**
+   * Der gemessene Lastgang vor dem PV-Abzug — nur im Modus `measured_peaks`: der Report zeigt die
+   * Spitzen dann aus ihm. Gleiche Zeitstempel wie `loadProfile` (`measuredPeakLoad` prüft das).
+   */
+  measuredLoadProfile?: LoadProfile
 }
 
 /** Was die abgelegte Schätzreihe über sich selbst aussagt (s. `GeneratedPvSeriesDocument`). */
@@ -659,6 +664,7 @@ export async function runAnalysisFromMeteringPointDraft(
     pvOutageMonths,
     gridProfileContainsPv: profileContainsPv,
     ...(estimatedPv === null ? {} : { estimatedPvMetadata: estimatedPv.metadata }),
+    ...(peakOptions.measuredLoad ? { measuredLoadProfile: peakOptions.measuredLoad } : {}),
   }
 }
 

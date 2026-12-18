@@ -1060,9 +1060,9 @@ describe('B24 — die PV-Station', () => {
      * `existing` gelesen: ein abgebrochener zweiter Schreibvorgang machte aus einer geplanten
      * Anlage still eine bestehende und den Abzug der Schätzung damit lautlos rückgängig.
      */
-    expect(body).toContain('{ field: PV_PRESENT_KEY, value: true }')
-    expect(body).toContain('{ field: PV_STAGE_KEY, value: stage }')
-    expect(body.match(/writeMeteringPointDraftFields\(/g)).toHaveLength(1)
+    expect(body).toContain('setDraftField(next, PV_PRESENT_KEY, has,')
+    expect(body).toContain('setDraftField(next, PV_STAGE_KEY, stage,')
+    expect(body.match(/updateMeteringPointDraft\(/g)).toHaveLength(1)
     /*
      * Kein `redirect`: der gespeicherte Stand ist das Einzige, was ein Mensch hier prüfen kann.
      * Eine Weiterleitung nähme ihm genau die Bestätigung, die er gerade ausgelöst hat.

@@ -12,6 +12,7 @@ import {
   type PvGeneratorEligibilityOutcome,
 } from 'extractors'
 import {
+  ESTIMATED_PV_PEAK_MODE_DRAFT_KEY,
   MAX_PROJECT_DOCUMENT_BYTES,
   pvDesignArrayPrefill,
   lookupPostalCodeCentroid,
@@ -36,7 +37,7 @@ import {
   type PvArrayEntry,
 } from './pv-array-draft'
 import { formatKwh, formatPercent } from './format'
-import { PV_DRAFT_KEYS, PV_PRESENT_KEY, PV_STAGE_KEY } from './pv-draft'
+import { PV_DRAFT_KEYS, PV_PRESENT_KEY, PV_STAGE_KEY, pvPeakModeChangeFor } from './pv-draft'
 import { combinePvArrayYields, splitPvArrayDesigns } from './pv-estimate'
 import {
   hasPvProfile,
@@ -59,7 +60,8 @@ import {
   isForbidden,
   readProjectId,
   statusOf,
-  writeMeteringPointDraftFields,
+  updateMeteringPointDraft,
+  withoutDraftFields,
 } from './data-entry-actions-shared'
 
 /**
@@ -123,15 +125,21 @@ export async function saveMeteringPointPvChoiceAction(
    * `hasPv: true` ohne Stufe dasteht — und der wird als `existing` gelesen. Ein abgebrochener
    * zweiter Schreibvorgang machte aus einer geplanten Anlage also still eine bestehende.
    */
-  const failure = await writeMeteringPointDraftFields(
+  const failure = await updateMeteringPointDraft(
     projectId,
     meteringPointId,
-    has
-      ? [
-          { field: PV_PRESENT_KEY, value: true },
-          { field: PV_STAGE_KEY, value: stage },
-        ]
-      : [{ field: PV_PRESENT_KEY, value: false }],
+    (draft) => {
+      const now = new Date()
+      // Derselbe Schreibvorgang wie die Antwort: der Spitzen-Modus gilt nur für eine geplante Anlage.
+      const peakMode = pvPeakModeChangeFor(draft, has ? stage : null)
+      let next =
+        peakMode === 'clear' ? withoutDraftFields(draft, [ESTIMATED_PV_PEAK_MODE_DRAFT_KEY]) : draft
+      next = setDraftField(next, PV_PRESENT_KEY, has, 'measured', undefined, now)
+      if (has) next = setDraftField(next, PV_STAGE_KEY, stage, 'measured', undefined, now)
+      return typeof peakMode === 'object'
+        ? setDraftField(next, ESTIMATED_PV_PEAK_MODE_DRAFT_KEY, peakMode.set, 'measured', undefined, now)
+        : next
+    },
     'PV-Anlage',
   )
   if (failure) return failure

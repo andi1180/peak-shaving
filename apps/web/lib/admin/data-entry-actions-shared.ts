@@ -99,7 +99,7 @@ export const PDF_MEDIA_TYPE = 'application/pdf'
  *
  * @returns `null`, wenn geschrieben wurde — sonst der Fehlerzustand für das Formular.
  */
-async function updateMeteringPointDraft(
+export async function updateMeteringPointDraft(
   projectId: string,
   meteringPointId: string,
   transform: (draft: Record<string, unknown>) => Record<string, unknown>,
@@ -241,7 +241,7 @@ export async function replaceMeteringPointDraftFields(
   )
 }
 
-function withoutDraftFields(
+export function withoutDraftFields(
   draft: Record<string, unknown>,
   fields: readonly string[],
 ): Record<string, unknown> {

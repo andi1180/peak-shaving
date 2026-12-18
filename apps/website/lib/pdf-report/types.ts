@@ -321,6 +321,11 @@ export type PdfReportInput = {
    */
   loadProfile: LoadProfile
   /**
+   * Der gemessene Lastgang vor dem PV-Abzug — nur im Modus `measured_peaks` gesetzt, dann die
+   * Quelle jeder gezeigten Spitze (`peak-load.ts`). Fehlt er, gibt es nur `loadProfile`.
+   */
+  measuredLoadProfile?: LoadProfile
+  /**
    * K3b: die Beiwerte des Katalogstands, gegen den gerechnet wurde — je Geräte-Kennung Preisstand
    * und Herkunft des Wirkungsgrads.
    *

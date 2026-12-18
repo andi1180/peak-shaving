@@ -27,6 +27,7 @@ gewollten Report-Änderung, mit benannter Ursache — nie zum Grünmachen.
 | `gewerbe-ohne-dyn-konditionen-wien` | Gewerbe + eigener Tarif von Hand (13,339 ct, 7,58 €/Monat), Preisstand mit `dynamicTariff: null` | Report ohne Tarifvergleich, sonst vollständig |
 | `gewerbe-leistungspreis-teiljahr-wien` | `fixtures/gewerbe-leistungspreis-teiljahr-wien/render-request.json` | anonymisierte Render-Anfrage Gewerbe, s. unten |
 | `gewerbe-leistungspreis-teiljahr-jahr-wien` | dieselbe Render-Anfrage, `analysis_result` ersetzt durch `fixtures/gewerbe-leistungspreis-teiljahr-jahr-wien/analysis-result.json` | Jahreskapitel mit Jahresreihung (E2), s. unten |
+| `gewerbe-geplante-pv-kappung.measured-peaks` / `.blocked` | `packages/extractors/test/golden/gewerbe-geplante-pv-kappung/fixture.ts` (nur gelesen) | synthetisch: geplante PV mit Spitzen aus dem gemessenen Lastgang bzw. ohne Spitzenkappung |
 
 Übergabe-Metadaten wie im Admin-Weg; Kundenname ersetzt durch „Referenzfall Privat/Gewerbe“,
 keine Rechnungszeiträume (die anonymisierten Entwürfe tragen keine `_invoiceExtractions`).

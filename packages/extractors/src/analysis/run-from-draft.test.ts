@@ -399,6 +399,9 @@ describe('runAnalysisFromMeteringPointDraft', () => {
     const active = JSON.parse(await json({ ...planned, ...MODE })) as typeof ohne
     expect(active.result.assumptions.estimatedPvPeakMode).toBe('measured_peaks')
     expect(active.result.current).toEqual(ohne.result.current)
+    // Der Report bekommt die gemessene Reihe daneben — nur in diesem Modus.
+    expect(active.measuredLoadProfile).toEqual(ohne.loadProfile)
+    expect(blocked).not.toContain('measuredLoadProfile')
     expect(active.result.perBattery.some((e) => e.leistungspreisSavingPerYear > 0)).toBe(true)
 
     // Ohne PV und mit bestehender PV wird nichts abgezogen — der Schlüssel bewegt kein Byte.

@@ -140,6 +140,8 @@ export type ReportRenderMeta = {
   baseFeeFromInvoice: boolean
   /** Bestands-PV steckt im Lastgang, ohne Einspeise- und Erzeugungsdaten. Fehlt bei älteren Übergaben. */
   gridProfileContainsPv: boolean
+  /** Gemessene Leistungen je Messwert des Lastgangs, nur im Modus `measured_peaks`; sonst `null`. */
+  measuredGridPowerKw: number[] | null
 }
 
 /** Eine gelesene, nicht abgelaufene Übergabe. */
@@ -265,6 +267,30 @@ function readMeta(value: unknown): ReportRenderMeta {
     priceFromInvoice: meta.priceFromInvoice === true,
     baseFeeFromInvoice: meta.baseFeeFromInvoice === true,
     gridProfileContainsPv: meta.gridProfileContainsPv === true,
+    measuredGridPowerKw: readPowerSeries(meta.measuredGridPowerKw),
+  }
+}
+
+function readPowerSeries(value: unknown): number[] | null {
+  return Array.isArray(value) && value.every((kw) => Number.isFinite(kw)) ? (value as number[]) : null
+}
+
+/**
+ * Der gemessene Lastgang aus der Übergabe. Zugeordnet wird je Index, deshalb nur bei gleicher Länge;
+ * ohne aktiven Modus im Ergebnis bleibt eine mitgeschickte Reihe unbeachtet.
+ */
+function measuredLoadProfileOf({
+  analysisResult,
+  loadProfile,
+  meta,
+}: ReportRenderRequest): LoadProfile | null {
+  const kw = meta.measuredGridPowerKw
+  if (analysisResult.assumptions.estimatedPvPeakMode !== 'measured_peaks') return null
+  if (kw === null || kw.length !== loadProfile.readings.length) return null
+  const { pvSource: _estimated, ...measured } = loadProfile
+  return {
+    ...measured,
+    readings: loadProfile.readings.map((r, i) => ({ ...r, gridPowerKw: kw[i]! })),
   }
 }
 
@@ -380,6 +406,7 @@ export function buildReportInputFromRenderRequest(
   now: Date,
 ): PdfReportInput {
   const { analysisResult, loadProfile, meta } = request
+  const measuredLoadProfile = measuredLoadProfileOf(request)
 
   return {
     /* Server-seitig gerechnet und über eine Übergabe gelesen — s. `PdfReportOrigin`. */
@@ -396,6 +423,7 @@ export function buildReportInputFromRenderRequest(
     printedAt: formatPrintedAt(now),
     analysis: reduceAnalysis(analysisResult),
     loadProfile,
+    ...(measuredLoadProfile ? { measuredLoadProfile } : {}),
     /*
      * ⚠ IMMER der dritte Zustand. Dieser Weg entsteht aus einem Zählpunkt-Entwurf, und der hält
      * nicht fest, ob die Tarifwerte aus einer eingelesenen Netzrechnung, aus einer Handeingabe oder

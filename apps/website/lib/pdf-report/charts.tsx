@@ -27,6 +27,7 @@ import type { ChartRaster } from './chart-raster'
 import { comparisonChartPlan } from './comparison'
 import { detailChartPlan, hasMonthlyChapter } from './detail'
 import { insightChartPlan } from './insight'
+import { peakLoadProfileOf } from './peak-load'
 import { peakShavingChartData } from './peak-shaving-chart'
 import type { PdfReportInput } from './types'
 import { buildPvValueChapter } from './pv-value'
@@ -429,14 +430,14 @@ export async function buildReportCharts(input: PdfReportInput): Promise<ReportCh
           ),
         )
 
-  const peakData = peakShavingChartData(analysis, input.loadProfile, waysChapter)
+  const peakData = peakShavingChartData(analysis, peakLoadProfileOf(input), waysChapter)
   const peakShaving: Attempt =
     peakData === null
       ? NOT_RASTERIZED
       : await attempt(() =>
           captureChart(
             <PeakShavingChart
-              loadProfile={input.loadProfile}
+              loadProfile={peakLoadProfileOf(input)}
               capSegments={peakData.capSegments}
               points={peakData.points}
               country={input.country}

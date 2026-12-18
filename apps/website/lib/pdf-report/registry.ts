@@ -28,6 +28,7 @@ import type { ReportBuildContext } from './context'
 import { buildMonthly, buildMonthlyChapter } from './detail'
 import { buildChargePrice, buildHourFlow } from './insight'
 import { buildLoadControl, buildRecommendation, dynamicTariffHintStatement } from './recommendation'
+import { peaksAreMeasured } from './peak-load'
 import { buildPvValueChapter } from './pv-value'
 import type { ReportNotice, ReportStatement, ReportTable } from './statement'
 import {
@@ -288,7 +289,7 @@ export function buildReportRegistry(
     notice('standard_profile', () =>
       buildStandardProfileNotice(input.loadProfile, analysis.current),
     ),
-    notice('estimated_pv', () => buildEstimatedPvNotice(input.estimatedPv)),
+    notice('estimated_pv', () => buildEstimatedPvNotice(input.estimatedPv, peaksAreMeasured(analysis))),
     notice('partial_year', () => buildPartialYearNotice(analysis)),
     notice('large_gap', () => buildLargeGapNotice(analysis)),
     statement('addon', () => (entry ? buildAddon(analysis) : null)),

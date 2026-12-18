@@ -36,7 +36,13 @@
  * gar nicht erst die eine ohne die andere anzeigen kann.
  */
 
-import { PV_UPLOAD_DRAFT_KEYS, readPvStage, type PvStage } from 'shared'
+import {
+  ESTIMATED_PV_PEAK_MODE_DRAFT_KEY,
+  PV_UPLOAD_DRAFT_KEYS,
+  readPvStage,
+  type EstimatedPvPeakMode,
+  type PvStage,
+} from 'shared'
 
 import { PV_ARRAYS_KEY } from './pv-array-draft'
 import { PV_PROFILE_DRAFT_KEYS } from './pv-profile-draft'
@@ -80,9 +86,24 @@ export const PV_DRAFT_KEYS: readonly string[] = [
   // ⚠ Muss mit gelöscht werden: eine stehengebliebene Stufe ohne `hasPv` wäre eine Aussage über
   // eine Anlage, von der der Zählpunkt selbst nicht mehr behauptet, dass es sie gibt.
   PV_STAGE_KEY,
+  // Der Spitzen-Modus gilt nur für eine geplante Anlage und fällt mit ihr.
+  ESTIMATED_PV_PEAK_MODE_DRAFT_KEY,
   PV_ARRAYS_KEY,
   ...PV_PROFILE_DRAFT_KEYS,
 ]
+
+/**
+ * Was eine neue Antwort auf die PV-Frage am Spitzen-Modus ändert: „geplant" belegt ihn vor, jede
+ * andere Antwort entfernt ihn. Ein schon als geplant erfasster Entwurf bleibt, wie er ist — ohne
+ * Schlüssel heisst dort `blocked`, und das ändert nur ein bewusstes Anhaken.
+ */
+export function pvPeakModeChangeFor(
+  draft: Record<string, unknown>,
+  nextStage: PvStage | null,
+): { set: EstimatedPvPeakMode } | 'clear' | 'keep' {
+  if (nextStage !== 'planned') return 'clear'
+  return readPvStage(draft) === 'planned' ? 'keep' : { set: 'measured_peaks' }
+}
 
 /** Was im Entwurf eines Zählpunkts an PV-Angaben steht. */
 export type PvDraftSummary = {

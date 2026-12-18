@@ -7,6 +7,8 @@ import {
   buildReportInputFromRenderRequest,
   readRenderRequest,
 } from './build-report-input'
+import { dailyPeaksOf } from './daily-peaks'
+import { peakLoadProfileOf } from './peak-load'
 import { TARIFF_SOURCE_UNTRACKED } from './types'
 
 /**
@@ -311,6 +313,43 @@ describe('buildReportInputFromRenderRequest', () => {
     const without = inputFor({})
     expect('gridProfileContainsPv' in without).toBe(false)
     expect(inputFor({ gridProfileContainsPv: 'true' })).toEqual(without)
+  })
+})
+
+describe('gemessene Reihe im Modus `measured_peaks`', () => {
+  const inputFor = (mode: 'measured_peaks' | undefined, measuredGridPowerKw: unknown) => {
+    const readout = readRenderRequest({
+      data: {
+        analysis_result: {
+          ...ANALYSIS,
+          assumptions: { ...ANALYSIS.assumptions, ...(mode ? { estimatedPvPeakMode: mode } : {}) },
+        },
+        load_profile: { ...LOAD_PROFILE, pvSource: 'estimated' },
+        report_input_meta: { measuredGridPowerKw },
+      },
+      error: null,
+    })
+    if (readout.status !== 'ok') throw new Error('Übergabe nicht lesbar')
+    return buildReportInputFromRenderRequest(readout.request, NOW)
+  }
+
+  it('wird je Messwert zugeordnet und ist dann die Quelle der Tagesspitzen', () => {
+    const input = inputFor('measured_peaks', [30, 40])
+    expect(input.measuredLoadProfile?.pvSource).toBeUndefined()
+    expect(dailyPeaksOf(peakLoadProfileOf(input)).map((d) => d.peakKw)).toEqual([30, 40])
+    // Die Energieseite bleibt der gerechnete Lastgang.
+    expect(input.loadProfile.readings.map((r) => r.gridPowerKw)).toEqual([9, 11])
+  })
+
+  it('ohne Modus oder mit unpassender Reihe fehlt der Schlüssel', () => {
+    for (const input of [
+      inputFor(undefined, [30, 40]),
+      inputFor('measured_peaks', [30]),
+      inputFor('measured_peaks', [30, null]),
+      inputFor('measured_peaks', undefined),
+    ]) {
+      expect(input).not.toHaveProperty('measuredLoadProfile')
+    }
   })
 })
 

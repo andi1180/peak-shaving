@@ -273,8 +273,14 @@ Dispatch (`engine/src/simulation/peak-mode.ts`). Kennzeichnung `assumptions.esti
 kein Bündel-Sprung.
 **Entwurfsschlüssel `estimatedPvPeakMode`** (`'blocked'` | `'measured_peaks'`, optional; fehlend oder unbekannt = `'blocked'`): gelesen nur über
 `readDraftEstimatedPvPeakMode` (`shared/metering-point-draft.ts`) in `run-from-draft.ts`, das den gemessenen Lastgang (nach den Anlagenberichten,
-vor dem PV-Abzug) als `measuredLoad` mitgibt. Er wirkt nur, wenn die Schätzreihe abgezogen wird; der Report-Weg läuft darüber mit. Noch setzt ihn
-keine Oberfläche, und der Report benennt den Modus nicht (Teil B). Der Jahreslauf (Teiljahr) rechnet weiter `'blocked'` — sein Kapitel entfällt bei PV.
+vor dem PV-Abzug) als `measuredLoad` mitgibt. Er wirkt nur, wenn die Schätzreihe abgezogen wird.
+**Wizard (PV-Station, nur bei „geplant"):** Checkbox „Lastspitzen vorsichtig rechnen", eigene Action `saveMeteringPointPvPeakModeAction`. „Geplant" neu
+gewählt setzt `measured_peaks`; ein Bestandsentwurf ohne Schlüssel bleibt ohne, bis jemand anhakt; Abhaken speichert `blocked`; „in Betrieb", „nein" und
+Löschen entfernen den Schlüssel (`pvPeakModeChangeFor`, `pv-draft.ts`).
+**Report:** die gemessene Reihe reist nur im Modus mit (`report_input_meta.measuredGridPowerKw` → `PdfReportInput.measuredLoadProfile`). Wer im Report
+eine Spitze zeigt, nimmt `peakLoadProfileOf` (`pdf-report/peak-load.ts`), nie `input.loadProfile`; Texte hängen an `peaksAreMeasured`. Im Modus `blocked` mit
+geplanter PV nennt „Voraussetzungen" die fehlende Kappung. Snapshot-Fälle `gewerbe-geplante-pv-kappung.*`. **Teiljahr-Hochrechnung:** rechnet weiter
+`'blocked'` — ihr Kapitel entfällt bei PV.
 **Bewusst akzeptiert (Wechselwirkung a):** Laden „im Schatten der PV" — ein reales EMS regelt am Zähler und nimmt die Ladeleistung zurück.
 Das Nachladen bis zur Reserve ist pessimistisch begrenzt (gemessener Bezug + Ladeleistung ≤ Schwelle) und läuft im Modus auch im
 PV-Überschuss aus dem Netz (`measuredDraws` in `runCombinedDispatch`); ohne den Modus lädt ein Überschuss-Intervall weiter nur aus der PV.

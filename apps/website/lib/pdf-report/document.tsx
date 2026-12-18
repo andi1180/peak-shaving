@@ -19,6 +19,7 @@ import {
   INSIGHT_INTRO,
   INSIGHT_SECTION,
   LOAD_INTRO,
+  LOAD_INTRO_MEASURED_PEAKS,
   LOAD_SECTION,
   METHODOLOGY_INTRO,
   methodologyItemsFor,
@@ -60,6 +61,7 @@ import { buildInsightChapter } from './insight'
 import { buildPrerequisitesChapter } from './prerequisites'
 import { buildRecommendationChapter } from './recommendation'
 import type { ReportBaukastenId, ReportBaukastenRegistry } from './registry'
+import { peakLoadProfileOf, peaksAreMeasured } from './peak-load'
 import { peakShavingChartCaption, peakShavingChartData } from './peak-shaving-chart'
 import { buildStorageSummary } from './storage-summary'
 import { buildWaysChapter } from './ways'
@@ -2113,12 +2115,15 @@ function LoadChapter({
     input.loadProfile,
     input.analysis,
     input.gridProfileContainsPv === true,
+    input.measuredLoadProfile,
   )
 
   return (
     <View style={styles.body}>
       <Text style={styles.h2}>{LOAD_SECTION.title}</Text>
-      <Text style={styles.lead}>{LOAD_INTRO}</Text>
+      <Text style={styles.lead}>
+        {peaksAreMeasured(input.analysis) ? LOAD_INTRO_MEASURED_PEAKS : LOAD_INTRO}
+      </Text>
 
       <ChartFigure
         raster={charts.load}
@@ -2164,7 +2169,7 @@ function WaysChapter({
     input,
     summaryAnnualTotalOf(input.analysis, context.executiveSummary) !== null,
   )
-  const peakData = peakShavingChartData(input.analysis, input.loadProfile, chapter)
+  const peakData = peakShavingChartData(input.analysis, peakLoadProfileOf(input), chapter)
 
   return (
     <View style={styles.body}>
@@ -2183,7 +2188,7 @@ function WaysChapter({
           {statement.id === 'ways_peak_shaving' && peakData && (
             <ChartFigure
               raster={charts.peakShaving}
-              caption={peakShavingChartCaption(peakData)}
+              caption={peakShavingChartCaption(peakData, peaksAreMeasured(input.analysis))}
               missing={figureMissingText('Das Kappungs-Diagramm')}
             />
           )}

@@ -105,6 +105,7 @@ const {
   saveMeteringPointManualTariffAction,
   saveMeteringPointPvArrayAction,
   saveMeteringPointPvChoiceAction,
+  saveMeteringPointPvPeakModeAction,
   scanPvDesignAction,
   skipMeteringPointInvoiceAction,
   uploadMeteringPointPvProfileAction,
@@ -1851,6 +1852,56 @@ describe('PV-Station', () => {
     expect(pvIsInLoadProfile({ hasPv: true })).toBe(true)
   })
 
+  describe('Lastspitzen bei geplanter PV (`estimatedPvPeakMode`)', () => {
+    const peakForm = (checked: boolean) => {
+      const fd = pvForm('')
+      fd.delete('hasPv')
+      if (checked) fd.set('peakMode', 'measured_peaks')
+      return fd
+    }
+
+    it('„geplant" neu gewählt belegt den Modus vor, im selben Schreibvorgang', async () => {
+      await saveMeteringPointPvChoiceAction({}, pvForm('geplant'))
+      expect(draft.estimatedPvPeakMode).toBe('measured_peaks')
+      expect(rpc.mock.calls.filter(([fn]) => fn === 'update_metering_point_draft')).toHaveLength(1)
+
+      // Auch nach „in Betrieb" ist „geplant" eine neue Wahl.
+      draft = { ...EXISTING, hasPv: true, pvStage: 'existing' }
+      await saveMeteringPointPvChoiceAction({}, pvForm('geplant'))
+      expect(draft.estimatedPvPeakMode).toBe('measured_peaks')
+    })
+
+    it('ein Bestandsentwurf „geplant" ohne Schlüssel bleibt ohne, bis jemand anhakt', async () => {
+      draft = { ...EXISTING, hasPv: true, pvStage: 'planned' }
+      await saveMeteringPointPvChoiceAction({}, pvForm('geplant'))
+      expect(draft).not.toHaveProperty('estimatedPvPeakMode')
+
+      expect((await saveMeteringPointPvPeakModeAction({}, peakForm(true))).success).toBeDefined()
+      expect(draft.estimatedPvPeakMode).toBe('measured_peaks')
+    })
+
+    it('Abhaken speichert `blocked`, und ein erneutes „geplant" überschreibt das nicht', async () => {
+      await saveMeteringPointPvChoiceAction({}, pvForm('geplant'))
+      await saveMeteringPointPvPeakModeAction({}, peakForm(false))
+      expect(draft.estimatedPvPeakMode).toBe('blocked')
+
+      await saveMeteringPointPvChoiceAction({}, pvForm('geplant'))
+      expect(draft.estimatedPvPeakMode).toBe('blocked')
+    })
+
+    it.each(['ja', 'nein'])('Wechsel auf „%s" entfernt den Schlüssel samt Vermerk', async (answer) => {
+      await saveMeteringPointPvChoiceAction({}, pvForm('geplant'))
+      await saveMeteringPointPvChoiceAction({}, pvForm(answer))
+      expect(draft).not.toHaveProperty('estimatedPvPeakMode')
+      expect(draft._provenance).not.toHaveProperty('estimatedPvPeakMode')
+      expect(draft.energyPriceCtPerKwh).toBe(EXISTING.energyPriceCtPerKwh)
+
+      // Ohne geplante Anlage setzt auch die Checkbox nichts (veralteter zweiter Tab).
+      expect((await saveMeteringPointPvPeakModeAction({}, peakForm(true))).formError).toBeDefined()
+      expect(draft).not.toHaveProperty('estimatedPvPeakMode')
+    })
+  })
+
   it('⚠ eine geänderte Antwort ÜBERSCHREIBT die frühere', async () => {
     // Es gibt für diese Angabe keinen Entfernen-Weg — wer sich vertippt, muss die andere Antwort
     // nachlegen können, und danach darf genau EIN Wert dastehen.
@@ -2664,8 +2715,9 @@ describe('deleteMeteringPointPvAction', () => {
     for (const key of PV_PROFILE_DRAFT_KEYS) {
       expect(PV_DRAFT_KEYS, key).toContain(key)
     }
-    // Die Antwort, die Stufe, die Flächen und die Profil-Schlüssel — und sonst nichts.
-    expect(PV_DRAFT_KEYS).toHaveLength(PV_PROFILE_DRAFT_KEYS.length + 3)
+    expect(PV_DRAFT_KEYS).toContain('estimatedPvPeakMode')
+    // Die Antwort, die Stufe, der Spitzen-Modus, die Flächen und die Profil-Schlüssel — und sonst nichts.
+    expect(PV_DRAFT_KEYS).toHaveLength(PV_PROFILE_DRAFT_KEYS.length + 4)
   })
 
   it('⚠ löscht ALLE PV-Schlüssel samt Vermerken — nicht nur `hasPv`', async () => {
