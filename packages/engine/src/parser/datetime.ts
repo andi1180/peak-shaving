@@ -261,6 +261,22 @@ export function zonedWallToUtcMs(
   return guess - off2
 }
 
+/**
+ * Löst die im Herbst doppelte Wanduhr-Stunde nach der Reihenfolge der Aufrufe auf: das erste Auftreten
+ * ist die Sommerzeit, jedes weitere bleibt bei der Winterzeit, die `zonedWallToUtcMs` für sie liefert.
+ * Alle übrigen Zeitpunkte gehen unverändert durch. Setzt Zeilen in echter Zeitfolge voraus.
+ */
+export function createRepeatedHourResolver(timeZone: string): (ms: number) => number {
+  const shiftMs = 60 * 60_000
+  const seen = new Set<number>()
+  return (ms) => {
+    if (!Number.isFinite(ms) || seen.has(ms)) return ms
+    if (tzOffsetMs(ms - shiftMs, timeZone) - tzOffsetMs(ms, timeZone) !== shiftMs) return ms
+    seen.add(ms)
+    return ms - shiftMs
+  }
+}
+
 function excelSerialToFields(serial: number): [number, number, number, number, number, number] {
   // Excel-Serial → Unix-ms (Serial 25569 = 1970-01-01), als naive Wanduhr interpretiert.
   const ms = Math.round((serial - 25569) * 86400 * 1000)

@@ -318,7 +318,10 @@ export function parseLoadProfile(
     }
   }
 
-  const timestampMarks = options.timestampMarks ?? timestampMarksFromHeader(draft.headers, columns)
+  const timestampMarks =
+    options.timestampMarks ??
+    hints.timestampMarks ??
+    timestampMarksFromHeader(draft.headers, columns)
   if (timestampMarks === 'ambiguous') {
     return {
       ok: false,
@@ -345,6 +348,8 @@ export function parseLoadProfile(
     timezone: tz,
     source,
     signConvention,
+    repeatedHourInFileOrder:
+      hints.timestampMarks === 'interval_end' && timestampMarks === 'interval_end',
   })
   if (norm.parsedRows === 0)
     return err('unparsable_timestamps', 'Keine Zeile mit gültigem Zeitstempel und Wert.')

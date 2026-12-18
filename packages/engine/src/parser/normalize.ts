@@ -1,6 +1,11 @@
 import type { LoadSource } from 'shared'
 
-import { parseSplitTimestamp, parseTimestamp, type DateFormat } from './datetime'
+import {
+  createRepeatedHourResolver,
+  parseSplitTimestamp,
+  parseTimestamp,
+  type DateFormat,
+} from './datetime'
 import { parseNumber, type DecimalSeparator } from './number'
 import type { ColumnMapping, RawCell, SignConvention, Unit } from './types'
 
@@ -108,16 +113,26 @@ function sumCols(row: RawCell[], cols: number[], decimal: DecimalSeparator): num
 /** Normalisiert Rohzeilen auf signiertes gridPowerKw (+ = Bezug, − = Einspeisung), §3.1/§3.2. */
 export function normalizeLoad(
   dataRows: RawCell[][],
-  params: NormalizeParams & { source: LoadSource; signConvention: SignConvention },
+  params: NormalizeParams & {
+    source: LoadSource
+    signConvention: SignConvention
+    /** Doppelte Herbststunde nach Dateireihenfolge trennen — nur für Anbieter-Vorgaben gesetzt. */
+    repeatedHourInFileOrder?: boolean
+  },
 ): NormalizeResult {
   const { columns, dateFormat, decimal, unit, timezone, source, signConvention } = params
   const readings: RawReading[] = []
   const tally = createSkipTally()
 
+  // Vor der Wertprüfung angewendet: auch eine Zeile ohne Messwert zählt als erstes Auftreten.
+  const resolveRepeatedHour = params.repeatedHourInFileOrder
+    ? createRepeatedHourResolver(timezone)
+    : (ms: number) => ms
+
   const isSummation = columns.consumptionCols != null || columns.feedInCols != null
 
   for (const row of dataRows) {
-    const ms = rowTimestamp(row, columns, dateFormat, timezone)
+    const ms = resolveRepeatedHour(rowTimestamp(row, columns, dateFormat, timezone))
     if (!Number.isFinite(ms)) {
       tally.noteTimestamp()
       continue

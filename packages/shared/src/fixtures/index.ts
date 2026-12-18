@@ -5,4 +5,5 @@
  * greift, rechnet gegen erfundene Geräte (K3c).
  */
 export * from './demo-battery-catalog'
+export * from './netz-noe-lastgang'
 export * from './wiener-netze-lastgang'
