@@ -155,8 +155,8 @@ Vorher-Lauf gegen einen anderen Cloud-Stand als der Nachher-Lauf, und die Differ
 Datenbank, nicht der Code. **Referenzstand 23.09.2026 — Bäckerei aus dem Golden File (s. unten;
 synthetischer Lastgang, Tarif von Hand: 9,5 ct / 50 €/kW·a / `monthly_max_sum` / Einspeisung 0,
 Netzentgelte/Spotpreise/Katalog am 23.09.2026 per `anon` eingefroren, 2025er Netzverlust nach der
-Tippfehler-Korrektur 0,7 ct):** `billedKw` **606,56**,
-31 Katalog-Kandidaten, Leistungspreis 2.527,33 €/Jahr, Empfehlung `6845c64d…` (**Kostal & Dyness
+Tippfehler-Korrektur 0,7 ct):** `billedKw` **606,52** (bis zur chronologischen Monatszählung, 18.12.2026: 606,56),
+31 Katalog-Kandidaten, Leistungspreis 2.527,17 €/Jahr, Empfehlung `6845c64d…` (**Kostal & Dyness
 Retrofit L**, **2.224 €/Jahr, Amortisation 4,92 Jahre, netto 11.288 € über 10 Jahre** seit PR 2a
 (Tagesplanung respektiert die Spitzen-Reserve, 25.09.2026) — davor 2.083 €/5,26/9.883 € seit der
 Vorabend-Planung (§3.7-Revision PR 2, 25.09.2026), davor 2.114 €/5,18/10.193 € seit der
@@ -255,7 +255,8 @@ Gewichtung schon (ein doppelter Monat geht einmal als tagesgewichtetes Mittel ei
 Kalendermonate, `demandChargeKwPerYear` ist unverändert. `current.monthlyPeaksChrono` steht nur bei doppeltem Monat im Ergebnis;
 `monthlyPeaksKw` bleibt das Maximum je Kalendermonat. `annual_max` rechnet unverändert. `ENGINE_VERSION` 1.9.12-mvp, kein Bündel-Sprung.
 **⚠** Gerechnet wird mit `capForInterval`, nie mit `capKwByPeriod` (12 Anzeige-Plätze, bei doppeltem Monat die höhere Schwelle). **Offen:** die
-Schwellenlinien der Diagramme (`load-chart.tsx`, `peak-shaving-chart.ts`) gruppieren noch nach Kalendermonat ohne Jahr. Der Jahreslauf der
+Schwellenlinien der Diagramme (`load-chart.tsx`, `peak-shaving-chart.ts`) gruppieren noch nach Kalendermonat ohne Jahr.
+Bei doppeltem Kalendermonat zeigt die Schwellenlinie im Diagramm vorerst die höhere der beiden Schwellen; wird mit der Monatsspitzen-Tabelle (Schritt 5) chronologisch. Der Jahreslauf der
 Hochrechnung endet am letzten Messtag und trägt deshalb meist einen doppelten Monat.
 
 ### Spitzenkappung mit geplanter PV — Modus `measured_peaks`, nur Engine (18.12.2026)

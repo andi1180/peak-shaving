@@ -15,7 +15,87 @@
    50.74,
    50.72
   ],
-  "billedKw": 50.546666666666674,
+  "monthlyPeaksChrono": [
+   {
+    "yearMonth": "2025-01",
+    "peakKw": 50.78,
+    "daysInWindow": 27,
+    "weight": 0.07258064516129033
+   },
+   {
+    "yearMonth": "2025-02",
+    "peakKw": 50.71,
+    "daysInWindow": 28,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2025-03",
+    "peakKw": 50.51,
+    "daysInWindow": 31,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2025-04",
+    "peakKw": 50.67,
+    "daysInWindow": 30,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2025-05",
+    "peakKw": 50.42,
+    "daysInWindow": 31,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2025-06",
+    "peakKw": 50.42,
+    "daysInWindow": 30,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2025-07",
+    "peakKw": 50.17,
+    "daysInWindow": 31,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2025-08",
+    "peakKw": 50.31,
+    "daysInWindow": 31,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2025-09",
+    "peakKw": 50.46,
+    "daysInWindow": 30,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2025-10",
+    "peakKw": 50.65,
+    "daysInWindow": 31,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2025-11",
+    "peakKw": 50.74,
+    "daysInWindow": 30,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2025-12",
+    "peakKw": 50.72,
+    "daysInWindow": 31,
+    "weight": 0.08333333333333333
+   },
+   {
+    "yearMonth": "2026-01",
+    "peakKw": 50.47,
+    "daysInWindow": 4,
+    "weight": 0.01075268817204301
+   }
+  ],
+  "billedKw": 50.54333333333333,
   "leistungspreisCostPerYear": 0
  },
  "peaks": {
@@ -129,7 +209,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 865.4320124490696,
    "energySavingOverCoveredPeriod": 865.4320124490696,
@@ -594,7 +674,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 712.094124349951,
    "energySavingOverCoveredPeriod": 712.094124349951,
@@ -1059,7 +1139,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 985.0150874177489,
    "energySavingOverCoveredPeriod": 985.0150874177489,
@@ -1524,7 +1604,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1151.3456555901503,
    "energySavingOverCoveredPeriod": 1151.3456555901503,
@@ -1989,7 +2069,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 701.1910178665421,
    "energySavingOverCoveredPeriod": 701.1910178665421,
@@ -2454,7 +2534,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 985.0150874177489,
    "energySavingOverCoveredPeriod": 985.0150874177489,
@@ -2919,7 +2999,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1151.3456555901503,
    "energySavingOverCoveredPeriod": 1151.3456555901503,
@@ -3384,7 +3464,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 729.6137472933879,
    "energySavingOverCoveredPeriod": 729.6137472933879,
@@ -3849,7 +3929,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 887.4398991597482,
    "energySavingOverCoveredPeriod": 887.4398991597482,
@@ -4314,7 +4394,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1003.6111860636593,
    "energySavingOverCoveredPeriod": 1003.6111860636593,
@@ -4780,7 +4860,7 @@
     "foundationCost": 1990,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1437.1825876169023,
    "energySavingOverCoveredPeriod": 1437.1825876169023,
@@ -5251,7 +5331,7 @@
     "foundationCost": 1990,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1111.8963789061017,
    "energySavingOverCoveredPeriod": 1111.8963789061017,
@@ -5722,7 +5802,7 @@
     "foundationCost": 1990,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1133.9723348070474,
    "energySavingOverCoveredPeriod": 1133.9723348070474,
@@ -6192,7 +6272,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1304.6996997952847,
    "energySavingOverCoveredPeriod": 1304.6996997952847,
@@ -6657,7 +6737,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1392.4797341199264,
    "energySavingOverCoveredPeriod": 1392.4797341199264,
@@ -7122,7 +7202,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1469.617735014308,
    "energySavingOverCoveredPeriod": 1469.617735014308,
@@ -7588,7 +7668,7 @@
     "foundationCost": 1990,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1738.2014642102768,
    "energySavingOverCoveredPeriod": 1738.2014642102768,
@@ -8058,7 +8138,7 @@
     "requiresFoundation": false,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1882.5612137434,
    "energySavingOverCoveredPeriod": 1882.5612137434,
@@ -8524,7 +8604,7 @@
     "foundationCost": 2200,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 2088.8615678576425,
    "energySavingOverCoveredPeriod": 2088.8615678576425,
@@ -8995,7 +9075,7 @@
     "foundationCost": 1990,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1627.4417865374016,
    "energySavingOverCoveredPeriod": 1627.4417865374016,
@@ -9466,7 +9546,7 @@
     "foundationCost": 1990,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1524.0642284715468,
    "energySavingOverCoveredPeriod": 1524.0642284715468,
@@ -9937,7 +10017,7 @@
     "foundationCost": 1990,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1499.5722205631755,
    "energySavingOverCoveredPeriod": 1499.5722205631755,
@@ -10408,7 +10488,7 @@
     "foundationCost": 2200,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 2005.3767289244497,
    "energySavingOverCoveredPeriod": 2005.3767289244497,
@@ -10879,7 +10959,7 @@
     "foundationCost": 1990,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1586.153855912682,
    "energySavingOverCoveredPeriod": 1586.153855912682,
@@ -11350,7 +11430,7 @@
     "foundationCost": 2200,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 2372.8606328426067,
    "energySavingOverCoveredPeriod": 2372.8606328426067,
@@ -11821,7 +11901,7 @@
     "foundationCost": 2200,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 2016.6379513873835,
    "energySavingOverCoveredPeriod": 2016.6379513873835,
@@ -12292,7 +12372,7 @@
     "foundationCost": 2200,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 2016.9123858873827,
    "energySavingOverCoveredPeriod": 2016.9123858873827,
@@ -12763,7 +12843,7 @@
     "foundationCost": 2200,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1882.5612137434,
    "energySavingOverCoveredPeriod": 1882.5612137434,
@@ -13234,7 +13314,7 @@
     "foundationCost": 2200,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1883.591003540194,
    "energySavingOverCoveredPeriod": 1883.591003540194,
@@ -13705,7 +13785,7 @@
     "foundationCost": 2200,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1999.830371252243,
    "energySavingOverCoveredPeriod": 1999.830371252243,
@@ -14176,7 +14256,7 @@
     "foundationCost": 2500,
     "controlType": "dynamic"
    },
-   "newBilledKw": 50.546666666666674,
+   "newBilledKw": 50.54333333333333,
    "leistungspreisSavingPerYear": 0,
    "energySavingPerYear": 1982.5526910246954,
    "energySavingOverCoveredPeriod": 1982.5526910246954,
