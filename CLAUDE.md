@@ -374,6 +374,16 @@ PV-Planung 7, Datenblatt 6, Batterie-Text 5, PV-Text 3, Upload-Klassifikation 0.
 **netzbetreiber (30.09.2026):** zurück im Scan-Schema als schlichtes Pflicht-Enum `INVOICE_SCAN_OPERATORS` + „unbekannt“ (keine Union, Zähler bleibt 14); der Parser liest „unbekannt“ als null, im Merge also nie ein Konfliktpartner. Gemeint ist der Verteilnetzbetreiber, nicht der Lieferant.
 **Erneutes Lesen (30.09.2026):** der Upload ersetzt Felder mit `_provenance[feld].origin: 'invoice'` durch den Merge über alle gelesenen Rechnungen und entfernt, wozu keine mehr etwas sagt; Handeingaben und widersprüchliche Felder bleiben, Altwerte ohne Vermerk gelten vor `INVOICE_ORIGIN_LEGACY_BEFORE` als übernommen, wenn schon Rechnungen am Zählpunkt lagen (`apps/web/lib/admin/invoice-draft-fields.ts`).
 
+### Parser: Netz-NÖ-Export als erste Anbieter-Vorgabe (18.12.2026)
+
+`netz_noe` (`engine/src/parser/adapters.ts`) greift bei genau einer Spalte „Messzeitpunkt" und einer „Verbrauch (kWh)":
+Zeitstempel = Intervall-ENDE (neues optionales `AdapterHints.timestampMarks`), Einheit kWh, übrige Spalten ignoriert; bei einer
+Einspeisespalte greift sie nicht (generische Erkennung). „Messzeitpunkt" allein bleibt Intervallbeginn. **kvarh-Regel (alle
+Formate):** Spalten mit kvarh/kvar/varh/var oder „Blind" im Kopf sind nie Wert-Spalten (`isReactiveHeader`, `detect.ts`).
+**Herbststunde:** nur mit `interval_end` aus einer Vorgabe trennt `createRepeatedHourResolver` die doppelten Stempel nach
+Dateireihenfolge (erst Sommer-, dann Winterzeit), alle 8 Werte bleiben; sonst wird weiter dedupliziert und interpoliert.
+**⚠** Beide Leser (`parse.ts`, `metadata.ts`) müssen eine neue Vorgabe gleich anwenden. Fixture: `netzNoeLastgangCsv` (`shared/fixtures`).
+
 ### Parser: Einheit aus der Spalte „Einheit" (29.09.2026)
 
 Ursache (Müldür, Wiener-Netze-Export): die Einheit steht je Zeile in einer eigenen Spalte „Einheit", nicht

@@ -73,6 +73,9 @@ import type {
  * Zeitumstellung)". Der Unterschied ist nur, dass es hier sichtbar wird, weil dieser Leser Lücken
  * als BEREICHE ausweist statt sie wegzuinterpolieren.
  *
+ * Ausnahme: Anbieter-Vorgaben mit `timestampMarks: 'interval_end'` (Netz NÖ) trennen die Stunde nach
+ * Dateireihenfolge (`createRepeatedHourResolver`), dort entsteht die Lücke nicht.
+ *
  * Es wird bewusst NICHT weggefiltert: eine Lücke zu unterdrücken, weil sie „vermutlich die
  * Zeitumstellung ist", hiesse, eine echte einstündige Messlücke an genau diesem Tag ebenfalls zu
  * verschweigen. Ein Jahreslastgang trägt dadurch einen zusätzlichen Eintrag von einer Stunde und
@@ -299,7 +302,10 @@ export function readLoadProfileMetadata(
       : (options.source ?? hints.source ?? draft.source)
 
   // Dieselbe Konvention wie `parseLoadProfile`, sonst widerspräche `covered_from` dem gerechneten Lastgang.
-  const timestampMarks = options.timestampMarks ?? timestampMarksFromHeader(draft.headers, columns)
+  const timestampMarks =
+    options.timestampMarks ??
+    hints.timestampMarks ??
+    timestampMarksFromHeader(draft.headers, columns)
   if (timestampMarks === 'ambiguous')
     return err(
       'ambiguous_timestamp',
@@ -315,6 +321,8 @@ export function readLoadProfileMetadata(
     timezone,
     source,
     signConvention: options.signConvention ?? 'import_positive',
+    repeatedHourInFileOrder:
+      hints.timestampMarks === 'interval_end' && timestampMarks === 'interval_end',
   })
   if (norm.parsedRows === 0)
     return err('unparsable_timestamps', 'Keine Zeile mit gueltigem Zeitstempel und Wert.')

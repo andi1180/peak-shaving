@@ -199,8 +199,14 @@ function isEeg(header: string): boolean {
   return matchKeys(header, EEG_KEYS)
 }
 
+/** Blindarbeit/-leistung (kvarh, kvar, varh, var oder „Blind…") — nie Verbrauch oder Einspeisung. */
+export function isReactiveHeader(header: string): boolean {
+  const h = header.toLowerCase()
+  return h.includes('blind') || h.split(/[^a-zäöüß]+/).some((t) => /^[km]?varh?$/.test(t))
+}
+
 /** Rollen-Vorschlag je Wert-Spalte. EEG zuerst (Default `ignore`), sonst Einspeisung/Verbrauch per Keyword. */
-function classifyRole(header: string): ColumnRole {
+export function classifyRole(header: string): ColumnRole {
   if (isEeg(header)) return 'ignore'
   if (matchKeys(header, EXPORT_KEYS)) return 'feed_in'
   if (matchKeys(header, IMPORT_KEYS)) return 'consumption'
@@ -316,9 +322,10 @@ function detectTimestampColumns(
   return { timestampCol: null, timeColumn: null, dateFormat: null }
 }
 
-/** Spalten, deren Stichprobe überwiegend Zahlen trägt — Zeitstempel-/Zeitspalte ausgenommen. */
+/** Spalten, deren Stichprobe überwiegend Zahlen trägt — Zeitstempel-/Zeit- und Blindspalten ausgenommen. */
 function findValueCandidates(
   width: number,
+  headers: string[],
   timestampCol: number | null,
   timeColumn: number | null,
   decimal: DecimalSeparator,
@@ -327,6 +334,7 @@ function findValueCandidates(
   const out: number[] = []
   for (let col = 0; col < width; col++) {
     if (col === timestampCol || col === timeColumn) continue
+    if (isReactiveHeader(headers[col] ?? '')) continue
     if (numericFraction(sample(col), decimal) >= 0.6) out.push(col)
   }
   return out
@@ -372,10 +380,10 @@ export function detectStructure(
   // Spalte, bleibt es exakt bei seinem Ergebnis (sonst könnte eine im Kopf leere Zusatzspalte eine
   // heute einspaltige Datei still zu einer zweispaltigen machen — und damit `source` kippen).
   let valueSampler = head
-  let valueCandidates = findValueCandidates(width, timestampCol, timeColumn, decimalGuess, head)
+  let valueCandidates = findValueCandidates(width, headers, timestampCol, timeColumn, decimalGuess, head)
   if (valueCandidates.length === 0 && hasRowsBeyondHead) {
     valueSampler = spread
-    valueCandidates = findValueCandidates(width, timestampCol, timeColumn, decimalGuess, spread)
+    valueCandidates = findValueCandidates(width, headers, timestampCol, timeColumn, decimalGuess, spread)
   }
 
   // Dezimaltrenner aus den Wert-Spalten verfeinern — aus DERSELBEN Stichprobe, die die Spalten
