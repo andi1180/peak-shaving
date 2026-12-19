@@ -25,17 +25,17 @@ Erstellt am                        18.12.2026
 Referenzfall geplante PV · Zeitraum 01.12.2025 – 30.11.2026 · Erstellt am 18.12.2026
 
 Auf einen Blick
-   Ersparnis pro Jahr                                              Rückzahlzeit des Speichers
-   bis zu                                                          frühestens
+   Ersparnis pro Jahr                                                  Rückzahlzeit des Speichers
+   bis zu                                                              frühestens
 
-   € 4.257                                                         ca. 7,5 Jahre
-   durch einen Speicher in Ihrem heutigen Tarif                    bei € 32.000 Investition
+   € 4.257                                                             ca. 7,5 Jahre
+   durch einen Speicher in Ihrem heutigen Tarif                        bei € 32.000 Investition
 
 gerechnet mit Ihren Messwerten von 365 Tagen
 
 
 Ihr Lastgang
-  Höchste Leistung pro Tag
+  Höchste Leistung pro Tag              Spitzen, die der Speicher abfängt            Begrenzung mit Speicher (Höchstwert)
   200
    kW
 
@@ -43,14 +43,14 @@ Ihr Lastgang
 
 
        0
-            Dez      Jän          Feb       Mär   Apr        Mai    Jun       Jul       Aug       Sep      Okt        Nov
+            Dez      Jän          Feb       Mär       Apr        Mai        Jun      Jul      Aug       Sep      Okt        Nov
 
 Die Balken zeigen Ihre höchste Leistung pro Tag. Der höchste Balken im Monat bestimmt die
 Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert).
 
 Ihre Stromkosten pro Jahr
 Ihr Tarif mit der geplanten PV
-                                                                                                                  € 33.275
+                                                                                                                        € 33.275
 
 
 
@@ -60,16 +60,16 @@ PV kostet Ihr Strom rund € 33.275 — ohne Spitzengebühr. Ein Vergleich mit e
 Börsentarif ist nicht gerechnet.
 
 
-   Ihr Speicher                                                    Woher die Ersparnis kommt
+   Ihr Speicher                                                        Woher die Ersparnis kommt
        Mit Stromspitzen (Höchstwert)
        Nur günstiges Laden
-                                                                                              Speicher lädt günstig
-   Investition € 32.000          ca. 7,5 Jahre                                                € 685
-                                                                           bis zu
-                                                                       € 4.257                Weniger Spitzen
-                                                                                              (Höchstwert)
-                                                                                              € 3.572
-   0                              5               10 Jahre
+                                                                                                    Speicher lädt günstig
+   Investition € 32.000          ca. 7,5 Jahre                                                      € 685
+                                                                                  bis zu
+                                                                              € 4.257               Weniger Spitzen
+                                                                                                    (Höchstwert)
+                                                                                                    € 3.572
+   0                              5                   10 Jahre
 
 
 
@@ -82,7 +82,7 @@ Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weit
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                  www.coolin.at · Seite 2 von 18
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                        www.coolin.at · Seite 2 von 18
     COOLiN ENERGY          Referenzfall geplante PV
 
 
@@ -377,21 +377,27 @@ Welches Gerät — und was es kostet.
 
 Unsere Empfehlung: Synthetik 100 kWh / 50 kW
 7,5 Jahre bis sich die Investition von € 32.000 bezahlt gemacht hat
-    Speicher (50 kW / 100 kWh)                                                                        € 32.000
+    Speicher (50 kW / 100 kWh)                                                                           € 32.000
 
-    Gesamtinvestition                                                                                 € 32.000
+    Gesamtinvestition                                                                                    € 32.000
 
-    Ersparnis pro Jahr                                                                                 € 4.257
+    Ersparnis pro Jahr                                                                                    € 4.257
 
-    Netto über 10 Jahre                                                                               € 10.566
+    Netto über 10 Jahre                                                                                  € 10.566
 
     Kapp-Schwelle                                     zwischen 69,7 kW und 138,7 kW (je Abrechnungsperiode)
 
-    Ø Monatsspitze heute                                                                              136,7 kW
+    Ø Monatsspitze heute                                                                                 136,7 kW
 
-    Ø Monatsspitze mit dem Speicher                                                                    86,7 kW
+    Ø Monatsspitze mit dem Speicher                                                                       86,7 kW
 
-    EAG-Förderbeitrag Leistung heute                                           € 742 pro Jahr (€ 5,43 / kW·a)
+    EAG-Förderbeitrag Leistung heute                                             € 742 pro Jahr (€ 5,43 / kW·a)
+
+
+
+    Das Kappungs-Diagramm konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon
+    nicht betroffen — sie stammen aus der Berechnung, nicht aus der Abbildung.
+
 
 1       Die wirtschaftlichste Option
         Aus dem Katalog schneidet dieses Gerät über 10 Jahre am besten ab — gereiht wird nach der
@@ -410,7 +416,7 @@ Unsere Empfehlung: Synthetik 100 kWh / 50 kW
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 9 von 18
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 9 von 18
     COOLiN ENERGY          Referenzfall geplante PV
 
 

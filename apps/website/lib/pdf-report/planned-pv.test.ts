@@ -11,6 +11,8 @@ import { dataQualityNoticeOf } from './basis'
 import { buildReportInputFromRenderRequest, readRenderRequest } from './build-report-input'
 import { buildReportContext } from './context'
 import { PLANNED_PV_SECTION, buildReportAgenda } from './content'
+import { buildExecutiveSummary } from './executive-summary'
+import { peakShavingChartData, peakShavingChartPlacement } from './peak-shaving-chart'
 import { buildPlannedPvChapter } from './planned-pv'
 import { reportInputForDisplay } from './price-display'
 import { buildReportLayout } from './layout'
@@ -239,6 +241,30 @@ describe('„Unser Vorschlag" ohne Tarifvergleich', () => {
     const storage = pointsOf(ownTariffOnly(none)).filter((p) => p.title === 'Speicher')
     expect(storage).toHaveLength(1)
     expect(storage[0]!.text).toContain('Derzeit nicht wirtschaftlich')
+  })
+
+  it('Kappung ohne Wege-Kapitel: Diagramm in der Empfehlung, Schwellenlinie auf der Vorderseite', () => {
+    const status = CAPPED.tariffOptimization
+    const monthlyComparison = status?.computable ? status.monthlyComparison : undefined
+    const own = ownTariffOnly(CAPPED)
+    const input = inputOf({
+      ...own,
+      tariffOptimization: { ...own.tariffOptimization, monthlyComparison } as typeof status,
+    })
+    const ways = buildWaysChapter(input.analysis, input)
+    expect(ways).toBeNull()
+    expect(peakShavingChartPlacement(input.analysis, ways)).toBe('recommendation')
+    expect(buildExecutiveSummary(input).load.capSegments).toHaveLength(1)
+
+    const withWays = inputOf(CAPPED)
+    expect(
+      peakShavingChartPlacement(withWays.analysis, buildWaysChapter(withWays.analysis, withWays)),
+    ).toBe('ways')
+
+    // Ohne gerechnete Kappung (Modus `blocked`): weder Diagramm noch Linie.
+    const blocked = inputOf(PLANNED)
+    expect(peakShavingChartData(blocked.analysis, blocked.loadProfile)).toBeNull()
+    expect(buildExecutiveSummary(blocked).load.capSegments).toBeNull()
   })
 
   it('Datenqualität: kein Einspeise-Hinweis bei geplanter, abgezogener PV', () => {

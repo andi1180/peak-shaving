@@ -3,7 +3,7 @@ import { effectiveBillingModel, type LoadProfile } from 'shared'
 import { capPeriodsOf } from '@/lib/cap-periods'
 import { primaryEntryOf } from './summary'
 import type { PdfReportAnalysis } from './types'
-import type { WaysChapter } from './ways'
+import { peakWayShown, type WaysChapter } from './ways'
 
 /** Mehr Punkte zeichnet das Bild nicht — bei mehr bleiben die höchsten. */
 export const MAX_PEAK_SHAVING_POINTS = 1500
@@ -28,15 +28,15 @@ export type PeakShavingChartData = {
 }
 
 /**
- * Die Punkte und Schwellen des Kappungs-Diagramms (Weg 5). `null`, wenn Weg 5 im Kapitel nicht
- * steht oder keine belegte Periode eine Schwelle > 0 hat — dann gibt es kein Bild.
+ * Die Punkte und Schwellen des Kappungs-Diagramms — auch die Linie der Vorderseite. `null`, wenn für
+ * das gezeigte Gerät keine Kappung gerechnet ist (`peakWayShown`, dieselbe Bedingung wie Weg 5) oder
+ * keine belegte Periode eine Schwelle > 0 hat.
  */
 export function peakShavingChartData(
   analysis: PdfReportAnalysis,
   loadProfile: Pick<LoadProfile, 'readings' | 'timezoneMeta'>,
-  waysChapter: WaysChapter | null,
 ): PeakShavingChartData | null {
-  if (!waysChapter?.statements.some((statement) => statement.id === 'ways_peak_shaving')) return null
+  if (!peakWayShown(analysis)) return null
   const billingModel = effectiveBillingModel(analysis.assumptions.billingModel)
   const annualMax = billingModel === 'annual_max'
   const { capKw: caps, slotOf } = capPeriodsOf(
@@ -80,6 +80,19 @@ export function peakShavingChartData(
           .sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts))
       : above
   return { capKwByPeriod, capSegments, points, totalPoints: above.length, annualMax }
+}
+
+/**
+ * In welchem Kapitel das Kappungs-Diagramm steht — immer genau eines: bei Weg 5, sonst unter den
+ * Kapp-Zeilen der Empfehlung. `null` beim Bestandsspeicher ohne Weg 5: die Empfehlung beschreibt dort
+ * ein anderes Gerät als das Diagramm.
+ */
+export function peakShavingChartPlacement(
+  analysis: PdfReportAnalysis,
+  waysChapter: WaysChapter | null,
+): 'ways' | 'recommendation' | null {
+  if (waysChapter?.statements.some((statement) => statement.id === 'ways_peak_shaving')) return 'ways'
+  return analysis.existingBatteryAnalysis ? null : 'recommendation'
 }
 
 /** Die Bildunterschrift — die Anzahl steht immer dabei, die Begrenzung nur, wenn sie greift. */
