@@ -4,7 +4,12 @@ import type { LoadProfile } from 'shared'
 import { energyCostEur } from './energy-cost'
 import type { DispatchResult } from './dispatch'
 import type { BatteryPhysics } from './helpers'
-import { executePlan, planHorizon, runSurplusOptimizedDispatch } from './surplus-optimization'
+import {
+  decideInterval,
+  executePlan,
+  planHorizon,
+  runSurplusOptimizedDispatch,
+} from './surplus-optimization'
 
 const DT = 0.25
 const FEED_IN = 8
@@ -130,6 +135,50 @@ describe('Ladesteuerung mit Überschuss-Optimierung', () => {
     )
     for (let i = 1; i < savings.length; i++)
       expect(savings[i]).toBeGreaterThanOrEqual(savings[i - 1]! - 1e-9)
+  })
+
+  it('⚠ Ladegrenze unter der Kapp-Schwelle: der Überschuss zählt dazu (4 kW Schwelle, 100 kW Überschuss)', () => {
+    const p = physics(100, 60)
+    const loadProfile: LoadProfile = { ...scenario().loadProfile }
+    loadProfile.readings = loadProfile.readings
+      .slice(0, 8)
+      .map((r, i) => ({ ...r, gridPowerKw: i < 4 ? -100 : 4 }))
+    const draws = loadProfile.readings.map((r) => r.gridPowerKw)
+    const d = runSurplusOptimizedDispatch({
+      loadProfile,
+      draws,
+      planKw: draws,
+      drawCtPerKwh: draws.map(() => 25),
+      feedInCtPerKwh: FEED_IN,
+      capForInterval: draws.map(() => 4),
+      socFloorKwh: draws.map(() => 0),
+      physics: p,
+      startSocKwh: 0,
+      deltaH: DT,
+    })
+    expect(Math.max(...d.batteryPowerKw)).toBeGreaterThan(4)
+    expect(Math.max(...d.gridAfterKw)).toBeLessThanOrEqual(4 + 1e-9)
+  })
+
+  it('Reserve-Nachladen mit gemessenem Bezug: die Schwelle hielte auch ohne jede PV', () => {
+    // Wie der Fall in `estimated-pv-measured-peaks.test.ts`: 5 kW Überschuss, gemessen 30, Schwelle 50.
+    const p: BatteryPhysics = { usableCapacityKwh: 100, maxPowerKw: 60, roundTripEfficiency: 1 }
+    const plan = planHorizon({
+      planKw: [-5],
+      drawCtPerKwh: [25],
+      feedInCtPerKwh: FEED_IN,
+      physics: p,
+      deltaH: DT,
+      startSocKwh: 0,
+      capKw: [50],
+      minEndSocKwh: [20],
+    })
+    const interval = { drawKw: -5, priceCt: 25, capKw: 50, minEndSocKwh: 20 }
+    const run = (measuredKw?: number) =>
+      decideInterval(plan, 0, 0, { ...interval, measuredKw }, FEED_IN, p, DT)
+    expect(run(30)).toBeCloseTo(20, 9) // 50 − 30
+    expect(run(60)).toBeCloseTo(5, 9) // gemessen über der Schwelle: nur der Überschuss
+    expect(run()).toBeCloseTo(55, 9) // ohne den Modus bis zur Schwelle am Netto-Bezug
   })
 
   it('kennt Preise des Folgetags erst ab 14:00', () => {

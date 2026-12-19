@@ -273,6 +273,9 @@ export type MonthlyTariffComparison = {
    * statt mit der Vorabend-Erwartung (perfektes Wissen). Seit Fassung 13 ist
    * `spotWithBatteryEur` selbst vorausschauend geplant.
    *
+   * Im Modus `measured_peaks` ist es das Optimum über den ganzen Zeitraum, mindestens
+   * `spotWithBatteryEur` selbst (`compute-analysis.ts`).
+   *
    * Gesetzt genau dann, wenn `spotWithBatteryEur` vorausschauend geplant ist — beim
    * Standardprofil sind beide dasselbe, und ohne Speicher gibt es nichts zu begrenzen.
    */

@@ -128,7 +128,7 @@ export function loadControlValueOf(
 }
 
 export type DispatchMethodInput = {
-  analysis: Pick<AnalysisResult, 'tariffOptimization' | 'current'>
+  analysis: Pick<AnalysisResult, 'tariffOptimization' | 'current' | 'assumptions'>
   isStandardProfile: boolean
   /** Nur das Methodik-Kapitel nennt die Rückblick-Obergrenze der Ladesteuerung als Zahl. */
   withUpperBound: boolean
@@ -207,9 +207,14 @@ export function dispatchMethodText({ analysis, isStandardProfile, withUpperBound
           spotWithBatteryEur: sumCovered(hindsight),
         })
       : null
+  // Im Modus `measured_peaks` ist die Obergrenze ein Optimum, sonst derselbe Planer mit echten Werten.
+  const upperBoundBasis =
+    analysis.assumptions.estimatedPvPeakMode === 'measured_peaks'
+      ? 'Bei bestmöglicher Steuerung mit voller Kenntnis des ganzen Zeitraums'
+      : 'Mit vollem Rückblick auf Ihren tatsächlichen Verbrauch'
   const upperBound =
     withUpperBound && comparison && upperBoundEur !== null
-      ? ' Mit vollem Rückblick auf Ihren tatsächlichen Verbrauch wäre die Ladesteuerung über die ' +
+      ? ` ${upperBoundBasis} wäre die Ladesteuerung über die ` +
         `${comparison.fixedCosts.coveredDays} gemessenen Tage höchstens ${formatEur(upperBoundEur)} ` +
         'wert gewesen — die Obergrenze dieser Rechnung, nicht ihr Ergebnis.'
       : ''

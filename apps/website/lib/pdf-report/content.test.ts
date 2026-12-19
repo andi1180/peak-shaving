@@ -113,6 +113,20 @@ describe('methodologyItemsFor — der Datenschutz-Punkt nur im echten Client-Lau
     expect(plan.body).toContain('Der Leistungs-Anteil der Ersparnis ist deshalb eine Obergrenze')
     /* Obergrenze = aWATTar ohne Steuerung − Rückblick-Reihe = 110 − 90 über die 31 gemessenen Tage. */
     expect(plan.body).toContain(`über die 31 gemessenen Tage höchstens ${formatEur(20)}`)
+    expect(plan.body).toContain('Mit vollem Rückblick auf Ihren tatsächlichen Verbrauch wäre')
+
+    const measuredPeaks = methodologyItemsFor({
+      ...input,
+      analysis: {
+        ...input.analysis,
+        assumptions: { ...input.analysis.assumptions, estimatedPvPeakMode: 'measured_peaks' },
+      },
+    }).find((i) => i.id === 'methodik-fahrplan')!
+    expect(measuredPeaks.body).toContain(
+      'Bei bestmöglicher Steuerung mit voller Kenntnis des ganzen Zeitraums wäre die ' +
+        `Ladesteuerung über die 31 gemessenen Tage höchstens ${formatEur(20)} wert gewesen`,
+    )
+    expect(measuredPeaks.body).not.toContain('Mit vollem Rückblick')
   })
 })
 

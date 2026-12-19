@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import type { LevySchedule } from 'shared'
+import { mapDraftToTariffParams, simulateBattery } from 'engine'
+import { sumCovered, type LevySchedule } from 'shared'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { MeteringPointAnalysisRun } from '../../src/analysis/run-from-draft'
@@ -30,12 +31,16 @@ const csv = buildLoadProfileCsv()
 const spotPrices = buildSpotPrices()
 const levies = JSON.parse(readFileSync(new URL('levies.json', DIR), 'utf8')) as LevySchedule
 
-async function run(draft: Record<string, unknown>, pvJson = ''): Promise<MeteringPointAnalysisRun> {
+async function run(
+  draft: Record<string, unknown>,
+  pvJson = '',
+  batteryCatalog = BATTERY_CATALOG,
+): Promise<MeteringPointAnalysisRun> {
   const { runAnalysisFromMeteringPointDraft } = await import('../../src/analysis/run-from-draft')
   return runAnalysisFromMeteringPointDraft(
     'zaehlpunkt',
     {
-      batteryCatalog: BATTERY_CATALOG,
+      batteryCatalog,
       readMeteringPoint: async () => ({ draft, sourceDocumentId: 'lastgang' }),
       readDocument: async (id) => ({
         bytes: new TextEncoder().encode(id === 'lastgang' ? csv : pvJson).buffer as ArrayBuffer,
@@ -64,11 +69,12 @@ describe('Golden File — Gewerbe, geplante PV mit Spitzenkappung', () => {
   let withoutPv: MeteringPointAnalysisRun
   let measuredPeaks: MeteringPointAnalysisRun
   let blocked: MeteringPointAnalysisRun
+  let pvJson: string
 
   beforeAll(async () => {
     withoutPv = await run(BASE_DRAFT)
     await releaseEventLoop()
-    const pvJson = buildGeneratedPvSeriesFile({
+    pvJson = buildGeneratedPvSeriesFile({
       hourlySeries: buildPvHourlySeries(),
       timestamps: withoutPv.loadProfile.readings.map((r) => r.ts),
       weatherYears: { from: 2014, to: 2023 },
@@ -110,4 +116,42 @@ describe('Golden File — Gewerbe, geplante PV mit Spitzenkappung', () => {
       expect(entryOf(blocked, id).eagDemandSavingPerYear ?? 0).toBe(0)
     }
   })
+
+  it.each([
+    ['synthetisch-100-50', 3300.0, 271.54],
+    ['synthetisch-200-100', 5129.67, 422.1],
+    ['synthetisch-60-30', 1980.0, 162.93],
+  ])(
+    '%s: Schwelle und Reserve halten, Wert der Ladesteuerung ≤ Obergrenze',
+    async (id, demandEur, eagEur) => {
+      const battery = BATTERY_CATALOG.find((b) => b.id === id)!
+      const draft = { ...PLANNED_PV_DRAFT, estimatedPvPeakMode: 'measured_peaks' }
+      const { result, loadProfile, measuredLoadProfile } = await run(draft, pvJson, [battery])
+
+      expect(result.perBattery[0]!.leistungspreisSavingPerYear).toBeCloseTo(demandEur, 2)
+      expect(result.perBattery[0]!.eagDemandSavingPerYear).toBeCloseTo(eagEur, 2)
+
+      const status = result.tariffOptimization
+      const months = status?.computable === true ? status.monthlyComparison! : undefined
+      const uncontrolledEur = sumCovered(months!.spotWithoutControlEur)
+      expect(uncontrolledEur - sumCovered(months!.spotWithBatteryHindsightEur!)).toBeGreaterThan(
+        uncontrolledEur - sumCovered(months!.spotWithBatteryEur!),
+      )
+
+      const { dispatch, capForInterval, socFloorKwh } = simulateBattery(
+        loadProfile,
+        battery,
+        mapDraftToTariffParams(draft, { category: 'gewerbe' }),
+        undefined,
+        { gridTariffRows: GRID_TARIFF_ROWS, spotPrices, levies },
+        undefined,
+        measuredLoadProfile,
+      )
+      expect(capForInterval.every(Number.isFinite)).toBe(true)
+      expect(dispatch.gridAfterKw.filter((kw, i) => kw > capForInterval[i]! + 1e-6)).toHaveLength(0)
+      expect(
+        dispatch.socKwh.filter((soc, i) => soc < (socFloorKwh[i + 1] ?? 0) - 1e-6),
+      ).toHaveLength(0)
+    },
+  )
 })

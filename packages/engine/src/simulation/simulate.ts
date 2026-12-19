@@ -64,8 +64,9 @@ export type BatterySimulationResult = {
   priceCurveComputable: boolean
   /**
    * Enthält der simulierte Lastgang mindestens ein Intervall mit Netto-Bezug < 0 (PV-Überschuss)?
-   * Gate des Überschuss-Pfads: nur mit `true` (und echter Preiskurve, gesperrter Spitzenkappung)
-   * plant `runSurplusOptimizedDispatch`, alle anderen Läufe nehmen den bisherigen Dispatch.
+   * Gate des Überschuss-Pfads: nur mit `true` (und echter Preiskurve, gesperrter Spitzenkappung
+   * oder Modus `measured_peaks`) plant `runSurplusOptimizedDispatch`, alle anderen Läufe nehmen den
+   * bisherigen Dispatch.
    */
   hasFeedIn: boolean
 }
@@ -166,12 +167,12 @@ export function simulateBattery(
       physics,
       deltaH,
     })
-  // Bei Einspeisung, echter Preiskurve und ohne Spitzenkappung plant `runSurplusOptimizedDispatch`
-  // statt der Rangfolge, die den Überschuss nicht kennt. Mit Spitzenkappung bleibt der bisherige
-  // Pfad: bei tiefer Kappung verfehlt der Plan auf der Prognose die Ladefenster unter der Schwelle.
+  // Bei Einspeisung und echter Preiskurve plant `runSurplusOptimizedDispatch` statt der Rangfolge,
+  // die den Überschuss nicht kennt — ohne Spitzenkappung oder im Modus `measured_peaks`. Bestehende
+  // PV mit Spitzenkappung bleibt vorerst auf dem bisherigen Pfad (eigener Folge-PR).
   const feedIn = hasFeedIn(loadProfile)
   const surplusOptimized =
-    feedIn && peakShavingDisabled && hasPriceSeries(rates)
+    feedIn && (peakShavingDisabled || measuredLoad !== undefined) && hasPriceSeries(rates)
   // Geplant wird mit der Erwartung vom Vorabend (`planning.ts`), ausgeführt unten auf `draws`.
   let priceOrder: DailyPriceOrder | undefined
   if (!surplusOptimized && hasPriceSeries(rates)) {
@@ -200,6 +201,7 @@ export function simulateBattery(
         physics,
         startSocKwh: socStart,
         deltaH,
+        measuredDraws: measuredLoad && drawSeries(measuredLoad),
       })
     : runCombinedDispatch(
         draws,
