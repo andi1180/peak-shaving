@@ -3,6 +3,7 @@ import { MONTHS_PER_YEAR, type AnalysisResult, type LoadProfile, type PeakDistri
 import { utcMsToLocalFields } from '../parser/datetime'
 import {
   chronologicalMonths,
+  chronoMonthFields,
   hasRepeatedCalendarMonth,
   type ChronologicalMonth,
 } from './chronological-months'
@@ -87,12 +88,10 @@ export function monthlyPeaksChronoField(
   const peaks = chronologicalPeaks(loadProfile)
   if (!hasRepeatedCalendarMonth(peaks)) return {}
   return {
-    monthlyPeaksChrono: peaks.map(({ year, month, daysInWindow, share, peakKw }) => ({
-      yearMonth: `${year}-${String(month).padStart(2, '0')}`,
-      peakKw,
-      daysInWindow,
-      weight: share / MONTHS_PER_YEAR,
-    })),
+    monthlyPeaksChrono: peaks.map(({ peakKw, ...month }) => {
+      const { yearMonth, ...rest } = chronoMonthFields(month)
+      return { yearMonth, peakKw, ...rest }
+    }),
   }
 }
 

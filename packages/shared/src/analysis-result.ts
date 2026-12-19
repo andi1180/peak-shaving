@@ -37,6 +37,13 @@ export type PeakDistribution = {
 export type DispatchTrace = {
   /** Chart 1: Kapp-Schwelle je Abrechnungsperiode (1 bei `annual_max`, 12 bei `monthly_*`). */
   capKwByPeriod: number[]
+  /**
+   * Die Monatsschwellen chronologisch (Jahr + Monat) — gesetzt GENAU DANN, wenn bei monatlicher
+   * Abrechnung (`monthly_*`) eine Kappung gerechnet ist. Bei doppeltem Kalendermonat trägt
+   * `capKwByPeriod` nur die höhere der beiden Schwellen, diese Liste beide. Additiv, kein
+   * Versionssprung; ältere Ergebnisse tragen das Feld nicht.
+   */
+  monthlyCapsChrono?: MonthlyCapChrono[]
   /** Chart 1: welche der `peaks.top` wurden abgefangen (anklickbare Spitzen-Details, §6.2). */
   caughtPeaks: Array<{
     ts: string
@@ -404,16 +411,20 @@ export type InstallationCoverageLimitation = {
 /** Ein Jahressatz des EAG-Förderbeitrags Leistung (netto) und seine Tage im Auswertungsfenster. */
 export type EagDemandRatePart = { year: number; eurPerKwYear: number; days: number }
 
-/** Ein chronologischer Monat des Lastgangs mit seiner Bezugsspitze. */
-export type MonthlyPeakChrono = {
+type ChronoMonth = {
   /** `YYYY-MM`, lokale Zeit. */
   yearMonth: string
-  peakKw: number
   /** Kalendertage des Monats im Messfenster. */
   daysInWindow: number
   /** Gewicht in der Jahressumme: 1/12 × eigene Tage ÷ Tage aller gleichen Kalendermonate im Fenster. */
   weight: number
 }
+
+/** Ein chronologischer Monat des Lastgangs mit seiner Bezugsspitze. */
+export type MonthlyPeakChrono = ChronoMonth & { peakKw: number }
+
+/** Ein chronologischer Monat des Lastgangs mit der Kapp-Schwelle eines Geräts. */
+export type MonthlyCapChrono = ChronoMonth & { capKw: number }
 
 export type AnalysisResult = {
   current: {

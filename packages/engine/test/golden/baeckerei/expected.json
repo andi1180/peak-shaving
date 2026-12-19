@@ -246,6 +246,86 @@
      25.740082397460938,
      25.72006896972656
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 25.780035743713377,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 25.71006517410278,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 25.510012454986573,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 25.670069446563726,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 25.420032043457034,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 25.420032043457034,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 25.170069904327395,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 25.310069274902347,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 25.460025100708005,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 25.650083255767825,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 25.740082397460938,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 25.72006896972656,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 25.470076408386227,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -1453,6 +1533,86 @@
      30.650085926055908,
      30.74006591796875,
      30.72001647949219
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 30.780086708068843,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 30.710090827941894,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 30.510067768096928,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 30.670016899108887,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 30.420025634765626,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 30.420025634765626,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 30.170055923461916,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 30.310093803405767,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 30.46003932952881,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 30.650085926055908,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 30.74006591796875,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 30.72001647949219,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 30.470022621154786,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -2662,6 +2822,86 @@
      30.24000949859619,
      30.22006042480469
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 30.280023498535158,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 30.210039901733396,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 30.010062236785895,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 30.17007047653198,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 29.92004550933838,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 29.92004550933838,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 29.67006689071655,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 29.810052967071538,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 29.96004753112793,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 30.150047016143798,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 30.24000949859619,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 30.22006042480469,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 29.970027999877928,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -3869,6 +4109,86 @@
      35.65008859634399,
      35.74004943847657,
      35.72006072998046
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 35.78004081726075,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 35.710019760131836,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 35.51002674102783,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 35.670060997009266,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 35.42001922607422,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 35.42001922607422,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 35.17004194259643,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 35.31002237319946,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 35.46005355834961,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 35.65008859634399,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 35.74004943847657,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 35.72006072998046,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 35.47006509780883,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -5078,6 +5398,86 @@
      25.740082397460938,
      25.72006896972656
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 25.780035743713377,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 25.71006517410278,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 25.510012454986573,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 25.670069446563726,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 25.420032043457034,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 25.420032043457034,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 25.170069904327395,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 25.310069274902347,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 25.460025100708005,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 25.650083255767825,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 25.740082397460938,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 25.72006896972656,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 25.470076408386227,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -6285,6 +6685,86 @@
      30.150047016143798,
      30.24000949859619,
      30.22006042480469
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 30.280023498535158,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 30.210039901733396,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 30.010062236785895,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 30.17007047653198,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 29.92004550933838,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 29.92004550933838,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 29.67006689071655,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 29.810052967071538,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 29.96004753112793,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 30.150047016143798,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 30.24000949859619,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 30.22006042480469,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 29.970027999877928,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -7494,6 +7974,86 @@
      26.740001678466797,
      26.720077819824223
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 26.780065307617186,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 26.7100703048706,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 26.51002351760864,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 26.67005893707276,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 26.420088462829593,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 26.420088462829593,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 26.170047969818118,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 26.310054988861083,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 26.460008697509764,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 26.65006446838379,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 26.740001678466797,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 26.720077819824223,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 26.47006565093994,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -8701,6 +9261,86 @@
      38.35006685256957,
      38.44008312225343,
      38.4200942993164
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 38.48007221221924,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 38.41000459671021,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 38.210056610107415,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 38.37004228591918,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 38.12004653930664,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 38.12004653930664,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 37.8700784111023,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 38.01001258850098,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 38.16000926971435,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 38.35006685256957,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 38.44008312225343,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 38.4200942993164,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 38.17007455825805,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -9910,6 +10550,86 @@
      20.740002098083497,
      20.72002471923828
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 20.780081634521487,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 20.71003952026367,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 20.510053482055667,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 20.670025348663334,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 20.42003845214844,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 20.42003845214844,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 20.170083885192874,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 20.310044746398923,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 20.460010871887206,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 20.65008058547973,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 20.740002098083497,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 20.72002471923828,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 20.47003393173217,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -11117,6 +11837,86 @@
      32.65004835128785,
      32.7400012588501,
      32.720034179687495
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 32.78004898071289,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 32.71000436782836,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 32.51008989334106,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 32.670092525482175,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 32.42004230499268,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 32.42004230499268,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 32.17001205444336,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 32.310065231323236,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 32.46000652313232,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 32.65004835128785,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 32.7400012588501,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 32.720034179687495,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 32.4700011062622,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -12331,6 +13131,86 @@
      20.740002098083497,
      20.72002471923828
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 20.780081634521487,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 20.71003952026367,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 20.510053482055667,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 20.670025348663334,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 20.42003845214844,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 20.42003845214844,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 20.170083885192874,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 20.310044746398923,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 20.460010871887206,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 20.65008058547973,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 20.740002098083497,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 20.72002471923828,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 20.47003393173217,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -13544,6 +14424,86 @@
      20.84007144927979,
      20.820054626464838
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 20.880036163330082,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 20.810049705505374,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 20.610054588317873,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 20.7700532913208,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 20.5200537109375,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 20.5200537109375,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 20.270081691741947,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 20.41003372192383,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 20.56000923156738,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 20.750069046020506,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 20.84007144927979,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 20.820054626464838,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 20.570052108764646,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -14752,6 +15712,86 @@
      20.740002098083497,
      20.72002471923828
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 20.780081634521487,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 20.71003952026367,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 20.510053482055667,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 20.670025348663334,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 20.42003845214844,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 20.42003845214844,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 20.170083885192874,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 20.310044746398923,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 20.460010871887206,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 20.65008058547973,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 20.740002098083497,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 20.72002471923828,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 20.47003393173217,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -15954,6 +16994,86 @@
      12.053101730346679,
      12.334563713073731,
      12.506737365722655
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 12.65296485900879,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 12.625850639343263,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 12.484916534423828,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 12.324505634307862,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 11.987501945495605,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 11.785163383483887,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 11.554579086303711,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 11.629331989288332,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 11.779883766174317,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 12.053101730346679,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 12.334563713073731,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 12.506737365722655,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 12.548190002441405,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -17163,6 +18283,86 @@
      11.821147823333739,
      12.030968399047854,
      12.166016540527343
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 12.23610023498535,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 12.19824422836304,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 12.069401340484617,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 12.01234113693237,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 11.60446273803711,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 11.507140197753905,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 11.415634765624999,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 11.463035545349124,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 11.617807502746585,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 11.821147823333739,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 12.030968399047854,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 12.166016540527343,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 12.101236782073972,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -18377,6 +19577,86 @@
      20.740002098083497,
      20.72002471923828
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 20.780081634521487,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 20.71003952026367,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 20.510053482055667,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 20.670025348663334,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 20.42003845214844,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 20.42003845214844,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 20.170083885192874,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 20.310044746398923,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 20.460010871887206,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 20.65008058547973,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 20.740002098083497,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 20.72002471923828,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 20.47003393173217,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -19579,6 +20859,86 @@
      11.799411201477051,
      12.00919315338135,
      12.144249877929685
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 12.214210968017579,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 12.176481857299805,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 12.047532119750976,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 11.990595932006833,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 11.582632484436036,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 11.485309944152831,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 11.393721370697019,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 11.441156959533691,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 11.596056175231935,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 11.799411201477051,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 12.00919315338135,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 12.144249877929685,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 12.079384880065916,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -20789,6 +22149,86 @@
      11.822797050476076,
      11.94815643310547
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 12.022825164794924,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 11.981684455871584,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 11.846181144714354,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 11.786287651062011,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 11.408375129699706,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 11.288356819152831,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 11.199658641815184,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 11.254421310424807,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 11.40760883331299,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 11.604844284057616,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 11.822797050476076,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 11.94815643310547,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 11.888493595123293,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -21997,6 +23437,86 @@
      11.76869010925293,
      11.978514251708985,
      12.113583068847657
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 12.183507881164552,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 12.145917816162111,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 12.016895942687988,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 11.959959354400635,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 11.551954727172848,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 11.454632186889647,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 11.362717266082761,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 11.410354213714601,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 11.565354080200198,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 11.76869010925293,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 11.978514251708985,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 12.113583068847657,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 12.048580436706544,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -23207,6 +24727,86 @@
      11.847475662231446,
      11.972825317382814
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 12.047523231506348,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 12.006251754760743,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 11.872674694061281,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 11.81586112976074,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 11.427608833312988,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 11.31297595977783,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 11.22444278717041,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 11.279082698822023,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 11.43224750518799,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 11.629479122161865,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 11.847475662231446,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 11.972825317382814,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 11.913040885925295,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -24416,6 +26016,86 @@
      11.887542114257812,
      12.016552124023438
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 12.0875244140625,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 12.04919616699219,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 11.919881381988525,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 11.863024063110352,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 11.4596329498291,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 11.357501983642575,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 11.265303134918213,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 11.319097480773928,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 11.472189102172852,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 11.67169647216797,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 11.887542114257812,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 12.016552124023438,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 11.951642704010009,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -25618,6 +27298,86 @@
      10.891496658325195,
      11.109633560180665,
      11.235661010742188
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 11.31016487121582,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 11.26971639633179,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 11.133071136474609,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 11.066569690704345,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 10.702305870056154,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 10.574978752136232,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 10.48579870223999,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 10.540872344970701,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 10.694531021118163,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 10.891496658325195,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 11.109633560180665,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 11.235661010742188,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 11.176622161865232,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -26828,6 +28588,86 @@
      10.933786354064942,
      11.059399414062497
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 11.133694763183595,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 11.09348955154419,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 10.956961288452149,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 10.890771789550783,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 10.527471504211427,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 10.399952049255372,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 10.311161384582519,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 10.36632345199585,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 10.519365463256836,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 10.7161545753479,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 10.933786354064942,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 11.059399414062497,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 11.000651779174802,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -28036,6 +29876,86 @@
      10.663310432434079,
      10.881235427856446,
      11.007159423828123
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 11.081683540344239,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 11.041163139343265,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 10.904359550476073,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 10.83810007095337,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 10.474194145202638,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 10.346097679138182,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 10.257095584869386,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 10.312586574554443,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 10.46585334777832,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 10.663310432434079,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 10.881235427856446,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 11.007159423828123,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 10.94799543380737,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -29246,6 +31166,86 @@
      10.536702651977542,
      10.659086303710938
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 10.71867038726807,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 10.928675861358643,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 10.558209285736083,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 10.602092113494873,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 10.172994346618651,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 10.11635108947754,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 9.97891986846924,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 10.08257354736328,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 10.167398185729981,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 10.354843616485596,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 10.536702651977542,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 10.659086303710938,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 10.66112905502319,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -30454,6 +32454,86 @@
      10.5082558631897,
      10.691161727905275,
      10.814548645019531
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 10.871701545715334,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 11.127148685455323,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 10.710523109436036,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 10.757691135406496,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 10.320997695922852,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 10.266277809143066,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 10.124658298492431,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 10.239849872589108,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 10.308974304199218,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 10.5082558631897,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 10.691161727905275,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 10.814548645019531,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 10.817269077301024,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -31664,6 +33744,86 @@
      10.691548843383792,
      10.814645385742189
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 10.876738014221193,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 11.06911569595337,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 10.714184036254883,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 10.756048164367677,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 10.324363594055178,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 10.265989303588867,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 10.12848596572876,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 10.226895446777343,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 10.323218536376952,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 10.50632371902466,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 10.691548843383792,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 10.814645385742189,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 10.816595230102537,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -32872,6 +35032,86 @@
      10.891496658325195,
      11.109633560180665,
      11.235661010742188
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 11.31016487121582,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 11.26971639633179,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 11.133071136474609,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 11.066569690704345,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 10.702305870056154,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 10.574978752136232,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 10.48579870223999,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 10.540872344970701,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 10.694531021118163,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 10.891496658325195,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 11.109633560180665,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 11.235661010742188,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 11.176622161865232,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {
@@ -34082,6 +36322,86 @@
      11.190153579711914,
      11.31614929199219
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 11.390651512145997,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 11.350188808441162,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 11.213611526489258,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 11.147075271606443,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 10.782702751159668,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 10.655567970275879,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 10.566371097564698,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 10.621285743713377,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 10.775087928771976,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 10.97197046279907,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 11.190153579711914,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 11.31614929199219,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 11.257002506256104,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -35291,6 +37611,86 @@
      11.190153579711914,
      11.31614929199219
     ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 11.390651512145997,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 11.350188808441162,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 11.213611526489258,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 11.147075271606443,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 10.782702751159668,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 10.655567970275879,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 10.566371097564698,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 10.621285743713377,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 10.775087928771976,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 10.97197046279907,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 11.190153579711914,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 11.31614929199219,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 11.257002506256104,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
+    ],
     "caughtPeaks": [
      {
       "ts": "2025-01-25T04:00:00.000Z",
@@ -36499,6 +38899,86 @@
      10.522650337219236,
      10.68787124633789,
      10.814742126464845
+    ],
+    "monthlyCapsChrono": [
+     {
+      "yearMonth": "2025-01",
+      "capKw": 10.540941162109375,
+      "daysInWindow": 27,
+      "weight": 0.07258064516129033
+     },
+     {
+      "yearMonth": "2025-02",
+      "capKw": 12.730890350341799,
+      "daysInWindow": 28,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-03",
+      "capKw": 10.277859363555908,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-04",
+      "capKw": 10.977462673187258,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-05",
+      "capKw": 9.997390632629394,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-06",
+      "capKw": 10.287050209045411,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-07",
+      "capKw": 10.097290477752686,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-08",
+      "capKw": 10.333985366821288,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-09",
+      "capKw": 10.205126152038575,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-10",
+      "capKw": 10.522650337219236,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-11",
+      "capKw": 10.68787124633789,
+      "daysInWindow": 30,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2025-12",
+      "capKw": 10.814742126464845,
+      "daysInWindow": 31,
+      "weight": 0.08333333333333333
+     },
+     {
+      "yearMonth": "2026-01",
+      "capKw": 10.81698028564453,
+      "daysInWindow": 4,
+      "weight": 0.01075268817204301
+     }
     ],
     "caughtPeaks": [
      {

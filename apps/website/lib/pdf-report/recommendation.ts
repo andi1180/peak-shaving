@@ -16,7 +16,7 @@ import {
   formatPercent,
   formatYears,
 } from '@/lib/format'
-import { localMonthIndex } from '@/lib/local-time'
+import { capPeriodsOf } from '@/lib/cap-periods'
 import {
   ANNUALIZED_LABEL,
   batteryNoteTexts,
@@ -120,15 +120,13 @@ function coveredFiniteCaps(
   billingModel: BillingModel,
   loadProfile: RecommendationLoadProfile,
 ): number[] {
-  const caps = entry.dispatchTrace?.capKwByPeriod ?? []
-  const perMonth = billingModel !== 'annual_max' && caps.length > 1
-  const covered = new Set<number>()
-  if (perMonth) {
-    for (const r of loadProfile.readings) {
-      covered.add(localMonthIndex(Date.parse(r.ts), loadProfile.timezoneMeta))
-    }
-  }
-  return caps.filter((kw, slot) => Number.isFinite(kw) && (!perMonth || covered.has(slot)))
+  const { capKw, slotOf } = capPeriodsOf(
+    entry.dispatchTrace,
+    billingModel,
+    loadProfile.timezoneMeta,
+  )
+  const covered = new Set(loadProfile.readings.map((r) => slotOf(Date.parse(r.ts))))
+  return capKw.filter((kw, slot) => Number.isFinite(kw) && covered.has(slot))
 }
 
 /**

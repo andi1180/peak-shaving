@@ -27,6 +27,7 @@ import { SECTION_ID, type ReportSectionKey } from './content'
 import type { ReportBuildContext } from './context'
 import { buildMonthly, buildMonthlyChapter } from './detail'
 import { buildChargePrice, buildHourFlow } from './insight'
+import { buildMonthlyPeaksChapter, MONTHLY_PEAKS_TABLE_ID } from './monthly-peaks'
 import { buildLoadControl, buildRecommendation, dynamicTariffHintStatement } from './recommendation'
 import { peaksAreMeasured } from './peak-load'
 import { buildPvValueChapter } from './pv-value'
@@ -92,7 +93,7 @@ import type { PdfReportInput } from './types'
 export type ReportBaukastenForm = 'statement' | 'notice' | 'table' | 'method'
 
 /**
- * Die 24 stabilen Kennungen.
+ * Die 25 stabilen Kennungen.
  *
  * ⚠ EIN LITERAL-UNION UND KEIN `string` — dieselbe Überlegung wie bei `SummaryStatement['id']`
  * (`summary.ts`): ein Tippfehler in einer Kennung ist damit ein Compile-Fehler und nicht ein
@@ -113,6 +114,8 @@ export type ReportBaukastenId =
   | 'estimated_pv'
   | 'partial_year'
   | 'large_gap'
+  /* Kapitel „Ihre Monatsspitzen" — Standard aus */
+  | 'monthly_peaks'
   /* Kapitel 2 — Empfehlung und Wirtschaftlichkeit */
   | 'recommendation'
   | 'load_control'
@@ -177,7 +180,7 @@ export type ReportBaukastenEntry =
 
 export type ReportBaukastenRegistry = {
   /**
-   * Alle 24 Einträge, in Kapitel- und Leserichtung.
+   * Alle 25 Einträge, in Kapitel- und Leserichtung.
    *
    * ⚠ Stufe D LIEST diese Reihenfolge als die Leseordnung des Dokuments (`layout.ts`) — bis dahin
    * war sie eine Ordnungshilfe. Sie muss deshalb der Folge im JSX entsprechen; `limitations` stand
@@ -202,6 +205,7 @@ const SECTION_OF: Record<ReportBaukastenId, ReportSectionKey> = {
   partial_year: SECTION_ID.results,
   large_gap: SECTION_ID.results,
   pv_value_finding: SECTION_ID.pvValue,
+  monthly_peaks: SECTION_ID.monthlyPeaks,
   recommendation: SECTION_ID.recommendation,
   load_control: SECTION_ID.recommendation,
   monthly_comparison: SECTION_ID.detail,
@@ -309,6 +313,8 @@ export function buildReportRegistry(
      * ankündigt, muss dann ebenfalls entfallen.
      */
     statement('pv_value_finding', () => pvValueFinding()),
+
+    table(MONTHLY_PEAKS_TABLE_ID, () => buildMonthlyPeaksChapter(input)?.table ?? null),
 
     /*
      * ── Kapitel 2 ─────────────────────────────────────────────────────────────────────────────
@@ -489,6 +495,7 @@ export const REPORT_BAUKASTEN_IDS = [
   'estimated_pv',
   'partial_year',
   'large_gap',
+  'monthly_peaks',
   'recommendation',
   'load_control',
   'pv_value_finding',

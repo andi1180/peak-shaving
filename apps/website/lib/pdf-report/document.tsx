@@ -31,6 +31,8 @@ import {
   PREREQUISITES_SECTION,
   PLANNED_PV_INTRO,
   PLANNED_PV_SECTION,
+  MONTHLY_PEAKS_INTRO,
+  MONTHLY_PEAKS_SECTION,
   PV_VALUE_INTRO,
   PV_VALUE_SECTION,
   RECOMMENDATION_INTRO,
@@ -75,6 +77,7 @@ import {
   savingsDonutNegativeText,
   type SavingsDonut,
 } from './savings-donut'
+import { buildMonthlyPeaksChapter, MONTHLY_PEAKS_TABLE_ID } from './monthly-peaks'
 import { buildPlannedPvChapter } from './planned-pv'
 import { buildPvValueChapter } from './pv-value'
 import { breakEvenBandOf } from './break-even-band'
@@ -1782,6 +1785,7 @@ function StatementTable({
               key={column?.label ?? String(index)}
               style={[
                 styles.tableCell,
+                row.total ? { fontWeight: 600 } : {},
                 { flexGrow: column?.width ?? 1, flexBasis: 0 },
                 column?.align === 'right' ? { textAlign: 'right' } : {},
               ]}
@@ -2358,6 +2362,27 @@ function PlannedPvChapter({
         missing={figureMissingText('Das Monatsdiagramm')}
       />
       <Statement statement={chapter.basis} layout={layout} />
+    </View>
+  )
+}
+
+/** Der Baustein „Monatsspitzen" (`monthly-peaks.ts`): Tabelle, ein Satz, Rechenweg. */
+function MonthlyPeaksChapter({ input, layout }: { input: PdfReportInput; layout: ReportLayout }) {
+  const chapter = buildMonthlyPeaksChapter(input)
+  if (!chapter) return null
+
+  return (
+    <View style={styles.body}>
+      <Text style={styles.h2}>{MONTHLY_PEAKS_SECTION.title}</Text>
+      <Text style={styles.lead}>{MONTHLY_PEAKS_INTRO}</Text>
+      <StatementTable
+        table={chapter.table}
+        from={MONTHLY_PEAKS_TABLE_ID}
+        layout={layout}
+        allowPageBreak
+      />
+      <Text style={[styles.statementBody, { marginTop: 10 }]}>{chapter.body}</Text>
+      <Text style={styles.footnote}>{chapter.notes.join(' ')}</Text>
     </View>
   )
 }
@@ -3017,6 +3042,7 @@ export function ReportDocument({
     hasAnnualScenario,
     hasPvValue,
     hasPlannedPv,
+    hasMonthlyPeaks,
     hasDetail,
     hasMonthly,
     hasComparison,
@@ -3085,6 +3111,7 @@ export function ReportDocument({
               waysCount: context.waysCount,
               annualScenario: hasAnnualScenario,
               pvValue: hasPvValue,
+              monthlyPeaks: hasMonthlyPeaks,
               recommendation: hasRecommendation,
               detail: hasDetail,
               monthly: hasMonthly,
@@ -3156,6 +3183,14 @@ export function ReportDocument({
           <PageFurniture sink={sink} docLabel={docLabel} />
           <SectionAnchor id={PV_VALUE_SECTION.id} sink={sink} />
           <PvValueChapter input={input} charts={charts} layout={layout} />
+        </Page>
+      )}
+
+      {hasMonthlyPeaks && (
+        <Page size="A4" style={styles.page}>
+          <PageFurniture sink={sink} docLabel={docLabel} />
+          <SectionAnchor id={MONTHLY_PEAKS_SECTION.id} sink={sink} />
+          <MonthlyPeaksChapter input={input} layout={layout} />
         </Page>
       )}
 

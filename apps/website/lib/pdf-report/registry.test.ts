@@ -20,6 +20,7 @@ import { buildPvValueChapter } from './pv-value'
 import { buildRecommendationChapter } from './recommendation'
 import { SECTION_ID } from './content'
 import { buildReportLayout } from './layout'
+import { buildMonthlyPeaksChapter } from './monthly-peaks'
 import { buildReportRegistry, REPORT_BAUKASTEN_IDS, type ReportBaukastenId } from './registry'
 import { resolveReportText, type ReportText } from './report-text'
 import { buildReportSummary } from './summary'
@@ -339,6 +340,8 @@ function expectedFor(id: ReportBaukastenId, input: PdfReportInput): unknown {
       return summary.notices.find((n) => n.id === id) ?? null
     case 'pv_value_finding':
       return pvValue?.statements.find((s) => s.id === id) ?? null
+    case 'monthly_peaks':
+      return buildMonthlyPeaksChapter(input)?.table ?? null
     case 'recommendation':
       return recommendation?.recommendation ?? null
     case 'load_control':
@@ -382,9 +385,9 @@ function registryFor(input: PdfReportInput) {
 }
 
 describe('Report-Baukasten-Registry (B2)', () => {
-  it('deckt die 24 Kennungen genau einmal ab', () => {
+  it('deckt die 25 Kennungen genau einmal ab', () => {
     const entries = registryFor(BESTAND_FALL).entries
-    expect(entries).toHaveLength(24)
+    expect(entries).toHaveLength(25)
     expect([...entries.map((e) => e.id)].sort()).toEqual([...REPORT_BAUKASTEN_IDS].sort())
   })
 

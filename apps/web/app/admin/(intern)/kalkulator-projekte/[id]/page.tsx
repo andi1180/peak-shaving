@@ -11,6 +11,7 @@ import { createReportRenderRequestAction } from '@/lib/admin/report-render-actio
 import {
   REPORT_OPTIONAL_SECTIONS_FIELD,
   REPORT_OPTIONAL_SECTIONS_MARKER,
+  reportSectionOnByDefault,
   type ReportOptionalSection,
 } from 'shared'
 import { COUNTRY_LABELS } from 'shared/country'
@@ -312,8 +313,8 @@ function Angabe({
  * nichts; „Stunden-Heatmap" beschreibt, was auf dem Blatt steht. Die Kennung reist trotzdem als
  * Wert mit — sie ist es, die der Report auswertet.
  *
- * ⚠ STANDARDMÄSSIG ALLE AKTIV: der Report ist damit derselbe wie vor diesem Schritt, und wer
- * nichts anfasst, bekommt nichts Unerwartetes.
+ * ⚠ STANDARDMÄSSIG ALLE AKTIV ausser den Bausteinen, die nur auf ausdrückliche Wahl stehen
+ * (`reportSectionOnByDefault`, heute die Monatsspitzen-Tabelle).
  *
  * ⚠ DIE REIHENFOLGE IST DIE DES DOKUMENTS (`REPORT_OPTIONAL_SECTIONS`) und nicht die des Katalogs:
  * wer die Liste durchgeht, geht damit den Report von vorne nach hinten durch.
@@ -323,6 +324,11 @@ const OPTIONAL_SECTION_LABELS: { id: ReportOptionalSection; label: string; hint:
     id: 'addon',
     label: 'Zusatzspeicher-Hinweis',
     hint: 'Der teal Kasten auf der Kernergebnis-Seite — nur im Bestandsfall.',
+  },
+  {
+    id: 'monthly_peaks',
+    label: 'Monatsspitzen-Tabelle',
+    hint: 'Höchste Viertelstunde, Schwelle und Leistungspreis je Monat — nur bei monatlicher Leistungsabrechnung.',
   },
   {
     id: 'hour_flow',
@@ -370,7 +376,7 @@ function OptionalSections({ meteringPointId }: { meteringPointId: string }) {
                 type="checkbox"
                 name={REPORT_OPTIONAL_SECTIONS_FIELD}
                 value={id}
-                defaultChecked
+                defaultChecked={reportSectionOnByDefault(id)}
                 className="mt-0.5 accent-accent"
               />
               <label htmlFor={inputId} className="text-small text-text">

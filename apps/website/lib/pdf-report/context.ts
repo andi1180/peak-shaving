@@ -11,6 +11,7 @@ import { primaryEntryOf, recommendedEntryOf } from './summary'
 import type { PdfReportInput } from './types'
 import { hasWaysChapter, waysCountOf } from './ways'
 import { hasAnnualScenarioChapter } from './annual-scenario'
+import { hasMonthlyPeaksChapter } from './monthly-peaks'
 import { hasPlannedPvChapter } from './planned-pv'
 import { hasPvValueChapter } from './pv-value'
 import { SHOW_ANNUAL_SCENARIO_CHAPTER, SHOW_EXECUTIVE_SUMMARY } from './report-flags'
@@ -82,6 +83,8 @@ export type ReportBuildContext = {
   hasPvValue: boolean
   /** Gibt es „Ihre geplante PV-Anlage"? S. `planned-pv.ts`. */
   hasPlannedPv: boolean
+  /** Baustein „Monatsspitzen": ausdrücklich gewählt und anwendbar — s. `monthly-peaks.ts`. */
+  hasMonthlyPeaks: boolean
   /** Kapitel „Kostenverlauf und ein Tag im Detail" — K3b-2, s. `ReportChapterPresence.detail`. */
   hasDetail: boolean
   /** Kapitel 4 — Monatsvergleich als eigenes Kapitel. */
@@ -131,6 +134,7 @@ export function buildReportContext(input: PdfReportInput): ReportBuildContext {
     hasAnnualScenario: SHOW_ANNUAL_SCENARIO_CHAPTER && hasAnnualScenarioChapter(input),
     hasPvValue: hasPvValueChapter(analysis),
     hasPlannedPv: hasPlannedPvChapter(analysis),
+    hasMonthlyPeaks: hasMonthlyPeaksChapter(input),
     /* ⚠ Aus dem BEREITS gebauten Plan gelesen — dieselbe Zusage wie bei `hasInsight` darunter. */
     hasDetail: detailPlan.cost !== null || detailPlan.flow !== null,
     hasMonthly: hasMonthlyChapter(analysis),

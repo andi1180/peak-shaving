@@ -1,6 +1,7 @@
 import type { DispatchTrace, LoadProfile, MonthlyChargePrice } from 'shared'
 
 import { utcMsToLocalFields } from '../parser/datetime'
+import { chronologicalMonths, chronoMonthFields } from '../peaks/chronological-months'
 import { drawSeries, intervalHours } from './helpers'
 import type { BatterySimulationResult } from './simulate'
 
@@ -18,6 +19,7 @@ import type { BatterySimulationResult } from './simulate'
  *  • `capKwByPeriod`  — 1:1 aus der Kapp-Suche (`sim.capKwByPeriod`); `∞` je Slot bei `static`
  *    (keine Spitzenkappung, OP#5) — konsistent mit dem bereits im Contract geführten `∞`
  *    (`amortizationYears` bei nicht amortisierender Batterie).
+ *  • `monthlyCapsChrono` — dieselben Schwellen je Jahr + Monat, aus `sim.capForInterval`.
  *  • `caughtPeaks`    — die Top-Peaks (`peaks.top`, §3.4), die die Kappung tatsächlich gesenkt hat.
  *  • `representativeDays` — bis zu zwei Tage in voller 15-min-Auflösung (s. `buildRepresentativeDays`).
  *
@@ -100,10 +102,27 @@ export function buildDispatchTrace(
 
   return {
     capKwByPeriod: sim.capKwByPeriod,
+    ...monthlyCapsChronoField(loadProfile, sim),
     caughtPeaks,
     representativeDays,
     batteryFlowByHourMonth,
     monthlyChargePrice,
+  }
+}
+
+/** Nur bei gerechneter Kappung und monatlicher Abrechnung — sonst kein Feld. */
+function monthlyCapsChronoField(
+  loadProfile: LoadProfile,
+  sim: BatterySimulationResult,
+): Pick<DispatchTrace, 'monthlyCapsChrono'> {
+  const perMonth = sim.capKwByPeriod.length === MONTHS_PER_YEAR
+  if (!perMonth || !sim.capForInterval.some((kw) => Number.isFinite(kw))) return {}
+  const { months, monthOfInterval } = chronologicalMonths(loadProfile)
+  return {
+    monthlyCapsChrono: months.map((month, i) => {
+      const { yearMonth, ...rest } = chronoMonthFields(month)
+      return { yearMonth, capKw: sim.capForInterval[monthOfInterval.indexOf(i)]!, ...rest }
+    }),
   }
 }
 

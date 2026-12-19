@@ -259,10 +259,19 @@ Tage aller Monate mit demselben Kalendermonat; ohne doppelten Kalendermonat gena
 Gewichtung schon (ein doppelter Monat geht einmal als tagesgewichtetes Mittel ein, Mindestleistung je Teil), `coveredMonths` zählt weiter
 Kalendermonate, `demandChargeKwPerYear` ist unverändert. `current.monthlyPeaksChrono` steht nur bei doppeltem Monat im Ergebnis;
 `monthlyPeaksKw` bleibt das Maximum je Kalendermonat. `annual_max` rechnet unverändert. `ENGINE_VERSION` 1.9.12-mvp, kein Bündel-Sprung.
-**⚠** Gerechnet wird mit `capForInterval`, nie mit `capKwByPeriod` (12 Anzeige-Plätze, bei doppeltem Monat die höhere Schwelle). **Offen:** die
-Schwellenlinien der Diagramme (`load-chart.tsx`, `peak-shaving-chart.ts`) gruppieren noch nach Kalendermonat ohne Jahr.
-Bei doppeltem Kalendermonat zeigt die Schwellenlinie im Diagramm vorerst die höhere der beiden Schwellen; wird mit der Monatsspitzen-Tabelle (Schritt 5) chronologisch. Der Jahreslauf der
+**⚠** Gerechnet wird mit `capForInterval`, nie mit `capKwByPeriod` (12 Anzeige-Plätze, bei doppeltem Monat die höhere Schwelle). Der Jahreslauf der
 Hochrechnung endet am letzten Messtag und trägt deshalb meist einen doppelten Monat.
+
+### Baustein „Monatsspitzen" (Standard aus) und chronologische Schwellen (19.12.2026, Schritt 5)
+
+**Ergebnis:** `dispatchTrace.monthlyCapsChrono` (Jahr + Monat, Tage, Gewicht, Schwelle je Gerät) steht GENAU DANN, wenn bei `monthly_*` eine Kappung gerechnet
+ist; `capKwByPeriod` bleibt unverändert daneben. `ENGINE_VERSION` 1.9.15-mvp, kein Bündel-Sprung.
+**Report:** eigenes Kapitel „Ihre Monatsspitzen" vor der Empfehlung (`pdf-report/monthly-peaks.ts`), nur wenn ausdrücklich gewählt, monatlich abgerechnet und mit
+Leistungspreis. Spitzen aus `peakLoadProfileOf`, Geld = kW × Satz × Gewicht; bindet die Mindestleistung oder hält der Speicher die Schwelle nicht ganz, steht die
+Differenz als eigene Zeile. Netzentgelt-Stufen: ohne Euro-Spalten. Schwellen liest der Report nur aus der Liste (`capPeriodsOf`, `lib/cap-periods.ts`, auch für
+beide Diagramme und die Zeile „Kapp-Schwelle") — fehlt sie (ältere Ergebnisse), bleibt die Linie je Kalendermonat und die Tabelle ohne Speicher-Spalten.
+**⚠** Eine fehlende Baustein-Liste heisst „alle ausser `OFF_BY_DEFAULT`" (`shared/report-sections.ts`); wer einen neuen Baustein standardmässig aus haben will,
+trägt ihn dort ein, das Admin-Häkchen folgt (`reportSectionOnByDefault`). Snapshot `gewerbe-geplante-pv-kappung.measured-peaks-monatsspitzen`.
 
 ### Spitzenkappung mit geplanter PV — Modus `measured_peaks` (18.12.2026)
 

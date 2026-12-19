@@ -72,3 +72,10 @@ export function chronologicalMonths(loadProfile: LoadProfile): ChronologicalMont
 /** Trägt das Fenster denselben Kalendermonat mehr als einmal? */
 export const hasRepeatedCalendarMonth = (months: ChronologicalMonth[]): boolean =>
   new Set(months.map((m) => m.month)).size < months.length
+
+/** Die Monatsangaben, wie der Contract sie trägt (`MonthlyPeakChrono`, `MonthlyCapChrono`). */
+export const chronoMonthFields = ({ year, month, daysInWindow, share }: ChronologicalMonth) => ({
+  yearMonth: `${year}-${String(month).padStart(2, '0')}`,
+  daysInWindow,
+  weight: share / MONTHS_PER_YEAR,
+})

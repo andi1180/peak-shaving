@@ -177,6 +177,7 @@ export const SECTION_ID = {
   ways: 'wege',
   annualScenario: 'jahreshochrechnung',
   pvValue: 'pv-anlage',
+  monthlyPeaks: 'monatsspitzen',
   recommendation: 'empfehlung',
   detail: 'kostenverlauf',
   monthly: 'monatsvergleich',
@@ -323,6 +324,15 @@ export const PLANNED_PV_SECTION: ReportSection = {
   level: 1,
   title: 'Ihre geplante PV-Anlage',
 }
+
+/** Baustein „Monatsspitzen" (`monthly-peaks.ts`), Standard aus — steht vor der Empfehlung. */
+export const MONTHLY_PEAKS_SECTION: ReportSection = {
+  id: SECTION_ID.monthlyPeaks,
+  level: 1,
+  title: 'Ihre Monatsspitzen',
+}
+
+export const MONTHLY_PEAKS_INTRO = 'Welche Viertelstunde jeden Monat Ihren Leistungspreis bestimmt.'
 
 export const PLANNED_PV_INTRO =
   'Was die geplante Anlage für Ihre Stromkosten bedeutet — Ihr gemessener Lastgang ohne PV gegen ' +
@@ -617,6 +627,7 @@ export const REPORT_SECTIONS: Record<ReportSectionKey, ReportSection> = {
   [SECTION_ID.ways]: WAYS_SECTION,
   [SECTION_ID.annualScenario]: ANNUAL_SCENARIO_SECTION,
   [SECTION_ID.pvValue]: PV_VALUE_SECTION,
+  [SECTION_ID.monthlyPeaks]: MONTHLY_PEAKS_SECTION,
   [SECTION_ID.recommendation]: RECOMMENDATION_SECTION,
   [SECTION_ID.detail]: DETAIL_SECTION,
   [SECTION_ID.monthly]: MONTHLY_SECTION,
@@ -690,6 +701,8 @@ export type ReportChapterPresence = {
    * nicht gebildet werden konnte.
    */
   pvValue: boolean
+  /** `true` = der Baustein „Monatsspitzen" steht — s. `hasMonthlyPeaksChapter` (`monthly-peaks.ts`). */
+  monthlyPeaks: boolean
   /**
    * `true` = das Kapitel „Kostenverlauf und ein Tag im Detail" steht.
    *
@@ -755,6 +768,7 @@ export function buildReportAgenda(
       : []),
     ...(presence.annualScenario ? [ANNUAL_SCENARIO_SECTION] : []),
     ...(presence.pvValue ? [PV_VALUE_SECTION] : []),
+    ...(presence.monthlyPeaks ? [MONTHLY_PEAKS_SECTION] : []),
     ...(presence.recommendation ? [RECOMMENDATION_SECTION] : []),
     ...(presence.detail ? [DETAIL_SECTION] : []),
     ...(presence.monthly ? [MONTHLY_SECTION] : []),

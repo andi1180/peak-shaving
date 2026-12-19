@@ -57,6 +57,32 @@ describe('peakShavingChartData', () => {
     expect(data.capSegments.map((s) => s.capKw)).toEqual([40, 30])
   })
 
+  it('doppelter Kalendermonat: jeder Teil mit eigener Schwelle aus der chronologischen Liste', () => {
+    const readings = profile([
+      ['2025-01-10T10:00:00.000Z', 45],
+      ['2025-02-10T10:00:00.000Z', 45],
+      ['2026-01-02T10:00:00.000Z', 45],
+    ])
+    const analysis = analysisWithCaps([50, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    // Ältere Ergebnisse ohne Liste: wie bisher die höhere Schwelle, ein Segment über beide Jänner.
+    const before = peakShavingChartData(analysis, readings, WITH_WAY_5)!
+    expect(before.capSegments.map((s) => s.capKw)).toEqual([50, 30])
+    expect(before.points.map((p) => p.ts)).toEqual(['2025-02-10T10:00:00.000Z'])
+
+    const month = { daysInWindow: 1, weight: 1 / 12 }
+    analysis.perBattery[0]!.dispatchTrace!.monthlyCapsChrono = [
+      { yearMonth: '2025-01', capKw: 50, ...month },
+      { yearMonth: '2025-02', capKw: 30, ...month },
+      { yearMonth: '2026-01', capKw: 40, ...month },
+    ]
+    const after = peakShavingChartData(analysis, readings, WITH_WAY_5)!
+    expect(after.capSegments.map((s) => s.capKw)).toEqual([50, 30, 40])
+    expect(after.points.map((p) => [p.ts, p.capKw])).toEqual([
+      ['2025-02-10T10:00:00.000Z', 30],
+      ['2026-01-02T10:00:00.000Z', 40],
+    ])
+  })
+
   it('entsteht nur mit Weg 5 und mindestens einer Schwelle > 0', () => {
     const readings = profile([['2026-03-15T10:00:00.000Z', 45]])
     expect(peakShavingChartData(analysisWithCaps(CAPS), readings, WITHOUT_WAY_5)).toBeNull()

@@ -1,6 +1,6 @@
 import { effectiveBillingModel, type LoadProfile } from 'shared'
 
-import { localMonthIndex } from '@/lib/local-time'
+import { capPeriodsOf } from '@/lib/cap-periods'
 import { primaryEntryOf } from './summary'
 import type { PdfReportAnalysis } from './types'
 import type { WaysChapter } from './ways'
@@ -15,7 +15,7 @@ export type PeakShavingPoint = { ts: string; kw: number; capKw: number }
 export type PeakShavingCapSegment = { startMs: number; endMs: number; capKw: number }
 
 export type PeakShavingChartData = {
-  /** Je Slot die Schwelle; `Infinity` für Perioden ohne Messwert oder ohne Schwelle > 0. */
+  /** Je Periode (`capPeriodsOf`) die Schwelle; `Infinity` ohne Messwert oder ohne Schwelle > 0. */
   capKwByPeriod: number[]
   /** Chronologisch, nur Perioden mit endlicher Schwelle. */
   capSegments: PeakShavingCapSegment[]
@@ -37,14 +37,17 @@ export function peakShavingChartData(
   waysChapter: WaysChapter | null,
 ): PeakShavingChartData | null {
   if (!waysChapter?.statements.some((statement) => statement.id === 'ways_peak_shaving')) return null
-  const caps = primaryEntryOf(analysis)?.dispatchTrace?.capKwByPeriod ?? []
+  const billingModel = effectiveBillingModel(analysis.assumptions.billingModel)
+  const annualMax = billingModel === 'annual_max'
+  const { capKw: caps, slotOf } = capPeriodsOf(
+    primaryEntryOf(analysis)?.dispatchTrace,
+    billingModel,
+    loadProfile.timezoneMeta,
+  )
   if (caps.length === 0) return null
 
-  // „Belegt" wie im Lastgang-Chart: lokaler Monat mit mindestens einem Messwert.
-  const annualMax = effectiveBillingModel(analysis.assumptions.billingModel) === 'annual_max'
-  const perMonth = !annualMax && caps.length > 1
-  const tz = loadProfile.timezoneMeta
-  const slots = loadProfile.readings.map((r) => (perMonth ? localMonthIndex(Date.parse(r.ts), tz) : 0))
+  // „Belegt" wie im Lastgang-Chart: Periode mit mindestens einem Messwert.
+  const slots = loadProfile.readings.map((r) => slotOf(Date.parse(r.ts)))
   const covered = new Set(slots)
   const capKwByPeriod = caps.map((kw, slot) =>
     covered.has(slot) && Number.isFinite(kw) && kw > 0 ? kw : Infinity,

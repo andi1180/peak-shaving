@@ -90,6 +90,7 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   byHour: 'other',
   byMonth: 'other',
   byWeekday: 'other',
+  capKw: 'other',
   capKwByPeriod: 'other',
   chargeCtPerKwh: 'price',
   chargedKwh: 'other',

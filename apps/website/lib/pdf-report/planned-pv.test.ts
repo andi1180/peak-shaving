@@ -67,7 +67,7 @@ describe('Kapitel „Ihre geplante PV-Anlage"', () => {
     const context = buildReportContext(inputOf(PLANNED))
     expect(context.hasPlannedPv).toBe(true)
     const titles = buildReportAgenda({
-      plannedPv: true, ways: true, waysCount: 2, annualScenario: false, pvValue: false,
+      plannedPv: true, ways: true, waysCount: 2, annualScenario: false, pvValue: false, monthlyPeaks: false,
       recommendation: true, detail: true, monthly: true, insight: false, comparison: false, advice: false,
     }).map((s) => s.id)
     expect(titles.slice(2, 5)).toEqual(['lastgang', PLANNED_PV_SECTION.id, 'wege'])
