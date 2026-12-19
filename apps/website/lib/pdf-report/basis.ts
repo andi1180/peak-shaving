@@ -980,7 +980,7 @@ function supplierVintage(
     )
   }
 
-  if (dynamicTariff === null) return `Kundenrechnung: ${NOT_RECORDED}. Kein Vergleichstarif (keine Konditionen angegeben).`
+  if (dynamicTariff === null) return `Kundenrechnung: ${NOT_RECORDED}. Kein Vergleich mit einem dynamischen Börsentarif gerechnet.`
   const markup = `${formatCtPerKwh(dynamicTariff.markupCtPerKwh)} netto`
   if (matchingDynamicPreset(dynamicTariff, country) === null) {
     return (

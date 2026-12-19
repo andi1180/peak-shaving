@@ -255,9 +255,9 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 Nur Text, keine Zahl. **(1)** „Unser Vorschlag" ohne Tarifvergleich (`ownTariffPoints`, `advice.ts`): geplante PV (aus `plannedPvValue`) und empfohlener
 Speicher (`recommendationVerdictOf`, Hauptquelle der Ersparnis), der grössere Wert zuerst. Mit Tarifvergleich stehen beide Punkte NICHT da, dort nennt der
-Maximum-Punkt den Speicher; rechnet sich kein Gerät, bleibt der Verweis. **(2)** Der Einspeise-Hinweis zu reinem Bezug entfällt im PDF bei geplanter,
-geschätzt abgezogener PV (`dataQualityNoticeOf`). **(3)** `NO_DYNAMIC_TARIFF_TERMS_NOTE` ist neutral; die Vorderseite nimmt nur dessen ersten Satz
-(`NO_DYNAMIC_TARIFF_COMPARISON`), weil ihr Slot zwei Zeilen fasst.
+Maximum-Punkt den Speicher; rechnet sich kein Gerät, bleibt der Verweis. **(2)** Der Einspeise-Hinweis zu reinem Bezug entfällt bei geplanter,
+geschätzt abgezogener PV im PDF (`dataQualityNoticeOf`) und am Bildschirm (`report.tsx`). **(3)** `NO_DYNAMIC_TARIFF_TERMS_NOTE` ist neutral; die Vorderseite nimmt nur dessen ersten Satz
+(`NO_DYNAMIC_TARIFF_COMPARISON`), weil ihr Slot zwei Zeilen fasst. Snapshot `gewerbe-geplante-pv-ohne-dyn-tarif`.
 
 ### Monatszählung chronologisch (18.12.2026)
 

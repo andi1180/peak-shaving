@@ -54,8 +54,8 @@ Ihr Tarif heute
 
 
 
-Mit Ihrem heutigen Tarif kostet Ihr Strom rund € 2.976. Ein Vergleich mit einem dynamischen Tarif
-ist nicht enthalten, weil keine Konditionen angegeben wurden.
+Mit Ihrem heutigen Tarif kostet Ihr Strom rund € 2.976. Ein Vergleich mit einem dynamischen
+Börsentarif ist nicht gerechnet.
 
 Ihr Speicher
 Ein neuer Speicher (Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40) würde rund € 4 pro
@@ -138,10 +138,9 @@ damit nicht.
 
 
 
-Sie haben bislang weder einen Batteriespeicher noch eine PV-Anlage. Ihre Stromkosten und der Wert
-eines Speichers sind mit Ihrem heutigen Tarif gerechnet — was ein Speicher darin bringt, steht im Kapitel
-„Empfehlung und Wirtschaftlichkeit". Ein Vergleich mit einem dynamischen Tarif ist nicht enthalten, weil keine
-Konditionen angegeben wurden.
+Sie haben bislang weder einen Batteriespeicher noch eine PV-Anlage. Ein Vergleich mit einem dynamischen
+Börsentarif ist nicht gerechnet. Ihre Stromkosten und der Speicher sind mit Ihrem heutigen Tarif bewertet.
+Was ein Speicher dabei bringt, steht im Kapitel „Empfehlung und Wirtschaftlichkeit".
 
 
 Wie diese Zahlen entstanden sind und wo ihre Grenzen liegen, steht im Kapitel „Methodik & Vorbehalte".
@@ -463,9 +462,9 @@ selbst stehen weiter unten in der Tabelle „Tarifkomponenten", mit ihrer Herkun
 
 
    Vergleich mit einem dynamischen Tarif: nicht enthalten
-   Ein Vergleich mit einem dynamischen Tarif ist nicht enthalten, weil keine Konditionen angegeben
-   wurden. Ihre Stromkosten, der Fahrplan des Speichers und seine Ersparnis sind mit dem vollen Preis
-   Ihres heutigen Tarifs gerechnet (Arbeitspreis, Netzentgelte, Abgaben).
+   Ein Vergleich mit einem dynamischen Börsentarif ist nicht gerechnet. Ihre Stromkosten und der Speicher
+   sind mit Ihrem heutigen Tarif bewertet. Angesetzt ist dabei der volle Preis: Arbeitspreis, Netzentgelte
+   und Abgaben.
 
 
 Tarifsätze
@@ -513,8 +512,8 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
                                 je Zeitfenster.
 
  Lieferanten-Tarif              Arbeitspreis, Grundgebühr und              Kundenrechnung: nicht erfasst. Kein
-                                Einspeisevergütung der Energieseite.       Vergleichstarif (keine Konditionen
-                                                                           angegeben).
+                                Einspeisevergütung der Energieseite.       Vergleich mit einem dynamischen
+                                                                           Börsentarif gerechnet.
 
  Batterie
  Dyness Stack 100 30,72 kWh Nutzbare Kapazität, Lade-/Entladeleistung, Katalogstand vom 22.09.2026
