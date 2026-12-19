@@ -17,7 +17,8 @@ import type { BillingModel, Country, DispatchTrace, LoadProfile } from 'shared'
 import { evenAxisTicks } from '@/lib/chart-ticks'
 import { downsampleMinMax, type SamplePoint } from '@/lib/downsample'
 import { formatEur, formatKw } from '@/lib/format'
-import { formatDateTimeLabel, formatDayLabel, localMonthIndex } from '@/lib/local-time'
+import { capPeriodsOf } from '@/lib/cap-periods'
+import { formatDateTimeLabel, formatDayLabel } from '@/lib/local-time'
 import { Num } from './num'
 
 type CaughtPeak = DispatchTrace['caughtPeaks'][number]
@@ -28,8 +29,8 @@ type CapSegment = { startMs: number; endMs: number; capKw: number }
 /**
  * Kapp-Schwelle je Abrechnungsperiode als Segmente entlang der tatsächlich im Profil vorkommenden
  * Zeitstempel (nicht Kalendergrenzen) — robust gegen Lücken/Teiljahre. `annual_max` (bzw. ein
- * einzelner Cap-Wert) ⇒ EIN Segment über den ganzen Zeitraum. `monthly_*` ⇒ bis zu 12 Segmente
- * nach LOKALEM Monat (`capKwByPeriod`-Index = Monat−1, konsistent mit der Engine, §3.6.1).
+ * einzelner Cap-Wert) ⇒ EIN Segment über den ganzen Zeitraum. `monthly_*` ⇒ je LOKALEM Monat eines
+ * (Jahr + Monat, s. `capPeriodsOf`).
  * Zwischen zwei Segmenten liegt der Monatswechsel real nur ~15 min auseinander — der lineare
  * Übergang zwischen den Segment-Randpunkten wirkt bei Jahresansicht wie ein Sprung, ohne dass ein
  * echter Stufentyp mit numerischer Zeitachse gebraucht wird.
@@ -37,27 +38,18 @@ type CapSegment = { startMs: number; endMs: number; capKw: number }
 function buildCapSegments(
   loadProfile: LoadProfile,
   billingModel: BillingModel,
-  capKwByPeriod: number[],
+  dispatchTrace: DispatchTrace | undefined,
 ): CapSegment[] {
   const readings = loadProfile.readings
-  if (readings.length === 0 || capKwByPeriod.length === 0) return []
-
-  if (billingModel === 'annual_max' || capKwByPeriod.length === 1) {
-    return [
-      {
-        startMs: Date.parse(readings[0]!.ts),
-        endMs: Date.parse(readings[readings.length - 1]!.ts),
-        capKw: capKwByPeriod[0]!,
-      },
-    ]
-  }
+  const { capKw, slotOf } = capPeriodsOf(dispatchTrace, billingModel, loadProfile.timezoneMeta)
+  if (readings.length === 0 || capKw.length === 0) return []
 
   const bounds = new Map<number, { min: number; max: number }>()
   for (const r of readings) {
     const ms = Date.parse(r.ts)
-    const month = localMonthIndex(ms, loadProfile.timezoneMeta)
-    const b = bounds.get(month)
-    if (!b) bounds.set(month, { min: ms, max: ms })
+    const slot = slotOf(ms)
+    const b = bounds.get(slot)
+    if (!b) bounds.set(slot, { min: ms, max: ms })
     else {
       if (ms < b.min) b.min = ms
       if (ms > b.max) b.max = ms
@@ -66,7 +58,7 @@ function buildCapSegments(
 
   return [...bounds.entries()]
     .sort((a, b) => a[1].min - b[1].min)
-    .map(([month, b]) => ({ startMs: b.min, endMs: b.max, capKw: capKwByPeriod[month] ?? Infinity }))
+    .map(([slot, b]) => ({ startMs: b.min, endMs: b.max, capKw: capKw[slot] ?? Infinity }))
 }
 
 function capAtMs(segments: CapSegment[], ms: number): number {
@@ -150,10 +142,10 @@ export function LoadChart({
   const loadPoints = useMemo(() => downsampleMinMax(rawPoints), [rawPoints])
 
   const capSegments = useMemo(
-    () => buildCapSegments(loadProfile, billingModel, dispatchTrace?.capKwByPeriod ?? []),
+    () => buildCapSegments(loadProfile, billingModel, dispatchTrace),
     [loadProfile, billingModel, dispatchTrace],
   )
-  // Klein (≤12 Segmente) — kein Memo nötig, direkt vom bereits gememoized `capSegments` abgeleitet.
+  // Klein (höchstens ein Segment je Monat) — kein Memo nötig, direkt vom bereits gememoized `capSegments` abgeleitet.
   const finiteCapSegments = capSegments.filter((s) => Number.isFinite(s.capKw))
   const capPoints = useMemo(
     () =>

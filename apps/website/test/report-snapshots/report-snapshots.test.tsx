@@ -19,10 +19,12 @@ import {
   type AnalysisResult,
   readDraftFinancialParams,
   readPvStage,
+  REPORT_OPTIONAL_SECTIONS,
   type BatteryCandidate,
   type BatteryCatalogCategory,
   type BatteryCatalogMeta,
   type DisplayPriceBasis,
+  type ReportOptionalSection,
   type TariffParams,
   type TariffPricingInputs,
 } from 'shared'
@@ -80,6 +82,10 @@ type SnapshotCase = {
   checkResult?: (result: AnalysisResult, input: PdfReportInput) => void
   /** Variante der Vorderseite „Auf einen Blick". */
   executiveSummary: ExecutiveSummaryVariant
+  /** Baustein-Auswahl der Übergabe; fehlt sie, gilt die Vorgabe. */
+  optionalSections?: readonly ReportOptionalSection[]
+  /** Bildschirm-Markup gegen den Snapshot dieses Falls prüfen (die Auswahl wirkt nur im PDF). */
+  screenSnapshot?: string
   /** Erwarteter Schalter `gridProfileContainsPv` aus dem Lauf (Vorgabe: false). */
   gridProfileContainsPv?: boolean
   /** Eingaben aus Code statt aus `dir` (synthetischer Golden-Fall, der keine Dateien trägt). */
@@ -291,6 +297,15 @@ const CASES: SnapshotCase[] = [
       ],
       absent: ['nach Abzug der geschätzten PV-Erzeugung)', 'nicht gerechnet und nicht kreditiert'],
     },
+  },
+  // Derselbe Lauf mit ausdrücklich gewähltem Baustein „Monatsspitzen" (Standard aus).
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.measured-peaks-monatsspitzen',
+    screenSnapshot: 'gewerbe-geplante-pv-kappung.measured-peaks',
+    draftPatch: { estimatedPvPeakMode: 'measured_peaks' },
+    optionalSections: REPORT_OPTIONAL_SECTIONS,
+    textChecks: { contains: ['Ihre Monatsspitzen', 'Leistungspreis pro Jahr € 9.021,51 € 5.721,51', 'Leistungspreis (netto) € 3.300'], absent: [] },
   },
   {
     ...PLANNED_PV,
@@ -598,6 +613,7 @@ export async function renderSnapshots(
         invoicePeriods: [],
         batteryCatalogMeta: catalogMeta,
         priceDisplay: c.priceDisplay,
+        ...(c.optionalSections ? { optionalSections: c.optionalSections } : {}),
         ...(run.gridProfileContainsPv ? { gridProfileContainsPv: true } : {}),
         ...(run.measuredLoadProfile
           ? { measuredGridPowerKw: run.measuredLoadProfile.readings.map((r) => r.gridPowerKw) }
@@ -708,7 +724,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
       const flat = pdfText.replace(/\s+/g, ' ')
       for (const text of c.textChecks?.contains ?? []) expect(flat, text).toContain(text)
       for (const text of c.textChecks?.absent ?? []) expect(flat, text).not.toContain(text)
-      checkSnapshot(`${c.snapshot ?? c.name}.screen.html`, screenHtml)
+      checkSnapshot(`${c.screenSnapshot ?? c.snapshot ?? c.name}.screen.html`, screenHtml)
     })
   }
 

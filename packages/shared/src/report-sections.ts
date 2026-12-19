@@ -7,7 +7,7 @@
  * der Report wertet sie aus). Zwei Listen liefen auseinander — und der Fehler wäre still: eine
  * Kennung mit Tippfehler käme als „abgewählt" an, weil sie in der Auswahl fehlt.
  *
- * ── ⚠ ES SIND SECHS UND NICHT 28 ──────────────────────────────────────────────────────────────
+ * ── ⚠ ES SIND SIEBEN UND NICHT 28 ─────────────────────────────────────────────────────────────
  * Der Katalog kennt 28 Bausteine (`apps/website/lib/pdf-report/registry.ts`). Freigegeben ist, wer
  * ohne eingehenden Verweis dasteht ODER wessen eingehende Verweise ihre Fassung OHNE ihn
  * mittragen — `table_candidates` ist mit B3-1 der erste Fall dieser zweiten Art (Stufe D).
@@ -30,6 +30,7 @@
  */
 export const REPORT_OPTIONAL_SECTIONS = [
   'addon',
+  'monthly_peaks',
   'hour_flow',
   'charge_price',
   'table_candidates',
@@ -39,8 +40,16 @@ export const REPORT_OPTIONAL_SECTIONS = [
 
 export type ReportOptionalSection = (typeof REPORT_OPTIONAL_SECTIONS)[number]
 
+/** Bausteine, die nur bei AUSDRÜCKLICHER Wahl stehen — eine fehlende Auswahl schliesst sie aus. */
+const OFF_BY_DEFAULT: readonly ReportOptionalSection[] = ['monthly_peaks']
+
+/** Steht der Baustein ohne Auswahl im Report, und ist er im Admin vorab angehakt? */
+export const reportSectionOnByDefault = (id: ReportOptionalSection): boolean =>
+  !OFF_BY_DEFAULT.includes(id)
+
 /**
- * Die Auswahl einer Übergabe. `undefined` heisst **alle** und ist nicht dasselbe wie `[]`.
+ * Die Auswahl einer Übergabe. `undefined` heisst **alle ausser `OFF_BY_DEFAULT`** und ist nicht
+ * dasselbe wie `[]`.
  *
  * ⚠ DIE UNTERSCHEIDUNG IST PFLICHT UND KEINE FEINHEIT: eine Übergabe lebt 24 Stunden, es liegen
  * zum Zeitpunkt jedes Deployments also Zeilen ohne das Feld in `platform.report_render_requests`.
@@ -54,7 +63,7 @@ export function reportSectionEnabled(
   selection: ReportSectionSelection,
   id: ReportOptionalSection,
 ): boolean {
-  return selection === undefined || selection.includes(id)
+  return selection === undefined ? reportSectionOnByDefault(id) : selection.includes(id)
 }
 
 /**

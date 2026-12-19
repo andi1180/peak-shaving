@@ -1,9 +1,18 @@
-import type { BillingModel, LoadProfile, TariffParams } from 'shared'
+import type {
+  BatteryCandidate,
+  BillingModel,
+  LoadProfile,
+  MonthlyCapChrono,
+  MonthlyPeakChrono,
+  TariffParams,
+} from 'shared'
 import { describe, expect, it } from 'vitest'
 
 import { utcMsToLocalFields } from '../parser/datetime'
 import { computeSocFloor } from '../simulation/reserve'
 import { searchCaps } from '../simulation/cap-search'
+import { simulateBattery } from '../simulation/simulate'
+import { buildDispatchTrace } from '../simulation/trace'
 import { getTariffStrategy } from '../tariff/strategy'
 import { analyzeCurrentPeaks } from './analyze'
 import { chronologicalMonths } from './chronological-months'
@@ -128,6 +137,45 @@ describe('Fenster mit doppeltem Kalendermonat', () => {
     // Haltbar: die Reserve zu Beginn liegt nicht über dem Start-Ladezustand.
     const floor = computeSocFloor(high.readings.map((r) => r.gridPowerKw), capForInterval, physics, 1)
     expect(floor[0]!).toBeLessThanOrEqual(30 + 1e-6)
+  })
+})
+
+describe('Schwellen im Ergebnis (`monthlyCapsChrono`)', () => {
+  const battery: BatteryCandidate = {
+    id: 'b',
+    name: 'b',
+    manufacturer: 'b',
+    class: 'commercial',
+    usableCapacityKwh: 60,
+    maxPowerKw: 30,
+    roundTripEfficiency: 0.9,
+    pricePerKwh: 300,
+    inverterIncluded: true,
+    requiresFoundation: false,
+    controlType: 'dynamic',
+  }
+  const traceOf = (load: LoadProfile, params: TariffParams) =>
+    buildDispatchTrace(load, simulateBattery(load, battery, params), [])
+
+  it('je chronologischem Monat die eigene Schwelle, mit den Gewichten der Abrechnung', () => {
+    const trace = traceOf(TWO_JANUARIES, tariff('monthly_max_sum'))
+    const caps = trace.monthlyCapsChrono!
+    const { current } = analyzeCurrentPeaks(TWO_JANUARIES, tariff('monthly_max_sum'))
+    const key = ({ yearMonth, daysInWindow, weight }: MonthlyCapChrono | MonthlyPeakChrono) => ({
+      yearMonth,
+      daysInWindow,
+      weight,
+    })
+    expect(caps.map(key)).toEqual(current.monthlyPeaksChrono!.map(key))
+    expect(Math.max(caps[0]!.capKw, caps[12]!.capKw)).toBe(trace.capKwByPeriod[0])
+    expect(caps[0]!.capKw).not.toBe(caps[12]!.capKw)
+    expect(traceOf(CALENDAR_YEAR, tariff('monthly_max_average')).monthlyCapsChrono).toHaveLength(12)
+  })
+
+  it('kein Feld ohne Kappung und bei Jahresabrechnung', () => {
+    const free = { ...tariff('monthly_max_sum'), leistungspreisEurPerKwYear: 0 }
+    expect(traceOf(PARTIAL, free)).not.toHaveProperty('monthlyCapsChrono')
+    expect(traceOf(PARTIAL, tariff('annual_max'))).not.toHaveProperty('monthlyCapsChrono')
   })
 })
 

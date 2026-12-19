@@ -72,6 +72,7 @@ const PRESENCE = {
   plannedPv: false,
   annualScenario: false,
   pvValue: false,
+  monthlyPeaks: false,
   recommendation: true,
   detail: true,
   monthly: false,
