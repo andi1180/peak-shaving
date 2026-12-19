@@ -69,6 +69,7 @@ function basisFor(extra: Partial<PdfReportInput> = {}) {
 const PRESENCE = {
   ways: false,
   waysCount: 0,
+  plannedPv: false,
   annualScenario: false,
   pvValue: false,
   recommendation: true,

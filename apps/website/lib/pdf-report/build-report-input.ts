@@ -28,6 +28,7 @@ import { TARIFF_SOURCE_UNTRACKED } from './types'
 import type {
   ComparisonTariffOrigin,
   PdfReportAnalysis,
+  PdfReportEstimatedPv,
   PdfReportInput,
   PdfReportInvoicePeriod,
   PdfReportTariffProvenance,
@@ -142,6 +143,8 @@ export type ReportRenderMeta = {
   gridProfileContainsPv: boolean
   /** Gemessene Leistungen je Messwert des Lastgangs, nur im Modus `measured_peaks`; sonst `null`. */
   measuredGridPowerKw: number[] | null
+  /** Angaben zur abgezogenen Ertragsschätzung; `null` ohne Schätzung und bei älteren Übergaben. */
+  estimatedPv: PdfReportEstimatedPv | null
 }
 
 /** Eine gelesene, nicht abgelaufene Übergabe. */
@@ -268,6 +271,29 @@ function readMeta(value: unknown): ReportRenderMeta {
     baseFeeFromInvoice: meta.baseFeeFromInvoice === true,
     gridProfileContainsPv: meta.gridProfileContainsPv === true,
     measuredGridPowerKw: readPowerSeries(meta.measuredGridPowerKw),
+    estimatedPv: readEstimatedPv(meta.estimatedPv),
+  }
+}
+
+/** Ohne lesbare Wetterjahre keine Angabe — sie tragen den Hinweis; alles übrige darf fehlen. */
+function readEstimatedPv(value: unknown): PdfReportEstimatedPv | null {
+  if (!isRecord(value) || !isRecord(value.weatherYears)) return null
+  const finite = (v: unknown): number | null =>
+    typeof v === 'number' && Number.isFinite(v) ? v : null
+  const text = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null)
+  const from = finite(value.weatherYears.from)
+  const to = finite(value.weatherYears.to)
+  if (from === null || to === null) return null
+  const spread = isRecord(value.spread) ? value.spread : {}
+  const meanKwh = finite(spread.meanKwh)
+  const spreadPercent = finite(spread.spreadPercent)
+  return {
+    weatherYears: { from, to },
+    arrayCount: finite(value.arrayCount) ?? 0,
+    totalPeakPowerKwp: finite(value.totalPeakPowerKwp),
+    postalCode: text(value.postalCode),
+    locationName: text(value.locationName),
+    spread: meanKwh === null || spreadPercent === null ? null : { meanKwh, spreadPercent },
   }
 }
 
@@ -421,7 +447,7 @@ export function buildReportInputFromRenderRequest(
     customer: meta.customerLabel ? { company: meta.customerLabel } : undefined,
     period: formatAnalysisPeriod(loadProfile),
     printedAt: formatPrintedAt(now),
-    analysis: reduceAnalysis(analysisResult),
+    analysis: reduceAnalysis(analysisResult, meta.pvStage),
     loadProfile,
     ...(measuredLoadProfile ? { measuredLoadProfile } : {}),
     /*
@@ -452,13 +478,9 @@ export function buildReportInputFromRenderRequest(
       meta.priceFromInvoice,
       now,
     ),
-    /*
-     * ⚠ IMMER `undefined`. Ein Entwurf mit GESCHÄTZTER PV bricht den Lauf bereits auf der
-     * Schreibseite ab (`runAnalysisFromMeteringPointDraft`); es kann hier also gar keine
-     * Schätzung geben, über die zu berichten wäre. Ein Platzhalter stünde als Angabe da, die
-     * nichts bezeichnet.
-     */
-    estimatedPv: undefined,
+    // Nur bei tatsächlich abgezogener Schätzung — dieselbe Bedingung wie im Schlusskapitel.
+    estimatedPv:
+      loadProfile.pvSource === 'estimated' ? (meta.estimatedPv ?? undefined) : undefined,
     /* D5 — beide Hälften bleiben getrennt; verknüpft werden sie im Kapitel (`basis.ts`). */
     hasPv: meta.hasPv ?? undefined,
     pvStage: meta.pvStage ?? undefined,
@@ -495,9 +517,19 @@ type Complete<T> = { [K in keyof Required<T>]: T[K] }
  * `annualScenario`, das Dokument sah es nie, und das Kapitel „Was wäre, wenn wir ein ganzes Jahr
  * hätten?" erschien in keinem Report — ohne dass Build oder Typecheck etwas meldeten. Mit
  * `Complete<…>` bricht das Weglassen eines Feldes den Typecheck.
+ *
+ * `plannedPvValue` entsteht nur, wo es vorhanden ist (sonst kein Feld), und nie bei einer bestehenden
+ * Anlage: Standardprofil minus Schätzung trägt es auch dort, ein Kapitel „geplante PV" wäre falsch.
  */
-function reduceAnalysis(result: AnalysisResult): Complete<PdfReportAnalysis> {
+function reduceAnalysis(
+  result: AnalysisResult,
+  pvStage: PvStage | null,
+): Complete<Omit<PdfReportAnalysis, 'plannedPvValue' | 'costsIncludePlannedPv'>> &
+  Pick<PdfReportAnalysis, 'plannedPvValue'> {
   return {
+    ...(result.plannedPvValue && pvStage !== 'existing'
+      ? { plannedPvValue: result.plannedPvValue }
+      : {}),
     current: result.current,
     perBattery: result.perBattery,
     recommendation: result.recommendation,

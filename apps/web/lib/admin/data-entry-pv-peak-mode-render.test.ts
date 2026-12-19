@@ -14,6 +14,7 @@ vi.mock('@/lib/admin/data-entry-actions', () => ({
   generatePvProfileAction: async () => ({}),
   saveMeteringPointPvArrayAction: async () => ({}),
   saveMeteringPointPvChoiceAction: async () => ({}),
+  saveMeteringPointPvInvestmentAction: async () => ({}),
   saveMeteringPointPvPeakModeAction: async () => ({}),
   scanPvDesignAction: async () => ({}),
   uploadMeteringPointPvProfileAction: async () => ({}),
@@ -67,6 +68,24 @@ describe('PV-Station — Lastspitzen bei geplanter PV', () => {
   it('fehlt ohne Antwort, ohne PV und bei bestehender PV', () => {
     for (const draft of [{}, { hasPv: false }, { hasPv: true, pvStage: 'existing' }, { hasPv: true }]) {
       expect(checkbox(render(draft))).toBeUndefined()
+    }
+  })
+})
+
+const investment = (html: string) => /<input[^>]*name="pvInvestment"[^>]*>/.exec(html)?.[0]
+
+describe('PV-Station — Investition der geplanten PV', () => {
+  it('steht nur bei geplanter PV, mit dem gespeicherten Stand', () => {
+    const planned = { hasPv: true, pvStage: 'planned' }
+    const html = render({ ...planned, pvInvestmentEurNet: 145_000.5 })
+    expect(html).toContain('Investition PV-Anlage (€, netto, optional)')
+    expect(html).toContain(
+      'Für die Amortisation der PV im Report. Ohne Angabe zeigt der Report nur den jährlichen Wert.',
+    )
+    expect(investment(html)).toContain('value="145000,5"')
+    expect(investment(render(planned))).toContain('value=""')
+    for (const draft of [{}, { hasPv: false }, { hasPv: true, pvStage: 'existing' }]) {
+      expect(investment(render(draft))).toBeUndefined()
     }
   })
 })

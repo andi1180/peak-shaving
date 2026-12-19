@@ -36,6 +36,7 @@ describe('Lastgang-Kapitel', () => {
     const titles = buildReportAgenda({
       ways: false,
       waysCount: 0,
+      plannedPv: false,
       annualScenario: false,
     pvValue: false,
       recommendation: true,
@@ -62,6 +63,7 @@ describe('Lastgang-Kapitel', () => {
     const titles = buildReportAgenda({
       ways: true,
       waysCount: 4,
+      plannedPv: false,
       annualScenario: false,
     pvValue: false,
       recommendation: true,

@@ -1,0 +1,131 @@
+import { displayedPriceBasis, displayedPriceLabel } from 'shared'
+import type { PlannedPvMonth, PlannedPvPeriod } from 'shared'
+
+import { formatEur, formatKwh, formatPercent, formatYears } from '@/lib/format'
+import { hasDemandChargeComponent } from '@/lib/report-copy'
+import type { ReportFigure, ReportRow, ReportStatement } from './statement'
+import type { PdfReportAnalysis, PdfReportInput } from './types'
+
+/**
+ * Das Kapitel „Ihre geplante PV-Anlage": die Anlage ALLEIN, ohne Speicher — gemessener Lastgang gegen
+ * denselben mit geschätzter Erzeugung. Gerechnet ist alles im Contract (`plannedPvValue`), hier wird
+ * ausgewählt und formuliert. Die Beträge stehen unabhängig von `SHOW_PV_VALUE_AMOUNTS`: der Schalter
+ * betrifft die Rekonstruktion einer BESTEHENDEN Anlage (`pv-value.ts`).
+ */
+export type PlannedPvChapter = {
+  months: PlannedPvMonth[]
+  /** Kennzahlen; das Diagramm steht darunter. */
+  figures: ReportStatement
+  figure: ReportFigure
+  basis: ReportStatement
+}
+
+export function hasPlannedPvChapter(analysis: PdfReportAnalysis): boolean {
+  return analysis.plannedPvValue != null
+}
+
+/** Der Wert als Differenz der gezeigten Kosten, damit die Zeilen sichtbar aufgehen. */
+const shownValueEur = (period: PlannedPvPeriod): number =>
+  Math.round(period.withoutPvEur) - Math.round(period.withPvEur)
+
+export function buildPlannedPvChapter(
+  input: Pick<PdfReportInput, 'analysis' | 'estimatedPv'>,
+): PlannedPvChapter | null {
+  const { analysis } = input
+  const pv = analysis.plannedPvValue
+  if (!pv) return null
+
+  const { measured, annual } = pv
+  const days = `${pv.coveredDays} gemessene Tage`
+  const price = displayedPriceLabel(analysis)
+  const site = displayedPriceBasis(analysis) === 'gross' ? 'im Haushalt' : 'im Betrieb'
+  const row = (label: string, value: string, extra: Partial<ReportRow> = {}): ReportRow => ({
+    label,
+    value,
+    tone: 'neutral',
+    ...extra,
+  })
+  const share =
+    pv.selfConsumptionShare === null ? '' : ` (${formatPercent(pv.selfConsumptionShare * 100)})`
+  const value = shownValueEur(annual ?? measured)
+
+  const figures: ReportStatement = {
+    id: 'planned_pv_value',
+    title: 'Was die geplante Anlage bringt',
+    amount: {
+      value: formatEur(Math.abs(value)),
+      caption:
+        `${value >= 0 ? 'weniger' : 'mehr'} Stromkosten ${annual ? 'pro Jahr' : `über ${days}`}, ` +
+        `geschätzt, ${price}`,
+      tone: value >= 0 ? 'positive' : 'negative',
+    },
+    rows: [
+      row('Geschätzte Erzeugung', formatKwh(measured.generationKwh), { hint: `über ${days}` }),
+      row(`Davon direkt ${site} verbraucht`, `${formatKwh(measured.selfConsumptionKwh)}${share}`),
+      row(
+        'Einspeisung ins Netz',
+        `${formatKwh(measured.feedInKwh)}, Vergütung ${formatEur(measured.feedInRevenueEur)}`,
+      ),
+      row('Stromkosten heute, ohne PV (gemessen)', formatEur(measured.withoutPvEur), {
+        hint: `über ${days}`,
+      }),
+      row('Stromkosten mit der geplanten PV (geschätzt)', formatEur(measured.withPvEur), {
+        hint: 'derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen',
+      }),
+      row(annual ? 'Wert der PV pro Jahr' : `Wert der PV über ${days}`, formatEur(value), {
+        total: true,
+      }),
+      ...(pv.investmentEur === undefined
+        ? []
+        : [row('Investition PV-Anlage', `${formatEur(pv.investmentEur)} (${price})`)]),
+      ...(pv.amortizationYears == null
+        ? []
+        : [row('Amortisation der PV-Anlage', formatYears(pv.amortizationYears))]),
+    ],
+    body: annual
+      ? ''
+      : `Ihr Lastgang deckt ${pv.coveredDays} Tage ab. Einen Jahreswert und eine Amortisation nennen ` +
+        'wir deshalb nicht: die Erzeugung hängt an der Jahreszeit, und die fehlenden Monate liessen ' +
+        'sich nur raten.',
+  }
+
+  const weather = input.estimatedPv?.weatherYears
+  const hasStorage = analysis.perBattery.length > 0 || analysis.existingBatteryAnalysis != null
+  const basis: ReportStatement = {
+    id: 'planned_pv_basis',
+    title: 'Einordnung',
+    amount: null,
+    rows: [],
+    aside: true,
+    body: [
+      `Die Erzeugung ist geschätzt, nicht gemessen: Sie stammt vom EU-Dienst ${pv.yieldSource.provider}, ` +
+        (weather
+          ? `als Mittel der Wetterjahre ${weather.from}–${weather.to}`
+          : 'als Mittel mehrerer Wetterjahre') +
+        ` mit ${formatPercent(pv.yieldSource.systemLossPercent)} Systemverlust. Einzelne Jahre weichen ` +
+        'davon ab.',
+      'Der Wert gilt für die PV-Anlage allein, ohne Speicher.' +
+        (hasStorage
+          ? ' Was ein Speicher zusätzlich bringt, steht in den folgenden Kapiteln.'
+          : ''),
+      ...(hasDemandChargeComponent(analysis.current)
+        ? [
+            'Der Leistungspreis ist darin nicht enthalten, weil die PV eine Lastspitze nicht ' +
+              'verlässlich senkt — eine vorsichtige Annahme.',
+          ]
+        : []),
+    ].join(' '),
+  }
+
+  return {
+    months: pv.months,
+    figures,
+    figure: {
+      caption:
+        'Geschätzte Erzeugung je Monat (hell) und der Teil davon, den Sie direkt selbst ' +
+        'verbrauchen (kräftig). Der Abstand ist die Einspeisung ins Netz.',
+      note: null,
+    },
+    basis,
+  }
+}

@@ -1,7 +1,11 @@
 import { countryDisplay, priceBasisLabel, type BillingModel } from 'shared'
 
 import { formatEur } from '@/lib/format'
-import { FALLBACK_DYNAMIC_TARIFF, NO_DYNAMIC_TARIFF_TERMS_NOTE } from '@/lib/report-copy'
+import {
+  currentTariffLabel,
+  FALLBACK_DYNAMIC_TARIFF,
+  NO_DYNAMIC_TARIFF_TERMS_NOTE,
+} from '@/lib/report-copy'
 import { aboutYears } from './break-even-band'
 import type { ExecutiveSummary, ExecutiveSummaryWay } from './executive-summary'
 import { aboutDuration, totalAmortizationOf } from './total-amortization'
@@ -51,10 +55,10 @@ function runs(template: string): CopyRun[] {
     .filter((run) => run.text !== '')
 }
 
-function wayLabel(way: ExecutiveSummaryWay, spot: string): string {
+function wayLabel(way: ExecutiveSummaryWay, spot: string, plannedPv: boolean): string {
   switch (way.id) {
     case 'today':
-      return 'Ihr Tarif heute'
+      return currentTariffLabel(plannedPv)
     case 'comparison':
       return way.supplier ? `${way.supplier} (Ihr gefundener Tarif)` : 'Ihr gefundener Tarif'
     case 'spot':
@@ -178,6 +182,15 @@ function totalBox(s: ExecutiveSummary): ExecutiveSummaryCopy['totalBox'] {
   }
 }
 
+/** Zusatz an „Ihre Kosten" bzw. „Ihr Tarif", wenn die Seite mit der geplanten PV rechnet. */
+const withPlannedPv = (s: ExecutiveSummary): string => (s.plannedPv ? ' mit der geplanten PV' : '')
+
+/** Die echten Kosten von heute als eigener Satz vor den Wegen; leer ohne geplante PV. */
+function todayWithoutPvSentence(s: ExecutiveSummary): string {
+  const eur = s.plannedPv?.todayWithoutPvEur
+  return eur == null ? '' : `Heute, ohne PV, zahlen Sie rund ${formatEur(eur)} (gemessen). `
+}
+
 /** Welche Spitze die Gebühr bestimmt — je Abrechnungsmodell. */
 const PEAK_FEE_SENTENCE: Record<BillingModel, string> = {
   annual_max: 'Die höchste Viertelstunde im Abrechnungsjahr bestimmt die Spitzengebühr',
@@ -200,7 +213,7 @@ function waysSentence(s: ExecutiveSummary): string {
   if (!recommended) {
     const today = s.todayCostPerYearEur ?? 0
     const fee = s.hasLeistungspreis ? ' — ohne Spitzengebühr' : ''
-    return `Mit Ihrem heutigen Tarif kostet Ihr Strom rund ${formatEur(today)}${fee}. ${NO_DYNAMIC_TARIFF_TERMS_NOTE}`
+    return `${todayWithoutPvSentence(s)}Mit Ihrem heutigen Tarif${s.plannedPv ? ' und der geplanten PV' : ''} kostet Ihr Strom rund ${formatEur(today)}${fee}. ${NO_DYNAMIC_TARIFF_TERMS_NOTE}`
   }
   const subject =
     recommended.id === 'spot-storage'
@@ -223,7 +236,7 @@ function waysSentence(s: ExecutiveSummary): string {
     )
   }
   return (
-    `${subject} sinken Ihre Kosten von rund ${formatEur(s.todayCostPerYearEur)} ` +
+    `${todayWithoutPvSentence(s)}${subject} sinken Ihre Kosten${withPlannedPv(s)} von rund ${formatEur(s.todayCostPerYearEur)} ` +
     `auf rund ${formatEur(recommended.costPerYearEur)}${fee}${peak}.`
   )
 }
@@ -260,7 +273,7 @@ export function executiveSummaryCopy(s: ExecutiveSummary): ExecutiveSummaryCopy 
       s.variant === 'tarif-unbekannt'
         ? `${withVat(s, basisText(s))} · ${UNKNOWN_TARIFF_NOTE}`
         : withVat(s, basisText(s)),
-    wayLabels: s.ways.map((way) => wayLabel(way, spotName(s))),
+    wayLabels: s.ways.map((way) => wayLabel(way, spotName(s), s.plannedPv !== undefined)),
     loadSentence: loadSentence(s),
     waysSentence: waysSentence(s),
     storageSaving:
@@ -362,7 +375,7 @@ function simpleWaysSentence(s: ExecutiveSummary): string {
       : ''
     return `Bei ${spotName(s)} kostet Ihr Strom rund ${formatEur(spot.costPerYearEur)}${storagePart}${fee}.`
   }
-  const todayText = `Mit Ihrem heutigen Tarif kostet Ihr Strom rund ${formatEur(today.costPerYearEur)}${fee}`
+  const todayText = `${todayWithoutPvSentence(s)}Mit Ihrem heutigen Tarif${s.plannedPv ? ' und der geplanten PV' : ''} kostet Ihr Strom rund ${formatEur(today.costPerYearEur)}${fee}`
   if (!spot) return `${todayText}. ${NO_DYNAMIC_TARIFF_TERMS_NOTE}`
   if (!recommended) return `${todayText}; keiner der geprüften Tarifwege ist günstiger.`
   const subject =
@@ -372,7 +385,7 @@ function simpleWaysSentence(s: ExecutiveSummary): string {
         : `Mit ${spotName(s)} und einem Speicher, der günstig lädt,`
       : `Mit dem Wechsel zu ${tariffTarget(s)}`
   return (
-    `${subject} sinken ${costs} von rund ${formatEur(today.costPerYearEur)} ` +
+    `${todayWithoutPvSentence(s)}${subject} sinken ${costs}${withPlannedPv(s)} von rund ${formatEur(today.costPerYearEur)} ` +
     `auf rund ${formatEur(recommended.costPerYearEur)}${fee}${peak}.`
   )
 }
@@ -408,7 +421,7 @@ function simpleCopy(
     wayLabels: s.ways.map((way) =>
       way.id === 'spot-storage' && s.variant === 'bestandsspeicher'
         ? `${spot} mit Ihrem Speicher, der günstig lädt`
-        : wayLabel(way, spot),
+        : wayLabel(way, spot, s.plannedPv !== undefined),
     ),
     ...(s.header.basis === 'measured' ? { waysTitle: `Ihre Stromkosten ${amountBasis(s)}` } : {}),
     loadSentence: loadSentence(s),

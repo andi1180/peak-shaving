@@ -46,6 +46,8 @@ import {
   TAX_EFFECT_TITLE,
   taxEffectLines,
   vatNote,
+  currentTariffLabel,
+  monthlyComparisonTitle,
 } from '@/lib/report-copy'
 import { sumCovered } from './monthly-tariff-chart'
 import { Num } from './num'
@@ -173,11 +175,14 @@ type RecommendationCardProps = (
   subsidyPrograms?: readonly AnalysisSubsidyProgram[]
   /** Name des dynamischen Tarifs (`dynamicTariffOf`); fehlt = Fallback-Name. */
   tariffName?: string
+  /** Die Kosten enthalten die geplante PV (`costsIncludePlannedPv`). */
+  plannedPv?: boolean
 }
 
 export function RecommendationCard(props: RecommendationCardProps) {
   const { entry, primary = false, dispatchNote, installationNote } = props
   const tariffName = props.tariffName ?? FALLBACK_DYNAMIC_TARIFF.name
+  const plannedPv = props.plannedPv ?? false
   const isExisting = props.variant === 'existing'
   const noteTexts = batteryNoteTexts(entry)
   // Narrowing über die Union: beide Nicht-`existing`-Zweige tragen die ROI-Felder.
@@ -349,7 +354,7 @@ export function RecommendationCard(props: RecommendationCardProps) {
             */}
             <DeltaRow
               label="Reiner Tarifwechsel"
-              hint={`Ihr Tarif heute gegenüber ${tariffName} ohne jede Steuerung`}
+              hint={`${currentTariffLabel(plannedPv)} gegenüber ${tariffName} ohne jede Steuerung`}
               value={real.tariffSwitchEur}
             />
             <DeltaRow
@@ -371,7 +376,7 @@ export function RecommendationCard(props: RecommendationCardProps) {
             )}
             <div className="mt-2 rounded-md bg-surface-alt p-3 text-xs text-text-muted print:break-inside-avoid">
               <p>
-                {`Beide Beträge stammen aus dem Monatsvergleich „Das zahlen Sie jetzt vs. mit ${tariffName}" — dieselben Summen über dieselben`}{' '}
+                {`Beide Beträge stammen aus dem Monatsvergleich „${monthlyComparisonTitle(tariffName, plannedPv)}" — dieselben Summen über dieselben`}{' '}
                 <Num>{comparison.coveredMonths}</Num> gemessenen Monate.{' '}
                 <strong className="text-ink">Nicht auf ein Jahr hochgerechnet:</strong> die
                 fehlenden Monate liegen nicht gleichmässig über das Jahr verteilt, und eine daraus

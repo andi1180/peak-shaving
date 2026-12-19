@@ -39,6 +39,7 @@ import {
   isAnnualized,
   recommendationRationaleText,
   dynamicTariffOf,
+  costsIncludePlannedPv,
 } from '@/lib/report-copy'
 import type { AnalysisRunInputs } from '@/lib/use-analysis'
 import { hasNegativeAddonVerdict } from '@/lib/pdf-report/comparison'
@@ -502,6 +503,7 @@ export function Report({
    * (s. unten) — dieselbe Stellung wie im Bestandsfall.
    */
   const tariffName = dynamicTariffOf(result).name
+  const plannedPv = costsIncludePlannedPv({ loadProfile })
   const monthlyComparison =
     result.tariffOptimization?.computable === true
       ? result.tariffOptimization.monthlyComparison
@@ -530,6 +532,7 @@ export function Report({
         country={country}
         levyComponents={result.assumptions.levyComponents}
         tariffName={tariffName}
+        plannedPv={plannedPv}
       />
     </div>
   ) : null
@@ -578,7 +581,7 @@ export function Report({
           : /* K3b-2: ohne Empfehlung gibt es keinen Kauf zu begründen — der Kasten nennt dann,
                was dieser Report beantwortet, und der Hinweis oben sagt warum. */
             (dynamicTariffHint
-              ? 'Dieser Report zeigt Ihren Lastgang und Ihre Stromkosten heute. Einen Speichervorschlag enthält er nicht — der Grund steht oben.'
+              ? `Dieser Report zeigt Ihren Lastgang und Ihre Stromkosten ${plannedPv ? 'mit der geplanten PV' : 'heute'}. Einen Speichervorschlag enthält er nicht — der Grund steht oben.`
               : result.recommendation && recommended
                 ? recommendationRationaleText(
                     recommended.battery.name,
@@ -586,7 +589,7 @@ export function Report({
                     isAnnualized(recommended),
                     hasEnteredSubsidy(recommended),
                   )
-                : 'Dieser Report zeigt Ihren Lastgang, Ihre Stromkosten heute und den Vergleich mit den Börsenpreisen. Einen Speichervorschlag enthält er nicht — der Grund steht oben.')}
+                : `Dieser Report zeigt Ihren Lastgang, Ihre Stromkosten ${plannedPv ? 'mit der geplanten PV' : 'heute'} und den Vergleich mit den Börsenpreisen. Einen Speichervorschlag enthält er nicht — der Grund steht oben.`)}
       </p>
       <div className="print:hidden">
         <LeadDialog />
@@ -652,6 +655,7 @@ export function Report({
               {alternatives.map((entry) => (
                 <RecommendationCard
                   tariffName={tariffName}
+                  plannedPv={plannedPv}
                   key={entry.battery.id}
                   entry={entry}
                   catalogMeta={batteryCatalogMeta[entry.battery.id]}
@@ -747,6 +751,7 @@ export function Report({
                 {positiveAddons.map((scenario) => (
                   <RecommendationCard
                     tariffName={tariffName}
+                    plannedPv={plannedPv}
                     key={scenario.battery.id}
                     entry={scenario}
                     variant="addon"
@@ -886,6 +891,7 @@ export function Report({
           {existingAnalysis ? (
             <RecommendationCard
               tariffName={tariffName}
+              plannedPv={plannedPv}
               entry={existingAnalysis.entry}
               primary
               variant="existing"
@@ -911,6 +917,7 @@ export function Report({
             ) : (
               <RecommendationCard
                 tariffName={tariffName}
+                plannedPv={plannedPv}
                 entry={recommended}
                 primary
                 dispatchNote={dispatchNote}
@@ -939,6 +946,7 @@ export function Report({
             isExisting={isExisting}
             levyComponents={result.assumptions.levyComponents}
             tariffName={tariffName}
+            plannedPv={plannedPv}
           />
         </div>
         <div className="flex flex-col gap-6 lg:col-span-2">

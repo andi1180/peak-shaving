@@ -13,7 +13,6 @@ import {
   type BatteryRoiEntry,
   type BillingModel,
   type Country,
-  type EstimatedPvSummary,
   type LoadProfile,
   type LoadSource,
   type PvStage,
@@ -779,7 +778,7 @@ function loadProfileRows(
   loadProfile: LoadProfile,
   period: string | null,
   coveredDays: number,
-  estimatedPv: EstimatedPvSummary | undefined,
+  estimatedPv: PdfReportInput['estimatedPv'],
   peaksMeasured: boolean,
 ): ReportTableRow[] {
   const rows: ReportTableRow[] = [

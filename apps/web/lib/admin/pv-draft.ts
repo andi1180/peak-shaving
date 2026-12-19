@@ -38,6 +38,7 @@
 
 import {
   ESTIMATED_PV_PEAK_MODE_DRAFT_KEY,
+  PV_INVESTMENT_DRAFT_KEY,
   PV_UPLOAD_DRAFT_KEYS,
   readPvStage,
   type EstimatedPvPeakMode,
@@ -63,6 +64,15 @@ export const PV_PRESENT_KEY = 'hasPv'
 export const PV_STAGE_KEY = PV_UPLOAD_DRAFT_KEYS.stage
 
 /**
+ * Angaben, die nur für eine GEPLANTE Anlage gelten. Die eine Aufräum-Stelle: jede andere Antwort auf
+ * die PV-Frage und das Löschen der PV-Angaben entfernen genau diese Schlüssel.
+ */
+export const PLANNED_PV_ONLY_DRAFT_KEYS: readonly string[] = [
+  ESTIMATED_PV_PEAK_MODE_DRAFT_KEY,
+  PV_INVESTMENT_DRAFT_KEY,
+]
+
+/**
  * ALLE Entwurfs-Schlüssel, die zur PV-Angabe dieses Zählpunkts gehören — die Antwort auf die
  * Frage, die Modulflächen und das Erzeugungsprofil.
  *
@@ -86,15 +96,14 @@ export const PV_DRAFT_KEYS: readonly string[] = [
   // ⚠ Muss mit gelöscht werden: eine stehengebliebene Stufe ohne `hasPv` wäre eine Aussage über
   // eine Anlage, von der der Zählpunkt selbst nicht mehr behauptet, dass es sie gibt.
   PV_STAGE_KEY,
-  // Der Spitzen-Modus gilt nur für eine geplante Anlage und fällt mit ihr.
-  ESTIMATED_PV_PEAK_MODE_DRAFT_KEY,
+  ...PLANNED_PV_ONLY_DRAFT_KEYS,
   PV_ARRAYS_KEY,
   ...PV_PROFILE_DRAFT_KEYS,
 ]
 
 /**
- * Was eine neue Antwort auf die PV-Frage am Spitzen-Modus ändert: „geplant" belegt ihn vor, jede
- * andere Antwort entfernt ihn. Ein schon als geplant erfasster Entwurf bleibt, wie er ist — ohne
+ * Was eine neue Antwort auf die PV-Frage am Spitzen-Modus ändert: „geplant" belegt ihn vor, bei jeder
+ * anderen Antwort (`'clear'`) entfallen alle `PLANNED_PV_ONLY_DRAFT_KEYS`. Ein schon als geplant erfasster Entwurf bleibt, wie er ist — ohne
  * Schlüssel heisst dort `blocked`, und das ändert nur ein bewusstes Anhaken.
  */
 export function pvPeakModeChangeFor(

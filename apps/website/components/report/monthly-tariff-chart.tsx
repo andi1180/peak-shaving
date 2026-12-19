@@ -21,6 +21,8 @@ import {
   monthlyBatteryRef,
   uncontrolledWayLabel,
   vatNote,
+  currentTariffLabel,
+  monthlyComparisonTitle,
 } from '@/lib/report-copy'
 import { Num } from './num'
 import { CHART_COLORS } from '@/lib/pdf-report/theme'
@@ -208,6 +210,7 @@ export function MonthlyTariffChart({
   country,
   levyComponents,
   tariffName = FALLBACK_DYNAMIC_TARIFF.name,
+  plannedPv = false,
 }: {
   comparison: MonthlyTariffComparison
   /** Fährt die dritte Reihe die Anlage des Kunden oder die Empfehlung? Entscheidet nur den Wortlaut. */
@@ -223,6 +226,8 @@ export function MonthlyTariffChart({
   levyComponents?: readonly LevyComponentLabel[]
   /** Name des dynamischen Tarifs (`dynamicTariffOf`); fehlt = Fallback-Name. */
   tariffName?: string
+  /** Die Reihen enthalten die geplante PV (`costsIncludePlannedPv`); fehlt = „heute". */
+  plannedPv?: boolean
 }) {
   /* Eigene Kennung je Instanz — zwei Charts auf einem Blatt teilten sonst ein `<pattern>`. */
   const modelPatternId = useId()
@@ -241,7 +246,7 @@ export function MonthlyTariffChart({
         ? uncontrolledWayLabel(tariffName)
         : s.key === 'controlledEur'
           ? controlledWayLabel(tariffName)
-          : s.label,
+          : currentTariffLabel(plannedPv),
   }))
 
   return (
@@ -249,7 +254,7 @@ export function MonthlyTariffChart({
       className="rounded-lg border border-border bg-surface p-6 print:break-inside-avoid"
       data-testid="monatsvergleich-awattar"
     >
-      <p className="mb-1 text-sm font-medium text-ink">{`Das zahlen Sie jetzt vs. mit ${tariffName}`}</p>
+      <p className="mb-1 text-sm font-medium text-ink">{monthlyComparisonTitle(tariffName, plannedPv)}</p>
       <p className="mb-3 text-xs text-text-muted">
         {`Energie- und Netzkosten je Monat, inklusive Grundgebühren — Ihr Tarif, ${uncontrolledWayLabel(tariffName)} und `}
         {controlledWayLabel(tariffName)}. Alle Beträge {vatNote(comparison)}.
@@ -393,7 +398,7 @@ export function MonthlyTariffChart({
               <>
                 <Num className="text-ink">{formatEur2(fixed.supplierFeeEurPerMonth)}</Num>/Monat,
                 anteilig <Num className="text-ink">{formatEur2(fixed.supplierBaseFeeEur)}</Num> —
-                nur in „Ihr Tarif heute".
+                nur in „{currentTariffLabel(plannedPv)}".
               </>
             ) : (
               <>

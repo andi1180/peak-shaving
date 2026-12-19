@@ -14,6 +14,7 @@ import { LoadChart } from '@/components/report/load-chart'
 import { MarginalBenefitChart } from '@/components/report/marginal-benefit-chart'
 import { MonthlyTariffChart } from '@/components/report/monthly-tariff-chart'
 import { PeakShavingChart } from '@/components/report/peak-shaving-chart'
+import { PlannedPvChart } from '@/components/report/planned-pv-chart'
 import { PvSelfConsumptionChart } from '@/components/report/pv-self-consumption-chart'
 import {
   SAVINGS_DONUT_SELECTOR,
@@ -118,6 +119,10 @@ export type ReportChartRasters = {
   pvSelfConsumption: ChartRaster | null
   pvSelfConsumptionError: string | null
 
+  /** Erzeugung und Eigenverbrauch der GEPLANTEN PV je Monat; `null` ohne deren Kapitel. */
+  plannedPv: ChartRaster | null
+  plannedPvError: string | null
+
   /** Das Ringdiagramm des Jahreskapitels (`savings-donut.ts`). */
   savingsDonut: ChartRaster | null
   savingsDonutError: string | null
@@ -200,6 +205,7 @@ export type ReportChartFigureMs = {
   ways: number | null
   peakShaving: number | null
   pvSelfConsumption: number | null
+  plannedPv: number | null
   savingsDonut: number | null
   cost: number | null
   monthly: number | null
@@ -464,6 +470,17 @@ export async function buildReportCharts(input: PdfReportInput): Promise<ReportCh
           ),
         )
 
+  const plannedPvMonths = analysis.plannedPvValue?.months
+  const plannedPv: Attempt =
+    plannedPvMonths === undefined
+      ? NOT_RASTERIZED
+      : await attempt(() =>
+          captureChart(<PlannedPvChart months={plannedPvMonths} country={input.country} />, {
+            width: DETAIL_CHART_WIDTH_PX,
+            select: selectRechartsSurface,
+          }),
+        )
+
   /* Das Ringdiagramm des Jahreskapitels — `donut === null` heisst: Kapitel oder Ring entfällt. */
   const donut = buildAnnualScenarioChapter(input)?.donut ?? null
   const savingsDonut: Attempt =
@@ -498,6 +515,7 @@ export async function buildReportCharts(input: PdfReportInput): Promise<ReportCh
                 isExisting
                 country={input.country}
                 tariffName={dynamicTariffOf(input.analysis).name}
+                plannedPv={analysis.costsIncludePlannedPv}
               />
             ) : (
               <CostChart
@@ -622,6 +640,7 @@ export async function buildReportCharts(input: PdfReportInput): Promise<ReportCh
               isExisting={false}
               country={input.country}
               tariffName={dynamicTariffOf(input.analysis).name}
+              plannedPv={analysis.costsIncludePlannedPv}
             />,
             { width: DETAIL_CHART_WIDTH_PX, select: selectRechartsSurface },
           ),
@@ -664,6 +683,8 @@ export async function buildReportCharts(input: PdfReportInput): Promise<ReportCh
     peakShavingError: peakShaving.error,
     pvSelfConsumption: pvSelfConsumption.raster,
     pvSelfConsumptionError: pvSelfConsumption.error,
+    plannedPv: plannedPv.raster,
+    plannedPvError: plannedPv.error,
     savingsDonut: savingsDonut.raster,
     savingsDonutError: savingsDonut.error,
     cost: cost.raster,
@@ -687,6 +708,7 @@ export async function buildReportCharts(input: PdfReportInput): Promise<ReportCh
       ways: ways.ms,
       peakShaving: peakShaving.ms,
       pvSelfConsumption: pvSelfConsumption.ms,
+      plannedPv: plannedPv.ms,
       savingsDonut: savingsDonut.ms,
       cost: cost.ms,
       monthly: monthly.ms,

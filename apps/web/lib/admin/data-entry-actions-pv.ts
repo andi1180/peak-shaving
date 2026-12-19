@@ -37,7 +37,13 @@ import {
   type PvArrayEntry,
 } from './pv-array-draft'
 import { formatKwh, formatPercent } from './format'
-import { PV_DRAFT_KEYS, PV_PRESENT_KEY, PV_STAGE_KEY, pvPeakModeChangeFor } from './pv-draft'
+import {
+  PLANNED_PV_ONLY_DRAFT_KEYS,
+  PV_DRAFT_KEYS,
+  PV_PRESENT_KEY,
+  PV_STAGE_KEY,
+  pvPeakModeChangeFor,
+} from './pv-draft'
 import { combinePvArrayYields, splitPvArrayDesigns } from './pv-estimate'
 import {
   hasPvProfile,
@@ -130,10 +136,10 @@ export async function saveMeteringPointPvChoiceAction(
     meteringPointId,
     (draft) => {
       const now = new Date()
-      // Derselbe Schreibvorgang wie die Antwort: der Spitzen-Modus gilt nur für eine geplante Anlage.
+      // Derselbe Schreibvorgang wie die Antwort: Spitzen-Modus und Investition gelten nur für eine geplante Anlage.
       const peakMode = pvPeakModeChangeFor(draft, has ? stage : null)
       let next =
-        peakMode === 'clear' ? withoutDraftFields(draft, [ESTIMATED_PV_PEAK_MODE_DRAFT_KEY]) : draft
+        peakMode === 'clear' ? withoutDraftFields(draft, PLANNED_PV_ONLY_DRAFT_KEYS) : draft
       next = setDraftField(next, PV_PRESENT_KEY, has, 'measured', undefined, now)
       if (has) next = setDraftField(next, PV_STAGE_KEY, stage, 'measured', undefined, now)
       return typeof peakMode === 'object'

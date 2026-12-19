@@ -31,6 +31,7 @@ import { effectiveInvoiceExtraction, readStoredInvoiceExtractions } from './invo
 import { readMeteringPointList } from './metering-points'
 import { readPvArraysDraft } from './pv-array-draft'
 import { readPvDraft } from './pv-draft'
+import { reportEstimatedPvMeta } from './report-estimated-pv'
 import {
   TARIFF_COMPARISON_OFFER_DATE_KEY,
   TARIFF_COMPARISON_PRICE_BASIS_KEY,
@@ -302,6 +303,10 @@ export async function createReportRenderRequestAction(
     pvPeakPowerKwp: readPvPeakPowerKwp(point.draft),
     // Quelle, Datum und Eingabeart stehen nicht im Ergebnis, der Report weist sie aber aus.
     ...comparisonTariffOriginOf(point.draft),
+    ...reportEstimatedPvMeta(point.draft, run.estimatedPvMetadata, {
+      postalCode: project.postal_code,
+      country: project.country,
+    }),
     pvOutageMonths: run.pvOutageMonths,
     // Bestands-PV nur als gesenkter Bezug im Lastgang — nur `true` wird vermerkt (fehlt = bisheriges Verhalten).
     ...(run.gridProfileContainsPv ? { gridProfileContainsPv: true } : {}),
