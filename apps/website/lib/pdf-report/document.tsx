@@ -67,7 +67,11 @@ import { buildPrerequisitesChapter } from './prerequisites'
 import { buildRecommendationChapter } from './recommendation'
 import type { ReportBaukastenId, ReportBaukastenRegistry } from './registry'
 import { peakLoadProfileOf, peaksAreMeasured } from './peak-load'
-import { peakShavingChartCaption, peakShavingChartData } from './peak-shaving-chart'
+import {
+  peakShavingChartCaption,
+  peakShavingChartData,
+  peakShavingChartPlacement,
+} from './peak-shaving-chart'
 import { buildStorageSummary } from './storage-summary'
 import { buildWaysChapter } from './ways'
 import { ANNUAL_SAVINGS_STATEMENT_ID, buildAnnualScenarioChapter } from './annual-scenario'
@@ -1521,6 +1525,7 @@ function Statement({
   statement,
   layout,
   breakBetweenParts = false,
+  figure,
 }: {
   statement: ReportStatement
   layout: ReportLayout
@@ -1530,6 +1535,8 @@ function Statement({
    * Seite füllen (Kaufaussage), sonst schiebt ein Überhang von wenigen pt alles auf die Folgeseite.
    */
   breakBetweenParts?: boolean
+  /** Ein Bild direkt unter den Zeilen — nur zusammen mit `breakBetweenParts`. */
+  figure?: ReactNode
 }) {
   /*
    * B3-2a — das VERDIKT ist die einzige Aussage, deren Kopfzahl ein Wort ist: die Antwort auf
@@ -1662,6 +1669,7 @@ function Statement({
     return (
       <View style={style}>
         <View wrap={false}>{headPart}</View>
+        {figure}
         {hasDetail && <View wrap={false}>{detailPart}</View>}
         {noticePart && <View wrap={false}>{noticePart}</View>}
       </View>
@@ -2148,6 +2156,20 @@ function LoadChapter({
   )
 }
 
+/** Das Kappungs-Diagramm samt Unterschrift; wo es steht, entscheidet `peakShavingChartPlacement`. */
+function PeakShavingFigure({ input, charts }: { input: PdfReportInput; charts: ReportChartRasters }) {
+  const data = peakShavingChartData(input.analysis, peakLoadProfileOf(input))
+  return (
+    data && (
+      <ChartFigure
+        raster={charts.peakShaving}
+        caption={peakShavingChartCaption(data, peaksAreMeasured(input.analysis))}
+        missing={figureMissingText('Das Kappungs-Diagramm')}
+      />
+    )
+  )
+}
+
 /**
  * D7 — das Kapitel „… Wege zu weniger Stromkosten": drei bis vier Balken, drei bis fünf Absätze.
  *
@@ -2181,7 +2203,6 @@ function WaysChapter({
     input,
     summaryAnnualTotalOf(input.analysis, context.executiveSummary) !== null,
   )
-  const peakData = peakShavingChartData(input.analysis, peakLoadProfileOf(input), chapter)
 
   return (
     <View style={styles.body}>
@@ -2197,12 +2218,8 @@ function WaysChapter({
       {chapter?.statements.map((statement) => (
         <Fragment key={statement.id}>
           <Statement statement={statement} layout={layout} />
-          {statement.id === 'ways_peak_shaving' && peakData && (
-            <ChartFigure
-              raster={charts.peakShaving}
-              caption={peakShavingChartCaption(peakData, peaksAreMeasured(input.analysis))}
-              missing={figureMissingText('Das Kappungs-Diagramm')}
-            />
+          {statement.id === 'ways_peak_shaving' && (
+            <PeakShavingFigure input={input} charts={charts} />
           )}
         </Fragment>
       ))}
@@ -2403,10 +2420,12 @@ function MonthlyPeaksChapter({ input, layout }: { input: PdfReportInput; layout:
  */
 function RecommendationChapter({
   input,
+  charts,
   context,
   layout,
 }: {
   input: PdfReportInput
+  charts: ReportChartRasters
   context: ReportBuildContext
   layout: ReportLayout
 }) {
@@ -2417,6 +2436,9 @@ function RecommendationChapter({
     input.batteryCatalogMeta,
     input,
   )
+  const showsPeakFigure =
+    peakShavingChartPlacement(input.analysis, buildWaysChapter(input.analysis, input)) ===
+    'recommendation'
 
   return (
     <View style={styles.body}>
@@ -2424,7 +2446,12 @@ function RecommendationChapter({
       <Text style={styles.lead}>{RECOMMENDATION_INTRO}</Text>
 
       {chapter.recommendation && (
-        <Statement statement={chapter.recommendation} layout={layout} breakBetweenParts />
+        <Statement
+          statement={chapter.recommendation}
+          layout={layout}
+          breakBetweenParts
+          figure={showsPeakFigure ? <PeakShavingFigure input={input} charts={charts} /> : undefined}
+        />
       )}
       {chapter.loadControl && <Statement statement={chapter.loadControl} layout={layout} />}
     </View>
@@ -3198,7 +3225,7 @@ export function ReportDocument({
         <Page size="A4" style={styles.page}>
           <PageFurniture sink={sink} docLabel={docLabel} />
           <SectionAnchor id={RECOMMENDATION_SECTION.id} sink={sink} />
-          <RecommendationChapter input={input} context={context} layout={layout} />
+          <RecommendationChapter input={input} charts={charts} context={context} layout={layout} />
         </Page>
       )}
 

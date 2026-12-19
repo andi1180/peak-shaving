@@ -29,7 +29,7 @@ import { comparisonChartPlan } from './comparison'
 import { detailChartPlan, hasMonthlyChapter } from './detail'
 import { insightChartPlan } from './insight'
 import { peakLoadProfileOf } from './peak-load'
-import { peakShavingChartData } from './peak-shaving-chart'
+import { peakShavingChartData, peakShavingChartPlacement } from './peak-shaving-chart'
 import type { PdfReportInput } from './types'
 import { buildPvValueChapter } from './pv-value'
 import { buildAnnualScenarioChapter } from './annual-scenario'
@@ -436,7 +436,9 @@ export async function buildReportCharts(input: PdfReportInput): Promise<ReportCh
           ),
         )
 
-  const peakData = peakShavingChartData(analysis, peakLoadProfileOf(input), waysChapter)
+  const peakData = peakShavingChartPlacement(analysis, waysChapter)
+    ? peakShavingChartData(analysis, peakLoadProfileOf(input))
+    : null
   const peakShaving: Attempt =
     peakData === null
       ? NOT_RASTERIZED

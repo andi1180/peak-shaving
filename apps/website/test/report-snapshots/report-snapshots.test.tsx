@@ -53,7 +53,6 @@ import { peakShavingChartData } from '@/lib/pdf-report/peak-shaving-chart'
 import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
 import { buildReportRegistry } from '@/lib/pdf-report/registry'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
-import { buildWaysChapter } from '@/lib/pdf-report/ways'
 
 vi.mock('server-only', () => ({}))
 
@@ -285,8 +284,7 @@ const CASES: SnapshotCase[] = [
       expect(peakOf(buildExecutiveSummary(input).load.dailyPeaks)).toBe(result.current.annualPeakKw)
       expect(peakOf(dailyPeaksOf(input.loadProfile))).toBeLessThan(result.current.annualPeakKw)
       const pointsOf = (profile: PdfReportInput['loadProfile']) =>
-        peakShavingChartData(input.analysis, profile, buildWaysChapter(input.analysis, input))!
-          .totalPoints
+        peakShavingChartData(input.analysis, profile)!.totalPoints
       expect(pointsOf(peakLoadProfileOf(input))).toBeGreaterThan(pointsOf(input.loadProfile))
     },
     textChecks: {

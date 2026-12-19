@@ -4,6 +4,7 @@ import {
   MAX_PEAK_SHAVING_POINTS,
   peakShavingChartCaption,
   peakShavingChartData,
+  peakShavingChartPlacement,
 } from './peak-shaving-chart'
 import type { PdfReportAnalysis } from './types'
 import type { WaysChapter } from './ways'
@@ -17,7 +18,7 @@ function analysisWithCaps(
   billingModel: 'monthly_max_sum' | 'annual_max' = 'monthly_max_sum',
 ): PdfReportAnalysis {
   return {
-    perBattery: [{ battery: { id: 'b' }, dispatchTrace: { capKwByPeriod, caughtPeaks: [], representativeDays: [] } }],
+    perBattery: [{ battery: { id: 'b' }, leistungspreisSavingPerYear: 100, dispatchTrace: { capKwByPeriod, caughtPeaks: [], representativeDays: [] } }],
     recommendation: { batteryId: 'b' },
     assumptions: { billingModel },
   } as unknown as PdfReportAnalysis
@@ -44,7 +45,6 @@ describe('peakShavingChartData', () => {
         ['2026-05-10T10:00:00.000Z', 99], // Mai: Schwelle 0 → kein Punkt
         ['2026-06-10T10:00:00.000Z', 99], // Juni: Schwelle unendlich → kein Punkt
       ]),
-      WITH_WAY_5,
     )!
 
     expect(data.points.map((p) => [p.ts, p.capKw])).toEqual([
@@ -65,7 +65,7 @@ describe('peakShavingChartData', () => {
     ])
     const analysis = analysisWithCaps([50, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
     // Ältere Ergebnisse ohne Liste: wie bisher die höhere Schwelle, ein Segment über beide Jänner.
-    const before = peakShavingChartData(analysis, readings, WITH_WAY_5)!
+    const before = peakShavingChartData(analysis, readings)!
     expect(before.capSegments.map((s) => s.capKw)).toEqual([50, 30])
     expect(before.points.map((p) => p.ts)).toEqual(['2025-02-10T10:00:00.000Z'])
 
@@ -75,7 +75,7 @@ describe('peakShavingChartData', () => {
       { yearMonth: '2025-02', capKw: 30, ...month },
       { yearMonth: '2026-01', capKw: 40, ...month },
     ]
-    const after = peakShavingChartData(analysis, readings, WITH_WAY_5)!
+    const after = peakShavingChartData(analysis, readings)!
     expect(after.capSegments.map((s) => s.capKw)).toEqual([50, 30, 40])
     expect(after.points.map((p) => [p.ts, p.capKw])).toEqual([
       ['2025-02-10T10:00:00.000Z', 30],
@@ -83,11 +83,21 @@ describe('peakShavingChartData', () => {
     ])
   })
 
-  it('entsteht nur mit Weg 5 und mindestens einer Schwelle > 0', () => {
+  it('entsteht nur mit gerechneter Kappung: Leistungs-Anteil > 0 und mindestens eine Schwelle > 0', () => {
     const readings = profile([['2026-03-15T10:00:00.000Z', 45]])
-    expect(peakShavingChartData(analysisWithCaps(CAPS), readings, WITHOUT_WAY_5)).toBeNull()
-    expect(peakShavingChartData(analysisWithCaps(CAPS), readings, null)).toBeNull()
-    expect(peakShavingChartData(analysisWithCaps(new Array(12).fill(0)), readings, WITH_WAY_5)).toBeNull()
+    const withoutSaving = analysisWithCaps(CAPS)
+    withoutSaving.perBattery[0]!.leistungspreisSavingPerYear = 0
+    expect(peakShavingChartData(withoutSaving, readings)).toBeNull()
+    expect(peakShavingChartData(analysisWithCaps(new Array(12).fill(0)), readings)).toBeNull()
+  })
+
+  it('steht bei Weg 5, sonst in der Empfehlung — beim Bestandsspeicher ohne Weg 5 nirgends', () => {
+    const analysis = analysisWithCaps(CAPS)
+    expect(peakShavingChartPlacement(analysis, WITH_WAY_5)).toBe('ways')
+    expect(peakShavingChartPlacement(analysis, WITHOUT_WAY_5)).toBe('recommendation')
+    expect(peakShavingChartPlacement(analysis, null)).toBe('recommendation')
+    const existing = { ...analysis, existingBatteryAnalysis: {} } as unknown as PdfReportAnalysis
+    expect(peakShavingChartPlacement(existing, null)).toBeNull()
   })
 
   it('begrenzt auf die höchsten Punkte und sagt das in der Bildunterschrift', () => {
@@ -95,7 +105,7 @@ describe('peakShavingChartData', () => {
     for (let i = 0; i < MAX_PEAK_SHAVING_POINTS + 10; i++) {
       readings.push([new Date(Date.UTC(2026, 2, 2) + i * 900_000).toISOString(), 41 + i / 1000])
     }
-    const data = peakShavingChartData(analysisWithCaps(CAPS), profile(readings), WITH_WAY_5)!
+    const data = peakShavingChartData(analysisWithCaps(CAPS), profile(readings))!
 
     expect(data.totalPoints).toBe(MAX_PEAK_SHAVING_POINTS + 10)
     expect(data.points).toHaveLength(MAX_PEAK_SHAVING_POINTS)
@@ -108,8 +118,8 @@ describe('peakShavingChartData', () => {
 
   it('Bildunterschrift: Monatsbezug nur bei monatlichem Abrechnungsmodell', () => {
     const readings = profile([['2026-03-15T10:00:00.000Z', 45]])
-    const monthly = peakShavingChartData(analysisWithCaps(CAPS), readings, WITH_WAY_5)!
-    const annual = peakShavingChartData(analysisWithCaps([40], 'annual_max'), readings, WITH_WAY_5)!
+    const monthly = peakShavingChartData(analysisWithCaps(CAPS), readings)!
+    const annual = peakShavingChartData(analysisWithCaps([40], 'annual_max'), readings)!
 
     expect(peakShavingChartCaption(monthly)).toBe(
       'Rote Punkte: Viertelstunden, die über der Kappschwelle ihres Monats lagen — der Speicher ' +

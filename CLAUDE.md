@@ -251,6 +251,13 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 `apps/website/middleware.ts` weist jede Anfrage (Seiten, RSC, Server Actions; ausgenommen `_next/static`, `_next/image`, `brand/`, `report-fonts/`) ohne gültiges Token im Query-Parameter `zugang` mit 401 ab; coolin.at stellt es nur nach der Admin-Prüfung aus (`shared/calculator-access.ts`, HMAC-SHA256, 12 h). Fail-closed: ohne `CALCULATOR_ACCESS_SECRET` (beide Vercel-Projekte, gleicher Wert) 401 für alle. Alle Antworten tragen `X-Robots-Tag: noindex, nofollow` (`next.config.mjs`), bewusst keine robots.txt.
 **⚠** Eine neue Navigation innerhalb der Rechner-App muss den Parameter mitführen, sonst endet sie in 401; Messläufe gegen die Live-URL brauchen ein Token.
 
+### Kappungs-Diagramm und Schwellenlinie ohne Wege-Kapitel (19.12.2026)
+
+`peakShavingChartData` hängt an der gerechneten Kappung (`peakWayShown`), nicht mehr am Wege-Kapitel — damit steht auch die Linie im Lastgang-Block
+der Vorderseite ohne Tarifvergleich. Wo das Diagramm steht, entscheidet allein `peakShavingChartPlacement`: bei Weg 5, sonst unter den Kapp-Zeilen in
+„Empfehlung und Wirtschaftlichkeit". **⚠** Bestandsspeicher ohne Weg 5: kein Diagramm, weil die Empfehlung dort ein anderes Gerät beschreibt. Am
+Bildschirm zeichnet `load-chart.tsx` die Schwelle ohnehin immer.
+
 ### Report-Texte ohne dynamischen Tarif und bei geplanter PV (19.12.2026)
 
 Nur Text, keine Zahl. **(1)** „Unser Vorschlag" ohne Tarifvergleich (`ownTariffPoints`, `advice.ts`): geplante PV (aus `plannedPvValue`) und empfohlener

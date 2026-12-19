@@ -36,7 +36,6 @@ import {
   unknownTariffWaysOf,
 } from './summary'
 import type { PdfReportInput } from './types'
-import { buildWaysChapter } from './ways'
 
 /**
  * Die Vorderseite „Auf einen Blick" als Daten — sie rechnet nichts neu, jede Zahl kommt aus einer
@@ -496,8 +495,7 @@ function loadOf(input: PdfReportInput, storage: ExecutiveSummaryStorage | null):
   const analysis = input.analysis
   const capSegments =
     storage && storage.peakEur > 0
-      ? (peakShavingChartData(analysis, peakLoadProfileOf(input), buildWaysChapter(analysis, input))
-          ?.capSegments ?? null)
+      ? (peakShavingChartData(analysis, peakLoadProfileOf(input))?.capSegments ?? null)
       : null
   return {
     dailyPeaks: dailyPeaksOf(peakLoadProfileOf(input)),
