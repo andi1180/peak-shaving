@@ -295,15 +295,22 @@ weiter der bisherige Planer mit echten Werten — kein Optimum, kann deshalb unt
 Fahrplan Schwelle und Reserve heute nicht immer) · E1f: über der Schwelle mehr entladen als zum Kappen nötig (ändert eine Dispatch-Regel).
 Der Befund „Schwelle nicht haltbar bei doppeltem Kalendermonat" (Sungrow ST510) ist behoben, s. Abschnitt darüber.
 
-### Wert der geplanten PV — `plannedPvValue` (19.12.2026, Schritt 3A, noch ohne Anzeige)
+### Wert der geplanten PV — `plannedPvValue` (19.12.2026, Schritt 3A/3B)
 
 Bei abgezogener Schätzreihe und bekanntem Ist-Tarif trägt das Ergebnis `plannedPvValue` (`shared/planned-pv-value.ts`, gerechnet in
 `extractors/src/analysis/planned-pv-value.ts`): „ohne PV" = GEMESSENER Lastgang, „mit PV" = Netto-Lastgang — umgekehrt zu `pvValue`
 (bestehende PV). Beide Seiten sind „Ihr Tarif heute", OHNE Speicher; Leistungspreis, EAG je kW und Stufenkorrektur bleiben draussen.
 Jahreswert nur ab 365 Messtagen, sonst `null`: die Wochenblock-Füllung des Jahreslaufs trüge die Erzeugung der gemessenen Jahreszeit in die
 fehlende. Investition optional über `pvInvestmentEurNet` (`readDraftPvInvestmentEurNet`, nur bei geplanter PV). `ENGINE_VERSION` 1.9.14-mvp,
-kein Bündel-Sprung. **⚠ Für 3B:** `reduceAnalysis` (`build-report-input.ts`) muss das Feld aufnehmen; das Löschen der PV im Wizard muss
-`pvInvestmentEurNet` mit entfernen; der Wert ist in der Ersparnis des Speichers NICHT enthalten (die rechnet schon mit PV).
+kein Bündel-Sprung.
+**Schritt 3B (Anzeige):** Kapitel „Ihre geplante PV-Anlage" (`pdf-report/planned-pv.ts`, nach „Ihr Lastgang", vor den Wegen), nur mit
+`plannedPvValue`; unabhängig von `SHOW_PV_VALUE_AMOUNTS`. `reduceAnalysis` lässt das Feld bei `pvStage: 'existing'` weg (Standardprofil minus
+Schätzung trägt es auch dort). Investitionsfeld in der PV-Station; `PLANNED_PV_ONLY_DRAFT_KEYS` (`pv-draft.ts`) ist die eine Aufräum-Stelle für
+alles, was nur bei geplanter PV gilt. Der Hinweiskasten „PV-Erzeugung geschätzt" liest `report_input_meta.estimatedPv` (`reportEstimatedPvMeta`).
+**„heute" bei abgezogener geplanter PV:** die Kosten „Ihr Tarif heute" enthalten die PV schon. Jede Beschriftung hängt an
+`costsIncludePlannedPv` (`report-copy.ts`; im PDF als Marke auf der Analyse, gesetzt allein in `reportInputForDisplay`); die echten Kosten ohne PV
+stehen in `plannedPvValue.measured.withoutPvEur`. **⚠** Wer eine neue „heute"-Kostenstelle baut, nimmt `currentTariffLabel`. Lastspitzen „heute"
+bleiben im Modus `measured_peaks` richtig (gemessen). Der Wert ist in der Ersparnis des Speichers NICHT enthalten (die rechnet schon mit PV).
 
 ### Aufschlag Lieferant ct/kWh (18.12.2026)
 

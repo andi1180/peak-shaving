@@ -9,7 +9,6 @@ import {
   type BatteryResultEntry,
   type BatteryRoiEntry,
   type ControlVariant as SharedControlVariant,
-  type EstimatedPvSummary,
   type LoadProfile,
   type PvStage,
   displayedPriceLabel,
@@ -47,7 +46,7 @@ import { block, ref, t, REF_PLACE, type ReportText } from './report-text'
 import type { ReportNotice, ReportRow, ReportStatement, ReportTone } from './statement'
 import type { AnnualScenarioPvInput } from './annual-scenario'
 import { headlineStorageOf } from './headline-storage'
-import type { PdfReportAnalysis } from './types'
+import type { PdfReportAnalysis, PdfReportEstimatedPv } from './types'
 
 /**
  * Das erste inhaltliche Kapitel des react-pdf-Reports — die „Zusammenfassung".
@@ -132,7 +131,7 @@ export type SummaryInput = {
   analysis: PdfReportAnalysis
   /** Die HERKUNFT (`buildStandardProfileNotice`); Messwerte nur für die Einspeisevergütung der Kopfzahl. */
   loadProfile: Pick<LoadProfile, 'source'> & Partial<Pick<LoadProfile, 'readings' | 'intervalMinutes'>>
-  estimatedPv?: EstimatedPvSummary
+  estimatedPv?: PdfReportEstimatedPv
   /** `undefined` = die Frage wurde nie beantwortet, und das ist NICHT `false` (s. `types.ts`). */
   hasPv?: boolean
   /** Bestehend oder geplant — s. `PdfReportInput.pvStage`. Fehlt sie, gilt `'existing'`. */
@@ -581,17 +580,32 @@ export function buildSummaryKpis(
     costYear && costYear.feedInCreditPerYearEur > 0
       ? `, nach Abzug Ihrer Einspeisevergütung (ca. ${formatEur(costYear.feedInCreditPerYearEur)} pro Jahr)`
       : ''
+  const plannedPv = analysis.costsIncludePlannedPv === true
+  // Dieselbe Basis wie die Kopfzahl darüber: gemessener Zeitraum, oder mit deren Faktor aufs Jahr.
+  const withoutPv = analysis.plannedPvValue?.measured.withoutPvEur
+  const withoutPvFactor = costYear?.basis === 'linear' ? 365 / costYear.measuredDays : 1
   const kpis: SummaryKpi[] = [
     {
       id: 'cost_today',
       value: formatEur(costYear ? costYear.eur : ways.costTodayEur),
       caption: [
         // Passt in eine Zeile (145,7 pt bei 8,5 pt Inter, Zelle 228,8 pt).
-        gridProfileContainsPv ? 'Ihre Stromkosten heute (Netzbezug)' : 'Ihre Stromkosten heute',
+        plannedPv
+          ? 'Ihre Stromkosten mit der geplanten PV'
+          : gridProfileContainsPv
+            ? 'Ihre Stromkosten heute (Netzbezug)'
+            : 'Ihre Stromkosten heute',
         (hasDemandChargeComponent(analysis.current)
           ? `${days}, ${withoutDemandCharge(analysis.current)}`
           : days) + feedIn,
       ],
+      ...(plannedPv && withoutPv !== undefined
+        ? {
+            breakdown: [
+              { label: 'Heute, ohne PV (gemessen)', value: formatEur(withoutPv * withoutPvFactor) },
+            ],
+          }
+        : {}),
       tone: 'ink',
     },
   ]
@@ -801,7 +815,7 @@ function unknownTariffOverview(analysis: PdfReportAnalysis, ways: UnknownTariffW
       ? '.'
       : existing
         ? ' — einmal ohne Steuerung und einmal mit gezielter Ladesteuerung Ihres Speichers.'
-        : ' — einmal so, wie Sie heute Strom beziehen, und einmal mit einem Speicher, der gezielt in den günstigen Stunden lädt.'
+        : ` — einmal ${analysis.costsIncludePlannedPv ? 'mit der geplanten PV ohne Speicher' : 'so, wie Sie heute Strom beziehen'}, und einmal mit einem Speicher, der gezielt in den günstigen Stunden lädt.`
   const baseline = ways.baseline
     ? ` Der von Ihnen gefundene Tarif${ways.baseline.supplier ? ` (${ways.baseline.supplier})` : ''} hätte im selben Zeitraum ${formatEur(ways.baseline.eur)} gekostet; was die Wege gegenüber ihm sparen, steht weiter hinten.`
     : ''
@@ -1177,7 +1191,7 @@ export function buildStandardProfileNotice(
  * Die Engine bekommt einen fertigen Lastgang, dem die geschätzte Erzeugung bereits abgezogen ist
  * (`applyEstimatedPv`, B22a) — WOMIT geschätzt wurde, erfährt sie nie. Standort, Nennleistung,
  * Wetterjahre und die für DIESE Anlage gemessene Streuung stehen ausschliesslich in
- * `EstimatedPvSummary`.
+ * `PdfReportEstimatedPv`; der Wizard-Weg kennt davon nur einen Teil.
  *
  * ── ⚠ ER NENNT ZWEI UNSICHERHEITEN, NICHT EINE ────────────────────────────────────────────────
  * Die Jahresstreuung (± x %) aus der ECHTEN PVGIS-Antwort dieser Anlage — `spread === null` heisst
@@ -1185,7 +1199,7 @@ export function buildStandardProfileNotice(
  * IMPORTIERTE Konstante. Ohne ihn läse sich das „±" wie eine symmetrische Unsicherheit.
  */
 export function buildEstimatedPvNotice(
-  summary: EstimatedPvSummary | undefined,
+  summary: PdfReportEstimatedPv | undefined,
   /** Modus `measured_peaks`: die Lastspitzen sind gemessen, die Kappung ist gerechnet. */
   peaksMeasured = false,
 ): ReportNotice | null {
@@ -1193,6 +1207,11 @@ export function buildEstimatedPvNotice(
 
   const spread = summary.spread
   const arrays = summary.arrayCount > 1 ? `, aufgeteilt auf ${summary.arrayCount} Modulflächen` : ''
+  const place = [summary.postalCode, summary.locationName].filter((v) => v !== null).join(' ')
+  const plant =
+    (summary.totalPeakPowerKwp === null
+      ? 'Ihre Anlage'
+      : formatKwp(summary.totalPeakPowerKwp)) + (place ? ` am Standort ${place}` : '')
 
   return {
     id: 'estimated_pv',
@@ -1202,12 +1221,14 @@ export function buildEstimatedPvNotice(
       'Was der Speicher aus Ihrem PV-Überschuss einspart, beruht in diesem Report auf einer ' +
       'geschätzten Erzeugungskurve. Sie stammt nicht aus Ihrer Anlage, sondern aus dem Mittel der Wetterjahre ' +
       `${summary.weatherYears.from}–${summary.weatherYears.to} des EU-Dienstes PVGIS für ` +
-      `${formatKwp(summary.totalPeakPowerKwp)} am Standort ${summary.postalCode} ` +
-      `${summary.locationName}${arrays} — und wurde von Ihrem Verbrauch abgezogen.`,
+      `${plant}${arrays} — und wurde von Ihrem Verbrauch abgezogen.`,
     list: null,
     hints: [
       'Wie genau das ist: ' +
-        (spread
+        (spread && spread.minKwh === undefined
+          ? `Zwischen den Wetterjahren schwankt der Ertrag um ± ${formatPercent(spread.spreadPercent)} ` +
+            `allein durch das Wetter, im Mittel sind es ${formatKwh(spread.meanKwh)} im Jahr.`
+          : spread && spread.minKwh !== undefined && spread.maxKwh !== undefined
           ? `Die zehn Wetterjahre liegen zwischen ${formatKwh(spread.minKwh)} und ` +
             `${formatKwh(spread.maxKwh)} im Jahr, im Mittel ${formatKwh(spread.meanKwh)} — also ` +
             `± ${formatPercent(spread.spreadPercent)} allein durch das Wetter.`

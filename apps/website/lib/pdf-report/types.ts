@@ -147,7 +147,13 @@ export type ComparisonTariffOrigin = {
   enteredPriceBasis?: 'gross'
 }
 
-export type PdfReportAnalysis = Pick<
+/**
+ * Eine Marke des Reports, kein Contract-Feld: die Energiekosten enthalten schon die geschätzte
+ * Erzeugung einer geplanten PV. Gesetzt allein in `reportInputForDisplay`; fehlt sonst.
+ */
+export type PlannedPvCostMark = { costsIncludePlannedPv?: true }
+
+export type PdfReportAnalysis = PlannedPvCostMark & Pick<
   AnalysisResult,
   | 'current'
   | 'perBattery'
@@ -163,6 +169,7 @@ export type PdfReportAnalysis = Pick<
   | 'annualProjection'
   | 'annualScenario'
   | 'pvValue'
+  | 'plannedPvValue'
   | 'tariffSwitchPlan'
   | 'dataQuality'
 >
@@ -278,6 +285,17 @@ export type PdfReportTariffProvenance = {
   gridTariffValidFrom: string[]
   /** Die Abrechnungszeiträume der gelesenen Kundenrechnungen. Leer = keine Rechnung gelesen. */
   invoicePeriods: PdfReportInvoicePeriod[]
+}
+
+/**
+ * Was der Hinweis „PV-Erzeugung geschätzt" liest. Im Wizard-Weg können Ort, Nennleistung und
+ * Streuung fehlen; die Spanne (min/max) führt dort niemand, nur Mittel und Prozent.
+ */
+export type PdfReportEstimatedPv = Pick<EstimatedPvSummary, 'arrayCount' | 'weatherYears'> & {
+  postalCode: string | null
+  locationName: string | null
+  totalPeakPowerKwp: number | null
+  spread: { meanKwh: number; spreadPercent: number; minKwh?: number; maxKwh?: number } | null
 }
 
 export type PdfReportInput = {
@@ -437,7 +455,7 @@ export type PdfReportInput = {
    * eigenständige Aussage („kein Stand gewählt" ist eine Angabe, „nicht geschätzt" ist die
    * Abwesenheit einer Frage). Ein Aufrufer, der nichts geschätzt hat, lässt das Feld weg.
    */
-  estimatedPv?: EstimatedPvSummary
+  estimatedPv?: PdfReportEstimatedPv
   /**
    * D5 — die ANGABE, ob es an diesem Zählpunkt eine PV-Anlage gibt.
    *

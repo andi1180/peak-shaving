@@ -361,6 +361,7 @@ export function buildReportRegistry(
                 null,
                 levyNamesOf(analysis.assumptions),
                 dynamicTariffOf(analysis).name,
+                analysis.costsIncludePlannedPv,
               ).statement
             : null
         }

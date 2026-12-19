@@ -205,6 +205,8 @@ export function buildConsumptionTodayStatement(
 ): ReportStatement {
   const peaksMeasured = peaksAreMeasured(analysis)
   const ways = summaryWaysOf(analysis) ?? ownTariffCostTodayOf(analysis)
+  const plannedPv = analysis.costsIncludePlannedPv === true
+  const todayWithoutPv = analysis.plannedPvValue?.measured.withoutPvEur
 
   /*
    * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -237,11 +239,23 @@ export function buildConsumptionTodayStatement(
   return {
     id: 'prerequisites_consumption',
     // Bestands-PV nur im Netzbezug: der Lastgang zeigt den Bezug, nicht den Verbrauch.
-    title: gridProfileContainsPv ? 'Ihr Netzbezug heute' : 'Ihr Verbrauch heute',
+    title: plannedPv
+      ? 'Ihr Verbrauch mit der geplanten PV'
+      : gridProfileContainsPv
+        ? 'Ihr Netzbezug heute'
+        : 'Ihr Verbrauch heute',
     amount: null,
     rows: [
+      ...(plannedPv && todayWithoutPv !== undefined
+        ? [
+            neutralRow(
+              'Kosten heute, ohne PV (gemessen)',
+              `${formatEur(todayWithoutPv)} (${displayedPriceLabel(analysis)})`,
+            ),
+          ]
+        : []),
       neutralRow(
-        'Kosten',
+        plannedPv ? 'Kosten mit der geplanten PV (geschätzt)' : 'Kosten',
         ways
           ? `${formatEur(ways.costTodayEur)} (${displayedPriceLabel(analysis)})`
           : unknownTariffWaysOf(analysis)

@@ -277,7 +277,12 @@ describe('createReportRenderRequestAction', () => {
     expect(Math.max(...measured)).toBe(48)
     expect(Math.max(...net.map((r) => r.gridPowerKw))).toBe(43)
 
-    expect((await transferFor(planned)).p_report_input_meta).not.toHaveProperty('measuredGridPowerKw')
+    // Der Hinweis „PV-Erzeugung geschätzt" braucht die Wetterjahre — mit und ohne Modus.
+    expect(active.p_report_input_meta.estimatedPv.weatherYears).toEqual({ from: 2014, to: 2023 })
+
+    const blocked = (await transferFor(planned)).p_report_input_meta
+    expect(blocked).not.toHaveProperty('measuredGridPowerKw')
+    expect(blocked).toHaveProperty('estimatedPv')
   })
 
   it('Quelle, Angebotsdatum und Brutto-Eingabe des Vergleichstarifs reisen in die Übergabe', async () => {

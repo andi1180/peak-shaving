@@ -21,6 +21,8 @@ import {
   ownTariffOnlyComparisonOf,
   uncontrolledWayLabel,
   vatNote,
+  currentTariffLabel,
+  monthlyComparisonTitle,
 } from '@/lib/report-copy'
 import { sumCovered } from './monthly-tariff-chart'
 import { Num } from './num'
@@ -95,6 +97,7 @@ export function TariffOptimizationCard({
   isExisting,
   levyComponents,
   tariffName = FALLBACK_DYNAMIC_TARIFF.name,
+  plannedPv = false,
 }: {
   /** `undefined` = Hebel nicht angefordert; dann rendert die Karte nichts. */
   status: TariffOptimizationStatus | undefined
@@ -118,6 +121,8 @@ export function TariffOptimizationCard({
   levyComponents?: readonly LevyComponentLabel[]
   /** Name des dynamischen Tarifs (`dynamicTariffOf`); fehlt = Fallback-Name. */
   tariffName?: string
+  /** Die Kosten enthalten die geplante PV (`costsIncludePlannedPv`). */
+  plannedPv?: boolean
 }) {
   if (!status) return null
 
@@ -234,7 +239,7 @@ export function TariffOptimizationCard({
         >
           <div className="mb-2 flex items-center gap-2 text-warning">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <p className="font-semibold">{`${tariffName} wäre für Sie derzeit teurer als Ihr Tarif heute`}</p>
+            <p className="font-semibold">{`${tariffName} wäre für Sie ${plannedPv ? 'teurer' : 'derzeit teurer'} als ${currentTariffLabel(plannedPv)}`}</p>
           </div>
           <p className="text-text">
             Über die <Num>{totals!.months}</Num> gemessenen Monate:{' '}
@@ -248,7 +253,7 @@ export function TariffOptimizationCard({
           <p className="mt-2 text-text-muted">
             Die Zahl unten ist deshalb <strong>kein Grund zum Wechseln</strong>: sie sagt, was Ihre
             Ladesteuerung <em>innerhalb</em>
-            {` von ${tariffName} wert wäre — nicht, ob sich ${tariffName} für Sie rechnet. Diese Frage beantwortet allein der Monatsvergleich „Das zahlen Sie jetzt vs. mit ${tariffName}".`}
+            {` von ${tariffName} wert wäre — nicht, ob sich ${tariffName} für Sie rechnet. Diese Frage beantwortet allein der Monatsvergleich „${monthlyComparisonTitle(tariffName, plannedPv)}".`}
           </p>
         </div>
       )}

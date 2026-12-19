@@ -12,8 +12,10 @@ import {
   levyNamesOf,
   type LevyNames,
   uncontrolledWayLabel,
+  currentTariffLabel,
 } from '@/lib/report-copy'
 import type { AnnualScenarioPvInput } from './annual-scenario'
+import { MONTHLY_INTRO_PLANNED_PV } from './content'
 import type { ReportBuildContext } from './context'
 import { headlineStorageOf } from './headline-storage'
 import { t } from './report-text'
@@ -242,6 +244,8 @@ export function buildMonthly(
   levyNames: LevyNames | null = null,
   /** Name des dynamischen Tarifs (`dynamicTariffOf`). */
   tariffName: string = FALLBACK_DYNAMIC_TARIFF.name,
+  /** Die Reihen enthalten die geplante PV (`costsIncludePlannedPv`). */
+  plannedPv = false,
 ): MonthlyChapter {
   const fixed = comparison.fixedCosts
   /*
@@ -262,8 +266,8 @@ export function buildMonthly(
       ? [
           {
             color: 'grau',
-            legend: 'Ihr heutiger Tarif',
-            label: 'Ihr Tarif heute',
+            legend: plannedPv ? currentTariffLabel(true) : 'Ihr heutiger Tarif',
+            label: currentTariffLabel(plannedPv),
             eur: sumCovered(comparison.currentTariffEur),
           },
         ]
@@ -341,7 +345,7 @@ export function buildMonthly(
         `${series.map((s) => `${s.color} ${s.legend}`).join(', ')}.`
 
   return {
-    intro: hasCurrent ? null : UNKNOWN_TARIFF_MONTHLY_INTRO,
+    intro: !hasCurrent ? UNKNOWN_TARIFF_MONTHLY_INTRO : plannedPv ? MONTHLY_INTRO_PLANNED_PV : null,
     figure: {
       caption:
         `Energie- und Netzkosten je Kalendermonat. ${legend}` +
@@ -352,7 +356,9 @@ export function buildMonthly(
     statement: {
       id: 'monthly_comparison',
       title: hasCurrent
-        ? `Das zahlen Sie jetzt — und das zahlten Sie mit ${tariffName}`
+        ? plannedPv
+          ? `Das zahlten Sie mit der geplanten PV — heutiger Tarif und ${tariffName}`
+          : `Das zahlen Sie jetzt — und das zahlten Sie mit ${tariffName}`
         : `Ihre Stromkosten mit ${tariffName}`,
       /*
        * ⚠ KEINE KOPFZAHL. Die Differenz zwischen der ersten und der dritten Zeile ist die
@@ -501,6 +507,7 @@ export function buildDetailChapter(
             null,
             levyNamesOf(analysis.assumptions),
             dynamicTariffOf(analysis).name,
+            analysis.costsIncludePlannedPv,
           )
         : buildCumulative(plan.cost)
 
@@ -558,6 +565,7 @@ export function buildMonthlyChapter(analysis: PdfReportAnalysis): MonthlyChapter
         catalogStorageNote(analysis),
         levyNamesOf(analysis.assumptions),
         dynamicTariffOf(analysis).name,
+        analysis.costsIncludePlannedPv,
       )
     : null
 }

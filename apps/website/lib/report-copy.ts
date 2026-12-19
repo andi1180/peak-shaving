@@ -16,8 +16,10 @@ import {
   type BatteryRoiSummary,
   type BatteryTaxEffect,
   type LevyComponentLabel,
+  type LoadProfile,
   type MonthlyCostComparison,
   type MonthlyTariffComparison,
+  type PvStage,
   type RecommendationRationale,
 } from 'shared'
 
@@ -256,6 +258,29 @@ export const CONTROLLED_WAY_LABEL = 'aWATTar mit Ladesteuerung'
 /** Weg 4 mit dem Namen des dynamischen Tarifs (`dynamicTariffOf`); `CONTROLLED_WAY_LABEL` ist der Fallback. */
 export function controlledWayLabel(name: string): string {
   return `${name} mit Ladesteuerung`
+}
+
+/**
+ * Die gerechneten Kosten enthalten schon die geschätzte Erzeugung einer geplanten PV — „heute" zahlt
+ * der Kunde noch ohne sie. Bei bestehender Anlage (Standardprofil minus Schätzung) bleibt „heute" richtig.
+ */
+export function costsIncludePlannedPv(input: {
+  loadProfile: Pick<LoadProfile, 'pvSource'>
+  pvStage?: PvStage
+}): boolean {
+  return input.loadProfile.pvSource === 'estimated' && input.pvStage !== 'existing'
+}
+
+/** Name der Bezugsgrösse „heutiger Vertrag" — mit abgezogener geplanter PV ist es nicht „heute". */
+export function currentTariffLabel(plannedPv: boolean): string {
+  return plannedPv ? 'Ihr Tarif mit der geplanten PV' : 'Ihr Tarif heute'
+}
+
+/** Titel des Monatsvergleichs am Bildschirm; zwei Karten zitieren ihn. */
+export function monthlyComparisonTitle(tariffName: string, plannedPv: boolean): string {
+  return plannedPv
+    ? `Mit der geplanten PV: Ihr Tarif vs. ${tariffName}`
+    : `Das zahlen Sie jetzt vs. mit ${tariffName}`
 }
 
 /** Weg 3 mit dem Namen des dynamischen Tarifs. */

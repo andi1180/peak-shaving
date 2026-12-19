@@ -8,7 +8,9 @@ import {
   monthlyBatteryRef,
   storageJudgementText,
   uncontrolledWayLabel,
+  currentTariffLabel,
 } from '@/lib/report-copy'
+import { WAYS_INTRO_PLANNED_PV } from './content'
 import { netOverHorizonRow, subsidyRows, totalInvestmentRow } from './investment-rows'
 import type { ReportFigure, ReportRow, ReportStatement } from './statement'
 import {
@@ -208,6 +210,8 @@ function networkTierRows(analysis: PdfReportAnalysis): ReportRow[] | null {
   const withStorage = entry?.networkTier
   if (!today || !withStorage) return null
   const neutral = (label: string, value: string): ReportRow => ({ label, value, tone: 'neutral' })
+  // Stufe und Benutzungsdauer folgen aus der Jahresmenge — mit abgezogener geplanter PV nicht „heute".
+  const now = analysis.costsIncludePlannedPv ? 'mit der geplanten PV ohne Speicher' : 'heute'
   return [
     {
       ...neutral(
@@ -217,10 +221,10 @@ function networkTierRows(analysis: PdfReportAnalysis): ReportRow[] | null {
       total: true,
     },
     // Ohne Pfeilzeichen: die Report-Schrift trägt „→" nicht (am PDF gemessen).
-    neutral('Netzentgelt-Stufe', `heute ${today.tier}, mit Speicher ${withStorage.tier}`),
+    neutral('Netzentgelt-Stufe', `${now} ${today.tier}, mit Speicher ${withStorage.tier}`),
     neutral(
       'Benutzungsdauer',
-      `heute ${hoursText(today.usageHours)} h/a, mit Speicher ${hoursText(withStorage.usageHours)} h/a ` +
+      `${now} ${hoursText(today.usageHours)} h/a, mit Speicher ${hoursText(withStorage.usageHours)} h/a ` +
         `(Schwelle ${hoursText(withStorage.thresholdHours)} h)`,
     ),
   ]
@@ -423,9 +427,14 @@ export function buildWaysChapter(
   const seasonal = seasonalSwitchWayOf(analysis.tariffSwitchPlan, switchNames)
   const seasonalNotice = seasonalSwitchNoticeOf(analysis.tariffSwitchPlan, switchNames)
 
+  // Alle Wege rechnen mit der geplanten PV; was der Kunde heute wirklich zahlt, steht daneben.
+  const plannedPv = analysis.costsIncludePlannedPv === true
+  const todayLabel = currentTariffLabel(plannedPv)
+  const todayWithoutPv = analysis.plannedPvValue?.measured.withoutPvEur
+
   /* Weg 1 ist der erste Balken und der erste Absatz — nicht mehr nur die Kopfzahl in Kapitel 1. */
   const bars: WaysBar[] = [
-    { key: 'today', label: 'Ihr Tarif heute', eur: ways.costTodayEur, model: false },
+    { key: 'today', label: todayLabel, eur: ways.costTodayEur, model: false },
   ]
   if (comparisonWay) {
     bars.push({
@@ -472,19 +481,28 @@ export function buildWaysChapter(
   addWay(
     {
       id: 'ways_current',
-      title: 'Ihr Tarif heute',
+      title: todayLabel,
       amount: null,
       rows: [],
       body:
-        `Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag haben Sie über die ${days} ` +
-        `gemessenen Tage ${formatEur(ways.costTodayEur)} für Energie, Netz und Abgaben gezahlt. ` +
+        (plannedPv
+          ? 'Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag und der geplanten PV ' +
+            `hätten Sie über die ${days} gemessenen Tage geschätzt ${formatEur(ways.costTodayEur)} ` +
+            'für Energie, Netz und Abgaben gezahlt. '
+          : `Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag haben Sie über die ${days} ` +
+            `gemessenen Tage ${formatEur(ways.costTodayEur)} für Energie, Netz und Abgaben gezahlt. `) +
         'Jeder der folgenden Wege wird gegen genau diesen Betrag gerechnet — mit demselben ' +
-        'Lastgang, denselben Netzentgelten und denselben gesetzlichen Abgaben.',
+        'Lastgang, denselben Netzentgelten und denselben gesetzlichen Abgaben.' +
+        (plannedPv && todayWithoutPv !== undefined
+          ? ` Tatsächlich gezahlt, ohne PV, haben Sie in diesem Zeitraum ${formatEur(todayWithoutPv)} (gemessen).`
+          : ''),
     },
     /* ⚠ Kein Gedankenstrich am Satzanfang: der Renderer setzt bereits einen zwischen Titel und
        Text, und zwei hintereinander lasen sich im erzeugten PDF wie ein Einschub. */
     'die Bezugsgrösse. Gerechnet mit Ihrem festen Arbeitspreis und der Grundgebühr Ihres ' +
-      'Lieferanten, auf dem gemessenen Lastgang.',
+      (plannedPv
+        ? 'Lieferanten, auf dem gemessenen Lastgang nach Abzug der geschätzten PV-Erzeugung.'
+        : 'Lieferanten, auf dem gemessenen Lastgang.'),
   )
 
   if (comparisonWay) {
@@ -515,7 +533,9 @@ export function buildWaysChapter(
     amount: null,
     rows: [],
     body:
-      'Der einfachste Weg mit Börsenpreis: derselbe Lastgang wie heute, aber zum Börsenpreis von ' +
+      'Der einfachste Weg mit Börsenpreis: derselbe Lastgang ' +
+      (plannedPv ? 'mit der geplanten PV' : 'wie heute') +
+      ', aber zum Börsenpreis von ' +
       `${tariffName} statt zu Ihrem festen Arbeitspreis — ohne jede Umstellung an Speicher oder ` +
       `Verbrauch. Über die ${days} gemessenen Tage hätte das ` +
       outcome(switchWay, 'mehr gekostet als Ihr heutiger Tarif, nicht weniger.', 'weniger gekostet.'),
@@ -578,11 +598,13 @@ export function buildWaysChapter(
     bars,
     coveredDays: ways.coveredDays,
     wayCount,
-    intro: null,
+    intro: plannedPv ? WAYS_INTRO_PLANNED_PV : null,
     methodNotes,
     figure: {
       caption:
-        `Was Sie über die ${days} gemessenen Tage tatsächlich gezahlt hätten — je Weg ein Balken. ` +
+        (plannedPv
+          ? `Was Sie über die ${days} gemessenen Tage mit der geplanten PV gezahlt hätten — je Weg ein Balken. `
+          : `Was Sie über die ${days} gemessenen Tage tatsächlich gezahlt hätten — je Weg ein Balken. `) +
         (peakWayShown(analysis)
           ? `Die ${peakShavingWayLabel(analysis)} ist hier nicht enthalten (Jahresgrösse, s. unten). `
           : '') +
@@ -704,7 +726,9 @@ function buildUnknownTariffWaysChapter(
       amount: null,
       rows: [],
       body:
-        `Der einfachste Weg mit Börsenpreis: Ihr gemessener Lastgang zum Börsenpreis von ${tariffName}, ` +
+        'Der einfachste Weg mit Börsenpreis: Ihr gemessener Lastgang ' +
+        (analysis.costsIncludePlannedPv ? 'nach Abzug der geschätzten PV-Erzeugung ' : '') +
+        `zum Börsenpreis von ${tariffName}, ` +
         `ohne jede Umstellung an Speicher oder Verbrauch. Über die ${days} gemessenen Tage hätte ` +
         `das ${formatEur(ways.uncontrolledEur)} für Energie, Netz und Abgaben gekostet.` +
         againstBaseline(ways.uncontrolledEur) +

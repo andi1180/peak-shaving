@@ -20,6 +20,7 @@ import {
   INSIGHT_SECTION,
   LOAD_INTRO,
   LOAD_INTRO_MEASURED_PEAKS,
+  LOAD_INTRO_PLANNED_PV,
   LOAD_SECTION,
   METHODOLOGY_INTRO,
   methodologyItemsFor,
@@ -28,6 +29,8 @@ import {
   MONTHLY_SECTION,
   PREREQUISITES_INTRO,
   PREREQUISITES_SECTION,
+  PLANNED_PV_INTRO,
+  PLANNED_PV_SECTION,
   PV_VALUE_INTRO,
   PV_VALUE_SECTION,
   RECOMMENDATION_INTRO,
@@ -72,6 +75,7 @@ import {
   savingsDonutNegativeText,
   type SavingsDonut,
 } from './savings-donut'
+import { buildPlannedPvChapter } from './planned-pv'
 import { buildPvValueChapter } from './pv-value'
 import { breakEvenBandOf } from './break-even-band'
 import type { ExecutiveSummary } from './executive-summary'
@@ -2122,7 +2126,11 @@ function LoadChapter({
     <View style={styles.body}>
       <Text style={styles.h2}>{LOAD_SECTION.title}</Text>
       <Text style={styles.lead}>
-        {peaksAreMeasured(input.analysis) ? LOAD_INTRO_MEASURED_PEAKS : LOAD_INTRO}
+        {peaksAreMeasured(input.analysis)
+          ? LOAD_INTRO_MEASURED_PEAKS
+          : input.analysis.costsIncludePlannedPv
+            ? LOAD_INTRO_PLANNED_PV
+            : LOAD_INTRO}
       </Text>
 
       <ChartFigure
@@ -2321,6 +2329,35 @@ function PvValueChapter({
       {chapter?.statements.map((statement) => (
         <Statement key={statement.id} statement={statement} layout={layout} />
       ))}
+    </View>
+  )
+}
+
+/** Das Kapitel „Ihre geplante PV-Anlage" (`planned-pv.ts`): Kennzahlen, Monatsdiagramm, Einordnung. */
+function PlannedPvChapter({
+  input,
+  charts,
+  layout,
+}: {
+  input: PdfReportInput
+  charts: ReportChartRasters
+  layout: ReportLayout
+}) {
+  const chapter = buildPlannedPvChapter(input)
+  if (!chapter) return null
+
+  return (
+    <View style={styles.body}>
+      <Text style={styles.h2}>{PLANNED_PV_SECTION.title}</Text>
+      <Text style={styles.lead}>{PLANNED_PV_INTRO}</Text>
+      <Statement statement={chapter.figures} layout={layout} />
+      <ChartFigure
+        raster={charts.plannedPv}
+        caption={chapter.figure.caption}
+        note={chapter.figure.note}
+        missing={figureMissingText('Das Monatsdiagramm')}
+      />
+      <Statement statement={chapter.basis} layout={layout} />
     </View>
   )
 }
@@ -2979,6 +3016,7 @@ export function ReportDocument({
     hasWays,
     hasAnnualScenario,
     hasPvValue,
+    hasPlannedPv,
     hasDetail,
     hasMonthly,
     hasComparison,
@@ -3042,6 +3080,7 @@ export function ReportDocument({
         <Agenda
           sections={buildReportAgenda(
             {
+              plannedPv: hasPlannedPv,
               ways: hasWays,
               waysCount: context.waysCount,
               annualScenario: hasAnnualScenario,
@@ -3087,6 +3126,14 @@ export function ReportDocument({
         <SectionAnchor id={LOAD_SECTION.id} sink={sink} />
         <LoadChapter input={input} charts={charts} layout={layout} />
       </Page>
+
+      {hasPlannedPv && (
+        <Page size="A4" style={styles.page}>
+          <PageFurniture sink={sink} docLabel={docLabel} />
+          <SectionAnchor id={PLANNED_PV_SECTION.id} sink={sink} />
+          <PlannedPvChapter input={input} charts={charts} layout={layout} />
+        </Page>
+      )}
 
       {hasWays && (
         <Page size="A4" style={styles.page}>

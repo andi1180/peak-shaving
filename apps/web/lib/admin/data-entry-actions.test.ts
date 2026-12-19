@@ -105,6 +105,7 @@ const {
   saveMeteringPointManualTariffAction,
   saveMeteringPointPvArrayAction,
   saveMeteringPointPvChoiceAction,
+  saveMeteringPointPvInvestmentAction,
   saveMeteringPointPvPeakModeAction,
   scanPvDesignAction,
   skipMeteringPointInvoiceAction,
@@ -1902,6 +1903,63 @@ describe('PV-Station', () => {
     })
   })
 
+  describe('Investition der geplanten PV (`pvInvestmentEurNet`)', () => {
+    const investForm = (value: string) => {
+      const fd = pvForm('')
+      fd.delete('hasPv')
+      fd.set('pvInvestment', value)
+      return fd
+    }
+
+    it('speichert den Betrag, weist Unbrauchbares ab, und leer nimmt ihn zurück', async () => {
+      draft = { ...EXISTING, hasPv: true, pvStage: 'planned' }
+      expect((await saveMeteringPointPvInvestmentAction({}, investForm('145.000'))).success).toBeDefined()
+      expect(draft.pvInvestmentEurNet).toBe(145_000)
+
+      for (const bad of ['0', '-5', 'viel']) {
+        const state = await saveMeteringPointPvInvestmentAction({}, investForm(bad))
+        expect(state.fieldErrors?.pvInvestment).toBeDefined()
+        expect(draft.pvInvestmentEurNet).toBe(145_000)
+      }
+
+      await saveMeteringPointPvInvestmentAction({}, investForm(''))
+      expect(draft).not.toHaveProperty('pvInvestmentEurNet')
+      expect(draft._provenance).not.toHaveProperty('pvInvestmentEurNet')
+    })
+
+    it.each(['ja', 'nein', 'löschen'])(
+      '„%s" entfernt Investition UND Spitzen-Modus, alles übrige bleibt',
+      async (way) => {
+        await saveMeteringPointPvChoiceAction({}, pvForm('geplant'))
+        await saveMeteringPointPvInvestmentAction({}, investForm('1000'))
+        expect(draft).toMatchObject({ pvInvestmentEurNet: 1000, estimatedPvPeakMode: 'measured_peaks' })
+
+        if (way === 'löschen') {
+          const fd = pvForm('')
+          fd.delete('hasPv')
+          await deleteMeteringPointPvAction({}, fd)
+        } else {
+          await saveMeteringPointPvChoiceAction({}, pvForm(way))
+        }
+        for (const key of ['pvInvestmentEurNet', 'estimatedPvPeakMode']) {
+          expect(draft).not.toHaveProperty(key)
+          expect(draft._provenance ?? {}).not.toHaveProperty(key)
+        }
+        expect(draft.energyPriceCtPerKwh).toBe(EXISTING.energyPriceCtPerKwh)
+
+        // Ohne geplante Anlage setzt auch das Feld nichts (veralteter zweiter Tab).
+        expect((await saveMeteringPointPvInvestmentAction({}, investForm('1000'))).formError).toBeDefined()
+        expect(draft).not.toHaveProperty('pvInvestmentEurNet')
+      },
+    )
+
+    it('ein erneutes „geplant" behält die Investition', async () => {
+      draft = { ...EXISTING, hasPv: true, pvStage: 'planned', pvInvestmentEurNet: 1000 }
+      await saveMeteringPointPvChoiceAction({}, pvForm('geplant'))
+      expect(draft.pvInvestmentEurNet).toBe(1000)
+    })
+  })
+
   it('⚠ eine geänderte Antwort ÜBERSCHREIBT die frühere', async () => {
     // Es gibt für diese Angabe keinen Entfernen-Weg — wer sich vertippt, muss die andere Antwort
     // nachlegen können, und danach darf genau EIN Wert dastehen.
@@ -2716,8 +2774,9 @@ describe('deleteMeteringPointPvAction', () => {
       expect(PV_DRAFT_KEYS, key).toContain(key)
     }
     expect(PV_DRAFT_KEYS).toContain('estimatedPvPeakMode')
-    // Die Antwort, die Stufe, der Spitzen-Modus, die Flächen und die Profil-Schlüssel — und sonst nichts.
-    expect(PV_DRAFT_KEYS).toHaveLength(PV_PROFILE_DRAFT_KEYS.length + 4)
+    expect(PV_DRAFT_KEYS).toContain('pvInvestmentEurNet')
+    // Die Antwort, die Stufe, der Spitzen-Modus, die Investition, die Flächen und die Profil-Schlüssel — und sonst nichts.
+    expect(PV_DRAFT_KEYS).toHaveLength(PV_PROFILE_DRAFT_KEYS.length + 5)
   })
 
   it('⚠ löscht ALLE PV-Schlüssel samt Vermerken — nicht nur `hasPv`', async () => {

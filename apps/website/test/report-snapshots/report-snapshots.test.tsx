@@ -424,6 +424,8 @@ const NO_CHARTS: ReportChartRasters = {
   chargePriceError: null,
   pvSelfConsumption: null,
   pvSelfConsumptionError: null,
+  plannedPv: null,
+  plannedPvError: null,
   savingsDonut: null,
   savingsDonutError: null,
   comparison: null,
@@ -435,6 +437,7 @@ const NO_CHARTS: ReportChartRasters = {
     ways: null,
     peakShaving: null,
     pvSelfConsumption: null,
+    plannedPv: null,
     savingsDonut: null,
     cost: null,
     monthly: null,
@@ -577,6 +580,19 @@ export async function renderSnapshots(
         hasPv: draft.hasPv === true ? true : draft.hasPv === false ? false : null,
         pvStage: readPvStage(draft),
         pvPeakPowerKwp: pvPeakPowerKwp(draft),
+        // Wie `reportEstimatedPvMeta` (apps/web) ohne PLZ und ohne Streuung im Entwurf.
+        ...(run.estimatedPvMetadata
+          ? {
+              estimatedPv: {
+                weatherYears: run.estimatedPvMetadata.weatherYears,
+                arrayCount: Array.isArray(draft._pvArrays) ? draft._pvArrays.length : 0,
+                totalPeakPowerKwp: pvPeakPowerKwp(draft),
+                postalCode: null,
+                locationName: null,
+                spread: null,
+              },
+            }
+          : {}),
         pvOutageMonths: run.pvOutageMonths,
         gridTariffValidFrom,
         invoicePeriods: [],

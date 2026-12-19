@@ -126,6 +126,11 @@ export type ExecutiveSummaryStorage = {
 
 export type ExecutiveSummary = {
   variant: ExecutiveSummaryVariant
+  /**
+   * Nur bei abgezogener geplanter PV: „heute" auf dieser Seite meint dann den heutigen Tarif MIT ihr.
+   * `todayWithoutPvEur` sind die gemessenen Kosten ohne PV in der Basis der Seite (`null` = unbekannt).
+   */
+  plannedPv?: { todayWithoutPvEur: number | null }
   /** Nur in Stufe 1 — steht unter den Wegen und ist keine Empfehlung (`seasonalSwitchReviewOf`). */
   switchReview?: string
   /** Anzeigebasis der Beträge; fehlt = netto. */
@@ -427,6 +432,7 @@ function fullSummaryOf(input: PdfReportInput): ExecutiveSummary | SimpleReason {
 
   return {
     variant,
+    ...plannedPvOf(analysis, yearly.basis, yearly.measuredDays),
     ...(switchReview ? { switchReview } : {}),
     // Abgelesen an den Zahlen selbst; nur bei Brutto gesetzt, damit die Netto-Seite bitgleich bleibt.
     ...(displayedPriceBasis(analysis) === 'gross' ? { priceBasis: 'gross' as const } : {}),
@@ -465,6 +471,22 @@ function fullSummaryOf(input: PdfReportInput): ExecutiveSummary | SimpleReason {
       hasUpperBound: storage?.upperBound ?? false,
       spotTariffRecommended: recommendedWay === 'spot' || recommendedWay === 'spot-storage',
       measuredMonths: measuredMonthsOf(input),
+    },
+  }
+}
+
+/** Marke und heutige Kosten ohne PV; `factor` bringt den gemessenen Zeitraum auf die Basis der Seite. */
+function plannedPvOf(
+  analysis: PdfReportInput['analysis'],
+  basis: ExecutiveSummaryBasis,
+  measuredDays: number,
+): Pick<ExecutiveSummary, 'plannedPv'> {
+  if (!analysis.costsIncludePlannedPv) return {}
+  const measured = analysis.plannedPvValue?.measured.withoutPvEur
+  const factor = basis === 'linear' ? DAYS_PER_YEAR / measuredDays : 1
+  return {
+    plannedPv: {
+      todayWithoutPvEur: measured === undefined || basis === 'projected' ? null : measured * factor,
     },
   }
 }
@@ -648,6 +670,7 @@ function simpleSummaryOf(input: PdfReportInput, reason: SimpleReason): Executive
 
   return {
     variant,
+    ...plannedPvOf(analysis, basis, yearly?.measuredDays ?? analysis.dataQuality.coveredDays),
     ...(displayedPriceBasis(analysis) === 'gross' ? { priceBasis: 'gross' as const } : {}),
     simple: {
       switchSavingEur,

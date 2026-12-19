@@ -173,6 +173,7 @@ export const SECTION_ID = {
   results: 'zusammenfassung',
   prerequisites: 'voraussetzungen',
   load: 'lastgang',
+  plannedPv: 'geplante-pv',
   ways: 'wege',
   annualScenario: 'jahreshochrechnung',
   pvValue: 'pv-anlage',
@@ -245,6 +246,11 @@ export const LOAD_INTRO =
   'Ihr Netzbezug über den ausgewerteten Zeitraum, in Viertelstundenwerten — die tatsächliche ' +
   'Grundlage für alle Zahlen in dieser Auswertung.'
 
+/** Dasselbe bei abgezogener geplanter PV ohne Spitzenkappung: die Kurve ist nicht mehr die Messung. */
+export const LOAD_INTRO_PLANNED_PV =
+  'Ihr Netzbezug über den ausgewerteten Zeitraum nach Abzug der geschätzten PV-Erzeugung, in ' +
+  'Viertelstundenwerten — die Grundlage für die Zahlen mit der geplanten PV.'
+
 /** Dasselbe im Modus `measured_peaks`: die Kurve trägt die Energie, nicht die Lastspitzen. */
 export const LOAD_INTRO_MEASURED_PEAKS =
   'Ihr Netzbezug über den ausgewerteten Zeitraum nach Abzug der geschätzten PV-Erzeugung, in ' +
@@ -308,6 +314,20 @@ export const PV_VALUE_SECTION: ReportSection = {
   title: 'Ihre PV-Anlage',
 }
 
+/**
+ * Was eine GEPLANTE Anlage wert wäre (`planned-pv.ts`) — steht vor den Wegen, weil deren Kosten sie
+ * bereits voraussetzen. Schliesst `PV_VALUE_SECTION` (bestehende Anlage) aus.
+ */
+export const PLANNED_PV_SECTION: ReportSection = {
+  id: SECTION_ID.plannedPv,
+  level: 1,
+  title: 'Ihre geplante PV-Anlage',
+}
+
+export const PLANNED_PV_INTRO =
+  'Was die geplante Anlage für Ihre Stromkosten bedeutet — Ihr gemessener Lastgang ohne PV gegen ' +
+  'denselben Lastgang mit der geschätzten Erzeugung.'
+
 /** Steht unter der Kapitelüberschrift. Sagt, worum es geht, nicht was auf der Seite steht. */
 export const PV_VALUE_INTRO =
   'Was Ihre Anlage in diesem Zeitraum beigetragen hat — zurückgerechnet aus Ihrem echten ' +
@@ -321,6 +341,9 @@ export const ANNUAL_SCENARIO_INTRO =
 /** Steht unter der Kapitelüberschrift. Sagt, worum es geht, nicht was auf der Seite steht. */
 export const WAYS_INTRO =
   'Was Ihr Strom heute kostet — und was jeder der geprüften Wege daran ändern würde.'
+
+export const WAYS_INTRO_PLANNED_PV =
+  'Was Ihr Strom mit der geplanten PV kostet — und was jeder der geprüften Wege daran ändern würde.'
 
 const WAYS_NUMBER_WORD: Record<number, string> = { 2: 'Zwei', 3: 'Drei', 4: 'Vier', 5: 'Fünf' }
 
@@ -432,6 +455,10 @@ export const MONTHLY_SECTION: ReportSection = {
 /** Steht unter der Kapitelüberschrift. Sagt, worum es geht, nicht was auf der Seite steht. */
 export const MONTHLY_INTRO =
   'Was Sie heute zahlen — und was es mit einem Börsenpreis-Tarif gewesen wäre.'
+
+export const MONTHLY_INTRO_PLANNED_PV =
+  'Was Sie mit Ihrem heutigen Tarif und der geplanten PV zahlen würden — und was es mit einem ' +
+  'Börsenpreis-Tarif gewesen wäre.'
 
 /**
  * B23c-3b-1 — das Kapitel mit der Stunden-Heatmap und dem Ø-Ladepreis.
@@ -586,6 +613,7 @@ export const REPORT_SECTIONS: Record<ReportSectionKey, ReportSection> = {
   [SECTION_ID.results]: RESULTS_SECTION,
   [SECTION_ID.prerequisites]: PREREQUISITES_SECTION,
   [SECTION_ID.load]: LOAD_SECTION,
+  [SECTION_ID.plannedPv]: PLANNED_PV_SECTION,
   [SECTION_ID.ways]: WAYS_SECTION,
   [SECTION_ID.annualScenario]: ANNUAL_SCENARIO_SECTION,
   [SECTION_ID.pvValue]: PV_VALUE_SECTION,
@@ -637,6 +665,8 @@ export const REPORT_DISCLAIMER =
 
 /** Welche BEDINGTEN Kapitel dieses Dokument trägt. */
 export type ReportChapterPresence = {
+  /** `true` = das Kapitel „Ihre geplante PV-Anlage" steht — s. `hasPlannedPvChapter` (`planned-pv.ts`). */
+  plannedPv: boolean
   /**
    * `true` = das Kapitel „Zwei Wege zu weniger Stromkosten" steht — s. `hasWaysChapter` (`ways.ts`).
    * `false` ohne berechenbaren Monatsvergleich (dieselbe Bedingung wie die Spanne der
@@ -719,6 +749,7 @@ export function buildReportAgenda(
     RESULTS_SECTION,
     PREREQUISITES_SECTION,
     LOAD_SECTION,
+    ...(presence.plannedPv ? [PLANNED_PV_SECTION] : []),
     ...(presence.ways
       ? [{ ...WAYS_SECTION, title: waysSectionTitle(presence.waysCount) }]
       : []),

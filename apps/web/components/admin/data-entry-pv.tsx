@@ -57,7 +57,7 @@ import Link from 'next/link'
 import { Loader2 } from 'lucide-react'
 
 import { COUNTRY_LABELS, type Country } from 'shared/country'
-import { readDraftEstimatedPvPeakMode } from 'shared'
+import { readDraftEstimatedPvPeakMode, readDraftPvInvestmentEurNet } from 'shared'
 
 import { Button } from '@/components/ui/button'
 import { FieldHint, Label } from '@/components/ui/input'
@@ -82,6 +82,7 @@ import { ADMIN_INITIAL_STATE, type AdminState } from '@/lib/admin/schema'
 import { COMPANY } from '@/lib/nav'
 import { AdminError, AdminSuccess } from './ui'
 import { DataEntryPvArray } from './data-entry-pv-array'
+import { DataEntryPvInvestment } from './data-entry-pv-investment'
 import { DataEntryPvPeakMode } from './data-entry-pv-peak-mode'
 
 const FIELD_ID = 'dateneingabe-pv-erzeugung-datei'
@@ -111,7 +112,7 @@ function deleteConfirmText(number: number): string {
   return (
     `PV-Angaben für Zählpunkt ${number} wirklich löschen?\n\n` +
     'Entfernt werden die Antwort auf „Haben Sie bereits eine PV-Anlage?", alle erfassten ' +
-    'Modulflächen und ein hochgeladenes oder geschätztes Erzeugungsprofil. Eine hochgeladene ' +
+    'Modulflächen, Angaben zu einer geplanten Anlage (Lastspitzen, Investition) und ein hochgeladenes oder geschätztes Erzeugungsprofil. Eine hochgeladene ' +
     'Datei bleibt in der Dokumentenliste des Projekts. Die Frage erscheint danach erneut — Sie ' +
     'können sie neu beantworten.'
   )
@@ -379,11 +380,18 @@ export function DataEntryPv({
           )}
 
           {pvStage === 'planned' && (
-            <DataEntryPvPeakMode
-              projectId={projectId}
-              meteringPointId={meteringPoint.id}
-              mode={readDraftEstimatedPvPeakMode(meteringPoint.draft)}
-            />
+            <>
+              <DataEntryPvPeakMode
+                projectId={projectId}
+                meteringPointId={meteringPoint.id}
+                mode={readDraftEstimatedPvPeakMode(meteringPoint.draft)}
+              />
+              <DataEntryPvInvestment
+                projectId={projectId}
+                meteringPointId={meteringPoint.id}
+                investmentEurNet={readDraftPvInvestmentEurNet(meteringPoint.draft)}
+              />
+            </>
           )}
 
           {/*
