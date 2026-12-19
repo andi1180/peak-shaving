@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ASSUMED_EXISTING_ROUND_TRIP_EFFICIENCY, LEVIES_NONE } from 'shared'
+import { ASSUMED_EXISTING_ROUND_TRIP_EFFICIENCY, LEVIES_NONE, sumCovered } from 'shared'
 import {
   DEMO_BATTERY_CATALOG,
   WIENER_NETZE_FIRST_VALUE_KWH,
@@ -725,6 +725,40 @@ describe('runAnalysisFromMeteringPointDraft — tariffPricing', () => {
     })
     /* Eine geplante Anlage steckt nicht im Lastgang — es gibt nichts zu rekonstruieren. */
     expect(geplant.result.pvValue).toBeUndefined()
+
+    /* `plannedPvValue` ist das Gegenstück: nur bei abgezogener Schätzreihe, „mit PV" = Ihr Tarif heute. */
+    const status = geplant.result.tariffOptimization
+    const currentEur = status?.computable === true ? status.monthlyComparison!.currentTariffEur! : []
+    expect(geplant.result.plannedPvValue!.measured.withPvEur).toBe(sumCovered(currentEur))
+    expect(geplant.result.plannedPvValue).not.toHaveProperty('investmentEur')
+    expect(bestehend.result).not.toHaveProperty('plannedPvValue')
+    const ohnePv = await runAnalysisFromMeteringPointDraft('mp-1', ports({ fetchTariffPricing }))
+    expect(ohnePv.result).not.toHaveProperty('plannedPvValue')
+  })
+
+  it('`plannedPvValue` fehlt bei unbekanntem Liefertarif, die PV-Investition kommt aus dem Entwurf', async () => {
+    const ohne = await runAnalysisFromMeteringPointDraft('mp-1', ports())
+    const seriesJson = generatedSeriesJson(ohne.loadProfile.readings.map((r) => r.ts))
+    const planned = { ...GENERATED_DRAFT, hasPv: true, pvStage: 'planned', pvInvestmentEurNet: 90_000 }
+    const run = (draft: Record<string, unknown>) =>
+      runAnalysisFromMeteringPointDraft('mp-1', {
+        ...generatedPorts(seriesJson, draft),
+        fetchTariffPricing: async (request) => ({
+          gridTariffRows: GRID_ROWS,
+          spotPrices: spotSeries(request.window, request.intervalMinutes),
+          levies: LEVIES_NONE,
+        }),
+      })
+
+    expect((await run(planned)).result.plannedPvValue).toMatchObject({
+      investmentEur: 90_000,
+      annual: null,
+      amortizationYears: null,
+    })
+    const { energyPriceCtPerKwh: _, ...withoutPrice } = planned as Record<string, unknown>
+    const unknown = await run({ ...withoutPrice, invoiceSkipped: true })
+    expect(unknown.result.tariffOptimization?.computable).toBe(true)
+    expect(unknown.result).not.toHaveProperty('plannedPvValue')
   })
 
   it('setzt `pvValue` NICHT, wenn der Lastgang gemessene Einspeisung trägt', async () => {

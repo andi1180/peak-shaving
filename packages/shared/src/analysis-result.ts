@@ -2,6 +2,7 @@ import type { AnnualScenario } from './annual-scenario'
 import type { AnnualTariffProjection } from './annual-projection'
 import type { BatteryCandidate } from './battery'
 import type { LevyComponentLabel } from './levies'
+import type { PlannedPvValue } from './planned-pv-value'
 import type { PvValueScenario } from './pv-value'
 import type { BillingModel } from './tariff'
 import type { TariffOptimizationStatus } from './tariff-pricing'
@@ -611,6 +612,11 @@ export type AnalysisResult = {
    * Ist-Kosten. S. Kopf von `pv-value.ts`.
    */
   pvValue?: PvValueScenario
+  /**
+   * Wert der GEPLANTEN Anlage ohne Speicher. Nur gesetzt, wenn eine geschätzte Erzeugung abgezogen
+   * wurde und der Ist-Tarif bekannt ist. Additiv: kein `bundleVersion`-Sprung.
+   */
+  plannedPvValue?: PlannedPvValue
   /**
    * Halbjahreswechsel Fix ↔ Börse, ohne Speicher; Tarif-Kennungen `comparison` und `spot`.
    * Fehlt ohne Vergleichstarif oder Börsenseite ganz. Additiv: kein `bundleVersion`-Sprung.

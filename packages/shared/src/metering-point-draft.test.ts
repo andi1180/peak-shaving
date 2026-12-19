@@ -5,6 +5,7 @@ import {
   minBillableKwFallsBackToZero,
   parseNetzebeneDraftValue,
   readDraftEstimatedPvPeakMode,
+  readDraftPvInvestmentEurNet,
   readDraftFinancialParams,
 } from './metering-point-draft'
 
@@ -169,5 +170,18 @@ describe('readDraftEstimatedPvPeakMode', () => {
     for (const raw of [undefined, null, '', true, 'net_peaks']) {
       expect(readDraftEstimatedPvPeakMode({ estimatedPvPeakMode: raw })).toBe('blocked')
     }
+  })
+})
+
+describe('readDraftPvInvestmentEurNet', () => {
+  it('liest den Betrag nur bei geplanter PV und nur als Zahl ≥ 0', () => {
+    const planned = { hasPv: true, pvStage: 'planned' }
+    expect(readDraftPvInvestmentEurNet({ ...planned, pvInvestmentEurNet: 120_000 })).toBe(120_000)
+    expect(readDraftPvInvestmentEurNet({ ...planned, pvInvestmentEurNet: 0 })).toBe(0)
+    for (const raw of [undefined, null, '', '120000', -1, Number.NaN]) {
+      expect(readDraftPvInvestmentEurNet({ ...planned, pvInvestmentEurNet: raw })).toBeNull()
+    }
+    expect(readDraftPvInvestmentEurNet({ hasPv: true, pvInvestmentEurNet: 120_000 })).toBeNull()
+    expect(readDraftPvInvestmentEurNet({ pvInvestmentEurNet: 120_000 })).toBeNull()
   })
 })
