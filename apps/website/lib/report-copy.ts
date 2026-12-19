@@ -85,9 +85,16 @@ export function ownTariffOnlyComparisonOf(
     : undefined
 }
 
-/** Der eine Hinweis, warum ein Report ohne Konditionen des dynamischen Tarifs keinen Tarifvergleich trägt. */
-export const NO_DYNAMIC_TARIFF_TERMS_NOTE =
-  'Ein Vergleich mit einem dynamischen Tarif ist nicht enthalten, weil keine Konditionen angegeben wurden.'
+/** Nur der erste Satz — für die Vorderseite, deren Satz davor den heutigen Tarif schon nennt (zwei Zeilen Platz). */
+export const NO_DYNAMIC_TARIFF_COMPARISON =
+  'Ein Vergleich mit einem dynamischen Börsentarif ist nicht gerechnet.'
+
+/** Der eine Hinweis eines Reports ohne dynamischen Tarif: was nicht gerechnet ist und womit stattdessen bewertet wird. */
+export const NO_DYNAMIC_TARIFF_TERMS_NOTE = `${NO_DYNAMIC_TARIFF_COMPARISON} Ihre Stromkosten und der Speicher sind mit Ihrem heutigen Tarif bewertet.`
+
+/** Zusatz im Hinweiskasten (PDF und Bildschirm), direkt hinter `NO_DYNAMIC_TARIFF_TERMS_NOTE`. */
+export const OWN_TARIFF_FULL_PRICE_NOTE =
+  'Angesetzt ist dabei der volle Preis: Arbeitspreis, Netzentgelte und Abgaben.'
 
 /** §3.7 — ohne rechenbare Preisdaten ist der Energie-Anteil nur zum Arbeitspreis bewertet. */
 export const ENERGY_PRICE_ONLY_NOTE =

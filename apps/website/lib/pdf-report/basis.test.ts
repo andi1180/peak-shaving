@@ -1106,6 +1106,9 @@ describe('Datenqualität — Warnung „import_only ohne PV-Profil"', () => {
     expect(withPv).toHaveLength(1)
     expect(withPv[0]).toContain('was Ihre PV-Anlage ins Netz einspeist')
 
+    // Geplante, geschätzt abgezogene PV: heute gibt es keine Einspeisung, die fehlen könnte.
+    expect(buildDataQuality(withWarning(), true, true)).toBeNull()
+
     const unknown = buildDataQuality(withWarning(), undefined)!.list!.items
     expect(unknown[0]).toContain('Falls Sie eine PV-Anlage haben')
     for (const text of [...withPv, ...unknown]) expect(text).not.toContain('import_only')

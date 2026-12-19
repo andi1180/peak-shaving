@@ -4,7 +4,7 @@ import { formatEur } from '@/lib/format'
 import {
   currentTariffLabel,
   FALLBACK_DYNAMIC_TARIFF,
-  NO_DYNAMIC_TARIFF_TERMS_NOTE,
+  NO_DYNAMIC_TARIFF_COMPARISON,
 } from '@/lib/report-copy'
 import { aboutYears } from './break-even-band'
 import type { ExecutiveSummary, ExecutiveSummaryWay } from './executive-summary'
@@ -213,7 +213,7 @@ function waysSentence(s: ExecutiveSummary): string {
   if (!recommended) {
     const today = s.todayCostPerYearEur ?? 0
     const fee = s.hasLeistungspreis ? ' — ohne Spitzengebühr' : ''
-    return `${todayWithoutPvSentence(s)}Mit Ihrem heutigen Tarif${s.plannedPv ? ' und der geplanten PV' : ''} kostet Ihr Strom rund ${formatEur(today)}${fee}. ${NO_DYNAMIC_TARIFF_TERMS_NOTE}`
+    return `${todayWithoutPvSentence(s)}Mit Ihrem heutigen Tarif${s.plannedPv ? ' und der geplanten PV' : ''} kostet Ihr Strom rund ${formatEur(today)}${fee}. ${NO_DYNAMIC_TARIFF_COMPARISON}`
   }
   const subject =
     recommended.id === 'spot-storage'
@@ -376,7 +376,7 @@ function simpleWaysSentence(s: ExecutiveSummary): string {
     return `Bei ${spotName(s)} kostet Ihr Strom rund ${formatEur(spot.costPerYearEur)}${storagePart}${fee}.`
   }
   const todayText = `${todayWithoutPvSentence(s)}Mit Ihrem heutigen Tarif${s.plannedPv ? ' und der geplanten PV' : ''} kostet Ihr Strom rund ${formatEur(today.costPerYearEur)}${fee}`
-  if (!spot) return `${todayText}. ${NO_DYNAMIC_TARIFF_TERMS_NOTE}`
+  if (!spot) return `${todayText}. ${NO_DYNAMIC_TARIFF_COMPARISON}`
   if (!recommended) return `${todayText}; keiner der geprüften Tarifwege ist günstiger.`
   const subject =
     recommended.id === 'spot-storage'

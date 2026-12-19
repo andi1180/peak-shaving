@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AlertCircle, AlertTriangle } from 'lucide-react'
+import { IMPORT_ONLY_WITHOUT_PV_WARNING } from 'engine'
 import {
   demandChargeKwPerYear,
   type AnalysisResult,
@@ -504,6 +505,10 @@ export function Report({
    */
   const tariffName = dynamicTariffOf(result).name
   const plannedPv = costsIncludePlannedPv({ loadProfile })
+  // Geplante, abgezogene PV: heute fehlt keine Einspeisung (PDF: `dataQualityNoticeOf`).
+  const dataQualityWarnings = result.dataQuality.warnings.filter(
+    (w) => !(plannedPv && w === IMPORT_ONLY_WITHOUT_PV_WARNING),
+  )
   const monthlyComparison =
     result.tariffOptimization?.computable === true
       ? result.tariffOptimization.monthlyComparison
@@ -1113,7 +1118,7 @@ export function Report({
         isStandardProfile={loadProfile.source === 'standard_profile'}
       />
 
-      {result.dataQuality.warnings.length > 0 && (
+      {dataQualityWarnings.length > 0 && (
         <Alert className="print:break-inside-avoid">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Datenqualität</AlertTitle>
@@ -1123,7 +1128,7 @@ export function Report({
               <Num>{result.dataQuality.gapsInterpolated}</Num>
             </p>
             <ul className="list-disc space-y-1 pl-4">
-              {result.dataQuality.warnings.map((w) => (
+              {dataQualityWarnings.map((w) => (
                 <li key={w}>{w}</li>
               ))}
             </ul>

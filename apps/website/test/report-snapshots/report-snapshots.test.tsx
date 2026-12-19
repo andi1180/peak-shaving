@@ -307,6 +307,23 @@ const CASES: SnapshotCase[] = [
     optionalSections: REPORT_OPTIONAL_SECTIONS,
     textChecks: { contains: ['Ihre Monatsspitzen', 'Leistungspreis pro Jahr € 9.021,51 € 5.721,51', 'Leistungspreis (netto) € 3.300'], absent: [] },
   },
+  // Geplante PV im Fixvertrag, ohne dynamischen Tarif: „Unser Vorschlag" ohne Tarifvergleich.
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-ohne-dyn-tarif',
+    executiveSummary: 'nur-speicher',
+    draftPatch: { estimatedPvPeakMode: 'measured_peaks', pvInvestmentEurNet: 145_000 },
+    pricingPatch: { dynamicTariff: null },
+    optionalSections: REPORT_OPTIONAL_SECTIONS,
+    textChecks: {
+      contains: [
+        '1 Geplante PV-Anlage Ihre geplante Anlage senkt Ihre Stromkosten um geschätzt € 22.591 pro Jahr (netto)',
+        '2 Speicher Synthetik 100 kWh / 50 kW spart voraussichtlich',
+        'Ihre Monatsspitzen',
+      ],
+      absent: ['Ihr Lastgang enthält nur den Bezug', 'keine Konditionen angegeben'],
+    },
+  },
   {
     ...PLANNED_PV,
     name: 'gewerbe-geplante-pv-kappung.blocked',

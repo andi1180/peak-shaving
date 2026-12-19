@@ -251,6 +251,14 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 `apps/website/middleware.ts` weist jede Anfrage (Seiten, RSC, Server Actions; ausgenommen `_next/static`, `_next/image`, `brand/`, `report-fonts/`) ohne gültiges Token im Query-Parameter `zugang` mit 401 ab; coolin.at stellt es nur nach der Admin-Prüfung aus (`shared/calculator-access.ts`, HMAC-SHA256, 12 h). Fail-closed: ohne `CALCULATOR_ACCESS_SECRET` (beide Vercel-Projekte, gleicher Wert) 401 für alle. Alle Antworten tragen `X-Robots-Tag: noindex, nofollow` (`next.config.mjs`), bewusst keine robots.txt.
 **⚠** Eine neue Navigation innerhalb der Rechner-App muss den Parameter mitführen, sonst endet sie in 401; Messläufe gegen die Live-URL brauchen ein Token.
 
+### Report-Texte ohne dynamischen Tarif und bei geplanter PV (19.12.2026)
+
+Nur Text, keine Zahl. **(1)** „Unser Vorschlag" ohne Tarifvergleich (`ownTariffPoints`, `advice.ts`): geplante PV (aus `plannedPvValue`) und empfohlener
+Speicher (`recommendationVerdictOf`, Hauptquelle der Ersparnis), der grössere Wert zuerst. Mit Tarifvergleich stehen beide Punkte NICHT da, dort nennt der
+Maximum-Punkt den Speicher; rechnet sich kein Gerät, bleibt der Verweis. **(2)** Der Einspeise-Hinweis zu reinem Bezug entfällt bei geplanter,
+geschätzt abgezogener PV im PDF (`dataQualityNoticeOf`) und am Bildschirm (`report.tsx`). **(3)** `NO_DYNAMIC_TARIFF_TERMS_NOTE` ist neutral; die Vorderseite nimmt nur dessen ersten Satz
+(`NO_DYNAMIC_TARIFF_COMPARISON`), weil ihr Slot zwei Zeilen fasst. Snapshot `gewerbe-geplante-pv-ohne-dyn-tarif`.
+
 ### Monatszählung chronologisch (18.12.2026)
 
 Abrechnung (`monthly_*`), Schwellensuche/Reserve und EAG-Förderbeitrag Leistung zählen Monate mit Jahr; einzige Quelle ist

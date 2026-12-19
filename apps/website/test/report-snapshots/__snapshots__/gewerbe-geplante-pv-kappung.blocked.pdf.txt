@@ -647,9 +647,6 @@ selbst stehen weiter unten in der Tabelle „Tarifkomponenten", mit ihrer Herkun
    Abgedeckt: 365 Tage · interpolierte Lücken: 0
    · Die Zeitstempel bezeichnen das Ende des Messintervalls (Spalte „Messzeitpunkt“) und wurden auf den
    Intervallbeginn umgerechnet.
-   · Ihr Lastgang enthält nur den Bezug aus dem Netz, nicht, was Ihre PV-Anlage ins Netz einspeist. Wie
-   viel PV-Überschuss ein Speicher zusätzlich aufnehmen könnte, lässt sich damit nicht beurteilen; die
-   Ersparnis kann deshalb unterschätzt sein.
 
 
 Tarifsätze
@@ -679,6 +676,15 @@ Tarifkomponenten
                                      ct/kWh + € 4,79/Monat, netto
 
 
+Datenquellen
+ Quelle                         Was daraus verwendet wurde                Zeitraum / Stand
+
+ Lastgang
+ Viertelstundenwerte des        Grundlage aller Zahlen dieses Reports.    01.12.2025 – 30.11.2026 · 365 abgedeckte
+ Netzbezugs                     Herkunft: hochgeladener Lastgang, nur     Tage (gerundet aus Messwerte ÷ 96, wie im
+                                Bezug. Monats- und Tagesgrenzen in        Datenqualitäts-Hinweis oben)
+                                Ortszeit Europe/Vienna.
+
 
 
 COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 16 von 19
@@ -686,15 +692,6 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 
 
 
-
-Datenquellen
- Quelle                          Was daraus verwendet wurde                 Zeitraum / Stand
-
- Lastgang
- Viertelstundenwerte des         Grundlage aller Zahlen dieses Reports.     01.12.2025 – 30.11.2026 · 365 abgedeckte
- Netzbezugs                      Herkunft: hochgeladener Lastgang, nur      Tage (gerundet aus Messwerte ÷ 96, wie im
-                                 Bezug. Monats- und Tagesgrenzen in         Datenqualitäts-Hinweis oben)
-                                 Ortszeit Europe/Vienna.
 
  Geschätzte PV-Erzeugung         Die PV-Hälfte dieses Lastgangs ist NICHT   PVGIS, gemittelte Wetterjahre 2014–2023
                                  gemessen, sondern aus Standort und
@@ -747,6 +744,7 @@ Ihrer Grundgebühr die von aWATTar. Die Netzseite hängt am Anschluss und nicht 
 bleibt unverändert. Gerechnet auf dem rohen Lastgang: nichts wird verschoben, nichts gespeichert. Die
 verwendeten aWATTar-Preise sind die echten, historischen Stundenpreise genau dieses Zeitraums — keine
 Prognose und kein Durchschnittswert.
+
 
 
 

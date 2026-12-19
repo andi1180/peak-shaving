@@ -1,6 +1,6 @@
-import { NETZBETREIBER_LABELS, displayedPriceLabel } from 'shared'
+import { NETZBETREIBER_LABELS, displayedPriceLabel, effectiveBillingModel } from 'shared'
 
-import { formatEur, formatYears } from '@/lib/format'
+import { formatEur, formatPercent, formatYears } from '@/lib/format'
 import {
   ANNUALIZED_LABEL,
   catalogStorageEntry,
@@ -16,13 +16,15 @@ import {
 import { formatIsoDate, operatorLabelOf } from './basis'
 import { distinctInvoicePeriods, formatInvoiceRanges, mergeInvoiceRanges } from './invoice-periods'
 import { catalogVerdictIsNo, comparisonSelection, hasComparisonChapter } from './comparison'
-import { BASIS_SECTION, PV_VALUE_SECTION } from './content'
+import { BASIS_SECTION, PLANNED_PV_SECTION, PV_VALUE_SECTION } from './content'
+import { selfConsumptionSite, shownValueEur } from './planned-pv'
 import { hasPvValueChapter } from './pv-value'
 import { block, ref, t, REF_PLACE } from './report-text'
 import type { ReportPoint, ReportStatement } from './statement'
 import { storageSummarySource } from './storage-summary'
 import {
   recommendationVerdictOf,
+  recommendedEntryOf,
   summaryWaysOf,
   unknownTariffWaysOf,
   type SummaryWay,
@@ -178,8 +180,8 @@ function maximumPoint(way: SummaryWay, days: string, input: PdfReportInput): Rep
  * ⚠ DIE ANTWORT WIRD NICHT NEU ABGELEITET. `comparisonSelection` ist die eine Stelle, an der die
  * Schwelle `netSavingOverHorizon > 0` steht; `variant === 'addon'` ist dort bereits der
  * Bestandsfall (`candidatesOf` verzweigt allein an `existingBatteryAnalysis`). Im Katalog-Fall
- * steht der Punkt nur beim „Derzeit nicht" des Gerätekapitels, als Verweis ohne Beträge; eine
- * wirtschaftliche Empfehlung steht als eigenes Kapitel im Dokument.
+ * steht hier nur das „Derzeit nicht" des Gerätekapitels, als Verweis ohne Beträge; ein
+ * wirtschaftliches Gerät nennt der Maximum-Punkt bzw. ohne Tarifvergleich `ownTariffPoints`.
  *
  * ⚠ `hasComparisonChapter` gehört dazu: ohne das Kapitel steht die Antwort nirgends, und ein
  * Verweis darauf zeigte ins Leere.
@@ -285,6 +287,70 @@ function unknownTariffPoints(input: PdfReportInput): ReportPoint[] {
   return points
 }
 
+/** Der empfohlene Speicher im heutigen Tarif — derselbe Satz und dieselben Zahlen wie das Empfehlungskapitel. */
+function recommendedStoragePoint(input: PdfReportInput): { eur: number; point: ReportPoint } | null {
+  const { analysis } = input
+  const verdict = recommendationVerdictOf(analysis, input)
+  const entry = recommendedEntryOf(analysis)
+  if (!verdict || !entry) return null
+  const headline = headlineStorageOf(analysis, entry, input)
+  if (headline.netSavingOverHorizonEur <= 0) return null
+
+  const peak =
+    effectiveBillingModel(analysis.assumptions.billingModel) === 'annual_max'
+      ? 'Ihrer Jahresspitze'
+      : 'Ihrer Monatsspitzen'
+  const source =
+    headline.spitzenEur > headline.savingPerYearEur / 2
+      ? `dem Kappen ${peak}${tierChangesWithStorage(analysis.current, entry) ? ' und dem Wechsel der Netzentgelt-Stufe' : ''}: ` +
+        `${formatEur(headline.spitzenEur)} pro Jahr, als Obergrenze gerechnet.`
+      : 'niedrigeren Energiekosten.'
+  return {
+    eur: headline.savingPerYearEur,
+    point: {
+      title: 'Speicher',
+      text: t`${verdict} Der grösste Teil der Ersparnis kommt aus ${source}${ref(block('recommendation'), ` Die Einzelheiten stehen ${REF_PLACE}.`, '')}`,
+    },
+  }
+}
+
+/** Die geplante PV mit den Zahlen ihres Kapitels; ohne Ersparnis kein Punkt. */
+function plannedPvPoint(input: PdfReportInput): { eur: number; point: ReportPoint } | null {
+  const { analysis } = input
+  const pv = analysis.plannedPvValue
+  if (!pv) return null
+  const eur = shownValueEur(pv.annual ?? pv.measured)
+  if (eur <= 0) return null
+
+  const period = pv.annual ? 'pro Jahr' : `über die ${pv.coveredDays} gemessenen Tage`
+  const share =
+    pv.selfConsumptionShare === null
+      ? ''
+      : ` ${formatPercent(pv.selfConsumptionShare * 100)} der Erzeugung verbrauchen Sie direkt ${selfConsumptionSite(analysis)}.`
+  const payback =
+    pv.annual && pv.investmentEur !== undefined && pv.amortizationYears != null
+      ? ` Bei einer Investition von ${formatEur(pv.investmentEur)} amortisiert sie sich nach ${formatYears(pv.amortizationYears)}n.`
+      : ''
+  return {
+    eur,
+    point: {
+      title: 'Geplante PV-Anlage',
+      text:
+        `Ihre geplante Anlage senkt Ihre Stromkosten um geschätzt ${formatEur(eur)} ${period} ` +
+        `(${displayedPriceLabel(analysis)}), ohne Speicher.${share}${payback} ` +
+        `Die Einzelheiten stehen im Kapitel „${PLANNED_PV_SECTION.title}".`,
+    },
+  }
+}
+
+/** Ohne Tarifvergleich: geplante PV und Speicher im heutigen Tarif, der grössere Wert zuerst. */
+function ownTariffPoints(input: PdfReportInput): ReportPoint[] {
+  return [plannedPvPoint(input), recommendedStoragePoint(input)]
+    .filter((entry) => entry !== null)
+    .sort((a, b) => b.eur - a.eur)
+    .map((entry) => entry.point)
+}
+
 export function buildProposal(input: PdfReportInput): ReportStatement | null {
   const ways = summaryWaysOf(input.analysis)
   const points: ReportPoint[] = unknownTariffWaysOf(input.analysis)
@@ -306,6 +372,8 @@ export function buildProposal(input: PdfReportInput): ReportStatement | null {
     if (controlled && controlled.eur > threshold && !catalogVerdictIsNo(input.analysis)) {
       points.push(maximumPoint(controlled, days, input))
     }
+  } else if (points.length === 0) {
+    points.push(...ownTariffPoints(input))
   }
 
   const storage = storagePoint(input)

@@ -6,11 +6,16 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import type { AnalysisResult, PlannedPvValue } from 'shared'
 import { describe, expect, it } from 'vitest'
 
+import { buildAdviceChapter } from './advice'
+import { dataQualityNoticeOf } from './basis'
 import { buildReportInputFromRenderRequest, readRenderRequest } from './build-report-input'
 import { buildReportContext } from './context'
 import { PLANNED_PV_SECTION, buildReportAgenda } from './content'
 import { buildPlannedPvChapter } from './planned-pv'
 import { reportInputForDisplay } from './price-display'
+import { buildReportLayout } from './layout'
+import { buildReportRegistry } from './registry'
+import { statementPoints } from './statement'
 import { buildReportSummary } from './summary'
 import { buildWaysChapter } from './ways'
 
@@ -163,5 +168,87 @@ describe('Beschriftung „heute" bei geschätzter PV', () => {
     // Standardprofil einer bestehenden Anlage: die Schätzung ist abgezogen, „heute" stimmt trotzdem.
     const existing = inputOf(PLANNED, { hasPv: true, pvStage: 'existing' })
     expect(reportInputForDisplay(existing)).toBe(existing)
+  })
+})
+
+describe('„Unser Vorschlag" ohne Tarifvergleich', () => {
+  const CAPPED = resultOf('gewerbe-geplante-pv-kappung/expected-measured-peaks.json')
+  const ownTariffOnly = (result: AnalysisResult): AnalysisResult => ({
+    ...result,
+    tariffOptimization: {
+      computable: false,
+      kind: 'unavailable',
+      side: 'dynamic_tariff',
+      ranges: [],
+      message: '',
+    },
+  })
+  const pointsOf = (result: AnalysisResult) => {
+    const input = inputOf(result)
+    const context = buildReportContext(input)
+    const layout = buildReportLayout(input, context, buildReportRegistry(input, context))
+    return statementPoints(buildAdviceChapter(input).proposal!, layout).map((point) => ({
+      title: point.title,
+      text: plain(point.segments.map((segment) => segment.text).join('')),
+    }))
+  }
+
+  it('nennt geplante PV und Speicher mit den Zahlen des Ergebnisses, der grössere Wert zuerst', () => {
+    const [pv, storage, ...rest] = pointsOf(ownTariffOnly(CAPPED))
+    expect(rest).toEqual([])
+    expect(pv!.title).toBe('Geplante PV-Anlage')
+    expect(pv!.text).toContain('€ 22.591 pro Jahr (netto)')
+    expect(pv!.text).toContain('80,5 % der Erzeugung verbrauchen Sie direkt im Betrieb')
+    expect(pv!.text).not.toContain('amortisiert')
+    expect(storage!.title).toBe('Speicher')
+    expect(storage!.text).toContain('Synthetik 100 kWh / 50 kW spart voraussichtlich')
+    expect(storage!.text).toContain('dem Kappen Ihrer Monatsspitzen: € 3.572 pro Jahr')
+
+    const small = { ...CAPPED.plannedPvValue!.annual!, withoutPvEur: 1000, withPvEur: 900 }
+    const order = pointsOf(
+      ownTariffOnly({ ...CAPPED, plannedPvValue: { ...CAPPED.plannedPvValue!, annual: small } }),
+    )
+    expect(order.map((p) => p.title)).toEqual(['Speicher', 'Geplante PV-Anlage'])
+  })
+
+  it('PV-Amortisation nur mit Investition und Jahreswert; ohne PV bleibt der Speicher-Punkt', () => {
+    const value = { ...CAPPED.plannedPvValue!, investmentEur: 145_000, amortizationYears: 6.42 }
+    const withInvestment = ownTariffOnly({ ...CAPPED, plannedPvValue: value })
+    expect(pointsOf(withInvestment)[0]!.text).toContain(
+      'Investition von € 145.000 amortisiert sie sich nach 6,4 Jahren.',
+    )
+    const partial = ownTariffOnly({ ...CAPPED, plannedPvValue: { ...value, annual: null } })
+    expect(pointsOf(partial)[0]!.text).not.toContain('amortisiert')
+
+    const { plannedPvValue: _drop, ...without } = CAPPED
+    expect(pointsOf(ownTariffOnly(without)).map((p) => p.title)).toEqual(['Speicher'])
+  })
+
+  it('mit Tarifvergleich bleiben die Punkte wie bisher', () => {
+    expect(pointsOf(CAPPED).map((p) => p.title)).toEqual([
+      'Wollen Sie es einfach halten',
+      'Wollen Sie das Maximum',
+    ])
+  })
+
+  it('rechnet sich kein Gerät, steht weiter nur der Verweis', () => {
+    const none = {
+      ...CAPPED,
+      perBattery: CAPPED.perBattery.map((e) => ({ ...e, netSavingOverHorizon: -1 })),
+    }
+    const storage = pointsOf(ownTariffOnly(none)).filter((p) => p.title === 'Speicher')
+    expect(storage).toHaveLength(1)
+    expect(storage[0]!.text).toContain('Derzeit nicht wirtschaftlich')
+  })
+
+  it('Datenqualität: kein Einspeise-Hinweis bei geplanter, abgezogener PV', () => {
+    const textOf = (meta: Record<string, unknown>) =>
+      dataQualityNoticeOf(inputOf(CAPPED, meta))?.list?.items.join(' ') ?? ''
+    expect(textOf({ hasPv: true, pvStage: 'planned', estimatedPv: ESTIMATED_PV })).not.toContain(
+      'Ihr Lastgang enthält nur den Bezug',
+    )
+    expect(textOf({ hasPv: true, pvStage: 'existing' })).toContain(
+      'was Ihre PV-Anlage ins Netz einspeist',
+    )
   })
 })

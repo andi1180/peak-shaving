@@ -777,9 +777,6 @@ selbst stehen weiter unten in der Tabelle „Tarifkomponenten", mit ihrer Herkun
    Abgedeckt: 365 Tage · interpolierte Lücken: 0
    · Die Zeitstempel bezeichnen das Ende des Messintervalls (Spalte „Messzeitpunkt“) und wurden auf den
    Intervallbeginn umgerechnet.
-   · Ihr Lastgang enthält nur den Bezug aus dem Netz, nicht, was Ihre PV-Anlage ins Netz einspeist. Wie
-   viel PV-Überschuss ein Speicher zusätzlich aufnehmen könnte, lässt sich damit nicht beurteilen; die
-   Ersparnis kann deshalb unterschätzt sein.
 
 
 Tarifsätze
@@ -809,6 +806,15 @@ Tarifkomponenten
                                      ct/kWh + € 4,79/Monat, netto
 
 
+Datenquellen
+ Quelle                         Was daraus verwendet wurde                Zeitraum / Stand
+
+ Lastgang
+ Viertelstundenwerte des        Grundlage aller Zahlen dieses Reports.    01.12.2025 – 30.11.2026 · 365 abgedeckte
+ Netzbezugs                     Herkunft: hochgeladener Lastgang, nur     Tage (gerundet aus Messwerte ÷ 96, wie im
+                                Bezug. Monats- und Tagesgrenzen in        Datenqualitäts-Hinweis oben)
+                                Ortszeit Europe/Vienna.
+
 
 
 COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 18 von 21
@@ -816,15 +822,6 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 
 
 
-
-Datenquellen
- Quelle                          Was daraus verwendet wurde                 Zeitraum / Stand
-
- Lastgang
- Viertelstundenwerte des         Grundlage aller Zahlen dieses Reports.     01.12.2025 – 30.11.2026 · 365 abgedeckte
- Netzbezugs                      Herkunft: hochgeladener Lastgang, nur      Tage (gerundet aus Messwerte ÷ 96, wie im
-                                 Bezug. Monats- und Tagesgrenzen in         Datenqualitäts-Hinweis oben)
-                                 Ortszeit Europe/Vienna.
 
  Geschätzte PV-Erzeugung         Die PV-Hälfte dieses Lastgangs ist NICHT   PVGIS, gemittelte Wetterjahre 2014–2023
                                  gemessen, sondern aus Standort und
@@ -878,15 +875,6 @@ zu weniger Stromkosten“. Darunter steht je Weg nur noch, was an ihm anders ist
 
 Ihr Tarif mit der geplanten PV — die Bezugsgrösse. Gerechnet mit Ihrem festen Arbeitspreis und der
 Grundgebühr Ihres Lieferanten, auf dem gemessenen Lastgang nach Abzug der geschätzten PV-Erzeugung.
-
-
-
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                               www.coolin.at · Seite 19 von 21
-    COOLiN ENERGY          Referenzfall geplante PV
-
-
-
-
 aWATTar ohne Steuerung — statt Ihres festen Arbeitspreises der Börsenpreis der jeweiligen Stunde, statt
 Ihrer Grundgebühr die von aWATTar. Die Netzseite hängt am Anschluss und nicht am Lieferanten und
 bleibt unverändert. Gerechnet auf dem rohen Lastgang: nichts wird verschoben, nichts gespeichert. Die
@@ -897,6 +885,14 @@ gilt als günstig, wenn ihr Preis unter dem arithmetischen Mittel aller Viertels
 Kalendertags liegt (Ortszeit, je Tag neu gebildet) — dann lädt der Speicher aus dem Netz. Bis zum
 Tagesende bleibt Kapazität für eine später noch günstigere Stunde frei und Energie für eine später
 noch teurere liegen. Daraus entsteht ein einziger, chronologischer Fahrplan mit mitgeführtem Ladezustand
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                               www.coolin.at · Seite 19 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
 und Wirkungsgradverlust; der Spitzenschutz hat darin immer Vorrang vor dem Preis. Eine Faustregel
 je Viertelstunde, keine Zusicherung für den einzelnen Tag. Die Tages-Rangfolge sieht dabei nicht Ihren
 gemessenen Verbrauch, sondern eine Erwartung aus Ihren eigenen früheren Messwerten; ausgeführt wird
