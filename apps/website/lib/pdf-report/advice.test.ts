@@ -383,7 +383,8 @@ describe('Kapitel „Unser Vorschlag" — Abschnitt „Woher diese Zahlen stamme
    * nichts zu sagen — dann entfällt es samt Agenda-Eintrag statt als leere Seite dazustehen.
    */
   it('entfällt ganz, wo es weder Vorschlag noch belegte Quelle gibt', () => {
-    const input = inputFor(analysisWith({}))
+    // Leerer Katalog, kein Tarifvergleich: auch der Speicher-Punkt im heutigen Tarif entfällt.
+    const input = inputFor({ ...analysisWith({}), perBattery: [], recommendation: null })
 
     expect(buildAdviceChapter(input)).toEqual({ proposal: null, provenance: null })
     expect(hasAdviceChapter(input)).toBe(false)

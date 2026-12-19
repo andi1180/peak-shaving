@@ -35,7 +35,7 @@ import {
 } from './summary'
 import { reportInputForDisplay } from './price-display'
 import { totalAmortizationOf } from './total-amortization'
-import { NO_DYNAMIC_TARIFF_TERMS_NOTE } from '@/lib/report-copy'
+import { NO_DYNAMIC_TARIFF_COMPARISON, NO_DYNAMIC_TARIFF_TERMS_NOTE } from '@/lib/report-copy'
 
 const FORBIDDEN =
   /Kappung|Amortisation|Ladesteuerung|Leistungspreis|Dispatch|Hindsight|Lastspitzenkappung/i
@@ -227,7 +227,10 @@ describe('einfachere Fassungen (statt keiner Vorderseite)', () => {
     const { s, copy } = simple['nur-kosten']!
     expect(copy.savingBox.amount).toBeNull()
     expect(s.ways.map((w) => w.id)).toEqual(['today'])
-    expect(copy.waysSentence).toContain(NO_DYNAMIC_TARIFF_TERMS_NOTE)
+    expect(copy.waysSentence).toContain(NO_DYNAMIC_TARIFF_COMPARISON)
+    expect(NO_DYNAMIC_TARIFF_TERMS_NOTE).toBe(
+      'Ein Vergleich mit einem dynamischen Börsentarif ist nicht gerechnet. Ihre Stromkosten und der Speicher sind mit Ihrem heutigen Tarif bewertet.',
+    )
     expect(copy.storageVerdict).toContain('kein Speicher im Katalog freigegeben')
   })
 

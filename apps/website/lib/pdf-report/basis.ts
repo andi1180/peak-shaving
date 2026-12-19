@@ -48,6 +48,7 @@ import {
   levySideLabel,
   dynamicTariffOf,
   NO_DYNAMIC_TARIFF_TERMS_NOTE,
+  OWN_TARIFF_FULL_PRICE_NOTE,
   ownTariffOnlyComparisonOf,
   type DynamicTariffView,
 } from '@/lib/report-copy'
@@ -276,7 +277,8 @@ function batteryRows(
 
 /**
  * Die Parser-Warnung „import_only ohne PV-Profil" in Kundensprache. Ohne PV-Anlage entfällt sie —
- * es gibt dann keine Einspeisung, die fehlen könnte.
+ * es gibt dann keine Einspeisung, die fehlen könnte. Ebenso bei geplanter, geschätzt abgezogener PV:
+ * heute gibt es keine Anlage, der gemessene Bezug ist vollständig (`buildDataQuality`).
  */
 function importOnlyCustomerText(hasPv: boolean | undefined): string {
   return hasPv === true
@@ -302,10 +304,18 @@ function importOnlyCustomerText(hasPv: boolean | undefined): string {
  * eigenen Schwelle). Dann steht die Zahl in keinem Kasten — und das ist richtig: die grosse Lücke
  * hat ihren eigenen Hinweis bei der Kern-Kennzahl, wo sie die Zahl qualifiziert.
  */
-export function buildDataQuality(analysis: PdfReportAnalysis, hasPv?: boolean): ReportNotice | null {
+export function buildDataQuality(
+  analysis: PdfReportAnalysis,
+  hasPv?: boolean,
+  plannedPvDeducted = false,
+): ReportNotice | null {
   const dq = analysis.dataQuality
   const warnings = dq.warnings.flatMap((warning) =>
-    warning !== IMPORT_ONLY_WITHOUT_PV_WARNING ? [warning] : hasPv === false ? [] : [importOnlyCustomerText(hasPv)],
+    warning !== IMPORT_ONLY_WITHOUT_PV_WARNING
+      ? [warning]
+      : hasPv === false || plannedPvDeducted
+        ? []
+        : [importOnlyCustomerText(hasPv)],
   )
   if (warnings.length === 0) return null
 
@@ -395,9 +405,7 @@ export function buildBlocker(analysis: PdfReportAnalysis, timeZone: string): Rep
       tone: 'warning',
       title: 'Vergleich mit einem dynamischen Tarif: nicht enthalten',
       body:
-        `${NO_DYNAMIC_TARIFF_TERMS_NOTE} Ihre Stromkosten, der Fahrplan des Speichers und seine ` +
-        'Ersparnis sind mit dem vollen Preis Ihres heutigen Tarifs gerechnet (Arbeitspreis, ' +
-        'Netzentgelte, Abgaben).',
+        `${NO_DYNAMIC_TARIFF_TERMS_NOTE} ${OWN_TARIFF_FULL_PRICE_NOTE}`,
       list: null,
       hints: [],
     }
@@ -588,7 +596,11 @@ export function buildPvOutage(
  */
 export function dataQualityNoticeOf(input: PdfReportInput): ReportNotice | null {
   if (!reportSectionEnabled(input.optionalSections, 'data_quality')) return null
-  return buildDataQuality(input.analysis, input.hasPv)
+  return buildDataQuality(
+    input.analysis,
+    input.hasPv,
+    input.pvStage === 'planned' && input.loadProfile.pvSource === 'estimated',
+  )
 }
 
 /** Der PV-Befund, wie ihn das Dokument zeigt — Auswahl inbegriffen. S. `dataQualityNoticeOf`. */

@@ -25,8 +25,12 @@ export function hasPlannedPvChapter(analysis: PdfReportAnalysis): boolean {
 }
 
 /** Der Wert als Differenz der gezeigten Kosten, damit die Zeilen sichtbar aufgehen. */
-const shownValueEur = (period: PlannedPvPeriod): number =>
+export const shownValueEur = (period: PlannedPvPeriod): number =>
   Math.round(period.withoutPvEur) - Math.round(period.withPvEur)
+
+/** Wo der Eigenverbrauch stattfindet — Haushalt oder Betrieb, abgelesen an der Anzeigebasis. */
+export const selfConsumptionSite = (analysis: PdfReportAnalysis): string =>
+  displayedPriceBasis(analysis) === 'gross' ? 'im Haushalt' : 'im Betrieb'
 
 export function buildPlannedPvChapter(
   input: Pick<PdfReportInput, 'analysis' | 'estimatedPv'>,
@@ -38,7 +42,7 @@ export function buildPlannedPvChapter(
   const { measured, annual } = pv
   const days = `${pv.coveredDays} gemessene Tage`
   const price = displayedPriceLabel(analysis)
-  const site = displayedPriceBasis(analysis) === 'gross' ? 'im Haushalt' : 'im Betrieb'
+  const site = selfConsumptionSite(analysis)
   const row = (label: string, value: string, extra: Partial<ReportRow> = {}): ReportRow => ({
     label,
     value,

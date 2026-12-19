@@ -892,11 +892,11 @@ export function buildOverview(
     const annualPart: ReportText = summaryExplainsAnnualTotal(analysis, annualTotal)
       ? ' Die Gesamtzahl entspricht der Seite „Auf einen Blick“ (Jahreswerte).'
       : ''
-    return t`${equipment} Ihre Stromkosten und der Wert eines Speichers sind mit Ihrem heutigen Tarif gerechnet${ref(
+    return t`${equipment} ${NO_DYNAMIC_TARIFF_TERMS_NOTE}${ref(
       block('recommendation'),
-      ` — was ein Speicher darin bringt, steht ${REF_PLACE}`,
+      ` Was ein Speicher dabei bringt, steht ${REF_PLACE}.`,
       '',
-    )}. ${NO_DYNAMIC_TARIFF_TERMS_NOTE}${annualPart}${noRecommendation}`
+    )}${annualPart}${noRecommendation}`
   }
 
   if (!ways) {

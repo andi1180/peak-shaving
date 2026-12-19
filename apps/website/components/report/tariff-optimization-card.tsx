@@ -18,6 +18,7 @@ import {
   loadControlValueOf,
   monthlyBatteryRef,
   NO_DYNAMIC_TARIFF_TERMS_NOTE,
+  OWN_TARIFF_FULL_PRICE_NOTE,
   ownTariffOnlyComparisonOf,
   uncontrolledWayLabel,
   vatNote,
@@ -143,9 +144,7 @@ export function TariffOptimizationCard({
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
           <p className="text-text">
-            {NO_DYNAMIC_TARIFF_TERMS_NOTE} Ihre Stromkosten, der Fahrplan des Speichers und seine
-            Ersparnis sind mit dem vollen Preis Ihres heutigen Tarifs gerechnet (Arbeitspreis,
-            Netzentgelte, Abgaben).
+            {NO_DYNAMIC_TARIFF_TERMS_NOTE} {OWN_TARIFF_FULL_PRICE_NOTE}
           </p>
         </CardContent>
       </Card>
