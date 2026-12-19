@@ -36,6 +36,7 @@ import {
   pvIsInLoadProfile,
   readDraftFinancialParams,
   readDraftEstimatedPvPeakMode,
+  readDraftPvInvestmentEurNet,
   readDraftHorizonYears,
   readPvStage,
   tariffWayCosts,
@@ -58,6 +59,7 @@ import {
 } from '../pv-reference/generated-series-read'
 import { buildAnnualScenario } from './annual-scenario'
 import { combineLoadWithExportReports } from './export-reports'
+import { buildPlannedPvValue } from './planned-pv-value'
 import { buildPvValueScenario } from './pv-value'
 
 /**
@@ -654,11 +656,24 @@ export async function runAnalysisFromMeteringPointDraft(
             fetchPricingOnce({ ...subject, window, intervalMinutes }),
         })
 
+  // Wert der geplanten PV: gemessener Lastgang gegen denselben nach dem PV-Abzug, ohne Speicher.
+  const plannedPvValue =
+    estimatedPv === null
+      ? null
+      : buildPlannedPvValue({
+          measuredLoad: parsed.profile,
+          netLoad: estimatedPv.profile,
+          tariff: payload.tariff,
+          pricing: payload.tariffPricing,
+          investmentEur: readDraftPvInvestmentEurNet(point.draft),
+        })
+
   return {
     result: {
       ...result,
       ...(annualScenarioOut ? { annualScenario: annualScenarioOut } : {}),
       ...(pvValue ? { pvValue } : {}),
+      ...(plannedPvValue ? { plannedPvValue } : {}),
     },
     loadProfile: payload.load.profile,
     pvOutageMonths,

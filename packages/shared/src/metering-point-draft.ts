@@ -432,6 +432,16 @@ export function readDraftEstimatedPvPeakMode(draft: Record<string, unknown>): Es
     : 'blocked'
 }
 
+/** Optionaler Entwurfsschlüssel: Investition der geplanten PV-Anlage, netto in €. */
+export const PV_INVESTMENT_DRAFT_KEY = 'pvInvestmentEurNet'
+
+/** Die PV-Investition (netto) — nur bei geplanter Anlage, sonst und bei ungültigem Wert `null`. */
+export function readDraftPvInvestmentEurNet(draft: Record<string, unknown>): number | null {
+  if (readPvStage(draft) !== 'planned') return null
+  const raw = draft[PV_INVESTMENT_DRAFT_KEY]
+  return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 ? raw : null
+}
+
 /** Was der Rechenlauf über Lastgang und PV-Reihen beobachtet hat (`shared` kennt `engine` nicht). */
 export type GridProfilePvObservation = {
   /** Lastgang aus einer Datei, kein Standardprofil. */

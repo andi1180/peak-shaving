@@ -4829,6 +4829,119 @@
     "Die Zeitstempel bezeichnen das Ende des Messintervalls (Spalte „Messzeitpunkt“) und wurden auf den Intervallbeginn umgerechnet.",
     "source ist „import_only\" ohne PV-Profil: Die Eigenverbrauchs- und Lastverschiebungs-Ersparnis ist nicht beurteilbar und kann unterschätzt sein (keine Einspeise-/PV-Daten)."
    ]
+  },
+  "plannedPvValue": {
+   "source": "estimated",
+   "yieldSource": {
+    "provider": "PVGIS",
+    "systemLossPercent": 14
+   },
+   "coveredDays": 365,
+   "selfConsumptionShare": 0.8050975555967523,
+   "measured": {
+    "generationKwh": 150054.5379999998,
+    "selfConsumptionKwh": 120808.54174999981,
+    "feedInKwh": 29245.99624999998,
+    "feedInRevenueEur": 1462.299812499999,
+    "withoutPvEur": 55866.254071939125,
+    "withPvEur": 33275.17641090737,
+    "valueEur": 22591.077661031755
+   },
+   "annual": {
+    "generationKwh": 150054.5379999998,
+    "selfConsumptionKwh": 120808.54174999981,
+    "feedInKwh": 29245.99624999998,
+    "feedInRevenueEur": 1462.299812499999,
+    "withoutPvEur": 55866.254071939125,
+    "withPvEur": 33275.17641090737,
+    "valueEur": 22591.077661031755
+   },
+   "months": [
+    {
+     "year": 2025,
+     "month": 12,
+     "generationKwh": 4921.104000000001,
+     "selfConsumptionKwh": 4844.019000000001,
+     "valueEur": 886.3860716099302
+    },
+    {
+     "year": 2026,
+     "month": 1,
+     "generationKwh": 5408.5620000000135,
+     "selfConsumptionKwh": 5186.528000000014,
+     "valueEur": 916.6176235200119
+    },
+    {
+     "year": 2026,
+     "month": 2,
+     "generationKwh": 7346.440999999995,
+     "selfConsumptionKwh": 6791.446999999996,
+     "valueEur": 1213.4684317299489
+    },
+    {
+     "year": 2026,
+     "month": 3,
+     "generationKwh": 11231.124000000005,
+     "selfConsumptionKwh": 9533.008000000003,
+     "valueEur": 1749.2736667200015
+    },
+    {
+     "year": 2026,
+     "month": 4,
+     "generationKwh": 15696.455000000022,
+     "selfConsumptionKwh": 12666.157000000016,
+     "valueEur": 2362.8992506298887
+    },
+    {
+     "year": 2026,
+     "month": 5,
+     "generationKwh": 18137.67099999997,
+     "selfConsumptionKwh": 13479.376999999964,
+     "valueEur": 2586.2791304299026
+    },
+    {
+     "year": 2026,
+     "month": 6,
+     "generationKwh": 20977.954999999987,
+     "selfConsumptionKwh": 14700.181999999993,
+     "valueEur": 2880.3934253799025
+    },
+    {
+     "year": 2026,
+     "month": 7,
+     "generationKwh": 19608.843999999935,
+     "selfConsumptionKwh": 14905.701999999947,
+     "valueEur": 2837.5436121798843
+    },
+    {
+     "year": 2026,
+     "month": 8,
+     "generationKwh": 18184.916000000023,
+     "selfConsumptionKwh": 13436.492000000013,
+     "valueEur": 2583.29833827993
+    },
+    {
+     "year": 2026,
+     "month": 9,
+     "generationKwh": 12697.366000000018,
+     "selfConsumptionKwh": 10980.347750000015,
+     "valueEur": 2002.9098261724048
+    },
+    {
+     "year": 2026,
+     "month": 10,
+     "generationKwh": 9849.481999999987,
+     "selfConsumptionKwh": 8671.061999999987,
+     "valueEur": 1572.8017145799454
+    },
+    {
+     "year": 2026,
+     "month": 11,
+     "generationKwh": 5994.618000000022,
+     "selfConsumptionKwh": 5614.220000000023,
+     "valueEur": 999.2065697999928
+    }
+   ]
   }
  },
  "estimatedPvMetadata": {
