@@ -335,7 +335,42 @@ export type BatteryRoiEntry = BatteryResultEntry &
     ownTariffStorage?: OwnTariffStorage | null
     /** Gesetzt GENAU DANN, wenn `ownTariffStorage` `null` ist. */
     ownTariffStorageReason?: OwnTariffStorageUnavailableReason
-  }
+  } & Partial<StoragePathFields>
+
+/** Ein Festpreis: der heutige Tarif des Kunden oder sein selbst gefundener Vergleichstarif. */
+export type FixedTariffSide = 'own' | 'comparison'
+
+/**
+ * Auf welchem Tarif das Gerät gerechnet ist und was es gegenüber dem besten Weg OHNE Speicher bringt.
+ * Die Felder stehen gemeinsam oder gar nicht: gesetzt GENAU DANN, wenn der dynamische Tarif
+ * rechenbar ist. Alle übrigen Felder des Eintrags sind die Werte des gewählten Pfads, gemessen an
+ * demselben Tarif ohne Speicher. Jahreskosten netto, ohne Leistungspreis.
+ */
+export type StoragePathFields = {
+  /** Der Pfad mit den kleineren Jahreskosten mit Speicher; bei Gleichstand `dynamic`. */
+  storagePath: 'dynamic' | 'fixed'
+  /** Gesetzt GENAU DANN, wenn `storagePath` `fixed` ist. */
+  fixedTariffSide?: FixedTariffSide
+  /** Der günstigste Tarif ohne Speicher — für alle Geräte derselbe. */
+  bestWithoutStorage: { side: FixedTariffSide | 'dynamic'; costPerYearEur: number }
+  /** `bestWithoutStorage` − Jahreskosten mit Speicher auf dem gewählten Pfad. Kann negativ sein. */
+  savingVsBestWithoutStoragePerYear: number
+  /** Amortisation und Netto über den Horizont auf dieser Ersparnis; das Netto reiht die Geräte. */
+  amortizationVsBestYears: number
+  netVsBestOverHorizon: number
+}
+
+/** Das empfohlene Gerät am günstigeren Festpreis, auch wenn für es `dynamic` gewählt ist (netto, pro Jahr). */
+export type RecommendedFixedPath = {
+  batteryId: string
+  tariffSide: FixedTariffSide
+  costWithoutStoragePerYearEur: number
+  energySavingPerYear: number
+  /** Leistungspreis inkl. Gebrauchsabgabe plus EAG-Förderbeitrag Leistung. */
+  peakShavingSavingPerYear: number
+  /** Kosten ohne Speicher − Energie-Ersparnis − Spitzenkappung. */
+  costWithStoragePerYearEur: number
+}
 
 /** Warum die Empfehlung gewählt ist — Werte netto, den Satz bildet der Report (s. `BatteryNotice`). */
 export type RecommendationRationale = {
@@ -490,6 +525,8 @@ export type AnalysisResult = {
    * ihn zeigt; derselbe Grund wie bei `TariffOptimizationBlocker.kind`.
    */
   noRecommendationReason?: NoRecommendationReason
+  /** Gesetzt nur bei rechenbarem dynamischem Tarif und bekanntem Festpreis. */
+  recommendedFixedPath?: RecommendedFixedPath
   /** Gesetzt GENAU DANN, wenn die Kandidaten gemischt mit und ohne Installation gerechnet sind. */
   installationCoverage?: InstallationCoverageLimitation
   assumptions: {

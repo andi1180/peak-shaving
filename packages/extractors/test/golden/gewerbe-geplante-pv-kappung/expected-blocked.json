@@ -145,6 +145,14 @@
     "netInvestment": 12600,
     "amortizationYears": 12.639086281115652,
     "netSavingOverHorizon": -2630.9249262536105,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "dynamic",
+     "costPerYearEur": 27284.27223878003
+    },
+    "savingVsBestWithoutStoragePerYear": 996.907507374639,
+    "amortizationVsBestYears": 12.639086281115652,
+    "netVsBestOverHorizon": -2630.9249262536105,
     "warnings": [
      "Geschätzte PV-Erzeugung: die Erzeugungskurve stammt nicht aus Ihrer Anlage, sondern aus einem Zehn-Jahres-Mittel des EU-Dienstes PVGIS für Ihren Standort und Ihre Auslegung. Sie wurde vom Verbrauch abgezogen — damit ist jede Lastspitze dieses Lastgangs zur Hälfte eine Schätzung, und die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Eigenverbrauch und Lastverschiebung bleiben aussagekräftig, sind aber ebenfalls eine Schätzung. Für die Leistungspreis-Dimension bitte einen Lastgang mit gemessener Einspeisung hochladen."
     ],
@@ -1295,6 +1303,14 @@
     "netInvestment": 21600,
     "amortizationYears": 11.42802815500166,
     "netSavingOverHorizon": -2699.1015186233926,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "dynamic",
+     "costPerYearEur": 27284.27223878003
+    },
+    "savingVsBestWithoutStoragePerYear": 1890.0898481376607,
+    "amortizationVsBestYears": 11.42802815500166,
+    "netVsBestOverHorizon": -2699.1015186233926,
     "warnings": [
      "Geschätzte PV-Erzeugung: die Erzeugungskurve stammt nicht aus Ihrer Anlage, sondern aus einem Zehn-Jahres-Mittel des EU-Dienstes PVGIS für Ihren Standort und Ihre Auslegung. Sie wurde vom Verbrauch abgezogen — damit ist jede Lastspitze dieses Lastgangs zur Hälfte eine Schätzung, und die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Eigenverbrauch und Lastverschiebung bleiben aussagekräftig, sind aber ebenfalls eine Schätzung. Für die Leistungspreis-Dimension bitte einen Lastgang mit gemessener Einspeisung hochladen."
     ],
@@ -2445,6 +2461,14 @@
     "netInvestment": 32000,
     "amortizationYears": 12.116091431953286,
     "netSavingOverHorizon": -5588.8424252002005,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "dynamic",
+     "costPerYearEur": 27284.27223878003
+    },
+    "savingVsBestWithoutStoragePerYear": 2641.11575747998,
+    "amortizationVsBestYears": 12.116091431953286,
+    "netVsBestOverHorizon": -5588.8424252002005,
     "warnings": [
      "Geschätzte PV-Erzeugung: die Erzeugungskurve stammt nicht aus Ihrer Anlage, sondern aus einem Zehn-Jahres-Mittel des EU-Dienstes PVGIS für Ihren Standort und Ihre Auslegung. Sie wurde vom Verbrauch abgezogen — damit ist jede Lastspitze dieses Lastgangs zur Hälfte eine Schätzung, und die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Eigenverbrauch und Lastverschiebung bleiben aussagekräftig, sind aber ebenfalls eine Schätzung. Für die Leistungspreis-Dimension bitte einen Lastgang mit gemessener Einspeisung hochladen."
     ],
@@ -3595,6 +3619,14 @@
     "netInvestment": 56000,
     "amortizationYears": 16.12233937205029,
     "netSavingOverHorizon": -21265.586644899886,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "dynamic",
+     "costPerYearEur": 27284.27223878003
+    },
+    "savingVsBestWithoutStoragePerYear": 3473.4413355100114,
+    "amortizationVsBestYears": 16.12233937205029,
+    "netVsBestOverHorizon": -21265.586644899886,
     "warnings": [
      "Geschätzte PV-Erzeugung: die Erzeugungskurve stammt nicht aus Ihrer Anlage, sondern aus einem Zehn-Jahres-Mittel des EU-Dienstes PVGIS für Ihren Standort und Ihre Auslegung. Sie wurde vom Verbrauch abgezogen — damit ist jede Lastspitze dieses Lastgangs zur Hälfte eine Schätzung, und die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Eigenverbrauch und Lastverschiebung bleiben aussagekräftig, sind aber ebenfalls eine Schätzung. Für die Leistungspreis-Dimension bitte einen Lastgang mit gemessener Einspeisung hochladen."
     ],
@@ -4726,6 +4758,14 @@
     "netSavingOverHorizon": -2630.9249262536105,
     "horizonYears": 10
    }
+  },
+  "recommendedFixedPath": {
+   "batteryId": "synthetisch-30-15",
+   "tariffSide": "own",
+   "costWithoutStoragePerYearEur": 33275.17641090737,
+   "energySavingPerYear": 657.4275792647386,
+   "peakShavingSavingPerYear": 0,
+   "costWithStoragePerYearEur": 32617.74883164263
   },
   "assumptions": {
    "roundTripEfficiency": 0.9,

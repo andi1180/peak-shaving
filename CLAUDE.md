@@ -156,9 +156,11 @@ Datenbank, nicht der Code. **Referenzstand 23.09.2026 — Bäckerei aus dem Gold
 synthetischer Lastgang, Tarif von Hand: 9,5 ct / 50 €/kW·a / `monthly_max_sum` / Einspeisung 0,
 Netzentgelte/Spotpreise/Katalog am 23.09.2026 per `anon` eingefroren, 2025er Netzverlust nach der
 Tippfehler-Korrektur 0,7 ct):** `billedKw` **606,52** (bis zur chronologischen Monatszählung, 18.12.2026: 606,56),
-31 Katalog-Kandidaten, Leistungspreis 2.527,17 €/Jahr, Empfehlung `6845c64d…` (**Kostal & Dyness
-Retrofit L**, **2.164,74 €/Jahr, Amortisation 5,06 Jahre, netto 10.697 € über 10 Jahre** seit der
-aWATTar-Beschaffungskomponente 1,5 ct (#473, 14.10.2026), Stand 18.12.2026 — davor 2.224 €/4,92/11.288 € seit PR 2a
+31 Katalog-Kandidaten, Leistungspreis 2.527,17 €/Jahr, Empfehlung `f5d5344a…` (**Dyness Stack 100
+40,96 kWh**, Pfad `fixed`/`own`, **945,35 €/Jahr gegen den besten Weg ohne Speicher (Ist-Tarif 18.573 €), Amortisation 7,62 Jahre,
+netto 2.254 € über 10 Jahre** seit der Pfadwahl je Gerät, 21.12.2026 — davor `6845c64d…` (Kostal & Dyness Retrofit L),
+gemessen am teureren Börsentarif (20.209 €): 2.164,74 €/5,06/10.697 € seit der
+aWATTar-Beschaffungskomponente 1,5 ct (#473, 14.10.2026), davor 2.224 €/4,92/11.288 € seit PR 2a
 (Tagesplanung respektiert die Spitzen-Reserve, 25.09.2026), davor 2.083 €/5,26/9.883 € seit der
 Vorabend-Planung (§3.7-Revision PR 2, 25.09.2026), davor 2.114 €/5,18/10.193 € seit der
 §3.7-Revision PR 1, davor 2.144 €/5,11/10.490 € seit Abgaben Phase 2a, davor 2.009 €/5,45/9.139 €; mit dem fehlerhaften Netzverlust 7 ct waren es
@@ -250,6 +252,17 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 `apps/website/middleware.ts` weist jede Anfrage (Seiten, RSC, Server Actions; ausgenommen `_next/static`, `_next/image`, `brand/`, `report-fonts/`) ohne gültiges Token im Query-Parameter `zugang` mit 401 ab; coolin.at stellt es nur nach der Admin-Prüfung aus (`shared/calculator-access.ts`, HMAC-SHA256, 12 h). Fail-closed: ohne `CALCULATOR_ACCESS_SECRET` (beide Vercel-Projekte, gleicher Wert) 401 für alle. Alle Antworten tragen `X-Robots-Tag: noindex, nofollow` (`next.config.mjs`), bewusst keine robots.txt.
 **⚠** Eine neue Navigation innerhalb der Rechner-App muss den Parameter mitführen, sonst endet sie in 401; Messläufe gegen die Live-URL brauchen ein Token.
+
+### Speicher je Gerät auf dem günstigsten Tarifpfad (21.12.2026)
+
+Gilt nur mit rechenbarem dynamischem Tarif; sonst bitgleich ohne neue Felder. Je Katalog-Gerät laufen zwei Pfade (`recommendation/storage-path.ts`):
+`dynamic` (wie bisher) und `fixed` (derselbe Lauf mit `dynamicTariff: null` am günstigeren Festpreis aus Ist- und Vergleichstarif). Es gilt der Pfad mit
+den kleineren Jahreskosten mit Speicher, bei Gleichstand `dynamic`; die bestehenden Felder des Eintrags tragen dessen Werte (gegen DENSELBEN Tarif ohne
+Speicher). Gereiht wird nach `netVsBestOverHorizon`: Ersparnis gegen den besten Weg OHNE Speicher (`bestWithoutStorage`) — auch im Jahreslauf.
+`ENGINE_VERSION` 1.9.17-mvp, kein Bündel-Sprung.
+**⚠ (a)** „aWATTar mit Ladesteuerung" ist immer der dynamic-Lauf des empfohlenen Geräts, auch bei `storagePath: 'fixed'`; der Festpreis-Weg steht in
+`recommendedFixedPath`. **(b)** HT/NT-Tarife rechnen den Festpreis-Pfad flach, wie „Ihr Tarif heute". **(c)** Zusatzszenarien zum Bestandsspeicher
+(`addonScenarios`) kennen nur den dynamic-Pfad. **(d)** Der Report zeigt die neuen Felder noch nicht (PR 3).
 
 ### Speicher im Fixpreis entlädt bei Gleichstand (21.12.2026)
 

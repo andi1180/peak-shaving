@@ -146,6 +146,14 @@
     "netInvestment": 32000,
     "amortizationYears": 5.4199461865463885,
     "netSavingOverHorizon": 27041.17660694068,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "dynamic",
+     "costPerYearEur": 27284.27223878003
+    },
+    "savingVsBestWithoutStoragePerYear": 5904.117660694068,
+    "amortizationVsBestYears": 5.4199461865463885,
+    "netVsBestOverHorizon": 27041.17660694068,
     "warnings": [],
     "notices": [
      {
@@ -2094,6 +2102,14 @@
     "netInvestment": 56000,
     "amortizationYears": 6.877799454808428,
     "netSavingOverHorizon": 25421.391199257938,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "dynamic",
+     "costPerYearEur": 27284.27223878003
+    },
+    "savingVsBestWithoutStoragePerYear": 8142.139119925792,
+    "amortizationVsBestYears": 6.87779945480843,
+    "netVsBestOverHorizon": 25421.391199257923,
     "warnings": [],
     "notices": [
      {
@@ -4054,6 +4070,14 @@
     "netInvestment": 21600,
     "amortizationYears": 5.491620002423446,
     "netSavingOverHorizon": 17732.655920234727,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "dynamic",
+     "costPerYearEur": 27284.27223878003
+    },
+    "savingVsBestWithoutStoragePerYear": 3933.265592023472,
+    "amortizationVsBestYears": 5.491620002423447,
+    "netVsBestOverHorizon": 17732.65592023472,
     "warnings": [],
     "notices": [
      {
@@ -6002,6 +6026,14 @@
     "netInvestment": 12600,
     "amortizationYears": 6.175992207267788,
     "netSavingOverHorizon": 7801.580146381282,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "dynamic",
+     "costPerYearEur": 27284.27223878003
+    },
+    "savingVsBestWithoutStoragePerYear": 2040.1580146381275,
+    "amortizationVsBestYears": 6.1759922072677895,
+    "netVsBestOverHorizon": 7801.580146381275,
     "warnings": [],
     "notices": [
      {
@@ -7888,6 +7920,14 @@
     "netSavingOverHorizon": 27041.17660694068,
     "horizonYears": 10
    }
+  },
+  "recommendedFixedPath": {
+   "batteryId": "synthetisch-100-50",
+   "tariffSide": "own",
+   "costWithoutStoragePerYearEur": 33275.17641090737,
+   "energySavingPerYear": 1270.5583170009195,
+   "peakShavingSavingPerYear": 3571.54124989895,
+   "costWithStoragePerYearEur": 28433.0768440075
   },
   "assumptions": {
    "roundTripEfficiency": 0.9,

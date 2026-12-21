@@ -145,6 +145,14 @@
     "netInvestment": 3317.5,
     "amortizationYears": 14.110743966929428,
     "netSavingOverHorizon": -966.454578316323,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 223.16058815583347,
+    "amortizationVsBestYears": 14.86597623449255,
+    "netVsBestOverHorizon": -1085.8941184416653,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -623,6 +631,14 @@
     "netInvestment": 2441,
     "amortizationYears": 16.71883557637235,
     "netSavingOverHorizon": -980.9700901121921,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 134.0590369762465,
+    "amortizationVsBestYears": 18.208395756509226,
+    "netVsBestOverHorizon": -1100.409630237535,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -1101,6 +1117,14 @@
     "netInvestment": 2828,
     "amortizationYears": 17.229181235247495,
     "netSavingOverHorizon": -1186.5987277129154,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 152.1961732161742,
+    "amortizationVsBestYears": 18.581281908995216,
+    "netVsBestOverHorizon": -1306.038267838258,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -1579,6 +1603,14 @@
     "netInvestment": 4201,
     "amortizationYears": 14.000528731276162,
     "netSavingOverHorizon": -1200.39903654119,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 288.1161423333467,
+    "amortizationVsBestYears": 14.580925476711043,
+    "netVsBestOverHorizon": -1319.8385766665328,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -2057,6 +2089,14 @@
     "netInvestment": 3868.5,
     "amortizationYears": 16.210652508721772,
     "netSavingOverHorizon": -1482.1062395275935,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 226.69542203470633,
+    "amortizationVsBestYears": 17.06474689818723,
+    "netVsBestOverHorizon": -1601.5457796529367,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -2535,6 +2575,14 @@
     "netInvestment": 3253,
     "amortizationYears": 19.384809314590942,
     "netSavingOverHorizon": -1574.8818678028124,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 155.86785920718444,
+    "amortizationVsBestYears": 20.870242374189605,
+    "netVsBestOverHorizon": -1694.3214079281556,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -3013,6 +3061,14 @@
     "netInvestment": 3430,
     "amortizationYears": 19.069193231494015,
     "netSavingOverHorizon": -1631.287302320094,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 167.92731575545622,
+    "amortizationVsBestYears": 20.425503644653798,
+    "netVsBestOverHorizon": -1750.7268424454378,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -3491,6 +3547,14 @@
     "netInvestment": 3814.5,
     "amortizationYears": 17.47268583194776,
     "netSavingOverHorizon": -1631.3782769358704,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 206.36821829387873,
+    "amortizationVsBestYears": 18.483950830878232,
+    "netVsBestOverHorizon": -1750.8178170612127,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -3969,6 +4033,14 @@
     "netInvestment": 3440,
     "amortizationYears": 19.545658078394098,
     "netSavingOverHorizon": -1680.018327240361,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 164.05421326342957,
+    "amortizationVsBestYears": 20.968678167845834,
+    "netVsBestOverHorizon": -1799.4578673657043,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -4447,6 +4519,14 @@
     "netInvestment": 3507,
     "amortizationYears": 20.512403333802496,
     "netSavingOverHorizon": -1797.3027290708562,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 159.02577308038008,
+    "amortizationVsBestYears": 22.0530290912491,
+    "netVsBestOverHorizon": -1916.7422691961992,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -4925,6 +5005,14 @@
     "netInvestment": 4240.5,
     "amortizationYears": 18.254190634440462,
     "netSavingOverHorizon": -1917.4717787435702,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 220.35886811310866,
+    "amortizationVsBestYears": 19.243609464464036,
+    "netVsBestOverHorizon": -2036.9113188689134,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -5403,6 +5491,14 @@
     "netInvestment": 3675,
     "amortizationYears": 20.99158666350912,
     "netSavingOverHorizon": -1924.2986076233753,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 163.1261852251282,
+    "amortizationVsBestYears": 22.528571945259326,
+    "netVsBestOverHorizon": -2043.738147748718,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -5881,6 +5977,14 @@
     "netInvestment": 5256,
     "amortizationYears": 17.365284567420037,
     "netSavingOverHorizon": -2229.271598519572,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 290.72888613550845,
+    "amortizationVsBestYears": 18.078698920719503,
+    "netVsBestOverHorizon": -2348.7111386449155,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -6359,6 +6463,14 @@
     "netInvestment": 4487.5,
     "amortizationYears": 19.872788551300243,
     "netSavingOverHorizon": -2229.3871093929138,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 213.86733504817425,
+    "amortizationVsBestYears": 20.98263392578945,
+    "netVsBestOverHorizon": -2348.8266495182575,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -6837,6 +6949,14 @@
     "netInvestment": 4717.5,
     "amortizationYears": 19.871286409087947,
     "netSavingOverHorizon": -2343.4715134282924,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 225.45889464463653,
+    "amortizationVsBestYears": 20.923991521539314,
+    "netVsBestOverHorizon": -2462.9110535536347,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -7315,6 +7435,14 @@
     "netInvestment": 4687.5,
     "amortizationYears": 20.232221935411832,
     "netSavingOverHorizon": -2370.6511561290195,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 219.74093037456373,
+    "amortizationVsBestYears": 21.331938442282144,
+    "netVsBestOverHorizon": -2490.0906962543627,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -7793,6 +7921,14 @@
     "netInvestment": 4710.5,
     "amortizationYears": 20.3195779456553,
     "netSavingOverHorizon": -2392.292401102902,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 219.87680587717546,
+    "amortizationVsBestYears": 21.423360145732307,
+    "netVsBestOverHorizon": -2511.7319412282454,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -8271,6 +8407,14 @@
     "netInvestment": 5103.5,
     "amortizationYears": 19.24020700136845,
     "netSavingOverHorizon": -2450.9817606499682,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 253.30786992246885,
+    "amortizationVsBestYears": 20.147419823798025,
+    "netVsBestOverHorizon": -2570.4213007753115,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -8749,6 +8893,14 @@
     "netInvestment": 5589,
     "amortizationYears": 18.84797327728183,
     "netSavingOverHorizon": -2623.6944375517387,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 284.58660223229185,
+    "amortizationVsBestYears": 19.639013067235037,
+    "netVsBestOverHorizon": -2743.1339776770815,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -9227,6 +9379,14 @@
     "netInvestment": 6077,
     "amortizationYears": 19.447837715110794,
     "netSavingOverHorizon": -2952.2310210413643,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 300.5329438833294,
+    "amortizationVsBestYears": 20.22074492558515,
+    "netVsBestOverHorizon": -3071.670561166706,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -9705,6 +9865,14 @@
     "netInvestment": 6068,
     "amortizationYears": 20.136897511141825,
     "netSavingOverHorizon": -3054.626168881005,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 289.3934290993652,
+    "amortizationVsBestYears": 20.967995088501166,
+    "netVsBestOverHorizon": -3174.065709006348,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -10183,6 +10351,14 @@
     "netInvestment": 6250,
     "amortizationYears": 20.486816392596293,
     "netSavingOverHorizon": -3199.2575711965283,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 293.13028886781285,
+    "amortizationVsBestYears": 21.321576914279365,
+    "netVsBestOverHorizon": -3318.6971113218715,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -10661,6 +10837,14 @@
     "netInvestment": 6514,
     "amortizationYears": 20.96424932910135,
     "netSavingOverHorizon": -3406.805510113045,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 298.7754949761613,
+    "amortizationVsBestYears": 21.802323515587307,
+    "netVsBestOverHorizon": -3526.2450502383867,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -11139,6 +11323,14 @@
     "netInvestment": 5150,
     "amortizationYears": 32.276089243920275,
     "netSavingOverHorizon": -3554.391572634505,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 147.61688872401533,
+    "amortizationVsBestYears": 34.887606997519406,
+    "netVsBestOverHorizon": -3673.8311127598467,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -11612,6 +11804,14 @@
     "netInvestment": 7094,
     "amortizationYears": 22.44229320115505,
     "netSavingOverHorizon": -3933.0039572092883,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 304.1556502665369,
+    "amortizationVsBestYears": 23.323584466648587,
+    "netVsBestOverHorizon": -4052.443497334631,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -12090,6 +12290,14 @@
     "netInvestment": 6250,
     "amortizationYears": 28.460055921241224,
     "netSavingOverHorizon": -4053.939662910044,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 207.66207969646143,
+    "amortizationVsBestYears": 30.09697297231922,
+    "netVsBestOverHorizon": -4173.379203035385,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -12563,6 +12771,14 @@
     "netInvestment": 7450,
     "amortizationYears": 28.02236738444678,
     "netSavingOverHorizon": -4791.409489858104,
+    "storagePath": "dynamic",
+    "bestWithoutStorage": {
+     "side": "own",
+     "costPerYearEur": 1751.856404332311
+    },
+    "savingVsBestWithoutStoragePerYear": 253.91509700165534,
+    "amortizationVsBestYears": 29.340516133042026,
+    "netVsBestOverHorizon": -4910.849029983447,
     "warnings": [
      "Statische Steuerung: nur Eigenverbrauch/Lastverschiebung, keine Spitzenkappung — der Leistungspreis-Anteil wird nicht kreditiert. Mit zusätzlicher Steuerungshardware (z. B. Smartfox/iHome Manager) auf Peak-Shaving aufrüstbar; die Kostenmodellierung dieser Aufrüstung ist offen bis zum realen Katalog (OP#2).",
      "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
@@ -13016,6 +13232,14 @@
     "netSavingOverHorizon": -966.454578316323,
     "horizonYears": 10
    }
+  },
+  "recommendedFixedPath": {
+   "batteryId": "6fccbb81-0a73-46b1-a4a1-660883ecf3cf",
+   "tariffSide": "own",
+   "costWithoutStoragePerYearEur": 1751.856404332311,
+   "energySavingPerYear": -21.359963242337447,
+   "peakShavingSavingPerYear": 0,
+   "costWithStoragePerYearEur": 1773.2163675746485
   },
   "assumptions": {
    "roundTripEfficiency": 0.88,

@@ -70,6 +70,7 @@ export type AnalysisNumericKey = NumericKeysOf<AnalysisResult>
  * Die Einspeisevergütung NICHT: ein privater Anlagenbetreiber bekommt sie ohne USt.
  */
 const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
+  amortizationVsBestYears: 'other',
   amortizationYears: 'other',
   amortizationYearsAfterTax: 'other',
   annualDepreciationEffect: 'money',
@@ -99,8 +100,11 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   consumptionKwh: 'other',
   controlledEur: 'money',
   correctionEur: 'money',
+  costPerYearEur: 'money',
   costTier1Eur: 'money',
   costTier2Eur: 'money',
+  costWithStoragePerYearEur: 'money',
+  costWithoutStoragePerYearEur: 'money',
   coveredDays: 'other',
   coveredMonths: 'other',
   ctPerKwh: 'price',
@@ -154,12 +158,14 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   netInvestment: 'money',
   netSavingOverHorizon: 'money',
   netSavingOverHorizonAfterTax: 'money',
+  netVsBestOverHorizon: 'money',
   networkBaseFeeEur: 'money',
   newBilledKw: 'other',
   originalKw: 'other',
   peakKw: 'other',
   peakShavingEagEur: 'money',
   peakShavingSavingEur: 'money',
+  peakShavingSavingPerYear: 'money',
   pricePerKwh: 'money',
   projectedDays: 'other',
   projectedEur: 'money',
@@ -201,6 +207,7 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   months: 'other',
   savingShare: 'other',
   savingVsBestSingleEur: 'money',
+  savingVsBestWithoutStoragePerYear: 'money',
   startMonth: 'other',
   year: 'other',
 }
