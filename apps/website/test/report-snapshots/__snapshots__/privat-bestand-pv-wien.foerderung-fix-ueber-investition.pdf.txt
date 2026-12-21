@@ -336,9 +336,9 @@ Falls Sie stattdessen neu kaufen würden: SMA Home Storage 16.4
 
     Nettoinvestition nach Förderung                                                                          €0
 
-    Ersparnis pro Jahr (auf ein Jahr hochgerechnet)                                                       € 379
+    Ersparnis pro Jahr (auf ein Jahr hochgerechnet)                                                       € 365
 
-    Netto über 10 Jahre                                                                                 € 3.793
+    Netto über 10 Jahre                                                                                € 3.650
 
 1       Ersatz Ihrer bestehenden Anlage
         Sie haben bereits einen Speicher — diese Aussage beantwortet deshalb nicht „soll ich überhaupt?",
@@ -348,16 +348,21 @@ Falls Sie stattdessen neu kaufen würden: SMA Home Storage 16.4
         Ob sich ein ZUSÄTZLICHES Gerät neben Ihrer Anlage lohnt, steht auf der Zusammenfassung; die
         dortigen Beträge sind Differenzen und nicht mit den Zahlen hier vergleichbar.
 
-3       Auf ein Jahr hochgerechnet
+3       Gegen den günstigsten Weg ohne Speicher gerechnet
+        Ohne Speicher wäre Ihr Tarif heute mit € 2.102 pro Jahr am günstigsten; Ersparnis, Amortisation und
+        Netto messen den Speicher daran. Er läuft dafür am Börsenpreis (aWATTar HOURLY) und bringt dort
+        € 379 durch die Ladesteuerung; € 14 davon gleichen den teureren Tarif aus.
+
+4       Auf ein Jahr hochgerechnet
         Ihr Lastgang deckt 209 von 365 Tagen ab. Der Energie-Anteil der Ersparnis (€ 217 über diese Tage)
         ist daraus auf ein Jahr hochgerechnet, und mit ihm Amortisation und Netto-Ersparnis — unter der
         Annahme, dass sich die übrigen Tage im Mittel wie die gemessenen verhalten.
 
-4       Mit Förderung gerechnet
+5       Mit Förderung gerechnet
         Nettoinvestition nach einer von Ihnen eingetragenen Förderung — keine geprüfte Zusage. Amortisation
         und Netto rechnen mit diesem Betrag.
 
-5       Ohne Steuervorteil gerechnet
+6       Ohne Steuervorteil gerechnet
         Ein Steuervorteil ist nicht angegeben und deshalb in keiner dieser Zahlen enthalten.
 
 

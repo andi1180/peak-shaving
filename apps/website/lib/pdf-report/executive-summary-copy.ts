@@ -64,16 +64,14 @@ function wayLabel(way: ExecutiveSummaryWay, spot: string, plannedPv: boolean): s
       return `${spot} mit Speicher, der günstig lädt`
     case 'fixed-storage':
       return way.fixedSide === 'own'
-        ? `${currentTariffLabel(plannedPv)} mit Speicher`
+        ? 'Ihr heutiger Tarif mit Speicher'
         : `${way.supplier ?? 'Ihr gefundener Tarif'} mit Speicher`
   }
 }
 
-/** Bezug der Speicher-Ersparnis, wo er nicht der Börsentarif des Speichers selbst ist; sonst leer. */
+/** Bezug der Speicher-Ersparnis, wo er nicht der Börsentarif des Speichers selbst ist; kurz, weil die Box zwei Zeilen fasst. */
 const againstBest = (s: ExecutiveSummary): string =>
-  s.storage?.bestWithoutStorage
-    ? ` gegenüber dem günstigsten Tarif ohne Speicher (${s.storage.bestWithoutStorage.name})`
-    : ''
+  s.storage?.bestWithoutStorage ? ' gegenüber dem besten Tarif allein' : ''
 
 /** Der Tarif, auf dem der empfohlene Speicher läuft — „Speicher mit …" / „Speicher im …". */
 function storageTariff(s: ExecutiveSummary): string {

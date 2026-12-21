@@ -78,7 +78,7 @@ export function buildPerBatteryCsv(perBattery: Entry[], horizonYears: number): s
       entry.energySavingBasis === 'full_price'
         ? 'vollem Intervallpreis (Energie, Netz, Abgaben)'
         : entry.energySavingBasis === 'own_tariff_full_price'
-          ? 'vollem Preis des eigenen Tarifs (Energie, Netz, Abgaben)'
+          ? `vollem Preis des ${entry.fixedTariffSide === 'comparison' ? 'Vergleichstarifs' : 'eigenen Tarifs'} (Energie, Netz, Abgaben)`
           : 'nur Arbeitspreis (ohne Netz und Abgaben)',
       ...(withGap ? [formatEur(economics[i]!.tariffGapEur)] : []),
       formatEur(economics[i]!.savingPerYearEur),

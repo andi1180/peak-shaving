@@ -27,12 +27,10 @@ Land                               Deutschland
 Referenzfall DE Gewerbe · Zeitraum 01.07.2025 – 30.06.2026 · Erstellt am 15.10.2026
 
 Auf einen Blick
-   Ersparnis pro Jahr                                                   Speicher allein                Gesamtmaßnahme
-   bis zu                                                               frühestens                     frühestens
+   Ersparnis pro Jahr                                                   Rückzahlzeit des Speichers
+   bis zu                                                               frühestens
 
-   € 17.896                                                             ca. 5,9 Jahre                  ca. 0,3 Jahre
-                                                                                                       alle Maßnahmen zusammen
-
+   € 17.896                                                             ca. 5,9 Jahre
    davon € 17.053 ohne Investition (Tarifwechsel)                       € 5.000 Investition, spart bis zu € 843/Jahr
 
 gerechnet mit Ihren Messwerten von 365 Tagen
@@ -47,7 +45,7 @@ Ihr Lastgang
 
 
        0
-            Jul      Aug       Sep         Okt         Nov        Dez     Jan      Feb          Mär       Apr       Mai          Jun
+            Jul      Aug       Sep         Okt         Nov        Dez     Jan      Feb          Mär       Apr      Mai        Jun
 
 Die Balken zeigen Ihre höchste Leistung pro Tag. Die höchste Viertelstunde im Abrechnungsjahr
 bestimmt die Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert).
@@ -181,8 +179,6 @@ Was der empfohlene Speicher zusätzlich bringt
  Beträge gerundet
 
  Amortisation                                                                                                    5,9 Jahre
-
- Amortisation Gesamtmaßnahme (Tarifwechsel, Ladesteuerung, Spitzenkappung)                                 ca. 0,3 Jahre
 
 Der Tarifwechsel (€ 17.053 über die 365 gemessenen Tage) wirkt auch ohne Speicher und ist in diesen
 Zahlen nicht enthalten. Vorausberechnung, keine Zusage: Der Kappungs-Anteil ist eine Obergrenze, weil er
@@ -334,24 +330,19 @@ Welches Gerät — und was es kostet.
 
 Unsere Empfehlung: Testspeicher mittel
 5,9 Jahre bis sich die Investition von € 5.000 bezahlt gemacht hat
-Gesamtmaßnahme: frühestens ca. 0,3 Jahre
-Mit Tarifwechsel, Ladesteuerung und Spitzenkappung zusammen ist die Investition frühestens nach ca. 0,3 Jahren
-amortisiert. Der Tarifwechsel selbst erfordert keine Investition; der Speicher allein amortisiert sich frühestens in 5,9
-Jahren.
+    Speicher (5 kW / 10 kWh)                                                                          € 5.000
 
-    Speicher (5 kW / 10 kWh)                                                                                      € 5.000
+    Gesamtinvestition                                                                                 € 5.000
 
-    Gesamtinvestition                                                                                             € 5.000
+    Ersparnis pro Jahr                                                                                   € 843
 
-    Ersparnis pro Jahr                                                                                               € 843
+    Netto über 10 Jahre                                                                               € 3.429
 
-    Netto über 10 Jahre                                                                                           € 3.429
+    Kapp-Schwelle                                                                                       44 kW
 
-    Kapp-Schwelle                                                                                                   44 kW
+    Abgerechneter Leistungswert heute                                                                   49 kW
 
-    Abgerechneter Leistungswert heute                                                                               49 kW
-
-    Mit dem Speicher                                                                                                44 kW
+    Mit dem Speicher                                                                                    44 kW
 
 1       Die wirtschaftlichste Option
         Aus dem Katalog schneidet dieses Gerät über 10 Jahre am besten ab — gereiht wird nach der
@@ -381,7 +372,7 @@ für die Zukunft ist die Zahl nicht.
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                   www.coolin.at · Seite 8 von 18
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                       www.coolin.at · Seite 8 von 18
     COOLiN ENERGY          Referenzfall DE Gewerbe
 
 

@@ -3,6 +3,7 @@ import type { AnnualScenarioDevice, StoragePathFields } from 'shared'
 import { describe, expect, it } from 'vitest'
 
 import { analysisWithStorageEconomics, storageEconomicsOf } from '@/lib/storage-economics'
+import { buildProposal } from '@/lib/pdf-report/advice'
 import { buildAnnualScenarioChapter } from '@/lib/pdf-report/annual-scenario'
 import { buildExecutiveSummary } from '@/lib/pdf-report/executive-summary'
 import { executiveSummaryCopy } from '@/lib/pdf-report/executive-summary-copy'
@@ -91,7 +92,7 @@ describe('storageEconomicsOf', () => {
       expect(buildAnnualScenarioChapter(input)!.totalSavingEur).toBe(c.total)
 
       const saving = executiveSummaryCopy(summary).storageSaving!
-      expect(saving.includes('gegenüber dem günstigsten Tarif ohne Speicher')).toBe(
+      expect(saving.includes('gegenüber dem besten Tarif allein')).toBe(
         c.best === 'own',
       )
       expect(summary.ways.map((w) => w.id).at(-1)).toBe(
@@ -99,6 +100,24 @@ describe('storageEconomicsOf', () => {
       )
     },
   )
+
+  it('Vorschlag: nennt Gerät, Tarif und Ersparnis; rechnet es sich nicht, sagt er das', () => {
+    const textOf = (input: PdfReportInput) =>
+      buildProposal(reportInputForDisplay(input))!.points!
+        .flatMap((p) => (typeof p.text === 'string' ? [p.text] : p.text.reportText))
+        .filter((part) => typeof part === 'string')
+        .join('')
+    const fixed = textOf(yearCase(YEARS[0]))
+    expect(fixed).toContain('im Festpreis (Ihr Tarif heute)')
+    expect(fixed).toContain('gegenüber dem günstigsten Weg ohne Speicher (Ihr Tarif heute)')
+    expect(fixed).toContain('das ist eine Obergrenze')
+
+    const none = yearCase({ ...YEARS[0], saving: 10 } as never)
+    none.analysis.perBattery = none.analysis.perBattery.filter(
+      (e) => e.battery.id === none.analysis.recommendation!.batteryId,
+    )
+    expect(textOf(none)).toContain('Derzeit nicht wirtschaftlich')
+  })
 
   it('ohne Pfadfelder: bisherige Zahlen, und das Ergebnis bleibt dasselbe Objekt', () => {
     const { analysis } = muster(false)

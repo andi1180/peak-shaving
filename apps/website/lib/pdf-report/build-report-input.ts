@@ -533,6 +533,7 @@ function reduceAnalysis(
     current: result.current,
     perBattery: result.perBattery,
     recommendation: result.recommendation,
+    recommendedFixedPath: result.recommendedFixedPath,
     noRecommendationReason: result.noRecommendationReason,
     installationCoverage: result.installationCoverage,
     assumptions: result.assumptions,

@@ -41,7 +41,7 @@ import {
   subsidyNoteOf,
   type DynamicTariffHintKind,
 } from '@/lib/report-copy'
-import { isPlainDynamic, tariffSideName } from '@/lib/storage-economics'
+import { fixedStorageNote, fixedStorageTariffName, isPlainDynamic, tariffSideName } from '@/lib/storage-economics'
 import { billedKwPerYear } from './basis'
 import {
   netOverHorizonRow,
@@ -497,6 +497,17 @@ export function buildLoadControl(
 ): ReportStatement | null {
   if (analysis.tariffOptimization?.computable !== true) return null
   if (!primary) return null
+
+  const fixedTariff = fixedStorageTariffName(analysis)
+  if (fixedTariff !== null) {
+    return {
+      id: 'load_control',
+      title: `Der Speicher im Festpreis (${fixedTariff})`,
+      amount: null,
+      rows: [],
+      body: fixedStorageNote(pv?.hasPv),
+    }
+  }
 
   /*
    * EINE Zahl mit den Wegen (Weg 3 − Weg 4): bei vollem Jahr steht sie allein, bei kürzerem

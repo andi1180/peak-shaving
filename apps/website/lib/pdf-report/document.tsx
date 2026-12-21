@@ -2669,7 +2669,7 @@ function InsightChapter({
   registry: ReportBaukastenRegistry
   layout: ReportLayout
 }) {
-  const chapter = buildInsightChapter(input.analysis, context)
+  const chapter = buildInsightChapter(input.analysis, context, input.hasPv)
 
   /*
    * ⚠ Report-Baukasten C: BILD UND AUSSAGE FALLEN GEMEINSAM. Nur den `<Statement>` abzuschalten

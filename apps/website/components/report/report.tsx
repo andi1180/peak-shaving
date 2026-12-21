@@ -46,6 +46,7 @@ import {
 import {
   againstBestText,
   analysisWithStorageEconomics,
+  fixedStorageTariffName,
   isPlainDynamic,
   storageEconomicsOf,
   tariffGapLabel,
@@ -481,6 +482,8 @@ export function Report({
      einer leeren Fläche, im echten Report gemessen. */
   const plannedPv = costsIncludePlannedPv({ loadProfile })
   const costed = { ...result, costsIncludePlannedPv: plannedPv }
+  /** Läuft der empfohlene Speicher im Festpreis, entfallen Wert der Ladesteuerung und Ladepreis. */
+  const fixedTariffName = fixedStorageTariffName(costed)
   /** Aufschlüsselung einer Katalog-Karte: worauf ihre Ersparnis sich bezieht und was der Tarif kostet. */
   const gapOf = (entry: BatteryRoiEntry) => {
     const { path, tariffGapEur } = storageEconomicsOf(result, entry)
@@ -643,7 +646,7 @@ export function Report({
    */
   const primaryTrace = primaryEntry?.dispatchTrace
   const hourFlow = primaryTrace?.batteryFlowByHourMonth
-  const chargePrice = primaryTrace?.monthlyChargePrice
+  const chargePrice = fixedTariffName === null ? primaryTrace?.monthlyChargePrice : undefined
   const dispatchInsightSection =
     primaryEntry && (hourFlow || chargePrice) ? (
       <section
@@ -662,6 +665,7 @@ export function Report({
             grid={hourFlow}
             batteryName={primaryEntry.battery.name}
             country={country}
+            fixedTariff={fixedTariffName !== null}
           />
         )}
         {chargePrice && <ChargePriceChart price={chargePrice} country={country} />}
@@ -976,6 +980,7 @@ export function Report({
             levyComponents={result.assumptions.levyComponents}
             tariffName={tariffName}
             plannedPv={plannedPv}
+            fixedTariffName={fixedTariffName}
           />
         </div>
         <div className="flex flex-col gap-6 lg:col-span-2">

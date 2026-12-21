@@ -180,8 +180,18 @@ function entryWithEconomics(analysis: DisplayAnalysis, entry: BatteryRoiEntry): 
   // Derselbe Lauf und derselbe Tarif ohne Speicher: die Zahlen der Engine gelten schon.
   if (!economics.path || (economics.basis === 'linear' && economics.tariffGapEur === 0))
     return entry
+  const annual = annualDeviceOf(analysis, entry.battery.id)
   return {
     ...entry,
+    // Im Jahresfall auch der Pfad des Jahreslaufs — Texte verzweigen am Eintrag.
+    ...(annual && {
+      storagePath: annual.storagePath,
+      fixedTariffSide: annual.fixedTariffSide,
+      bestWithoutStorage: annual.bestWithoutStorage,
+      savingVsBestWithoutStoragePerYear: annual.savingVsBestWithoutStoragePerYear,
+      amortizationVsBestYears: annual.amortizationVsBestYears,
+      netVsBestOverHorizon: annual.netVsBestOverHorizon,
+    }),
     totalSavingPerYear: economics.savingPerYearEur,
     amortizationYears: economics.amortizationYears,
     netSavingOverHorizon: economics.netSavingOverHorizonEur,
@@ -219,3 +229,36 @@ export function againstBestText(analysis: NamedAnalysis, path: StoragePath | nul
 export function tariffGapLabel(analysis: NamedAnalysis, path: StoragePath): string {
   return `Tarifunterschied ohne Speicher: ${tariffSideName(analysis, path.side)} statt ${tariffSideName(analysis, path.best.side)}`
 }
+
+/** Läuft der EMPFOHLENE Speicher im Festpreis? Dessen Tarifname, sonst `null` (auch beim Bestandsspeicher). */
+export function fixedStorageTariffName(
+  analysis: NamedAnalysis & Pick<AnalysisResult, 'perBattery' | 'recommendation' | 'existingBatteryAnalysis'>,
+): string | null {
+  if (analysis.existingBatteryAnalysis) return null
+  const id = analysis.recommendation?.batteryId
+  const entry = analysis.perBattery.find((e) => e.battery.id === id)
+  return entry?.storagePath === 'fixed' ? tariffSideName(analysis, entry.fixedTariffSide!) : null
+}
+
+/** Statt des Werts der Ladesteuerung und des Ladepreises, wenn der empfohlene Speicher im Festpreis läuft. */
+export function fixedStorageNote(hasPv?: boolean): string {
+  return (
+    'Im Festpreis lohnt Laden nach Börsenpreis nicht; der Speicher arbeitet für die Spitzen' +
+    (hasPv === false ? '.' : ' und für PV-Überschuss.')
+  )
+}
+
+/** Der Methodik-Absatz zur Pfadwahl — nur, wo sie gerechnet ist. */
+export const STORAGE_PATH_METHOD_TITLE = 'Welcher Tarif zum Speicher gerechnet ist'
+export const STORAGE_PATH_METHOD_BODY =
+  'Für jedes Gerät zählt der günstigere von zwei Wegen: der Speicher im Festpreis (Ihr heutiger Tarif ' +
+  'oder Ihr Vergleichstarif) oder am Börsenpreis mit Ladesteuerung. Ersparnis, Amortisation und ' +
+  'Netto-Ersparnis eines Geräts sind gegen den günstigsten Weg ohne Speicher gerechnet, nicht gegen ' +
+  'denselben Tarif ohne Speicher: was ein Tarifwechsel allein bringt, wird dem Speicher nicht zugerechnet.'
+
+/** Beim Bestandsspeicher geht es um Zusatzgeräte — die kennen keine Pfadwahl. */
+export const hasStoragePathChoice = (
+  analysis: Pick<AnalysisResult, 'perBattery' | 'existingBatteryAnalysis'>,
+): boolean =>
+  !analysis.existingBatteryAnalysis &&
+  analysis.perBattery.some((entry) => entry.storagePath !== undefined)

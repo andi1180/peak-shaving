@@ -179,6 +179,7 @@ describe('buildReportInputFromRenderRequest', () => {
       'perBattery',
       'pvValue',
       'recommendation',
+      'recommendedFixedPath',
       'tariffOptimization',
       'tariffSwitchPlan',
     ])

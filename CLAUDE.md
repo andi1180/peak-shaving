@@ -262,7 +262,15 @@ Speicher). Gereiht wird nach `netVsBestOverHorizon`: Ersparnis gegen den besten 
 `ENGINE_VERSION` 1.9.17-mvp, kein Bündel-Sprung.
 **⚠ (a)** „aWATTar mit Ladesteuerung" ist immer der dynamic-Lauf des empfohlenen Geräts, auch bei `storagePath: 'fixed'`; der Festpreis-Weg steht in
 `recommendedFixedPath`. **(b)** HT/NT-Tarife rechnen den Festpreis-Pfad flach, wie „Ihr Tarif heute". **(c)** Zusatzszenarien zum Bestandsspeicher
-(`addonScenarios`) kennen nur den dynamic-Pfad. **(d)** Der Report zeigt die neuen Felder noch nicht (PR 3).
+(`addonScenarios`) kennen nur den dynamic-Pfad.
+**Jahreslauf:** `annualScenario.devices` trägt je Gerät dieselben Pfadfelder, dazu `annualScenario.recommendedFixedPath`.
+**Report (PR 3):** EINE Auswahl, `storageEconomicsOf` (`apps/website/lib/storage-economics.ts`), im Jahresfall nur aus `annualScenario`, sonst nur aus dem
+gemessenen Lauf. `analysisWithStorageEconomics` legt sie an den zwei Eingängen (`reportInputForDisplay`, `report.tsx`) in `totalSavingPerYear`,
+`amortizationYears`, `netSavingOverHorizon`, `taxEffect`; danach ist `totalSavingPerYear` NICHT mehr Energie + Leistung, die Differenz ist `tariffGapEur`
+(eigene Zeile). Gesamtzahl der Vorderseite = Tarifwahl + Energie-Anteil + Kappung auf dem Tarif des Speichers. „Gesamtmaßnahme" ist entfallen: gegen den
+besten Weg ohne Speicher gerechnet wäre sie die Rückzahlzeit des Speichers. Bei `fixed` steht der Weg „… mit Speicher" (`fixedStorageWayOf`), Wert der
+Ladesteuerung und Ladepreis entfallen. Snapshot `gewerbe-geplante-pv-kappung.festpreis-speicher`. **⚠** Die Archivspalte `annualSavingEur`
+(`analysis-bundle.ts`) trägt weiter die Ersparnis gegen denselben Tarif.
 
 ### Speicher im Fixpreis entlädt bei Gleichstand (21.12.2026)
 
@@ -439,23 +447,6 @@ läuft `calculateRoi` mit der Ersparnis der Überschrift (Förderung als Festbet
 
 **⚠ Noch linear:** CSV (`csv-export.ts`), Bildschirm-Karte (`recommendation-card.tsx`) und `perBattery`-Zahlen in
 `summary.ts`/`report-copy.ts`. Der Gerätevergleich (`comparison.ts`) steht seit E2 auf Jahresbasis (s. oben).
-
-### Amortisation der Gesamtmaßnahme (07.10.2026)
-
-Neue Kennzahl `totalAmortizationOf` (`apps/website/lib/pdf-report/total-amortization.ts`, einzige Quelle):
-Investition des Speichers (`netInvestmentEur`, nach Förderung, ungerundet) ÷ Gesamtersparnis pro Jahr
-(`header.savingPerYearEur`, die grosse Zahl der Vorderseite: Tarifwechsel + Ladesteuerung + Spitzenkappung).
-Nur bei Variante `tarif-und-speicher` mit Tarifwechsel-Ersparnis > 0, Investition > 0, Gesamtersparnis > 0 —
-sonst ist sie die Speicher-Rückzahlzeit und alles entfällt. Format: „ca. X,Y Jahre" (eine Nachkommastelle; gerundet
-1,0 → „ca. 1 Jahr", Untergrenze „ca. 0,1 Jahre", `aboutDuration`, eine Rundung für alle drei Orte), vergleichbar mit
-„Speicher allein"; „frühestens" wie bei der Rückzahlzeit (Spitzenersparnis ist eine Obergrenze).
-Orte: **(1)** Vorderseite — rechte Hero-Box „Speicher allein" + Kachel „Gesamtmaßnahme" mit Sublabel „alle
-Maßnahmen zusammen" (6,5 pt, in der Box, keine Zusatzhöhe), **kein Satz** (Seite 2 ist voll: Reserve 8,7 pt, der
-Satz kostete ~23 pt); **(2)** Kapitel „Empfehlung und Wirtschaftlichkeit" — Zeile unter der Rückzahlzeit-Zahl plus
-der erklärende Satz (`ReportStatement.amountExtra`), der Fachbegriffe nennen darf (FORBIDDEN gilt nur für die
-Vorderseite); **(3)** Zeile in „Was der empfohlene Speicher zusätzlich bringt" (`storage-summary.ts`).
-Alle drei lesen die Vorderseite (`context.executiveSummary`) — ohne sie keine Gesamtmaßnahme.
-**Gleiche Schriftgrösse (07.10.2026):** „Speicher allein“ und „Gesamtmaßnahme“ stehen in der Hero-Box in EINER gemeinsamen Grösse (`execHeroValuePt`, grösste, mit der beide Spalten samt Abstand in die Innenbreite passen; Müldür 14,5 pt statt vorher 15,1 und 14) und im Kapitel beide in 15 pt fett (`statementAmountExtra`, vorher 11) — nebeneinander eine Grösse statt zwei liest sich als gleichwertige Aussagen.
 
 ### Rechnungs-Scan: leere/abgeschnittene Antwort, ein Wiederholversuch (29.09.2026)
 

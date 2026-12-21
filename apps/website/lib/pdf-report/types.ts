@@ -158,6 +158,8 @@ export type PdfReportAnalysis = PlannedPvCostMark & Pick<
   | 'current'
   | 'perBattery'
   | 'recommendation'
+  /* Das empfohlene Gerät am Festpreis; optional, also ebenfalls `Complete<…>` in `reduceAnalysis`. */
+  | 'recommendedFixedPath'
   /* K3b-2 — der Grund, warum keine Empfehlung dasteht. Optional auf `AnalysisResult` und deshalb
      ein Fall für `Complete<…>` in `reduceAnalysis` (s. dort, die #320-Lehre). */
   | 'noRecommendationReason'

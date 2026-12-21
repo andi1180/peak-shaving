@@ -1,3 +1,4 @@
+import { fixedStorageNote, fixedStorageTariffName } from '@/lib/storage-economics'
 import { displayedPriceBasis, VAT_INCLUSIVE_LABEL } from 'shared'
 import type { BatteryResultEntry, MonthlyChargePrice } from 'shared'
 
@@ -70,6 +71,8 @@ export type InsightHourFlowPlan = {
   batteryName: string
   /** Gesteuert nach der Preisreihe des eigenen Tarifs statt nach Börsenpreisen. */
   ownTariff?: boolean
+  /** Der empfohlene Speicher läuft in diesem Festpreis. */
+  fixedTariffName?: string
 }
 
 export type InsightChartPlan = {
@@ -215,7 +218,9 @@ export function insightChartPlan(analysis: PdfReportAnalysis): InsightChartPlan 
     : primaryEntryOf(analysis)
   const trace = entry?.dispatchTrace
   const grid = trace?.batteryFlowByHourMonth
-  const price = trace?.monthlyChargePrice
+  const fixedTariffName = entry ? fixedStorageTariffName(analysis) : null
+  // Im Festpreis kostet jede Stunde gleich viel: ein Ladepreis sagt dort nichts (Satz statt Diagramm).
+  const price = fixedTariffName === null ? trace?.monthlyChargePrice : undefined
 
   return {
     hourFlow:
@@ -224,6 +229,7 @@ export function insightChartPlan(analysis: PdfReportAnalysis): InsightChartPlan 
             grid,
             batteryName: entry.battery.name,
             ...(entry.energySavingBasis === 'own_tariff_full_price' ? { ownTariff: true } : {}),
+            ...(fixedTariffName !== null ? { fixedTariffName } : {}),
           }
         : null,
     chargePrice: entry && price
@@ -316,7 +322,7 @@ export function buildHourFlow(
         `Gezählt ist die Menge am Netz, also das, was bezogen bzw. eingespart wurde — nicht die im ` +
         'Speicher ankommende Energie; die liegt auf der Ladeseite um den Wirkungsgrad darunter. ' +
         (plan.ownTariff
-          ? 'Gesteuert wird nach den Preisen Ihres heutigen Tarifs. Die Auflösung ist bewusst ' +
+          ? `Gesteuert wird nach den Preisen ${plan.fixedTariffName === undefined ? 'Ihres heutigen Tarifs' : `des Festpreises (${plan.fixedTariffName})`}. Die Auflösung ist bewusst ` +
             'stündlich und nicht viertelstündlich — eine feinere Darstellung zeigte Unterschiede, die ' +
             'aus der Last stammen und nicht aus der Steuerung.'
           : 'Wandert der Ladeschwerpunkt über die Monate, folgt die Steuerung dem Preis: im Winter ' +
@@ -434,6 +440,7 @@ export function buildInsightChapter(
   analysis: PdfReportAnalysis,
   /* Report-Baukasten B1 — s. `buildReportSummary`. Ohne ihn wird wie bisher selbst abgeleitet. */
   context?: ReportBuildContext,
+  hasPv?: boolean,
 ): InsightChapter {
   const plan = context ? context.insightPlan : insightChartPlan(analysis)
   const hourFlow = plan.hourFlow ? buildHourFlow(plan.hourFlow) : null
@@ -445,6 +452,10 @@ export function buildInsightChapter(
     hourFlow,
     hourFlowMissing: hourFlow ? null : HOUR_FLOW_MISSING,
     chargePrice,
-    chargePriceMissing: chargePrice ? null : CHARGE_PRICE_MISSING,
+    chargePriceMissing: chargePrice
+      ? null
+      : fixedStorageTariffName(analysis) !== null
+        ? fixedStorageNote(hasPv)
+        : CHARGE_PRICE_MISSING,
   }
 }

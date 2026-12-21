@@ -9,6 +9,8 @@ import {
   type BatteryResultEntry,
   type BatteryRoiEntry,
   type ControlVariant as SharedControlVariant,
+  type FixedTariffSide,
+  type RecommendedFixedPath,
   type LoadProfile,
   type PvStage,
   displayedPriceLabel,
@@ -34,7 +36,13 @@ import {
   ownTariffOnlyComparisonOf,
   uncontrolledWayLabel,
 } from '@/lib/report-copy'
-import { againstBestText, isPlainDynamic } from '@/lib/storage-economics'
+import {
+  againstBestText,
+  isPlainDynamic,
+  recommendedFixedPathOf,
+  storageEconomicsOf,
+  tariffSideName,
+} from '@/lib/storage-economics'
 import { CANDIDATE_TABLE_ID, catalogVerdictIsNo } from './comparison'
 import type { ReportBuildContext } from './context'
 import type { ExecutiveSummary } from './executive-summary'
@@ -183,7 +191,7 @@ export function recommendedEntryOf(analysis: PdfReportAnalysis): BatteryRoiEntry
  * Die Kennung eines TARIFwegs. Weg 1 („Ihr Tarif heute") ist die BEZUGSGRÖSSE und steht deshalb
  * nicht in dieser Liste; Weg 5 (Spitzenkappung) hat einen anderen Bezugszeitraum, s. unten.
  */
-export type SummaryWayId = 'comparison_tariff' | 'tariff_switch' | 'controlled'
+export type SummaryWayId = 'comparison_tariff' | 'tariff_switch' | 'controlled' | 'fixed_storage'
 
 /** Ein Weg, die Stromkosten zu senken — `eur` ist die Ersparnis über den GEMESSENEN Zeitraum. */
 export type SummaryWay = {
@@ -221,6 +229,42 @@ export type SummaryWays = {
   controlVariant: ControlVariant | null
   /** Der Lieferant zu Weg 2 — `null`, wenn es den Weg nicht gibt. */
   comparisonSupplier: string | null
+  /** Welcher Festpreis hinter dem Weg `fixed_storage` steht; fehlt ohne ihn. */
+  fixedStorageSide?: FixedTariffSide
+}
+
+/** Der empfohlene Speicher im Festpreis, wie ihn Wege-Kapitel und Zusammenfassung zeigen. */
+export type FixedStorageWay = {
+  /** Name des Festpreises („Ihr Tarif heute" oder der Vergleichstarif). */
+  tariffName: string
+  side: FixedTariffSide
+  /** Kosten über den gemessenen Zeitraum, ohne die Kappung (Jahresgrösse) — vergleichbar mit den übrigen Wegen. */
+  costEur: number
+  /** Jahreswerte bis zu den Kosten mit Speicher; im Jahresfall aus dem Jahreslauf. */
+  yearly: RecommendedFixedPath
+}
+
+/** `null`, wenn der empfohlene Speicher nicht im Festpreis läuft. */
+export function fixedStorageWayOf(analysis: PdfReportAnalysis): FixedStorageWay | null {
+  const entry = recommendedEntryOf(analysis)
+  const comparison =
+    analysis.tariffOptimization?.computable === true
+      ? analysis.tariffOptimization.monthlyComparison
+      : undefined
+  if (!entry || !comparison || analysis.existingBatteryAnalysis) return null
+  if (storageEconomicsOf(analysis, entry).path?.kind !== 'fixed') return null
+  const yearly = recommendedFixedPathOf(analysis)
+  const measured = analysis.recommendedFixedPath
+  if (!yearly || !measured || yearly.tariffSide !== measured.tariffSide) return null
+  const side = yearly.tariffSide
+  const series = side === 'own' ? comparison.currentTariffEur : comparison.comparisonTariffEur
+  if (!series) return null
+  return {
+    tariffName: tariffSideName(analysis, side),
+    side,
+    costEur: sumCovered(series) - measured.energySavingPerYear / entry.annualizationFactor,
+    yearly,
+  }
 }
 
 /**
@@ -300,12 +344,22 @@ export function summaryWaysOf(analysis: PdfReportAnalysis): SummaryWays | null {
     })
   }
 
+  const fixedStorage = fixedStorageWayOf(analysis)
+  if (fixedStorage) {
+    ways.push({
+      id: 'fixed_storage',
+      eur: costTodayEur - fixedStorage.costEur,
+      costEur: fixedStorage.costEur,
+    })
+  }
+
   return {
     costTodayEur,
     coveredDays: analysis.dataQuality.coveredDays,
     ways,
     controlVariant: costs.controlVariant,
     comparisonSupplier: costs.comparisonSupplier,
+    ...(fixedStorage ? { fixedStorageSide: fixedStorage.side } : {}),
   }
 }
 
@@ -339,6 +393,8 @@ export type UnknownTariffWays = {
   controlVariant: ControlVariant | null
   /** Der Vergleichstarif als Bezugsgrösse; `null` = keine Ersparnis-Aussage, nur absolute Kosten. */
   baseline: { supplier: string | null; eur: number } | null
+  /** Der empfohlene Speicher im Festpreis (hier: Vergleichstarif) — `null`, wenn er dort nicht läuft. */
+  fixedStorage: FixedStorageWay | null
 }
 
 export function unknownTariffWaysOf(analysis: PdfReportAnalysis): UnknownTariffWays | null {
@@ -356,6 +412,7 @@ export function unknownTariffWaysOf(analysis: PdfReportAnalysis): UnknownTariffW
     controlledEur: costs.controlledEur,
     controlVariant: costs.controlVariant,
     baseline: baseline ? { supplier: costs.comparisonSupplier, eur: baseline.eur } : null,
+    fixedStorage: fixedStorageWayOf(analysis),
   }
 }
 
@@ -648,7 +705,9 @@ export function buildSummaryKpis(
     return kpis
   }
 
-  const positive = positiveWays(ways).filter((way) => !(unprofitable && way.id === 'controlled'))
+  const positive = positiveWays(ways).filter(
+    (way) => !(unprofitable && (way.id === 'controlled' || way.id === 'fixed_storage')),
+  )
   if (positive.length === 0) {
     if (note) kpis[0] = { ...kpis[0]!, note }
     return kpis
@@ -667,6 +726,8 @@ export function buildSummaryKpis(
         ? 'je nach gewähltem Weg, im selben Zeitraum'
         : only.id === 'controlled'
           ? 'mit gezielter Ladesteuerung, im selben Zeitraum'
+          : only.id === 'fixed_storage'
+            ? 'mit einem Speicher im Festpreis, im selben Zeitraum'
           : only.id === 'comparison_tariff'
             ? 'mit dem von Ihnen gefundenen Tarif, im selben Zeitraum'
             : 'durch einen Tarifwechsel, im selben Zeitraum',
@@ -740,6 +801,11 @@ const SWITCH_WAY = 'ein einfacher Tarifwechsel ohne jede Umstellung'
 /** Wie ein einzelner Weg im Fliesstext heisst. */
 function wayPhrase(way: SummaryWay, ways: SummaryWays, hasBattery: boolean): string {
   if (way.id === 'controlled') return controlledWay(hasBattery)
+  if (way.id === 'fixed_storage') {
+    return ways.fixedStorageSide === 'own'
+      ? 'ein Speicher in Ihrem heutigen Tarif'
+      : `der von Ihnen gefundene Tarif${ways.comparisonSupplier ? ` (${ways.comparisonSupplier})` : ''} zusammen mit einem Speicher`
+  }
   if (way.id === 'comparison_tariff') {
     return ways.comparisonSupplier
       ? `ein Wechsel zu dem von Ihnen gefundenen Tarif (${ways.comparisonSupplier})`
@@ -748,7 +814,7 @@ function wayPhrase(way: SummaryWay, ways: SummaryWays, hasBattery: boolean): str
   return SWITCH_WAY
 }
 
-const COUNT_WORD = ['keinen', 'einen', 'zwei', 'drei', 'vier'] as const
+const COUNT_WORD = ['keinen', 'einen', 'zwei', 'drei', 'vier', 'fünf'] as const
 
 const SEASONAL_SWITCH_WAY = 'ein zweimal jährlicher Wechsel zwischen den Tarifen'
 
@@ -934,7 +1000,14 @@ export function buildOverview(
         )}.`
       : ''
 
-  return t`${equipment} ${waysSentence(ways, existing != null, seasonalSwitchSaves(analysis, ways))}${peakPart}${noRecommendation}`
+  // Im eigenen Festpreis senkt der Speicher oft nur die Spitzen — die zählt keiner der Wege oben mit.
+  const fixedWay = ways.ways.find((way) => way.id === 'fixed_storage')
+  const fixedPeakPart =
+    fixedWay && fixedWay.eur <= 0 && (recommendedEntryOf(analysis)?.netSavingOverHorizon ?? 0) > 0
+      ? ' Der empfohlene Speicher senkt in Ihrem Festpreis stattdessen Ihre Lastspitzen.'
+      : ''
+
+  return t`${equipment} ${waysSentence(ways, existing != null, seasonalSwitchSaves(analysis, ways))}${fixedPeakPart}${peakPart}${noRecommendation}`
 }
 
 /**
