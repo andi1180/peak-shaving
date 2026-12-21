@@ -34,7 +34,6 @@ import {
   unknownTariffWaysOf,
 } from './summary'
 import { reportInputForDisplay } from './price-display'
-import { totalAmortizationOf } from './total-amortization'
 import { NO_DYNAMIC_TARIFF_COMPARISON, NO_DYNAMIC_TARIFF_TERMS_NOTE } from '@/lib/report-copy'
 
 const FORBIDDEN =
@@ -249,7 +248,6 @@ describe('einfachere Fassungen (statt keiner Vorderseite)', () => {
       const input = SIMPLE_SUMMARY_CASES[name]!
       expect(summaryAnnualTotalOf(input.analysis, s), name).toBeNull()
       expect(summaryCostTodayYearOf(input, s), name).toBeNull()
-      expect(totalAmortizationOf(s), name).toBeNull()
     }
   })
 })
@@ -309,16 +307,10 @@ describe('executiveSummaryCopy', () => {
   it('rechte Box nur mit Speicherblock: Rückzahlzeit wie im Text, „frühestens" nur mit Höchstwert', () => {
     const box = (name: string) => executiveSummaryCopy(summaries[name]!).paybackBox
     expect(box('jahr (Müldür)')).toEqual({
-      label: 'Speicher allein',
+      label: 'Rückzahlzeit des Speichers',
       prefix: 'frühestens',
       value: 'ca. 4 Jahre',
       sub: `${formatEur(8550)} Investition, spart bis zu ${formatEur(2125)}/Jahr`,
-    })
-    expect(executiveSummaryCopy(summaries['jahr (Müldür)']!).totalBox).toEqual({
-      label: 'Gesamtmaßnahme',
-      prefix: 'frühestens',
-      value: 'ca. 0,8 Jahre',
-      sub: 'alle Maßnahmen zusammen',
     })
     expect(box('ohne Spitzenersparnis')).toMatchObject({
       prefix: null,
@@ -335,8 +327,6 @@ describe('executiveSummaryCopy', () => {
     expect(box('tarif-unbekannt (konstruiert)')!.sub).toMatch(/^bei €\s[\d.]+ Investition$/)
     expect(box('nur-tarif (Katalog leer)')).toBeNull()
     expect(box('speicher-lohnt-nicht')).toBeNull()
-    // Ohne Tarifwechsel-Anteil (tarif-unbekannt) keine Gesamtmaßnahme und das alte Label.
-    expect(executiveSummaryCopy(summaries['tarif-unbekannt (konstruiert)']!).totalBox).toBeNull()
     expect(box('tarif-unbekannt (konstruiert)')!.label).toBe('Rückzahlzeit des Speichers')
   })
 

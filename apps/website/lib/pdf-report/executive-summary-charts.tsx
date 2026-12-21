@@ -181,7 +181,7 @@ export function breakEvenLayoutOf(band: BreakEvenBand, slot: Size): BreakEvenLay
         : 'Ihre Ersparnis',
       color: UPPER_COLOR,
     },
-    ...(band.lower ? [{ text: 'Nur günstiges Laden', color: LOWER_COLOR }] : []),
+    ...(band.lower ? [{ text: band.fixed ? 'Ohne Stromspitzen' : 'Nur günstiges Laden', color: LOWER_COLOR }] : []),
   ]
   const itemWidth = (text: string) => LEGEND_SWATCH_PT + 2 + textWidth(text) + 8
   const oneRow = legendItems.reduce((sum, item) => sum + itemWidth(item.text), 0) <= slot.width

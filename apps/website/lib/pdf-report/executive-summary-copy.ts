@@ -8,7 +8,6 @@ import {
 } from '@/lib/report-copy'
 import { aboutYears } from './break-even-band'
 import type { ExecutiveSummary, ExecutiveSummaryWay } from './executive-summary'
-import { aboutDuration, totalAmortizationOf } from './total-amortization'
 
 /**
  * Die Kundentexte der Vorderseite „Auf einen Blick". Kundensprache: keine Fachbegriffe wie
@@ -24,8 +23,6 @@ export type ExecutiveSummaryCopy = {
   savingBox: { label: string; qualifier: string | null; amount: string | null; sub: string }
   /** Rechte Box, nur mit Speicherblock. */
   paybackBox: { label: string; prefix: string | null; value: string; sub: string } | null
-  /** Neben der Rückzahlzeit des Speichers: Amortisation der Gesamtmaßnahme, nur mit Tarifwechsel-Anteil. */
-  totalBox: { label: string; prefix: string | null; value: string; sub: string } | null
   /** Zeile unter den Boxen: Rechenbasis, bei unbekanntem Tarif mit dem Hinweis darauf. */
   basisLine: string
   wayLabels: string[]
@@ -65,7 +62,24 @@ function wayLabel(way: ExecutiveSummaryWay, spot: string, plannedPv: boolean): s
       return `${spot} (Börsenpreis)`
     case 'spot-storage':
       return `${spot} mit Speicher, der günstig lädt`
+    case 'fixed-storage':
+      return way.fixedSide === 'own'
+        ? `${currentTariffLabel(plannedPv)} mit Speicher`
+        : `${way.supplier ?? 'Ihr gefundener Tarif'} mit Speicher`
   }
+}
+
+/** Bezug der Speicher-Ersparnis, wo er nicht der Börsentarif des Speichers selbst ist; sonst leer. */
+const againstBest = (s: ExecutiveSummary): string =>
+  s.storage?.bestWithoutStorage
+    ? ` gegenüber dem günstigsten Tarif ohne Speicher (${s.storage.bestWithoutStorage.name})`
+    : ''
+
+/** Der Tarif, auf dem der empfohlene Speicher läuft — „Speicher mit …" / „Speicher im …". */
+function storageTariff(s: ExecutiveSummary): string {
+  const way = s.ways.find((w) => w.id === 'fixed-storage')
+  if (!way) return `mit ${spotName(s) || 'dynamischem Tarif'}`
+  return way.fixedSide === 'own' ? 'in Ihrem heutigen Tarif' : `mit ${comparisonTarget(way)}`
 }
 
 const comparisonTarget = (way: ExecutiveSummaryWay) => way.supplier ?? 'Ihrem gefundenen Tarif'
@@ -99,7 +113,9 @@ function basisText(s: ExecutiveSummary): string {
 
 function tariffTarget(s: ExecutiveSummary): string {
   const recommended = s.ways.find((way) => way.isRecommended)!
-  return recommended.id === 'comparison' ? comparisonTarget(recommended) : spotName(s)
+  return recommended.id === 'comparison' || recommended.id === 'fixed-storage'
+    ? comparisonTarget(recommended)
+    : spotName(s)
 }
 
 const UNKNOWN_TARIFF_NOTE =
@@ -135,11 +151,11 @@ function savingBox(s: ExecutiveSummary): ExecutiveSummaryCopy['savingBox'] {
     switchShare !== null
       ? `davon ${formatEur(switchShare)} ohne Investition (Tarifwechsel)`
       : s.variant === 'tarif-unbekannt'
-      ? `durch einen Speicher gegenüber ${spotName(s)} ohne Speicher`
+      ? `durch einen Speicher gegenüber ${s.storage?.bestWithoutStorage?.name ?? spotName(s)} ohne Speicher`
       : s.variant === 'nur-speicher'
         ? 'durch einen Speicher in Ihrem heutigen Tarif'
       : s.storage && switchAloneSavesNothing(s)
-        ? `Speicher mit ${spotName(s) || 'dynamischem Tarif'}`
+        ? `Speicher ${storageTariff(s)}`
       : s.storage
         ? 'Tarifwechsel plus Speicher'
         : `durch den Wechsel zu ${tariffTarget(s)}, ohne Anschaffung`
@@ -164,21 +180,10 @@ function paybackBox(s: ExecutiveSummary): ExecutiveSummaryCopy['paybackBox'] {
         ? `bei ${investment} Investition nach Förderung`
         : `bei ${investment} Investition`
   return {
-    label: totalAmortizationOf(s) ? 'Speicher allein' : 'Rückzahlzeit des Speichers',
+    label: 'Rückzahlzeit des Speichers',
     prefix: st.upperBound ? 'frühestens' : null,
     value: aboutYears(st.amortizationYears),
     sub,
-  }
-}
-
-function totalBox(s: ExecutiveSummary): ExecutiveSummaryCopy['totalBox'] {
-  const total = totalAmortizationOf(s)
-  if (!total) return null
-  return {
-    label: 'Gesamtmaßnahme',
-    prefix: total.upperBound ? 'frühestens' : null,
-    value: aboutDuration(total.years),
-    sub: 'alle Maßnahmen zusammen',
   }
 }
 
@@ -207,6 +212,11 @@ function loadSentence(s: ExecutiveSummary): string {
     : `${fee}.`
 }
 
+const fixedStorageSubject = (way: ExecutiveSummaryWay): string =>
+  way.fixedSide === 'own'
+    ? 'Mit einem Speicher in Ihrem heutigen Tarif'
+    : `Mit dem Wechsel zu ${comparisonTarget(way)} und einem Speicher`
+
 function waysSentence(s: ExecutiveSummary): string {
   const recommended = s.ways.find((way) => way.isRecommended)
   // Ohne Börsenseite gibt es nur „Ihr Tarif heute" — und den Grund, warum kein Vergleich daneben steht.
@@ -218,6 +228,8 @@ function waysSentence(s: ExecutiveSummary): string {
   const subject =
     recommended.id === 'spot-storage'
       ? `Mit ${spotName(s)} und einem Speicher, der günstig lädt,`
+      : recommended.id === 'fixed-storage'
+        ? fixedStorageSubject(recommended)
       : `Mit dem Wechsel zu ${recommended.id === 'comparison' ? comparisonTarget(recommended) : spotName(s)}`
   const tierChange = s.storage?.tierChange === true
   const fee = s.hasLeistungspreis
@@ -228,11 +240,21 @@ function waysSentence(s: ExecutiveSummary): string {
   const peak = s.storage?.upperBound
     ? `; ${tierChange ? 'dessen' : 'deren'} Einsparung (bis zu ${formatEur(s.storage.peakEur)}) kommt hinzu`
     : ''
+  if (s.todayCostPerYearEur === null && recommended.id === 'fixed-storage') {
+    return `${subject} liegen Ihre Kosten bei rund ${formatEur(recommended.costPerYearEur)}${fee}${peak}.`
+  }
   if (s.todayCostPerYearEur === null) {
     const spot = s.ways.find((way) => way.id === 'spot')!
     return (
       `Mit einem Speicher, der günstig lädt, sinken Ihre Kosten bei ${spotName(s)} von rund ` +
       `${formatEur(spot.costPerYearEur)} auf rund ${formatEur(recommended.costPerYearEur)}${fee}${peak}.`
+    )
+  }
+  // Im Festpreis bringt der Speicher oft nur weniger Spitzen — dann sinkt an diesen Kosten nichts.
+  if (Math.round(recommended.costPerYearEur) >= Math.round(s.todayCostPerYearEur)) {
+    return (
+      `${todayWithoutPvSentence(s)}${subject} liegen Ihre Kosten${withPlannedPv(s)} bei rund ` +
+      `${formatEur(recommended.costPerYearEur)} statt ${formatEur(s.todayCostPerYearEur)}${fee}${peak}.`
     )
   }
   return (
@@ -253,7 +275,7 @@ function storageRuns(s: ExecutiveSummary): CopyRun[] | null {
     ? `, nach Förderung rund **${formatEur(st.investment.netEur)}**`
     : ''
   const beyond = st.paybackWithoutPeaksBeyondHorizon
-    ? ` Allein durch günstiges Laden rechnet sich der Speicher innerhalb von ${st.horizonYears} Jahren nicht.`
+    ? ` ${st.fixedSide ? 'Ohne die Stromspitzen' : 'Allein durch günstiges Laden'} rechnet sich der Speicher innerhalb von ${st.horizonYears} Jahren nicht.`
     : ''
   return runs(
     `${st.name}, ${kwh} kWh nutzbar, Investition rund **${formatEur(st.investment.investmentEur)}** ${priceBasisLabel(s.priceBasis)}${subsidy}. ` +
@@ -268,7 +290,6 @@ export function executiveSummaryCopy(s: ExecutiveSummary): ExecutiveSummaryCopy 
   return {
     savingBox: savingBox(s),
     paybackBox: paybackBox(s),
-    totalBox: totalBox(s),
     basisLine:
       s.variant === 'tarif-unbekannt'
         ? `${withVat(s, basisText(s))} · ${UNKNOWN_TARIFF_NOTE}`
@@ -278,7 +299,7 @@ export function executiveSummaryCopy(s: ExecutiveSummary): ExecutiveSummaryCopy 
     waysSentence: waysSentence(s),
     storageSaving:
       st && s.variant !== 'tarif-unbekannt' && s.variant !== 'nur-speicher'
-        ? `Ersparnis durch den Speicher: ${st.upperBound ? 'bis zu' : 'rund'} ${formatEur(st.savingPerYearEur)} pro Jahr.`
+        ? `Ersparnis durch den Speicher: ${st.upperBound ? 'bis zu' : 'rund'} ${formatEur(st.savingPerYearEur)} pro Jahr${againstBest(s)}.`
         : null,
     storage: storageRuns(s),
     storageVerdict: s.storageVerdict
@@ -301,7 +322,11 @@ function simpleSavingBox(
 ): ExecutiveSummaryCopy['savingBox'] {
   const st = s.storage
   if (st) {
-    const against = isUnknownTariff(s) ? `, gegenüber ${spotName(s)} ohne Speicher` : ''
+    const against = st.bestWithoutStorage
+      ? `, gegenüber ${st.bestWithoutStorage.name} ohne Speicher`
+      : isUnknownTariff(s)
+        ? `, gegenüber ${spotName(s)} ohne Speicher`
+        : ''
     return {
       label: 'Ersparnis durch den Speicher',
       qualifier: st.upperBound ? 'bis zu' : 'rund',
@@ -360,10 +385,16 @@ function simpleWaysSentence(s: ExecutiveSummary): string {
   const byId = (id: ExecutiveSummaryWay['id']) => s.ways.find((way) => way.id === id)
   const today = byId('today')
   const spot = byId('spot')
-  const withStorage = byId('spot-storage')
+  const withStorage = byId('fixed-storage') ?? byId('spot-storage')
   const recommended = s.ways.find((way) => way.isRecommended)
   if (!today) {
     if (!spot) return ''
+    if (recommended?.id === 'fixed-storage') {
+      return (
+        `${fixedStorageSubject(recommended)} liegen ${costs} bei rund ` +
+        `${formatEur(recommended.costPerYearEur)}${fee}${peak}.`
+      )
+    }
     if (recommended && withStorage && s.storage) {
       return (
         `Mit einem Speicher, der günstig lädt, sinken ${costs} bei ${spotName(s)} von rund ` +
@@ -383,7 +414,15 @@ function simpleWaysSentence(s: ExecutiveSummary): string {
       ? s.variant === 'bestandsspeicher'
         ? `Mit ${spotName(s)} und Ihrem Speicher, der günstig lädt,`
         : `Mit ${spotName(s)} und einem Speicher, der günstig lädt,`
-      : `Mit dem Wechsel zu ${tariffTarget(s)}`
+      : recommended.id === 'fixed-storage'
+        ? fixedStorageSubject(recommended)
+        : `Mit dem Wechsel zu ${tariffTarget(s)}`
+  if (Math.round(recommended.costPerYearEur) >= Math.round(today.costPerYearEur)) {
+    return (
+      `${todayWithoutPvSentence(s)}${subject} liegen ${costs}${withPlannedPv(s)} bei rund ` +
+      `${formatEur(recommended.costPerYearEur)} statt ${formatEur(today.costPerYearEur)}${fee}${peak}.`
+    )
+  }
   return (
     `${todayWithoutPvSentence(s)}${subject} sinken ${costs}${withPlannedPv(s)} von rund ${formatEur(today.costPerYearEur)} ` +
     `auf rund ${formatEur(recommended.costPerYearEur)}${fee}${peak}.`
@@ -416,7 +455,6 @@ function simpleCopy(
   return {
     savingBox: simpleSavingBox(s, simple),
     paybackBox: paybackBox(s),
-    totalBox: null,
     basisLine: simpleBasisLine(s, simple),
     wayLabels: s.ways.map((way) =>
       way.id === 'spot-storage' && s.variant === 'bestandsspeicher'

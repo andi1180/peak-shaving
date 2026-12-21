@@ -162,14 +162,14 @@ describe('Beschriftung „heute" bei geschätzter PV', () => {
   it('ohne geplante PV bleibt der Report-Eingang dasselbe Objekt, und „heute" steht wie bisher', () => {
     for (const meta of [{ hasPv: false }, { hasPv: true, pvStage: 'existing' }]) {
       const input = inputOf(EXISTING, meta, null)
-      expect(reportInputForDisplay(input)).toBe(input)
+      expect(reportInputForDisplay(input).analysis).not.toHaveProperty('costsIncludePlannedPv')
       expect(input.analysis).not.toHaveProperty('plannedPvValue')
       expect(input.analysis).not.toHaveProperty('costsIncludePlannedPv')
       expect(buildWaysChapter(input.analysis)!.bars[0]!.label).toBe('Ihr Tarif heute')
     }
     // Standardprofil einer bestehenden Anlage: die Schätzung ist abgezogen, „heute" stimmt trotzdem.
     const existing = inputOf(PLANNED, { hasPv: true, pvStage: 'existing' })
-    expect(reportInputForDisplay(existing)).toBe(existing)
+    expect(reportInputForDisplay(existing).analysis).not.toHaveProperty('costsIncludePlannedPv')
   })
 })
 
@@ -236,7 +236,11 @@ describe('„Unser Vorschlag" ohne Tarifvergleich', () => {
   it('rechnet sich kein Gerät, steht weiter nur der Verweis', () => {
     const none = {
       ...CAPPED,
-      perBattery: CAPPED.perBattery.map((e) => ({ ...e, netSavingOverHorizon: -1 })),
+      perBattery: CAPPED.perBattery.map((e) => ({
+        ...e,
+        netSavingOverHorizon: -1,
+        netVsBestOverHorizon: -1,
+      })),
     }
     const storage = pointsOf(ownTariffOnly(none)).filter((p) => p.title === 'Speicher')
     expect(storage).toHaveLength(1)

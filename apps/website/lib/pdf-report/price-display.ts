@@ -1,17 +1,21 @@
 import { analysisForDisplay, vatFactor } from 'shared'
 import { costsIncludePlannedPv } from '@/lib/report-copy'
+import { analysisWithStorageEconomics } from '@/lib/storage-economics'
 import type { PdfReportInput } from './types'
 
 /**
  * H3 — der Report-Eingang in seiner Anzeigebasis: Ergebnis und Katalog-Listenpreise × (1 + USt)
  * für Privatkunden, sonst unverändert. Genau EINMAL am Eingang von `renderReportPdf`, damit
  * Kapitel, Tabellen und Diagramme dieselben Zahlen sehen. Hier entsteht auch die Marke
- * `costsIncludePlannedPv`, aus demselben Grund: eine Antwort für alle Beschriftungen.
+ * `costsIncludePlannedPv`, aus demselben Grund: eine Antwort für alle Beschriftungen — und die
+ * Speicher-Zahlen gegen den günstigsten Weg ohne Speicher (`analysisWithStorageEconomics`).
  */
 export function reportInputForDisplay(rawInput: PdfReportInput): PdfReportInput {
-  const input = costsIncludePlannedPv(rawInput)
-    ? { ...rawInput, analysis: { ...rawInput.analysis, costsIncludePlannedPv: true as const } }
-    : rawInput
+  const economics = analysisWithStorageEconomics(rawInput.analysis)
+  const costed = economics === rawInput.analysis ? rawInput : { ...rawInput, analysis: economics }
+  const input = costsIncludePlannedPv(costed)
+    ? { ...costed, analysis: { ...costed.analysis, costsIncludePlannedPv: true as const } }
+    : costed
   const basis = input.priceDisplay ?? 'net'
   if (basis === 'net') return input
   const factor = vatFactor(basis)

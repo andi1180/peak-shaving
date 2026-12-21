@@ -1,6 +1,7 @@
 import type { AnalysisResult } from 'shared'
 
 import { formatEur, formatYears } from './format'
+import { storageEconomicsOf } from './storage-economics'
 import { batteryNoteTexts, NETWORK_TIER_SAVING_LABEL } from './report-copy'
 
 type Entry = AnalysisResult['perBattery'][number]
@@ -41,6 +42,9 @@ function csvRow(fields: string[]): string {
  * stellen, der bereits eine Jahresgrösse ist.
  */
 export function buildPerBatteryCsv(perBattery: Entry[], horizonYears: number): string {
+  // Gesamtzahlen gegen den günstigsten Weg ohne Speicher, wie im Report; die Spalte dazu nur, wo sie zählt.
+  const economics = perBattery.map((entry) => storageEconomicsOf({}, entry))
+  const withGap = economics.some((e) => Math.round(e.tariffGapEur) !== 0)
   const header = [
     'Modell',
     'Klasse',
@@ -51,13 +55,14 @@ export function buildPerBatteryCsv(perBattery: Entry[], horizonYears: number): s
     'Hochrechnungsfaktor',
     'Energie-Anteil gemessen (abgedeckter Zeitraum)',
     'Energie-Anteil bewertet mit',
+    ...(withGap ? ['Tarifunterschied zum günstigsten Weg ohne Speicher'] : []),
     'Gesamtersparnis pro Jahr',
     'Amortisation',
     `Netto-Ersparnis über ${horizonYears} Jahre`,
     'Warnungen',
   ]
 
-  const rows = perBattery.map((entry) =>
+  const rows = perBattery.map((entry, i) =>
     csvRow([
       entry.battery.name,
       classLabel[entry.battery.class],
@@ -75,9 +80,10 @@ export function buildPerBatteryCsv(perBattery: Entry[], horizonYears: number): s
         : entry.energySavingBasis === 'own_tariff_full_price'
           ? 'vollem Preis des eigenen Tarifs (Energie, Netz, Abgaben)'
           : 'nur Arbeitspreis (ohne Netz und Abgaben)',
-      formatEur(entry.totalSavingPerYear),
-      formatYears(entry.amortizationYears),
-      formatEur(entry.netSavingOverHorizon),
+      ...(withGap ? [formatEur(economics[i]!.tariffGapEur)] : []),
+      formatEur(economics[i]!.savingPerYearEur),
+      formatYears(economics[i]!.amortizationYears),
+      formatEur(economics[i]!.netSavingOverHorizonEur),
       batteryNoteTexts(entry).join(' | '),
     ]),
   )

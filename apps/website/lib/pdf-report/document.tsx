@@ -88,7 +88,6 @@ import { breakEvenBandOf } from './break-even-band'
 import type { ExecutiveSummary } from './executive-summary'
 import { EXECUTIVE_SUMMARY_FOOTER, executiveSummaryCopy } from './executive-summary-copy'
 import { ExecBreakEvenChart, ExecWaysChart, fitFontSize } from './executive-summary-charts'
-import { execHeroSideWidth, execHeroValuePt } from './executive-summary-layout'
 import { ExecSavingsDonut, ExecSavingsDonutNotes, execDonutOf } from './executive-summary-donut'
 import { ExecLoadChart } from './executive-summary-load-chart'
 import {
@@ -569,7 +568,6 @@ const styles = StyleSheet.create({
   },
   statementAmountRow: { marginTop: 3, flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   statementAmount: { ...LEADING, fontSize: 15, fontWeight: 700 },
-  statementAmountExtra: { ...LEADING, marginTop: 4, fontSize: 15, fontWeight: 700 },
   statementAmountCaption: { ...LEADING, fontSize: PDF_TYPE.small, color: PDF_COLORS.textMuted },
   statementBody: { ...LEADING, marginTop: 6, color: PDF_COLORS.text },
 
@@ -811,7 +809,6 @@ const styles = StyleSheet.create({
   execBoxValueRow: { height: EXEC_HERO.valueRowPt },
   execBoxValue: { lineHeight: 1.15, fontWeight: 700, color: PDF_COLORS.accent },
   execBoxSub: { lineHeight: 1.15, color: PDF_COLORS.text },
-  execBoxSideSub: { marginTop: 1, fontSize: 6.5, lineHeight: 1.1, color: PDF_COLORS.textMuted },
   /** Box im Speicherblock: Stil der Boxen oben, Innenabstand rundum gleich. */
   execPanel: {
     padding: EXEC_HERO.padding,
@@ -882,48 +879,25 @@ function HeroBox({
   prefix,
   value,
   sub,
-  side,
 }: {
   width: number
   label: string
   prefix: string | null
   value: string | null
   sub: string
-  /** Kleinere Zahl rechts neben der grossen (Gesamtmaßnahme); die Unterzeile bleibt über die ganze Breite. */
-  side?: { label: string; prefix: string | null; value: string; sub: string } | null
 }) {
   const inner = width - 2 * EXEC_HERO.padding - EXEC_HERO.edge
-  const valuePt = value ? execHeroValuePt(value, side ?? null, inner) : 0
-  const sideWidth = side ? execHeroSideWidth(side, valuePt) : 0
-  const mainWidth = side ? inner - sideWidth - EXEC_HERO.sideGap : inner
+  const valuePt = value ? fitFontSize(value, inner, EXEC_HERO.valueMaxPt, true) : 0
   return (
     <View style={[styles.execBox, { width }]}>
       {value ? (
         <>
-          <View style={{ flexDirection: 'row' }}>
-            <View style={{ width: mainWidth }}>
-              <Text style={styles.execBoxLabel}>{label}</Text>
-              <View style={styles.execBoxPrefixRow}>
-                {prefix && <Text style={styles.execBoxPrefix}>{prefix}</Text>}
-              </View>
-              <View style={styles.execBoxValueRow}>
-                <Text style={[styles.execBoxValue, { fontSize: valuePt }]}>{value}</Text>
-              </View>
-            </View>
-            {side && (
-              <View style={{ width: sideWidth, marginLeft: EXEC_HERO.sideGap }}>
-                <Text style={styles.execBoxLabel}>{side.label}</Text>
-                <View style={styles.execBoxPrefixRow}>
-                  {side.prefix && <Text style={styles.execBoxPrefix}>{side.prefix}</Text>}
-                </View>
-                <View style={styles.execBoxValueRow}>
-                  <Text style={[styles.execBoxValue, { fontSize: valuePt }]}>
-                    {side.value}
-                  </Text>
-                  <Text style={styles.execBoxSideSub}>{side.sub}</Text>
-                </View>
-              </View>
-            )}
+          <Text style={styles.execBoxLabel}>{label}</Text>
+          <View style={styles.execBoxPrefixRow}>
+            {prefix && <Text style={styles.execBoxPrefix}>{prefix}</Text>}
+          </View>
+          <View style={styles.execBoxValueRow}>
+            <Text style={[styles.execBoxValue, { fontSize: valuePt }]}>{value}</Text>
           </View>
           <Text style={[styles.execBoxSub, { fontSize: fitFontSize(sub, inner, EXEC_HERO.subMaxPt) }]}>
             {sub}
@@ -967,7 +941,6 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
             prefix={copy.paybackBox.prefix}
             value={copy.paybackBox.value}
             sub={copy.paybackBox.sub}
-            side={copy.totalBox}
           />
         )}
       </View>
@@ -1591,14 +1564,6 @@ function Statement({
           </View>
         )
       )}
-      {!verdict && statement.amount && statement.amountExtra && (
-        <>
-          <Text style={[styles.statementAmountExtra, { color: AMOUNT_COLOR[statement.amount.tone] }]}>
-            {statement.amountExtra.line}
-          </Text>
-          <Text style={styles.statementAmountCaption}>{statement.amountExtra.note}</Text>
-        </>
-      )}
       {statement.rows.length > 0 && (
         <View style={styles.rowList}>
           {statement.rows.map((row, index) => (
@@ -1879,7 +1844,7 @@ function ResultsChapter({
   layout: ReportLayout
 }) {
   const summary = buildReportSummary(input, context)
-  const storage = buildStorageSummary(input.analysis, input, context.executiveSummary)
+  const storage = buildStorageSummary(input.analysis, input)
   const overview = resolveReportSegments(summary.overview, layout, 'overview')
   const pvPointer = summary.pvPointer
     ? resolveReportSegments(summary.pvPointer, layout, 'pv_pointer')

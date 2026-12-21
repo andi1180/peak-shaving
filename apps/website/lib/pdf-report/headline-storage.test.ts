@@ -146,8 +146,9 @@ describe('taxEffectOf', () => {
     expect(at23.netSavingOverHorizonAfterTax).toBeCloseTo(8053, 0)
   })
 
-  it('gibt bei linearer Basis die Engine-Zahl unverändert zurück', () => {
-    expect(taxEffectOf(analysisFor(40), entry, { basis: 'linear', savingPerYearEur: 9 } as never)).toBe(
+  it('gibt bei der Ersparnis des Eintrags die Engine-Zahl unverändert zurück', () => {
+    const headline = { savingPerYearEur: (entry as never as { totalSavingPerYear: number }).totalSavingPerYear } as never
+    expect(taxEffectOf(analysisFor(40), entry, headline)).toBe(
       (entry as never as { taxEffect: unknown }).taxEffect,
     )
   })

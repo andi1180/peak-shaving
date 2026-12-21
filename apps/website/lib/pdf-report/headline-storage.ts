@@ -1,8 +1,8 @@
-import { calculateRoi } from 'engine'
 import type { BatteryResultEntry, BatteryRoiEntry, BatteryTaxEffect } from 'shared'
 
 import { ifbEffectOf, type IfbEffect } from '@/lib/ifb-effect'
 import { loadControlValueOf } from '@/lib/report-copy'
+import { roiWithSaving, storageEconomicsOf, type StoragePath } from '@/lib/storage-economics'
 import {
   annualDeviceSavingEur,
   annualScenarioSavingsOf,
@@ -17,15 +17,21 @@ import { peakShavingSavingOf } from './ways'
  * des gezeigten Geräts. Steht das Jahreskapitel im Report und rechnet es mit diesem Gerät, ist sie
  * dessen Speicher-Anteil („Davon durch den Speicher"), sonst die lineare Hochrechnung der Engine.
  * Jede Stelle, die eine dieser Zahlen zeigt, nimmt sie von hier — zwei Zahlen für dieselbe Sache
- * in einem Dokument sind der Fehler, den diese Datei verhindert.
+ * in einem Dokument sind der Fehler, den diese Datei verhindert. Mit Pfadfeldern im Ergebnis gelten
+ * die Zahlen gegen den günstigsten Weg ohne Speicher (`storageEconomicsOf`).
  */
 export type HeadlineStorage = {
   basis: 'annual' | 'linear'
   savingPerYearEur: number
   amortizationYears: number
   netSavingOverHorizonEur: number
+  /** Energie-Anteil: unter dem dynamischen Tarif die Ladesteuerung, im Festpreis der Speicher dort. */
   ladesteuerungEur: number
   spitzenEur: number
+  /** Mehrkosten des Pfad-Tarifs gegenüber dem günstigsten Weg ohne Speicher (≤ 0). */
+  tariffGapEur: number
+  /** `null` ohne Pfadwahl im Ergebnis. */
+  path: StoragePath | null
 }
 
 /** Ohne `pv` ist die Bedingung des Jahreskapitels nicht prüfbar — dann gilt `linear`. */
@@ -34,6 +40,20 @@ export function headlineStorageOf(
   entry: BatteryRoiEntry,
   pv?: AnnualScenarioPvInput,
 ): HeadlineStorage {
+  const economics = storageEconomicsOf(analysis, entry)
+  if (economics.path) {
+    return {
+      basis: economics.basis,
+      savingPerYearEur: economics.savingPerYearEur,
+      amortizationYears: economics.amortizationYears,
+      netSavingOverHorizonEur: economics.netSavingOverHorizonEur,
+      ladesteuerungEur: economics.energyEur,
+      spitzenEur: economics.peakEur,
+      tariffGapEur: economics.tariffGapEur,
+      path: economics.path,
+    }
+  }
+
   const annual = annualFor(analysis, entry, pv)
   if (annual) {
     const saving = annual.controlEur + annual.peakEur
@@ -44,6 +64,8 @@ export function headlineStorageOf(
       netSavingOverHorizonEur: saving * analysis.assumptions.horizonYears - entry.netInvestment,
       ladesteuerungEur: annual.controlEur,
       spitzenEur: annual.peakEur,
+      tariffGapEur: 0,
+      path: null,
     }
   }
 
@@ -54,6 +76,8 @@ export function headlineStorageOf(
     netSavingOverHorizonEur: entry.netSavingOverHorizon,
     ladesteuerungEur: headlineLoadControlEur(analysis, entry, pv),
     spitzenEur: peakShavingSavingOf(analysis),
+    tariffGapEur: 0,
+    path: null,
   }
 }
 
@@ -82,6 +106,25 @@ function annualFor(
   return annual && annual.scenario.device?.batteryId === entry.battery.id ? annual : null
 }
 
+/**
+ * Derselbe Eintrag mit den Zahlen der Speicher-Hauptzahl in den Gesamtfeldern — für Leser, die einen
+ * ganzen Eintrag nehmen (Kostenkurve, Urteil neben den Kopfzahlen).
+ */
+export function headlineEntryOf(
+  analysis: PdfReportAnalysis,
+  entry: BatteryRoiEntry,
+  pv?: AnnualScenarioPvInput,
+): BatteryRoiEntry {
+  const headline = headlineStorageOf(analysis, entry, pv)
+  if (headline.basis === 'linear' && !headline.path) return entry
+  return {
+    ...entry,
+    totalSavingPerYear: headline.savingPerYearEur,
+    amortizationYears: headline.amortizationYears,
+    netSavingOverHorizon: headline.netSavingOverHorizonEur,
+  }
+}
+
 /** Dieselbe Rechnung wie `calculateAmortizationYears` in `engine/src/roi/roi.ts` (dort nicht exportiert). */
 export function amortizationYearsOf(netInvestment: number, savingPerYear: number): number {
   if (netInvestment <= 0) return 0
@@ -90,37 +133,22 @@ export function amortizationYearsOf(netInvestment: number, savingPerYear: number
 }
 
 /**
- * Die Steuerwirkung des Steuerblocks, gerechnet mit der Ersparnis der Überschrift. Bei `linear` ist das die
- * Zahl der Engine unverändert; bei `annual` läuft dieselbe Engine-Funktion (`calculateRoi`) mit der
- * Jahres-Ersparnis — die bereits abgezogene Förderung reist als Festbetrag, die Investition bleibt gleich.
+ * Die Steuerwirkung des Steuerblocks, gerechnet mit der Ersparnis der Überschrift. Ist das die Ersparnis
+ * des Eintrags, gilt die Zahl der Engine unverändert; sonst läuft dieselbe Engine-Funktion mit ihr.
  */
 export function taxEffectOf(
   analysis: PdfReportAnalysis,
   entry: BatteryRoiEntry,
   headline: HeadlineStorage,
 ): BatteryTaxEffect | undefined {
-  if (headline.basis === 'linear' || analysis.assumptions.tax === undefined || entry.taxEffect === undefined) {
+  if (
+    headline.savingPerYearEur === entry.totalSavingPerYear ||
+    analysis.assumptions.tax === undefined ||
+    entry.taxEffect === undefined
+  ) {
     return entry.taxEffect
   }
-  return annualRoiOf(analysis, entry, headline.savingPerYearEur).taxEffect ?? entry.taxEffect
-}
-
-/**
- * ROI eines Geräts mit einer Jahres-Ersparnis statt der linearen: dieselbe Engine-Funktion, die
- * bereits abgezogene Förderung reist als Festbetrag, die Steuerannahmen aus `assumptions.tax`.
- */
-export function annualRoiOf(analysis: PdfReportAnalysis, entry: BatteryRoiEntry, savingPerYear: number) {
-  const tax = analysis.assumptions.tax
-  return calculateRoi(entry.battery, savingPerYear, analysis.assumptions.horizonYears, {
-    fixedSubsidyEur: entry.subsidyAmount,
-    ...(tax === undefined
-      ? {}
-      : {
-          taxRatePercent: tax.taxRatePercent,
-          investitionsfreibetragPercent: tax.investitionsfreibetragPercent ?? undefined,
-          depreciationYears: tax.depreciationYears ?? undefined,
-        }),
-  })
+  return roiWithSaving(analysis.assumptions, entry, headline.savingPerYearEur).taxEffect ?? entry.taxEffect
 }
 
 /**
@@ -134,9 +162,13 @@ export function annualCatalogEntriesOf(analysis: PdfReportAnalysis): BatteryRoiE
   if (scenario.device?.batteryId !== analysis.recommendation?.batteryId) return null
   return scenario.devices.flatMap((device) => {
     const entry = analysis.perBattery.find((p) => p.battery.id === device.batteryId)
-    const saving = annualDeviceSavingEur(scenario, device.batteryId)
-    if (!entry || saving === null) return []
-    return [{ ...entry, ...annualRoiOf(analysis, entry, saving), totalSavingPerYear: saving }]
+    if (!entry) return []
+    const economics = storageEconomicsOf(analysis, entry)
+    const saving = economics.path
+      ? economics.savingPerYearEur
+      : annualDeviceSavingEur(scenario, device.batteryId)
+    if (saving === null) return []
+    return [{ ...entry, ...roiWithSaving(analysis.assumptions, entry, saving), totalSavingPerYear: saving }]
   })
 }
 
@@ -150,6 +182,6 @@ export function ifbEffectForHeadline(
     entry,
     analysis.assumptions.tax,
     analysis.assumptions.horizonYears,
-    headline.basis === 'annual' ? headline.savingPerYearEur : entry.totalSavingPerYear,
+    headline.savingPerYearEur,
   )
 }

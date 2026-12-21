@@ -34,6 +34,7 @@ import {
   ownTariffOnlyComparisonOf,
   uncontrolledWayLabel,
 } from '@/lib/report-copy'
+import { againstBestText, isPlainDynamic } from '@/lib/storage-economics'
 import { CANDIDATE_TABLE_ID, catalogVerdictIsNo } from './comparison'
 import type { ReportBuildContext } from './context'
 import type { ExecutiveSummary } from './executive-summary'
@@ -45,7 +46,7 @@ import { seasonalSwitchReviewOf, switchPlanStageOf } from './seasonal-switch'
 import { block, ref, t, REF_PLACE, type ReportText } from './report-text'
 import type { ReportNotice, ReportRow, ReportStatement, ReportTone } from './statement'
 import type { AnnualScenarioPvInput } from './annual-scenario'
-import { headlineStorageOf } from './headline-storage'
+import { headlineEntryOf, headlineStorageOf } from './headline-storage'
 import type { PdfReportAnalysis, PdfReportEstimatedPv } from './types'
 
 /**
@@ -382,6 +383,7 @@ export function recommendationVerdictOf(
     },
     isAnnualized(entry),
     hasEnteredSubsidy(entry),
+    againstBestText(analysis, headline.path),
   )
 }
 
@@ -437,6 +439,8 @@ export type SummaryAnnualTotal = {
   /** Anteile ≠ 0 € in der Reihenfolge der Vorderseite; negative mit Vorzeichen. */
   shares: { key: 'switch' | 'control' | 'peak'; label: string; eur: number }[]
   switchToComparison: boolean
+  /** Der Speicher läuft im Festpreis statt am Börsentarif. */
+  fixed: boolean
 }
 
 export function summaryAnnualTotalOf(
@@ -453,7 +457,11 @@ export function summaryAnnualTotalOf(
       label: 'Tarifwechsel',
       eur: s.stages.find((st) => st.id === 'ohne-anschaffung')?.savingPerYearEur ?? 0,
     },
-    { key: 'control' as const, label: 'Ladesteuerung', eur: s.storage?.loadShiftEur ?? 0 },
+    {
+      key: 'control' as const,
+      label: s.storage?.fixedSide ? 'Speicher im Festpreis' : 'Ladesteuerung',
+      eur: s.storage?.loadShiftEur ?? 0,
+    },
     { key: 'peak' as const, label: 'Netzentgelt (Leistung/Stufe)', eur: s.storage?.peakEur ?? 0 },
   ].filter((share) => Math.round(share.eur) !== 0)
   return {
@@ -462,6 +470,7 @@ export function summaryAnnualTotalOf(
     basis: s.header.basis,
     shares,
     switchToComparison: s.ways.find((way) => way.isRecommended)?.id === 'comparison',
+    fixed: s.storage?.fixedSide != null,
   }
 }
 
@@ -482,7 +491,9 @@ function annualTotalKpi(total: SummaryAnnualTotal, note: string | undefined): Su
     only === undefined
       ? 'alle Maßnahmen zusammen'
       : only.key === 'control'
-        ? 'mit gezielter Ladesteuerung'
+        ? total.fixed
+          ? 'mit einem Speicher im Festpreis'
+          : 'mit gezielter Ladesteuerung'
         : only.key === 'peak'
           ? 'durch weniger Netzentgelt aus Leistung/Stufe'
           : total.switchToComparison
@@ -614,13 +625,16 @@ export function buildSummaryKpis(
    * Ein Speicher, der sich im Betrachtungszeitraum nicht rechnet, steht nicht in der Spanne — sein
    * Betrag steht als Satz darunter, mit Investition und Urteil.
    */
-  const storage = catalogStorageEntry(analysis)
+  const listed = catalogStorageEntry(analysis)
+  const path = listed ? headlineStorageOf(analysis, listed).path : null
+  const storage = listed && path ? headlineEntryOf(analysis, listed) : listed
   const controlled = ways.ways.find((way) => way.id === 'controlled')
   // Ohne Tarifwege (keine Börsenseite) steht der Speicher für sich.
   const unprofitable =
     storage && (controlled || ways.ways.length === 0) && !storagePaysOff(storage) ? storage : undefined
   const note = unprofitable
-    ? `Mit Speicher und Ladesteuerung zusätzlich ${formatEur(unprofitable.totalSavingPerYear)} ${perYearText(unprofitable)}, ` +
+    ? `Mit Speicher${path?.kind === 'fixed' ? '' : ' und Ladesteuerung'} zusätzlich ${formatEur(unprofitable.totalSavingPerYear)} ${perYearText(unprofitable)}` +
+      `${isPlainDynamic(path) ? '' : ` ${againstBestText(analysis, path)}`}, ` +
       `bei ${formatEur(unprofitable.totalInvestment)} Investition` +
       (hasEnteredSubsidy(unprofitable)
         ? `, ${formatEur(investmentAfterSubsidy(unprofitable))} nach Förderung`

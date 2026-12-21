@@ -17,7 +17,7 @@ import {
 import type { AnnualScenarioPvInput } from './annual-scenario'
 import { MONTHLY_INTRO_PLANNED_PV } from './content'
 import type { ReportBuildContext } from './context'
-import { headlineStorageOf } from './headline-storage'
+import { headlineEntryOf } from './headline-storage'
 import { t } from './report-text'
 import type { ReportFigure, ReportRow, ReportStatement } from './statement'
 import { recommendedEntryOf } from './summary'
@@ -138,7 +138,8 @@ export function detailChartPlan(
   } else if (recommended) {
     cost = {
       kind: 'cumulative',
-      entry: withHeadlineStorage(analysis, recommended, pv),
+      // Kurve, Break-even-Linie und Schnittpunkt-Satz zeigen die Speicher-Hauptzahl.
+      entry: headlineEntryOf(analysis, recommended, pv),
       currentLeistungspreisCostPerYear: analysis.current.leistungspreisCostPerYear,
       horizonYears: analysis.assumptions.horizonYears,
     }
@@ -172,25 +173,6 @@ export function detailChartPlan(
  * gibt es ein zweites Kapitel mit Bildern, und `document.tsx` rendert beide durch denselben
  * Baustein. Der Name bleibt hier als Alias stehen, damit die Ableitung ihre eigene Sprache behält.
  */
-/**
- * Kurve, Break-even-Linie und Schnittpunkt-Satz zeigen die Speicher-Hauptzahl (`headline-storage.ts`):
- * im Jahr-Fall derselbe Eintrag mit deren Ersparnis, Amortisation und Netto, sonst unverändert.
- */
-function withHeadlineStorage(
-  analysis: PdfReportAnalysis,
-  entry: BatteryRoiEntry,
-  pv: AnnualScenarioPvInput | undefined,
-): BatteryRoiEntry {
-  const headline = headlineStorageOf(analysis, entry, pv)
-  if (headline.basis === 'linear') return entry
-  return {
-    ...entry,
-    totalSavingPerYear: headline.savingPerYearEur,
-    amortizationYears: headline.amortizationYears,
-    netSavingOverHorizon: headline.netSavingOverHorizonEur,
-  }
-}
-
 export type DetailFigure = ReportFigure
 
 export type DetailChapter = {

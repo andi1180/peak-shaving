@@ -548,13 +548,15 @@ export function recommendationRationaleText(
   r: RecommendationRationale,
   annualized = false,
   subsidized = false,
+  /** `againstBestText` — leer, wo der bisherige Wortlaut gilt. */
+  against = '',
 ): string {
   const amortization = Number.isFinite(r.amortizationYears)
     ? `nach ${new Intl.NumberFormat('de-AT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(r.amortizationYears)} Jahren`
     : 'innerhalb des Betrachtungszeitraums nicht'
   return (
     `${batteryName} spart voraussichtlich ${formatEur(r.totalSavingPerYear)} ` +
-    `${annualized ? `pro Jahr (${ANNUALIZED_LABEL})` : 'pro Jahr'} und ` +
+    `${annualized ? `pro Jahr (${ANNUALIZED_LABEL})` : 'pro Jahr'}${against && ` ${against}`} und ` +
     `amortisiert sich ${subsidized ? 'mit der von Ihnen eingetragenen Förderung ' : ''}${amortization} — ` +
     `Netto-Ersparnis über ${r.horizonYears} Jahre: ` +
     `${formatEur(r.netSavingOverHorizon)}.`

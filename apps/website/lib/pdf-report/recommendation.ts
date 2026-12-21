@@ -24,6 +24,7 @@ import {
   dynamicTariffOf,
   uncontrolledWayLabel,
   demandSavingShown,
+  hasDemandChargeComponent,
   dynamicTariffHintKind,
   dynamicTariffHintText,
   ENERGY_PRICE_ONLY_NOTE,
@@ -40,6 +41,7 @@ import {
   subsidyNoteOf,
   type DynamicTariffHintKind,
 } from '@/lib/report-copy'
+import { isPlainDynamic, tariffSideName } from '@/lib/storage-economics'
 import { billedKwPerYear } from './basis'
 import {
   netOverHorizonRow,
@@ -49,8 +51,6 @@ import {
 } from './investment-rows'
 import { hasNegativeAddonVerdict, noCatalogDevicePaysOff } from './comparison'
 import type { ReportBuildContext } from './context'
-import type { ExecutiveSummary } from './executive-summary'
-import { totalAmortizationExtra } from './total-amortization'
 import { block, ref, t, REF_SECTION } from './report-text'
 import type { ReportNotice, ReportPoint, ReportRow, ReportStatement } from './statement'
 import { primaryEntryOf, recommendedEntryOf } from './summary'
@@ -224,8 +224,6 @@ export function buildRecommendation(
    */
   catalogMeta?: BatteryCatalogMeta,
   pv?: AnnualScenarioPvInput,
-  /** Die Vorderseite, falls es sie gibt — die Gesamtmaßnahme liest sie von dort. */
-  executiveSummary?: ExecutiveSummary | null,
 ): ReportStatement {
   const b = entry.battery
   const horizonYears = analysis.assumptions.horizonYears
@@ -339,6 +337,33 @@ export function buildRecommendation(
     ? [{ title: 'Installation nicht bei allen Geräten eingerechnet', text: partialInstallation }]
     : []
 
+  /* Wogegen die Ersparnis gerechnet ist — nur, wo es nicht der Börsentarif des Speichers selbst ist. */
+  const path = headline.path
+  const pathPoint: ReportPoint[] =
+    path && !isPlainDynamic(path)
+      ? [
+          {
+            title: 'Gegen den günstigsten Weg ohne Speicher gerechnet',
+            text:
+              `Ohne Speicher wäre ${tariffSideName(analysis, path.best.side)} mit ` +
+              `${formatEur(path.best.costPerYearEur)} pro Jahr am günstigsten; Ersparnis, Amortisation ` +
+              'und Netto messen den Speicher daran. ' +
+              `Er läuft dafür ${path.kind === 'fixed' ? 'im Festpreis' : 'am Börsenpreis'} ` +
+              `(${tariffSideName(analysis, path.side)}) und bringt dort ` +
+              `${formatEur(headline.ladesteuerungEur)} ${path.kind === 'fixed' ? 'bei den Energiekosten' : 'durch die Ladesteuerung'}` +
+              (Math.round(headline.spitzenEur) !== 0
+                ? ` und ${formatEur(headline.spitzenEur)} durch weniger Spitzen`
+                : '') +
+              (Math.round(headline.tariffGapEur) !== 0
+                ? `; ${formatEur(-headline.tariffGapEur)} davon gleichen den teureren Tarif aus.`
+                : '.') +
+              (hasDemandChargeComponent(analysis.current)
+                ? ' Die Tarifkosten sind ohne Leistungspreis angegeben.'
+                : ''),
+          },
+        ]
+      : []
+
   /* §3.7.1 — Amortisation und Netto hängen an der hochgerechneten Ersparnis; das steht an ihnen. */
   const annualized: ReportPoint[] = isAnnualized(entry)
     ? [
@@ -398,7 +423,6 @@ export function buildRecommendation(
         : `bis sich die Investition von ${formatEur(entry.totalInvestment)} bezahlt gemacht hat`,
       tone: amortizesWithinHorizon ? 'positive' : 'warning',
     },
-    amountExtra: totalAmortizationExtra(executiveSummary, headline.amortizationYears),
     rows,
     /*
      * B3-3 (20a) — die Aussage steht als nummerierte Liste und nicht als Absatz; das Zielbild
@@ -408,6 +432,7 @@ export function buildRecommendation(
     body: '',
     points: [
       ...framing,
+      ...pathPoint,
       ...annualized,
       ...energyBasis,
       ...provenance,
@@ -568,7 +593,6 @@ export function buildRecommendationChapter(
             loadProfile,
             catalogMeta?.[recommended.battery.id],
             pv,
-            context?.executiveSummary,
           ),
     loadControl: buildLoadControl(analysis, primary, pv),
   }

@@ -17,10 +17,15 @@ import { CHART_COLORS, PDF_COLORS } from './theme'
  * `buildSavingsDonut` (Tarifwechsel, günstig laden, Spitzen) als nativer Ring mit Legende.
  * Farben wie die übrigen Diagramme der Seite: aWATTar-Balken, empfohlener Balken, Lastgang-Punkte.
  */
-const labelOf = (key: SavingsDonutSegmentKey, tariffName: string, tierChange: boolean): string =>
+const labelOf = (
+  key: SavingsDonutSegmentKey,
+  tariffName: string,
+  tierChange: boolean,
+  fixed: boolean,
+): string =>
   ({
     switch: `Wechsel zu ${tariffName}`,
-    control: 'Speicher lädt günstig',
+    control: fixed ? 'Speicher im Festpreis' : 'Speicher lädt günstig',
     peak: tierChange ? 'Weniger Spitzen und günstigere Netzstufe' : 'Weniger Spitzen (Höchstwert)',
   })[key]
 const COLORS: Record<SavingsDonutSegmentKey, string> = {
@@ -64,14 +69,18 @@ export function execDonutOf(summary: ExecutiveSummary): ExecDonut | null {
     peakEur: st.peakEur,
   })
   if (!donut) return null
-  const tariffName = summary.tariffName ?? FALLBACK_DYNAMIC_TARIFF.name
+  const fixedWay = summary.ways.find((way) => way.id === 'fixed-storage')
+  const tariffName = fixedWay
+    ? (fixedWay.supplier ?? 'Ihrem gefundenen Tarif')
+    : (summary.tariffName ?? FALLBACK_DYNAMIC_TARIFF.name)
+  const fixed = st.fixedSide !== null
   const positiveEur = donut.segments.reduce((sum, s) => sum + s.eur, 0)
   let angle = 0
   const segments = donut.segments.map((s) => {
     const sweep = (s.eur / positiveEur) * 360
     const segment = {
       key: s.key,
-      label: labelOf(s.key, tariffName, st.tierChange),
+      label: labelOf(s.key, tariffName, st.tierChange, fixed),
       eur: s.eur,
       amount: formatEur(s.eur),
       color: COLORS[s.key],
@@ -87,7 +96,7 @@ export function execDonutOf(summary: ExecutiveSummary): ExecDonut | null {
     totalEur: donut.totalEur,
     segments,
     negativeNotes: donut.negatives.map((n) =>
-      savingsDonutNegativeText(labelOf(n.key, tariffName, st.tierChange), n.eur),
+      savingsDonutNegativeText(labelOf(n.key, tariffName, st.tierChange, fixed), n.eur),
     ),
   }
 }
