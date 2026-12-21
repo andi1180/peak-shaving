@@ -316,7 +316,7 @@ const CASES: SnapshotCase[] = [
     textChecks: {
       contains: [
         '1 Geplante PV-Anlage Ihre geplante Anlage senkt Ihre Stromkosten um geschätzt € 22.591 pro Jahr (netto)',
-        '2 Speicher Synthetik 100 kWh / 50 kW spart voraussichtlich',
+        '2 Speicher Synthetik 200 kWh / 100 kW spart voraussichtlich',
         'Ihre Monatsspitzen',
       ],
       absent: ['Ihr Lastgang enthält nur den Bezug', 'keine Konditionen angegeben'],

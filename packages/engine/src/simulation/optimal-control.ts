@@ -4,7 +4,7 @@ import { feedInTariffCtPerKwh } from '../refusal'
 import { drawSeries, intervalHours, startSoc, toPhysics } from './helpers'
 import { peakConstraints } from './peak-constraints'
 import { runSurplusOptimizedDispatch } from './surplus-optimization'
-import { intervalTariffRates } from './tou'
+import { intervalTariffRates, isDynamicPriceSeries } from './tou'
 
 /** Feiner als `SOC_STATES`: mit 100 Stufen lag das Optimum bei tiefer Kappung unter dem Wert (gemessen). */
 const OPTIMUM_SOC_STATES = 400
@@ -31,11 +31,12 @@ export function optimalControlGridKw(
     pricing,
     measuredLoad,
   )
+  const rates = intervalTariffRates(loadProfile, tariffParams, pricing)
   return runSurplusOptimizedDispatch({
     loadProfile,
     draws,
     planKw: draws,
-    drawCtPerKwh: intervalTariffRates(loadProfile, tariffParams, pricing).rateCtPerKwh,
+    drawCtPerKwh: rates.rateCtPerKwh,
     feedInCtPerKwh: feedInTariffCtPerKwh(loadProfile, tariffParams),
     capForInterval,
     socFloorKwh,
@@ -45,5 +46,7 @@ export function optimalControlGridKw(
     measuredDraws: drawSeries(measuredLoad),
     fullHorizon: true,
     states: OPTIMUM_SOC_STATES,
+    // Dieselbe Regel wie der Fahrplan (`simulate.ts`), sonst könnte die Obergrenze unter dem Wert liegen.
+    tieBreak: isDynamicPriceSeries(rates) ? undefined : 'discharge',
   }).gridAfterKw
 }
