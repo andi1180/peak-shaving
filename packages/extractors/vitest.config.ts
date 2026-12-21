@@ -8,6 +8,8 @@ import { defineConfig } from 'vitest/config'
  */
 export default defineConfig({
   test: {
+    // Dieselbe Freigabe der Event-Loop wie in `engine`: der Golden-Fall rechnet über 60 s in einer Datei.
+    setupFiles: ['../engine/test/release-event-loop.setup.ts'],
     // Ein Lauf parst einen synthetischen Lastgang und rechnet die volle Kette — wie in `engine`.
     testTimeout: 30_000,
   },
