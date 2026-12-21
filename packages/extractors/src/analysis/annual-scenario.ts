@@ -17,7 +17,9 @@ import {
   type AnnualScenario,
   type AnnualSwitchPlan,
   type BatteryCandidate,
+  type BatteryRoiEntry,
   type MonthlyCostComparison,
+  type StoragePathFields,
   type TariffPricingInputs,
 } from 'shared'
 
@@ -185,8 +187,10 @@ export async function buildAnnualScenario(
               batteryId: e.battery.id,
               energySavingPerYear: e.energySavingPerYear,
               peakShavingSavingEur: peakShavingSavingPerYearOf(e),
+              ...storagePathFieldsOf(e),
             })),
           }),
+      ...(result.recommendedFixedPath ? { recommendedFixedPath: result.recommendedFixedPath } : {}),
       measuredDays: year.measuredDays,
       projectedDays: year.projectedDays,
       ...(switchPlan ? { switchPlan } : {}),
@@ -202,6 +206,19 @@ export async function buildAnnualScenario(
         peakShavingEagEur: peakShavingSavingEur > 0 ? (entry.eagDemandSavingPerYear ?? 0) : 0,
       },
     },
+  }
+}
+
+/** Die Pfadfelder eines Geräts unverändert — sie stehen gemeinsam oder gar nicht (`StoragePathFields`). */
+function storagePathFieldsOf(entry: BatteryRoiEntry): Partial<StoragePathFields> {
+  if (entry.storagePath === undefined) return {}
+  return {
+    storagePath: entry.storagePath,
+    ...(entry.fixedTariffSide ? { fixedTariffSide: entry.fixedTariffSide } : {}),
+    bestWithoutStorage: entry.bestWithoutStorage,
+    savingVsBestWithoutStoragePerYear: entry.savingVsBestWithoutStoragePerYear,
+    amortizationVsBestYears: entry.amortizationVsBestYears,
+    netVsBestOverHorizon: entry.netVsBestOverHorizon,
   }
 }
 
