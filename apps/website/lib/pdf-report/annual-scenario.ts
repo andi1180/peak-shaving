@@ -3,6 +3,12 @@ import type { AnnualScenario, AnnualScenarioWays } from 'shared'
 
 import { formatEur } from '@/lib/format'
 import { controlledWayLabel, dynamicTariffOf, uncontrolledWayLabel } from '@/lib/report-copy'
+import {
+  againstBestText,
+  storageEconomicsOf,
+  tariffSideName,
+  type StorageEconomics,
+} from '@/lib/storage-economics'
 import { hasAdviceChapter } from './advice'
 import { ADVICE_SECTION } from './content'
 import {
@@ -75,6 +81,8 @@ export type AnnualScenarioSavings = {
   switchEur: number
   controlEur: number
   peakEur: number
+  /** Speicher-Zahlen gegen den günstigsten Weg ohne Speicher — `null` ohne Pfadfelder im Ergebnis. */
+  economics: StorageEconomics | null
 }
 
 /**
@@ -93,11 +101,30 @@ export function annualScenarioSavingsOf(
   if (!scenario || !annualBasisApplies(scenario, comparison, pv)) return null
   const { currentTariffEur, spotWithoutControlEur, controlledEur } = scenario.ways
   if (currentTariffEur === null || controlledEur === null) return null
+  const recommended = analysis.perBattery.find((p) => p.battery.id === scenario.device?.batteryId)
+  const economics = recommended ? storageEconomicsOf(analysis, recommended) : null
+  if (economics?.path && economics.basis === 'annual') {
+    return {
+      scenario,
+      currentTariffEur,
+      spotWithoutControlEur,
+      controlledEur,
+      // Tarifwahl: vom heutigen Tarif auf den, auf dem der Speicher läuft.
+      switchEur:
+        economics.path.side === 'own'
+          ? 0
+          : euros(currentTariffEur - economics.path.costWithoutStorageEur),
+      controlEur: economics.energyEur,
+      peakEur: economics.peakEur,
+      economics,
+    }
+  }
   return {
     scenario,
     currentTariffEur,
     spotWithoutControlEur,
     controlledEur,
+    economics: null,
     switchEur: spotWithoutControlEur === null ? 0 : euros(currentTariffEur - spotWithoutControlEur),
     controlEur: euros((spotWithoutControlEur ?? currentTariffEur) - controlledEur),
     peakEur: peakEurOf(scenario.ways.peakShavingSavingEur),
@@ -136,6 +163,14 @@ export function buildAnnualScenarioChapter(input: PdfReportInput): AnnualScenari
   const measuredPercent = Math.round((scenario.measuredDays / days) * 100)
   const priceLabel = displayedPriceLabel(analysis)
   const tariffName = dynamicTariffOf(analysis).name
+  // Läuft der Speicher im Festpreis, steht dieser Weg zusätzlich da; der Tarifwechsel meint dann ihn.
+  const path = savings.economics?.path ?? null
+  const fixed = path?.kind === 'fixed'
+  const switchTarget = path ? tariffSideName(analysis, path.side) : tariffName
+  const comparisonCostEur =
+    path && [path.side, path.best.side].includes('comparison')
+      ? scenario.ways.comparisonTariffEur
+      : null
   const window = `${formatDate(scenario.windowFromDate)} bis ${formatDate(scenario.windowToDate)}`
   const ratesNote = scenario.ratesAsOf
     ? `Netzentgelte und Abgaben im Stand vom ${formatDate(scenario.ratesAsOf)}`
@@ -175,11 +210,29 @@ export function buildAnnualScenarioChapter(input: PdfReportInput): AnnualScenari
     amount: null,
     rows: [
       { label: 'Ihr Tarif heute', value: formatEur(currentTariffEur), tone: 'neutral' },
+      ...(comparisonCostEur === null
+        ? []
+        : [
+            {
+              label: tariffSideName(analysis, 'comparison'),
+              value: formatEur(comparisonCostEur),
+              tone: 'neutral' as const,
+            },
+          ]),
       ...(spotWithoutControlEur === null
         ? [{ label: 'Ihr Tarif heute mit Speicher', value: formatEur(controlledEur), tone: 'neutral' as const }]
         : [
             { label: uncontrolledWayLabel(tariffName), value: formatEur(spotWithoutControlEur), tone: 'neutral' as const },
             { label: controlledWayLabel(tariffName), value: formatEur(controlledEur), tone: 'neutral' as const },
+            ...(path && fixed
+              ? [
+                  {
+                    label: `${switchTarget} mit Speicher`,
+                    value: formatEur(path.costWithoutStorageEur - savings.controlEur),
+                    tone: 'neutral' as const,
+                  },
+                ]
+              : []),
           ]),
     ],
     body: `Hochgerechnete Jahreskosten (${priceLabel}), gerechnet mit ${deviceRef(scenario)}.`,
@@ -191,11 +244,11 @@ export function buildAnnualScenarioChapter(input: PdfReportInput): AnnualScenari
   const toneOf = (eur: number): ReportRow['tone'] => (eur >= 0 ? 'positive' : 'warning')
 
   const rows: ReportRow[] = [
-    ...(ownTariff
+    ...(ownTariff || path?.side === 'own'
       ? []
-      : [{ label: `Tarifwechsel zu ${tariffName}`, value: formatEur(switchEur), tone: toneOf(switchEur) }]),
+      : [{ label: `Tarifwechsel zu ${switchTarget}`, value: formatEur(switchEur), tone: toneOf(switchEur) }]),
     {
-      label: 'Ladesteuerung des Speichers',
+      label: fixed ? 'Speicher im Festpreis' : 'Ladesteuerung des Speichers',
       value: formatEur(controlEur),
       tone: toneOf(controlEur),
     },
@@ -244,7 +297,11 @@ export function buildAnnualScenarioChapter(input: PdfReportInput): AnnualScenari
     rows,
     body:
       'Gegenüber Ihrem heutigen Tarif, je Jahr. Die Zeilen bauen aufeinander auf und dürfen hier ' +
-      'zusammengezählt werden: alle drei beziehen sich auf dieselben 365 Tage.',
+      'zusammengezählt werden: alle drei beziehen sich auf dieselben 365 Tage.' +
+      (savings.economics && Math.round(savings.economics.tariffGapEur) !== 0
+        ? ` Der Speicher selbst bringt ${formatEur(savings.economics.savingPerYearEur)} pro Jahr ` +
+          `${againstBestText(analysis, path)}; diese Zahl steht hinter Amortisation und Empfehlung.`
+        : ''),
   }
 
   const hasAdvice = hasAdviceChapter(input)
@@ -275,7 +332,7 @@ export function buildAnnualScenarioChapter(input: PdfReportInput): AnnualScenari
       overview,
       ...(noDeviation ? [] : [deviation]),
     ],
-    donut: buildSavingsDonut({ switchEur, controlEur, peakEur }, tierChange),
+    donut: buildSavingsDonut({ switchEur, controlEur, peakEur }, tierChange, fixed),
     assumption,
     totalSavingEur,
   }

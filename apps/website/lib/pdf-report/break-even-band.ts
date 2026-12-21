@@ -23,6 +23,8 @@ export type BreakEvenBand = {
   tierChange: boolean
   /** Allein durch günstiges Laden — nur, wenn die Seite dafür eine Rückzahlzeit nennt. */
   lower: BreakEvenLine | null
+  /** Der Speicher läuft im Festpreis — nur die Legende der unteren Linie. */
+  fixed: boolean
   /** Obere Kante der y-Achse. */
   yMaxEur: number
 }
@@ -40,7 +42,7 @@ export function breakEvenBandOf(storage: ExecutiveSummaryStorage | null): BreakE
   const lower =
     storage.paybackWithoutPeaksYears === null
       ? null
-      : lineOf(storage.loadShiftEur, investmentEur, horizonYears)
+      : lineOf(storage.savingWithoutPeaksEur, investmentEur, horizonYears)
   return {
     horizonYears,
     investmentEur,
@@ -49,6 +51,7 @@ export function breakEvenBandOf(storage: ExecutiveSummaryStorage | null): BreakE
     upperBound: storage.upperBound,
     tierChange: storage.tierChange,
     lower,
+    fixed: storage.fixedSide !== null,
     yMaxEur: Math.max(investmentEur, storage.savingPerYearEur * horizonYears) * 1.05,
   }
 }

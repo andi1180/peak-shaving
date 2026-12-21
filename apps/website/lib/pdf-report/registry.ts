@@ -335,7 +335,6 @@ export function buildReportRegistry(
             input.loadProfile,
             undefined,
             input,
-            context.executiveSummary,
           )
     }),
     statement('load_control', () =>

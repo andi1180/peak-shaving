@@ -25,6 +25,7 @@ import {
   currentTariffLabel,
   monthlyComparisonTitle,
 } from '@/lib/report-copy'
+import { fixedStorageNote } from '@/lib/storage-economics'
 import { sumCovered } from './monthly-tariff-chart'
 import { Num } from './num'
 
@@ -99,6 +100,7 @@ export function TariffOptimizationCard({
   levyComponents,
   tariffName = FALLBACK_DYNAMIC_TARIFF.name,
   plannedPv = false,
+  fixedTariffName = null,
 }: {
   /** `undefined` = Hebel nicht angefordert; dann rendert die Karte nichts. */
   status: TariffOptimizationStatus | undefined
@@ -124,6 +126,8 @@ export function TariffOptimizationCard({
   tariffName?: string
   /** Die Kosten enthalten die geplante PV (`costsIncludePlannedPv`). */
   plannedPv?: boolean
+  /** Der empfohlene Speicher läuft in diesem Festpreis — dann gibt es keinen Wert der Ladesteuerung. */
+  fixedTariffName?: string | null
 }) {
   if (!status) return null
 
@@ -203,6 +207,19 @@ export function TariffOptimizationCard({
    * er erklärt die FEHLENDEN Preisdaten und braucht keinen Speicher.
    */
   if (!recommended) return null
+
+  if (fixedTariffName != null) {
+    return (
+      <Card className="print:break-inside-avoid" data-testid="speicher-im-festpreis">
+        <CardHeader>
+          <h3 className="text-base font-semibold text-ink">{`Der Speicher im Festpreis (${fixedTariffName})`}</h3>
+        </CardHeader>
+        <CardContent className="text-sm text-text">
+          <p>{fixedStorageNote()}</p>
+        </CardContent>
+      </Card>
+    )
+  }
 
   const value = loadControlValueOf(recommended, status.monthlyComparison)
   const saving = value.annualizedEur ?? value.overCoveredDaysEur

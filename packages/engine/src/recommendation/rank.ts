@@ -8,6 +8,7 @@ import type {
   LoadProfile,
   PvProfile,
   RecommendationRationale,
+  RecommendedFixedPath,
   TariffParams,
   TariffPricingInputs,
 } from 'shared'
@@ -19,6 +20,7 @@ import { drawSeries, intervalIndicesByPeriod, maxPositiveDraw, periodIndexByInte
 import type { DispatchPlanning } from '../simulation/planning'
 import { simulateBattery } from '../simulation/simulate'
 import { buildDispatchTrace } from '../simulation/trace'
+import { chooseStoragePath, storagePathContext, type StoragePathContext } from './storage-path'
 
 /**
  * Empfehlung & Ranking über den Katalog (§3.8). Reine Engine-Logik, keine Worker-/UI-
@@ -41,8 +43,13 @@ export type RecommendationResult = Pick<AnalysisResult, 'perBattery' | 'recommen
    * ⚠ Nur der EINE bestgereihte Kandidat. Die Reihen der übrigen Katalog-Geräte entstehen im
    * selben Lauf (sie fallen bei jeder Simulation ohnehin an) und werden nach der Sortierung
    * verworfen; sie wandern nicht mit heraus.
+   *
+   * ⚠ Mit dynamischem Tarif IMMER die Reihe des dynamic-Pfads, auch wenn für das Gerät der Festpreis
+   * gewählt ist (`storagePath: 'fixed'`): die Monatsreihe bewertet sie mit dem Börsenpreis.
    */
   recommendedGridAfterKw: number[] | undefined
+  /** Das empfohlene Gerät am günstigeren Festpreis; fehlt ohne dynamischen Tarif oder ohne Festpreis. */
+  recommendedFixedPath?: RecommendedFixedPath
 }
 
 /**
@@ -54,6 +61,7 @@ export type RecommendationResult = Pick<AnalysisResult, 'perBattery' | 'recommen
 type PerBatteryOutcome = {
   entry: AnalysisResult['perBattery'][number]
   gridAfterKw: number[]
+  fixedPath?: RecommendedFixedPath
 }
 
 /** Toleranz für den "Leistung reicht nicht"-Heuristikvergleich (kW) — s. `isPowerLimited`. */
@@ -117,6 +125,7 @@ function buildPerBatteryEntry(
   levies: LevySchedule | undefined,
   planning: DispatchPlanning | undefined,
   measuredLoad: LoadProfile | undefined,
+  paths: StoragePathContext | undefined,
 ): PerBatteryOutcome {
   // PvProfile ändert Dispatch/Ersparnis NICHT (s. `simulateBattery`) — es reichert nur den Trace um die
   // echte Brutto-PV an. `computeBatterySavings` nutzt denselben `sim` (dessen Dispatch pv-unabhängig ist).
@@ -125,8 +134,19 @@ function buildPerBatteryEntry(
   // welchen Stunden geladen wird (`isCheapWindow` im Dispatch) und womit eine verschobene kWh
   // bewertet wird. Es muss deshalb an BEIDE Stellen — die Simulation und die Buchhaltung darüber;
   // nur an eine gereicht rechnete die eine gegen einen anderen Preis als die andere.
-  const sim = simulateBattery(loadProfile, battery, tariffParams, pvProfile, pricing, planning, measuredLoad)
-  const savings = computeBatterySavings(loadProfile, battery, tariffParams, sim, pricing, levies, measuredLoad)
+  const runPath = (tariff: TariffParams, prices: TariffPricingInputs | undefined) => {
+    const sim = simulateBattery(loadProfile, battery, tariff, pvProfile, prices, planning, measuredLoad)
+    return { sim, savings: computeBatterySavings(loadProfile, battery, tariff, sim, prices, levies, measuredLoad) }
+  }
+  const base = runPath(tariffParams, pricing)
+  // Zweiter Lauf am günstigeren Festpreis — nur mit rechenbarem dynamischem Tarif (`storage-path.ts`).
+  const fixed = paths?.fixed ? runPath(paths.fixed.tariff, paths.fixed.pricing) : undefined
+  const choice = paths
+    ? chooseStoragePath(paths, base.savings, fixed?.savings, (savingPerYear) =>
+        calculateRoi(battery, savingPerYear, horizonYears, financialParams),
+      )
+    : undefined
+  const { sim, savings } = choice?.fields.storagePath === 'fixed' && fixed ? fixed : base
   const roi = calculateRoi(battery, savings.totalSavingPerYear, horizonYears, financialParams)
   const powerLimited = isPowerLimited(measuredLoad ?? loadProfile, battery, tariffParams, sim.capForInterval)
 
@@ -143,6 +163,7 @@ function buildPerBatteryEntry(
     coveredDays: savings.coveredDays,
     totalSavingPerYear: savings.totalSavingPerYear,
     ...roi,
+    ...choice?.fields,
     warnings: savings.warnings,
     notices: buildNotices(battery, powerLimited),
     // §6.2-Charts: aus demselben `sim`-Lauf extrahiert (keine Zweitsimulation). `topPeaks` ist
@@ -150,9 +171,12 @@ function buildPerBatteryEntry(
     dispatchTrace: buildDispatchTrace(loadProfile, sim, topPeaks),
   }
 
-  // Die Reihe stammt aus DEMSELBEN `sim`-Lauf wie der Eintrag darüber (kein zweiter Dispatch) und
-  // reist ausserhalb des Contracts mit — s. `RecommendationResult.recommendedGridAfterKw`.
-  return { entry, gridAfterKw: sim.dispatch.gridAfterKw }
+  // Die Reihe reist ausserhalb des Contracts mit — s. `RecommendationResult.recommendedGridAfterKw`.
+  return {
+    entry,
+    gridAfterKw: base.sim.dispatch.gridAfterKw,
+    ...(choice?.fixedPath ? { fixedPath: { batteryId: battery.id, ...choice.fixedPath } } : {}),
+  }
 }
 
 /** Deterministisch aus dem Eintrag — KEIN KI-Layer (das ist ein separat geplanter, späterer Baustein). */
@@ -179,6 +203,9 @@ function buildRationale(
  * separates "alternatives"-Feld (der §3.10-Contract hat keins); eine spätere UI kann den Rest
  * des Arrays direkt als Alternativen anzeigen.
  *
+ * Mit rechenbarem dynamischem Tarif zählt statt dessen `netVsBestOverHorizon` (Tie-Break
+ * `amortizationVsBestYears`): je Gerät der günstigere Tarifpfad, gemessen am besten Weg ohne Speicher.
+ *
  * Parameterreihenfolge bewusst `horizonYears` VOR `financialParams?`: ein optionaler Parameter
  * kann in TypeScript keinem nachfolgenden Pflichtparameter vorausgehen — dieselbe Reihenfolge
  * wie bei `calculateRoi` (§3.9).
@@ -201,19 +228,20 @@ export function recommendBattery(
   // Top-Peaks (§3.4) sind profil-, nicht batterieabhängig — einmal für den ganzen Katalog rechnen und
   // je Kandidat in `buildDispatchTrace` injizieren (dieselbe Menge, die `AnalysisResult.peaks.top` zeigt).
   const topPeaks = topPeaksKw(measuredLoad ?? loadProfile)
+  const paths = catalog.length > 0 ? storagePathContext(loadProfile, tariffParams, pricing) : undefined
   const outcomes = catalog.map((battery) =>
-    buildPerBatteryEntry(loadProfile, battery, tariffParams, horizonYears, financialParams, topPeaks, pvProfile, pricing, levies, planning, measuredLoad),
+    buildPerBatteryEntry(loadProfile, battery, tariffParams, horizonYears, financialParams, topPeaks, pvProfile, pricing, levies, planning, measuredLoad, paths),
   )
 
-  // Unveränderte Regel, nur auf dem Paar statt auf dem Eintrag — s. `PerBatteryOutcome`.
+  // Sortiert wird das Paar, nicht der Eintrag — s. `PerBatteryOutcome`.
+  const netOf = (o: PerBatteryOutcome) => o.entry.netVsBestOverHorizon ?? o.entry.netSavingOverHorizon
+  const yearsOf = (o: PerBatteryOutcome) => o.entry.amortizationVsBestYears ?? o.entry.amortizationYears
   const position = ranking ? new Map(ranking.map((id, i) => [id, i])) : undefined
   outcomes.sort((a, b) => {
     const pa = position?.get(a.entry.battery.id) ?? Infinity
     const pb = position?.get(b.entry.battery.id) ?? Infinity
     if (pa !== pb) return pa - pb
-    return b.entry.netSavingOverHorizon !== a.entry.netSavingOverHorizon
-      ? b.entry.netSavingOverHorizon - a.entry.netSavingOverHorizon
-      : a.entry.amortizationYears - b.entry.amortizationYears
+    return netOf(b) !== netOf(a) ? netOf(b) - netOf(a) : yearsOf(a) - yearsOf(b)
   })
 
   /*
@@ -237,7 +265,12 @@ export function recommendBattery(
     rationale: buildRationale(top.entry, horizonYears),
   }
 
-  return { perBattery, recommendation, recommendedGridAfterKw: top.gridAfterKw }
+  return {
+    perBattery,
+    recommendation,
+    recommendedGridAfterKw: top.gridAfterKw,
+    ...(top.fixedPath ? { recommendedFixedPath: top.fixedPath } : {}),
+  }
 }
 
 /**

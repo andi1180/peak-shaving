@@ -156,9 +156,11 @@ Datenbank, nicht der Code. **Referenzstand 23.09.2026 — Bäckerei aus dem Gold
 synthetischer Lastgang, Tarif von Hand: 9,5 ct / 50 €/kW·a / `monthly_max_sum` / Einspeisung 0,
 Netzentgelte/Spotpreise/Katalog am 23.09.2026 per `anon` eingefroren, 2025er Netzverlust nach der
 Tippfehler-Korrektur 0,7 ct):** `billedKw` **606,52** (bis zur chronologischen Monatszählung, 18.12.2026: 606,56),
-31 Katalog-Kandidaten, Leistungspreis 2.527,17 €/Jahr, Empfehlung `6845c64d…` (**Kostal & Dyness
-Retrofit L**, **2.164,74 €/Jahr, Amortisation 5,06 Jahre, netto 10.697 € über 10 Jahre** seit der
-aWATTar-Beschaffungskomponente 1,5 ct (#473, 14.10.2026), Stand 18.12.2026 — davor 2.224 €/4,92/11.288 € seit PR 2a
+31 Katalog-Kandidaten, Leistungspreis 2.527,17 €/Jahr, Empfehlung `f5d5344a…` (**Dyness Stack 100
+40,96 kWh**, Pfad `fixed`/`own`, **945,35 €/Jahr gegen den besten Weg ohne Speicher (Ist-Tarif 18.573 €), Amortisation 7,62 Jahre,
+netto 2.254 € über 10 Jahre** seit der Pfadwahl je Gerät, 21.12.2026 — davor `6845c64d…` (Kostal & Dyness Retrofit L),
+gemessen am teureren Börsentarif (20.209 €): 2.164,74 €/5,06/10.697 € seit der
+aWATTar-Beschaffungskomponente 1,5 ct (#473, 14.10.2026), davor 2.224 €/4,92/11.288 € seit PR 2a
 (Tagesplanung respektiert die Spitzen-Reserve, 25.09.2026), davor 2.083 €/5,26/9.883 € seit der
 Vorabend-Planung (§3.7-Revision PR 2, 25.09.2026), davor 2.114 €/5,18/10.193 € seit der
 §3.7-Revision PR 1, davor 2.144 €/5,11/10.490 € seit Abgaben Phase 2a, davor 2.009 €/5,45/9.139 €; mit dem fehlerhaften Netzverlust 7 ct waren es
@@ -250,6 +252,25 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 `apps/website/middleware.ts` weist jede Anfrage (Seiten, RSC, Server Actions; ausgenommen `_next/static`, `_next/image`, `brand/`, `report-fonts/`) ohne gültiges Token im Query-Parameter `zugang` mit 401 ab; coolin.at stellt es nur nach der Admin-Prüfung aus (`shared/calculator-access.ts`, HMAC-SHA256, 12 h). Fail-closed: ohne `CALCULATOR_ACCESS_SECRET` (beide Vercel-Projekte, gleicher Wert) 401 für alle. Alle Antworten tragen `X-Robots-Tag: noindex, nofollow` (`next.config.mjs`), bewusst keine robots.txt.
 **⚠** Eine neue Navigation innerhalb der Rechner-App muss den Parameter mitführen, sonst endet sie in 401; Messläufe gegen die Live-URL brauchen ein Token.
+
+### Speicher je Gerät auf dem günstigsten Tarifpfad (21.12.2026)
+
+Gilt nur mit rechenbarem dynamischem Tarif; sonst bitgleich ohne neue Felder. Je Katalog-Gerät laufen zwei Pfade (`recommendation/storage-path.ts`):
+`dynamic` (wie bisher) und `fixed` (derselbe Lauf mit `dynamicTariff: null` am günstigeren Festpreis aus Ist- und Vergleichstarif). Es gilt der Pfad mit
+den kleineren Jahreskosten mit Speicher, bei Gleichstand `dynamic`; die bestehenden Felder des Eintrags tragen dessen Werte (gegen DENSELBEN Tarif ohne
+Speicher). Gereiht wird nach `netVsBestOverHorizon`: Ersparnis gegen den besten Weg OHNE Speicher (`bestWithoutStorage`) — auch im Jahreslauf.
+`ENGINE_VERSION` 1.9.17-mvp, kein Bündel-Sprung.
+**⚠ (a)** „aWATTar mit Ladesteuerung" ist immer der dynamic-Lauf des empfohlenen Geräts, auch bei `storagePath: 'fixed'`; der Festpreis-Weg steht in
+`recommendedFixedPath`. **(b)** HT/NT-Tarife rechnen den Festpreis-Pfad flach, wie „Ihr Tarif heute". **(c)** Zusatzszenarien zum Bestandsspeicher
+(`addonScenarios`) kennen nur den dynamic-Pfad.
+**Jahreslauf:** `annualScenario.devices` trägt je Gerät dieselben Pfadfelder, dazu `annualScenario.recommendedFixedPath`.
+**Report (PR 3):** EINE Auswahl, `storageEconomicsOf` (`apps/website/lib/storage-economics.ts`), im Jahresfall nur aus `annualScenario`, sonst nur aus dem
+gemessenen Lauf. `analysisWithStorageEconomics` legt sie an den zwei Eingängen (`reportInputForDisplay`, `report.tsx`) in `totalSavingPerYear`,
+`amortizationYears`, `netSavingOverHorizon`, `taxEffect`; danach ist `totalSavingPerYear` NICHT mehr Energie + Leistung, die Differenz ist `tariffGapEur`
+(eigene Zeile). Gesamtzahl der Vorderseite = Tarifwahl + Energie-Anteil + Kappung auf dem Tarif des Speichers. „Gesamtmaßnahme" ist entfallen: gegen den
+besten Weg ohne Speicher gerechnet wäre sie die Rückzahlzeit des Speichers. Bei `fixed` steht der Weg „… mit Speicher" (`fixedStorageWayOf`), Wert der
+Ladesteuerung und Ladepreis entfallen. Snapshot `gewerbe-geplante-pv-kappung.festpreis-speicher`. **⚠** Die Archivspalte `annualSavingEur`
+(`analysis-bundle.ts`) trägt weiter die Ersparnis gegen denselben Tarif.
 
 ### Speicher im Fixpreis entlädt bei Gleichstand (21.12.2026)
 
@@ -426,23 +447,6 @@ läuft `calculateRoi` mit der Ersparnis der Überschrift (Förderung als Festbet
 
 **⚠ Noch linear:** CSV (`csv-export.ts`), Bildschirm-Karte (`recommendation-card.tsx`) und `perBattery`-Zahlen in
 `summary.ts`/`report-copy.ts`. Der Gerätevergleich (`comparison.ts`) steht seit E2 auf Jahresbasis (s. oben).
-
-### Amortisation der Gesamtmaßnahme (07.10.2026)
-
-Neue Kennzahl `totalAmortizationOf` (`apps/website/lib/pdf-report/total-amortization.ts`, einzige Quelle):
-Investition des Speichers (`netInvestmentEur`, nach Förderung, ungerundet) ÷ Gesamtersparnis pro Jahr
-(`header.savingPerYearEur`, die grosse Zahl der Vorderseite: Tarifwechsel + Ladesteuerung + Spitzenkappung).
-Nur bei Variante `tarif-und-speicher` mit Tarifwechsel-Ersparnis > 0, Investition > 0, Gesamtersparnis > 0 —
-sonst ist sie die Speicher-Rückzahlzeit und alles entfällt. Format: „ca. X,Y Jahre" (eine Nachkommastelle; gerundet
-1,0 → „ca. 1 Jahr", Untergrenze „ca. 0,1 Jahre", `aboutDuration`, eine Rundung für alle drei Orte), vergleichbar mit
-„Speicher allein"; „frühestens" wie bei der Rückzahlzeit (Spitzenersparnis ist eine Obergrenze).
-Orte: **(1)** Vorderseite — rechte Hero-Box „Speicher allein" + Kachel „Gesamtmaßnahme" mit Sublabel „alle
-Maßnahmen zusammen" (6,5 pt, in der Box, keine Zusatzhöhe), **kein Satz** (Seite 2 ist voll: Reserve 8,7 pt, der
-Satz kostete ~23 pt); **(2)** Kapitel „Empfehlung und Wirtschaftlichkeit" — Zeile unter der Rückzahlzeit-Zahl plus
-der erklärende Satz (`ReportStatement.amountExtra`), der Fachbegriffe nennen darf (FORBIDDEN gilt nur für die
-Vorderseite); **(3)** Zeile in „Was der empfohlene Speicher zusätzlich bringt" (`storage-summary.ts`).
-Alle drei lesen die Vorderseite (`context.executiveSummary`) — ohne sie keine Gesamtmaßnahme.
-**Gleiche Schriftgrösse (07.10.2026):** „Speicher allein“ und „Gesamtmaßnahme“ stehen in der Hero-Box in EINER gemeinsamen Grösse (`execHeroValuePt`, grösste, mit der beide Spalten samt Abstand in die Innenbreite passen; Müldür 14,5 pt statt vorher 15,1 und 14) und im Kapitel beide in 15 pt fett (`statementAmountExtra`, vorher 11) — nebeneinander eine Grösse statt zwei liest sich als gleichwertige Aussagen.
 
 ### Rechnungs-Scan: leere/abgeschnittene Antwort, ein Wiederholversuch (29.09.2026)
 

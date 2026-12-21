@@ -1,3 +1,4 @@
+import type { RecommendedFixedPath, StoragePathFields } from './analysis-result'
 import type { LoadProfile } from './load-profile'
 import type { MonthlyCostComparison } from './tariff-pricing'
 import type { AnnualSwitchPlan } from './tariff-switch-plan'
@@ -71,14 +72,17 @@ export type AnnualScenarioWays = {
   peakShavingEagEur?: number
 }
 
-/** Die zwei Anteile der Jahres-Ersparnis eines Geräts, wie die Hauptzahl sie zusammensetzt. */
+/**
+ * Die zwei Anteile der Jahres-Ersparnis eines Geräts, wie die Hauptzahl sie zusammensetzt, auf dem
+ * gewählten Tarifpfad; dazu die Pfadfelder DIESES Laufs (fehlen vor dem 21.12.2026 und ohne dynamischen Tarif).
+ */
 export type AnnualScenarioDevice = {
   batteryId: string
   /** Energie-Anteil im synthetischen Jahr (`energySavingPerYear` des Jahreslaufs). */
   energySavingPerYear: number
   /** Leistungs-Anteil inkl. EAG (`peakShavingSavingPerYearOf`) — wie `ways.peakShavingSavingEur`. */
   peakShavingSavingEur: number
-}
+} & Partial<StoragePathFields>
 
 export type AnnualScenario = {
   /** Erster Kalendertag des Fensters (lokal, `YYYY-MM-DD`, inklusiv) — `windowToDate` − 364 Tage. */
@@ -102,6 +106,8 @@ export type AnnualScenario = {
    * (= `device`) und „Speichergrösse und Gerätewahl" auf Jahresbasis. Fehlt sonst und vor Fassung 17.
    */
   devices?: AnnualScenarioDevice[]
+  /** `AnalysisResult.recommendedFixedPath` des Jahreslaufs — für `device`, auch wenn dafür `dynamic` gewählt ist. */
+  recommendedFixedPath?: RecommendedFixedPath
   /** Kalendertage des Fensters mit echten Messwerten. */
   measuredDays: number
   /** Kalendertage des Fensters, die aus dem Block gefüllt wurden. */

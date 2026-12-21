@@ -4,6 +4,7 @@ import {
   effectiveBillingModel,
   type BatteryRoiEntry,
   type BillingModel,
+  type FixedTariffSide,
 } from 'shared'
 
 import { buildYearSeries } from '@/components/report/cost-chart'
@@ -19,6 +20,7 @@ import {
   storagePaysOff,
   dynamicTariffOf,
 } from '@/lib/report-copy'
+import { isPlainDynamic, tariffSideName, type StoragePath, type TariffSide } from '@/lib/storage-economics'
 import { annualScenarioSavingsOf } from './annual-scenario'
 import { dailyPeaksOf } from './daily-peaks'
 import { detailChartPlan } from './detail'
@@ -79,12 +81,20 @@ type SimpleReason =
   | 'nur-kosten'
   | 'tarif-unbekannt-ohne-speicher'
 
-export type ExecutiveSummaryWayId = 'today' | 'comparison' | 'spot' | 'spot-storage'
+export type ExecutiveSummaryWayId = 
+  | 'today'
+  | 'comparison'
+  | 'spot'
+  | 'spot-storage'
+  /** Der empfohlene Speicher im Festpreis — nur, wenn er dort günstiger ist als am Börsentarif. */
+  | 'fixed-storage'
 
 export type ExecutiveSummaryWay = {
   id: ExecutiveSummaryWayId
   /** Name des Lieferanten, nur beim selbst gefundenen Vergleichstarif. */
   supplier: string | null
+  /** Welcher Festpreis — nur bei `fixed-storage`. */
+  fixedSide?: FixedTariffSide
   /** Stromkosten pro Jahr (bei Basis `measured`: über den gemessenen Zeitraum), ohne Leistungspreis. */
   costPerYearEur: number
   isToday: boolean
@@ -106,9 +116,17 @@ export type ExecutiveSummaryStorage = {
   /** Investition nach Förderung, ungerundet — Grundlage jeder Rückzahlzeit dieser Seite. */
   netInvestmentEur: number
   includes: { installation: boolean; foundation: boolean; extraInverter: boolean }
+  /** Gegen den günstigsten Weg ohne Speicher (`headline-storage.ts`). */
   savingPerYearEur: number
+  /** Anteile auf dem Tarif des Speichers; ihre Summe weicht um den Tarifunterschied von der Ersparnis ab. */
   loadShiftEur: number
   peakEur: number
+  /** Ersparnis ohne den Spitzen-Anteil, ebenfalls gegen den günstigsten Weg ohne Speicher. */
+  savingWithoutPeaksEur: number
+  /** Läuft der Speicher im Festpreis? */
+  fixedSide: FixedTariffSide | null
+  /** Der günstigste Tarif ohne Speicher — `null`, wo es der Börsentarif des Speichers selbst ist. */
+  bestWithoutStorage: { side: TariffSide; name: string } | null
   amortizationYears: number
   /**
    * Rückzahlzeit allein aus dem günstigen Laden (ohne Spitzenersparnis) — nur gesetzt, wenn die
@@ -211,7 +229,7 @@ function yearlyWaysOf(input: PdfReportInput): YearlyWays | null {
       measuredDays: unknown.coveredDays,
       projectedDays: 0,
       todayEur: null,
-      comparison: null,
+      comparison: unknown.baseline,
       spotEur: unknown.uncontrolledEur,
       spotStorageEur: unknown.controlledEur,
     }
@@ -313,10 +331,12 @@ function storageOf(
       : []
   const b = entry.battery
   const horizonYears = input.analysis.assumptions.horizonYears
+  const savingWithoutPeaksEur = headline.ladesteuerungEur + headline.tariffGapEur
   const paybackWithoutPeaksYears =
-    headline.spitzenEur > 0 && headline.ladesteuerungEur > 0
-      ? amortizationYearsOf(entry.netInvestment, headline.ladesteuerungEur)
+    headline.spitzenEur > 0 && savingWithoutPeaksEur > 0
+      ? amortizationYearsOf(entry.netInvestment, savingWithoutPeaksEur)
       : null
+  const path = headline.path
   return {
     name: b.name,
     tierChange: tierChangesWithStorage(input.analysis.current, entry),
@@ -332,10 +352,18 @@ function storageOf(
     savingPerYearEur: headline.savingPerYearEur,
     loadShiftEur: headline.ladesteuerungEur,
     peakEur: headline.spitzenEur,
+    savingWithoutPeaksEur,
+    fixedSide: fixedSideOf(path),
+    bestWithoutStorage:
+      path && !isPlainDynamic(path)
+        ? { side: path.best.side, name: tariffSideName(input.analysis, path.best.side) }
+        : null,
     amortizationYears: headline.amortizationYears,
     paybackWithoutPeaksYears,
     paybackWithoutPeaksBeyondHorizon:
-      paybackWithoutPeaksYears !== null && paybackWithoutPeaksYears > horizonYears,
+      paybackWithoutPeaksYears !== null
+        ? paybackWithoutPeaksYears > horizonYears
+        : !isPlainDynamic(path) && headline.spitzenEur > 0,
     upperBound: headline.spitzenEur > 0,
     netSavingOverHorizonEur: headline.netSavingOverHorizonEur,
     horizonYears,
@@ -344,6 +372,31 @@ function storageOf(
       withoutStorageEur: point.without,
       withStorageEur: point.with,
     })),
+  }
+}
+
+const fixedSideOf = (path: StoragePath | null): FixedTariffSide | null =>
+  path?.kind === 'fixed' ? (path.side as FixedTariffSide) : null
+
+/** Kosten des Tarifs, auf dem der Speicher läuft, ohne Speicher — in der Basis der Seite. */
+function tariffCostOf(yearly: YearlyWays, side: TariffSide): number | null {
+  if (side === 'own') return yearly.todayEur
+  return side === 'comparison' ? (yearly.comparison?.eur ?? null) : yearly.spotEur
+}
+
+/** Der Weg „Festpreis mit Speicher" ohne Spitzenersparnis (wie jeder Balken); `energyEur` in der Basis der Seite. */
+function fixedStorageWayOf(
+  yearly: YearlyWays | null,
+  path: StoragePath | null,
+  energyEur: number,
+): { side: FixedTariffSide; eur: number; supplier: string | null } | null {
+  const side = fixedSideOf(path)
+  const cost = side && yearly ? tariffCostOf(yearly, side) : null
+  if (side === null || cost === null) return null
+  return {
+    side,
+    eur: cost - energyEur,
+    supplier: side === 'comparison' ? (yearly?.comparison?.supplier ?? null) : null,
   }
 }
 
@@ -385,47 +438,48 @@ function fullSummaryOf(input: PdfReportInput): ExecutiveSummary | SimpleReason {
           : 'tarif-und-speicher'
         : 'speicher-lohnt-nicht'
 
-  // Stufe 1: ohne neue Anschaffung. Mit neuem Speicher gilt aWATTar, weil er darauf aufbaut.
+  const path = headline?.path ?? null
+  const fixedStorage = fixedStorageWayOf(yearly, path, headline?.ladesteuerungEur ?? 0)
+  // Stufe 1: ohne neue Anschaffung — mit Speicher dessen Tarif, sonst der günstigere der beiden.
   const withStorage =
     variant === 'nur-speicher' ||
     ((variant === 'tarif-und-speicher' || variant === 'tarif-unbekannt') &&
-      yearly.spotStorageEur !== null)
+      (yearly.spotStorageEur !== null || fixedStorage !== null))
   const bestTariff =
     spotEur === null
       ? null
-      : yearly.comparison && yearly.comparison.eur < spotEur && !withStorage
+      : yearly.comparison && yearly.comparison.eur < spotEur
         ? ('comparison' as const)
         : ('spot' as const)
-  const tariffCost = bestTariff === 'comparison' ? yearly.comparison!.eur : spotEur
+  const tariffCost = withStorage
+    ? tariffCostOf(yearly, path?.side ?? 'dynamic')
+    : bestTariff === 'comparison'
+      ? yearly.comparison!.eur
+      : spotEur
   const stages: ExecutiveSummaryStage[] =
     yearly.todayEur === null || tariffCost === null
       ? []
       : [{ id: 'ohne-anschaffung', savingPerYearEur: euros(yearly.todayEur - tariffCost) }]
   const storage = withStorage && headline ? storageOf(input, catalogStorage!, headline) : null
-  if (storage) stages.push({ id: 'mit-speicher', savingPerYearEur: storage.savingPerYearEur })
+  if (storage) {
+    stages.push({
+      id: 'mit-speicher',
+      // Neben der Tarifwahl zählen die Anteile auf dem Tarif des Speichers; ohne sie die Ersparnis selbst.
+      savingPerYearEur:
+        path && stages.length > 0 ? storage.loadShiftEur + storage.peakEur : storage.savingPerYearEur,
+    })
+  }
 
   // Ohne Börsenseite steht nur „Ihr Tarif heute" da, und es gibt keinen empfohlenen Weg.
   const recommendedWay: ExecutiveSummaryWayId | null =
-    spotEur === null ? null : withStorage ? 'spot-storage' : bestTariff
-  const way = (
-    id: ExecutiveSummaryWayId,
-    costPerYearEur: number,
-    supplier: string | null = null,
-  ): ExecutiveSummaryWay => ({
-    id,
-    supplier,
-    costPerYearEur,
-    isToday: id === 'today',
-    isRecommended: id === recommendedWay,
-  })
-  const ways = [
-    ...(yearly.todayEur !== null ? [way('today', yearly.todayEur)] : []),
-    ...(yearly.comparison
-      ? [way('comparison', yearly.comparison.eur, yearly.comparison.supplier)]
-      : []),
-    ...(spotEur !== null ? [way('spot', spotEur)] : []),
-    ...(yearly.spotStorageEur !== null ? [way('spot-storage', yearly.spotStorageEur)] : []),
-  ]
+    spotEur === null
+      ? null
+      : withStorage
+        ? fixedStorage
+          ? 'fixed-storage'
+          : 'spot-storage'
+        : bestTariff
+  const ways = waysOf(yearly, recommendedWay, withStorage ? fixedStorage : null)
 
   const switchReview = seasonalSwitchReviewOf(analysis, input)
 
@@ -472,6 +526,42 @@ function fullSummaryOf(input: PdfReportInput): ExecutiveSummary | SimpleReason {
       measuredMonths: measuredMonthsOf(input),
     },
   }
+}
+
+/** Die Wege der Seite. Läuft der Speicher im Festpreis, steht der Börsentarif mit Speicher nur im Wege-Kapitel. */
+function waysOf(
+  yearly: YearlyWays,
+  recommendedWay: ExecutiveSummaryWayId | null,
+  fixedStorage: ReturnType<typeof fixedStorageWayOf>,
+): ExecutiveSummaryWay[] {
+  const way = (
+    id: ExecutiveSummaryWayId,
+    costPerYearEur: number,
+    supplier: string | null = null,
+  ): ExecutiveSummaryWay => ({
+    id,
+    supplier,
+    costPerYearEur,
+    isToday: id === 'today',
+    isRecommended: id === recommendedWay,
+  })
+  return [
+    ...(yearly.todayEur !== null ? [way('today', yearly.todayEur)] : []),
+    ...(yearly.comparison
+      ? [way('comparison', yearly.comparison.eur, yearly.comparison.supplier)]
+      : []),
+    ...(yearly.spotEur !== null ? [way('spot', yearly.spotEur)] : []),
+    ...(fixedStorage
+      ? [
+          {
+            ...way('fixed-storage', fixedStorage.eur, fixedStorage.supplier),
+            fixedSide: fixedStorage.side,
+          },
+        ]
+      : yearly.spotStorageEur !== null
+        ? [way('spot-storage', yearly.spotStorageEur)]
+        : []),
+  ]
 }
 
 /** Marke und heutige Kosten ohne PV; `factor` bringt den gemessenen Zeitraum auf die Basis der Seite. */
@@ -528,6 +618,7 @@ function measuredWaysOf(analysis: PdfReportInput['analysis']): YearlyWays | null
       ...blank,
       measuredDays: unknown.coveredDays,
       todayEur: null,
+      comparison: unknown.baseline,
       spotEur: unknown.uncontrolledEur,
       spotStorageEur: unknown.controlledEur,
     }
@@ -600,6 +691,15 @@ function simpleSummaryOf(input: PdfReportInput, reason: SimpleReason): Executive
   const storage =
     showsStorage && paysOff && headline ? storageOf(input, catalogStorage!, headline) : null
 
+  const path = storage && headline ? headline.path : null
+  const fixedStorage = fixedStorageWayOf(
+    yearly,
+    path,
+    basis === 'measured' && path
+      ? headline!.ladesteuerungEur / catalogStorage!.annualizationFactor
+      : (headline?.ladesteuerungEur ?? 0),
+  )
+
   const today = yearly?.todayEur ?? null
   const spotEur = yearly?.spotEur ?? null
   const candidates: { id: ExecutiveSummaryWayId; eur: number }[] = [
@@ -621,12 +721,16 @@ function simpleSummaryOf(input: PdfReportInput, reason: SimpleReason): Executive
       : cheapest(
           variant === 'bestandsspeicher'
             ? ['comparison', 'spot', 'spot-storage']
-            : storage
+            : storage && !(path && path.side !== 'dynamic')
               ? ['spot']
-              : ['comparison', 'spot'],
+              : storage
+                ? ['comparison']
+                : ['comparison', 'spot'],
         )
   const recommendedWay: ExecutiveSummaryWayId | null =
-    storage && yearly?.spotStorageEur != null
+    storage && fixedStorage
+      ? 'fixed-storage'
+      : storage && yearly?.spotStorageEur != null
       ? 'spot-storage'
       : tariffWay && (today === null || tariffWay.eur < today)
         ? tariffWay.id
@@ -636,23 +740,7 @@ function simpleSummaryOf(input: PdfReportInput, reason: SimpleReason): Executive
       ? today - tariffWay.eur
       : null
 
-  const way = (id: ExecutiveSummaryWayId, cost: number, supplier: string | null = null) => ({
-    id,
-    supplier,
-    costPerYearEur: cost,
-    isToday: id === 'today',
-    isRecommended: id === recommendedWay,
-  })
-  const ways: ExecutiveSummaryWay[] = yearly
-    ? [
-        ...(today !== null ? [way('today', today)] : []),
-        ...(yearly.comparison
-          ? [way('comparison', yearly.comparison.eur, yearly.comparison.supplier)]
-          : []),
-        ...(spotEur !== null ? [way('spot', spotEur)] : []),
-        ...(yearly.spotStorageEur != null ? [way('spot-storage', yearly.spotStorageEur)] : []),
-      ]
-    : []
+  const ways = yearly ? waysOf(yearly, recommendedWay, fixedStorage) : []
 
   const storageVerdict =
     headline && !paysOff && variant !== 'bestandsspeicher'

@@ -144,6 +144,14 @@
    "netInvestment": 2000,
    "amortizationYears": 19.15233805453485,
    "netSavingOverHorizon": -955.7410722883287,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 25305.941816899962
+   },
+   "savingVsBestWithoutStoragePerYear": 104.42589277116713,
+   "amortizationVsBestYears": 19.15233805453485,
+   "netVsBestOverHorizon": -955.7410722883287,
    "warnings": [],
    "notices": [
     {
@@ -1293,6 +1301,14 @@
    "netInvestment": 5000,
    "amortizationYears": 15.181731168655853,
    "netSavingOverHorizon": -1706.5679503514184,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 25305.941816899962
+   },
+   "savingVsBestWithoutStoragePerYear": 329.34320496485816,
+   "amortizationVsBestYears": 15.181731168655853,
+   "netVsBestOverHorizon": -1706.5679503514184,
    "warnings": [],
    "notices": [
     {
@@ -2422,6 +2438,14 @@
    "netSavingOverHorizon": -955.7410722883287,
    "horizonYears": 10
   }
+ },
+ "recommendedFixedPath": {
+  "batteryId": "test-klein",
+  "tariffSide": "own",
+  "costWithoutStoragePerYearEur": 38595.64763730023,
+  "energySavingPerYear": 0.6341040563493152,
+  "peakShavingSavingPerYear": 22.74839448928833,
+  "costWithStoragePerYearEur": 38572.26513875459
  },
  "assumptions": {
   "roundTripEfficiency": 0.9,

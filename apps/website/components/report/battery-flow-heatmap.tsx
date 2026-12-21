@@ -46,12 +46,15 @@ export function BatteryFlowHeatmap({
   grid,
   batteryName,
   country,
+  fixedTariff = false,
 }: {
   /** `[stunde 0..23][monat 0..11]` — Netto-kWh am Netz, + = laden, − = entladen. */
   grid: (number | null)[][]
   batteryName: string
   /** Wählt die Monatsnamen; fehlt = Vorgabeland. */
   country?: Country
+  /** Der Speicher läuft im Festpreis: kein Preis, dem die Ladung folgen könnte. */
+  fixedTariff?: boolean
 }) {
   const { monthsShort: MONTH_LABELS, monthsLong: MONTH_FULL } = countryDisplay(country)
   const flat = grid.flat()
@@ -179,13 +182,15 @@ export function BatteryFlowHeatmap({
           <strong>
             <Num>{String(peakHour).padStart(2, '0')}</Num>:00 Uhr
           </strong>{' '}
-          geladen. Wandert dieser Schwerpunkt über die Monate, folgt die Steuerung dem Preis — im
-          Winter liegen die günstigen Stunden meist nachts, im Sommer um die Mittagszeit.
+          {fixedTariff
+            ? 'geladen. Im Festpreis kostet jede Stunde gleich viel; geladen wird aus PV-Überschuss und für die nächste Spitze.'
+            : 'geladen. Wandert dieser Schwerpunkt über die Monate, folgt die Steuerung dem Preis — im Winter liegen die günstigen Stunden meist nachts, im Sommer um die Mittagszeit.'}
         </p>
         <p className="mt-2">
-          Die Auflösung ist bewusst <strong>stündlich</strong>, nicht viertelstündlich: die
-          Börsenpreise, an denen sich die Ladung ausrichtet, gelten je Stunde. Eine feinere
-          Darstellung zeigte Unterschiede, die aus der Last stammen, nicht aus der Steuerung.
+          Die Auflösung ist bewusst <strong>stündlich</strong>, nicht viertelstündlich
+          {fixedTariff
+            ? '. Eine feinere Darstellung zeigte Unterschiede, die aus der Last stammen, nicht aus der Steuerung.'
+            : ': die Börsenpreise, an denen sich die Ladung ausrichtet, gelten je Stunde. Eine feinere Darstellung zeigte Unterschiede, die aus der Last stammen, nicht aus der Steuerung.'}
         </p>
       </div>
     </div>

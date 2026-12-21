@@ -60,7 +60,9 @@ describe('Ohne Konditionen des dynamischen Tarifs: eigene volle Preisreihe', () 
     expect(without.energySavingOverCoveredPeriod).toBeCloseTo(expected, 9)
 
     const withT = run(withTerms)
-    expect(withT.energySavingBasis).toBe('full_price')
+    // Mit Konditionen ist der eigene Festpreis hier günstiger als die Börse — derselbe Lauf wie ohne.
+    expect(withT).toMatchObject({ storagePath: 'fixed', fixedTariffSide: 'own' })
+    expect(withT.energySavingOverCoveredPeriod).toBeCloseTo(without.energySavingOverCoveredPeriod, 9)
     expect(without.leistungspreisSavingPerYear).toBeCloseTo(withT.leistungspreisSavingPerYear, 9)
     expect(without.newBilledKw).toBeCloseTo(withT.newBilledKw, 9)
   })

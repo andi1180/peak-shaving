@@ -16,6 +16,7 @@ import {
 import type { MeteringPointAnalysisPorts } from 'extractors'
 import {
   analysisForDisplay,
+  AWATTAR_HOURLY_AT_DYNAMIC,
   type AnalysisResult,
   readDraftFinancialParams,
   readPvStage,
@@ -320,6 +321,34 @@ const CASES: SnapshotCase[] = [
         'Ihre Monatsspitzen',
       ],
       absent: ['Ihr Lastgang enthält nur den Bezug', 'keine Konditionen angegeben'],
+    },
+  },
+  // Fall G: der Speicher lohnt sich im Festpreis (Vergleichstarif), nicht am Börsentarif.
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.festpreis-speicher',
+    draftPatch: {
+      estimatedPvPeakMode: 'measured_peaks',
+      energyPriceCtPerKwh: 8,
+      supplierSurchargeCtPerKwh: 2.35,
+      tariffComparisonProviderName: 'Synthetik Energie',
+      tariffComparisonEnergyPriceCtPerKwh: 7,
+      tariffComparisonBaseFeeEurPerMonth: 12,
+      tariffComparisonPriceBasis: 'net',
+    },
+    pricingPatch: { dynamicTariff: AWATTAR_HOURLY_AT_DYNAMIC },
+    textChecks: {
+      contains: [
+        'davon € 6.373 ohne Investition (Tarifwechsel)',
+        'Speicher im Festpreis € 497',
+        'Sechs Wege zu weniger Stromkosten',
+        'Kosten mit Speicher pro Jahr € 15.927',
+        'teurer als der empfohlene „Synthetik Energie mit Speicher"',
+        'im Festpreis (Synthetik Energie): € 4.069 pro Jahr gegenüber dem günstigsten Weg ohne Speicher',
+        'Im Festpreis lohnt Laden nach Börsenpreis nicht',
+        'Welcher Tarif zum Speicher gerechnet ist',
+      ],
+      absent: ['Wert der Ladesteuerung unter', 'Zu welchem Preis wird geladen?', 'Gesamtmaßnahme'],
     },
   },
   {
@@ -729,7 +758,14 @@ describe('Report-Snapshots der Referenzfälle', () => {
       const { pdfText, screenHtml, result, input } = await renderSnapshots(c)
       checkSnapshot(`${c.snapshot ?? c.name}.pdf.txt`, pdfText)
       // Vorderseite „Auf einen Blick": jeder Fall hat eine; die Variante ist je Fall festgehalten.
-      expect(buildExecutiveSummary(input).variant).toBe(c.executiveSummary)
+      const front = buildExecutiveSummary(reportInputForDisplay(input))
+      expect(front.variant).toBe(c.executiveSummary)
+      // Mit Speicherempfehlung ist die Gesamtzahl nie kleiner als der beste Einzelweg ohne Speicher (± Rundung).
+      if (!front.simple && front.storage && front.todayCostPerYearEur !== null) {
+        const without = front.ways.filter((way) => ['today', 'comparison', 'spot'].includes(way.id))
+        const best = Math.min(...without.map((way) => way.costPerYearEur))
+        expect(front.header.savingPerYearEur).toBeGreaterThanOrEqual(front.todayCostPerYearEur - best - 1)
+      }
       // Mit Förderung trägt das PDF mindestens einen Förderblock — ausser kein Zusatzspeicher rechnet sich.
       const blocks = checkSubsidyArithmetic(pdfText)
       if (/subsidy/i.test(Object.keys(c.draftPatch ?? {}).join(' '))) {

@@ -493,7 +493,7 @@ export function computeAnalysis(
   const installationCoverage = installationCoverageOf(catalog)
   const taxAssumptions = taxAssumptionsOf(payload.financial)
   const subsidyPrograms = subsidyProgramAssumptionsOf(payload.financial)
-  const { perBattery, recommendation, recommendedGridAfterKw } = recommendBattery(
+  const { perBattery, recommendation, recommendedGridAfterKw, recommendedFixedPath } = recommendBattery(
     loadProfile,
     payload.tariff,
     catalog,
@@ -645,6 +645,7 @@ export function computeAnalysis(
     recommendation,
     // K3b-2: gesetzt GENAU DANN, wenn es keine Empfehlung gibt — sonst fehlt das Feld ganz.
     ...(recommendation ? {} : { noRecommendationReason: 'no_candidates' as const }),
+    ...(recommendedFixedPath ? { recommendedFixedPath } : {}),
     ...(installationCoverage ? { installationCoverage } : {}),
     assumptions: {
       // Reiner Anzeigewert, kein Rechenkern-Input: der Wirkungsgrad des Geräts, mit dem die Analyse

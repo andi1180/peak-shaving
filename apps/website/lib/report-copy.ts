@@ -137,7 +137,8 @@ export function loadControlValueOf(
 }
 
 export type DispatchMethodInput = {
-  analysis: Pick<AnalysisResult, 'tariffOptimization' | 'current' | 'assumptions'>
+  analysis: Pick<AnalysisResult, 'tariffOptimization' | 'current' | 'assumptions'> &
+    Partial<Pick<AnalysisResult, 'perBattery' | 'recommendation' | 'existingBatteryAnalysis'>>
   isStandardProfile: boolean
   /** Nur das Methodik-Kapitel nennt die Rückblick-Obergrenze der Ladesteuerung als Zahl. */
   withUpperBound: boolean
@@ -185,6 +186,11 @@ export function dispatchMethodText({ analysis, isStandardProfile, withUpperBound
   const comparison =
     analysis.tariffOptimization?.computable === true ? analysis.tariffOptimization.monthlyComparison : undefined
   const ownTariffOnly = ownTariffOnlyComparisonOf(analysis) !== undefined
+  // Läuft der empfohlene Speicher im Festpreis, plant er mit dessen Preisen; die Rückblick-Obergrenze gilt dem Börsentarif.
+  const fixed =
+    analysis.existingBatteryAnalysis == null &&
+    analysis.perBattery?.find((e) => e.battery.id === analysis.recommendation?.batteryId)
+      ?.storagePath === 'fixed'
   const plan =
     analysis.tariffOptimization?.computable !== true && !ownTariffOnly
       ? 'Ohne Börsenpreise gibt es keinen Tagesplan: der Speicher lädt aus PV-Überschuss und im ' +
@@ -199,7 +205,7 @@ export function dispatchMethodText({ analysis, isStandardProfile, withUpperBound
             'tatsächlichen Verbrauch des Tages. Ausgeführt wird dieser Plan auf Ihrem echten ' +
             'Lastgang; Ersparnis, Amortisation und die Reihung der Geräte stammen aus genau diesem ' +
             'Fahrplan.'
-          : 'Der Speicher plant jeden Tag am Vorabend: mit den dann bekannten Börsenpreisen und einer ' +
+          : `Der Speicher plant jeden Tag am Vorabend: mit den ${fixed ? 'Preisen seines Tarifs' : 'dann bekannten Börsenpreisen'} und einer ` +
             'Verbrauchserwartung aus Ihren eigenen früheren Messwerten, nicht mit dem tatsächlichen ' +
             'Verbrauch des Tages. Ausgeführt wird dieser Plan auf Ihrem echten Lastgang; Ersparnis, ' +
             'Amortisation und die Reihung der Geräte stammen aus genau diesem Fahrplan.'
@@ -222,7 +228,7 @@ export function dispatchMethodText({ analysis, isStandardProfile, withUpperBound
       ? 'Bei bestmöglicher Steuerung mit voller Kenntnis des ganzen Zeitraums'
       : 'Mit vollem Rückblick auf Ihren tatsächlichen Verbrauch'
   const upperBound =
-    withUpperBound && comparison && upperBoundEur !== null
+    withUpperBound && !fixed && comparison && upperBoundEur !== null
       ? ` ${upperBoundBasis} wäre die Ladesteuerung über die ` +
         `${comparison.fixedCosts.coveredDays} gemessenen Tage höchstens ${formatEur(upperBoundEur)} ` +
         'wert gewesen — die Obergrenze dieser Rechnung, nicht ihr Ergebnis.'
@@ -536,7 +542,10 @@ export function catalogStorageNote(
   analysis: Pick<AnalysisResult, 'perBattery' | 'recommendation' | 'existingBatteryAnalysis' | 'assumptions'>,
 ): string | null {
   const entry = catalogStorageEntry(analysis)
-  return entry ? storageInvestmentNote(entry, analysis.assumptions.horizonYears) : null
+  if (!entry) return null
+  const note = storageInvestmentNote(entry, analysis.assumptions.horizonYears)
+  // Neben Börsentarif-Kosten gezeigt: das Urteil gilt dem Speicher im Festpreis, nicht diesem Weg.
+  return entry.storagePath === 'fixed' ? `${note} Das gilt im Festpreis, nicht am Börsenpreis.` : note
 }
 
 /**
@@ -548,13 +557,15 @@ export function recommendationRationaleText(
   r: RecommendationRationale,
   annualized = false,
   subsidized = false,
+  /** `againstBestText` — leer, wo der bisherige Wortlaut gilt. */
+  against = '',
 ): string {
   const amortization = Number.isFinite(r.amortizationYears)
     ? `nach ${new Intl.NumberFormat('de-AT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(r.amortizationYears)} Jahren`
     : 'innerhalb des Betrachtungszeitraums nicht'
   return (
     `${batteryName} spart voraussichtlich ${formatEur(r.totalSavingPerYear)} ` +
-    `${annualized ? `pro Jahr (${ANNUALIZED_LABEL})` : 'pro Jahr'} und ` +
+    `${annualized ? `pro Jahr (${ANNUALIZED_LABEL})` : 'pro Jahr'}${against && ` ${against}`} und ` +
     `amortisiert sich ${subsidized ? 'mit der von Ihnen eingetragenen Förderung ' : ''}${amortization} — ` +
     `Netto-Ersparnis über ${r.horizonYears} Jahre: ` +
     `${formatEur(r.netSavingOverHorizon)}.`

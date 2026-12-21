@@ -281,6 +281,35 @@ describe('buildAnnualScenario', () => {
     expect(out.value.devices?.[0]?.peakShavingSavingEur).toBe(out.value.ways.peakShavingSavingEur)
   })
 
+  it.each([
+    { ct: 9, path: 'fixed', best: 'own', saving: 1145 },
+    { ct: 14, path: 'dynamic', best: 'own', saving: 1905 },
+    { ct: 18, path: 'dynamic', best: 'dynamic', saving: 5029 },
+  ])('reicht Pfad und Ersparnis gegen den besten Weg ohne Speicher durch ($ct ct)', async (c) => {
+    const out = await buildAnnualScenario({
+      payload: payloadOf(...MUELDUER, peakyKw, { ...demandTariff, energyPriceCtPerKwh: c.ct }),
+      horizonYears: 10,
+      catalog: [CATALOG[0]!],
+      fetchTariffPricing: pricingWith(gridRow('2026-01-01')),
+    })
+    if (!out.ok) throw new Error('unerwartet abgelehnt')
+    const { ways, recommendedFixedPath } = out.value
+    const device = out.value.devices![0]!
+
+    expect(device.storagePath).toBe(c.path)
+    expect(device.fixedTariffSide).toBe(c.path === 'fixed' ? 'own' : undefined)
+    expect(device.bestWithoutStorage!.side).toBe(c.best)
+    expect(device.savingVsBestWithoutStoragePerYear).toBeCloseTo(c.saving, 0)
+    expect(recommendedFixedPath?.batteryId).toBe('kat-30')
+    // Der gewählte Pfad: Kosten ohne Speicher minus seine zwei Anteile ergeben dieselbe Ersparnis.
+    const without = c.path === 'fixed' ? ways.currentTariffEur! : ways.spotWithoutControlEur!
+    const withStorage = without - device.energySavingPerYear - device.peakShavingSavingEur
+    expect(device.bestWithoutStorage!.costPerYearEur - withStorage).toBeCloseTo(
+      device.savingVsBestWithoutStoragePerYear!,
+      6,
+    )
+  })
+
   it('Weg 5 enthält den EAG-Förderbeitrag Leistung', async () => {
     const levies = buildLevySchedule(
       'wiener_netze',

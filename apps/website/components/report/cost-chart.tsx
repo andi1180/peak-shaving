@@ -153,10 +153,13 @@ function SegmentLabel({ x, y, width, height, value, textColor }: SegmentLabelPro
   )
 }
 
+/** Tarifunterschied, der von den Anteilen abgeht — im Balken nicht darstellbar, deshalb als Text. */
+type TariffGap = { label: string; eur: number }
+
 // Kompaktes, separates stacked-Bar (§6.2 "getrennt sichtbar") — zeigt die Zusammensetzung der
 // JÄHRLICHEN Ersparnis. Anteile sind über den Horizont konstant (lineares Modell, keine sich
 // ändernden Raten), ein einzelner Balken pro Kategorie genügt (keine 1x-pro-Jahr-Wiederholung nötig).
-function SavingsBreakdownBar({ entry }: { entry: Entry }) {
+function SavingsBreakdownBar({ entry, tariffGap }: { entry: Entry; tariffGap?: TariffGap }) {
   const breakdown = BREAKDOWN.map((b) =>
     b.key === 'leistungspreisSavingPerYear'
       ? { ...b, label: demandSavingLabel(entry, b.label) }
@@ -200,6 +203,11 @@ function SavingsBreakdownBar({ entry }: { entry: Entry }) {
             {b.label}: <Num className="font-medium text-ink">{formatEur(entry[b.key])}</Num>
           </span>
         ))}
+        {tariffGap && Math.round(tariffGap.eur) !== 0 && (
+          <span>
+            {tariffGap.label}: <Num className="font-medium text-ink">{formatEur(tariffGap.eur)}</Num>
+          </span>
+        )}
         {isAnnualized(entry) && <span>Energie-Anteil {ANNUALIZED_LABEL}</span>}
       </div>
     </div>
@@ -210,10 +218,12 @@ export function CostChart({
   entry,
   currentLeistungspreisCostPerYear,
   horizonYears,
+  tariffGap,
 }: {
   entry: Entry
   currentLeistungspreisCostPerYear: number
   horizonYears: number
+  tariffGap?: TariffGap
 }) {
   const gradientId = useId()
   const points = useMemo(
@@ -312,7 +322,7 @@ export function CostChart({
           Mit Batterie
         </span>
       </div>
-      <SavingsBreakdownBar entry={entry} />
+      <SavingsBreakdownBar entry={entry} tariffGap={tariffGap} />
     </div>
   )
 }

@@ -110,6 +110,7 @@ Methodik & Vorbehalte                                                           
    Ein Fahrplan, keine addierten Einzelrechnungen
    Physikalische Simulation, kein Hochrechnen von Spitzen
    Wie der Fahrplan entsteht
+   Welcher Tarif zum Speicher gerechnet ist
    Konstante Batterieeigenschaften über den Betrachtungszeitraum
 
 Annahmen und Datengrundlage                                                                   16
@@ -607,6 +608,12 @@ für die Spitzen sind aus dem ganzen Zeitraum bestimmt, also mit dem Wissen, wan
 Der Leistungs-Anteil der Ersparnis ist deshalb eine Obergrenze. Mit vollem Rückblick auf Ihren tatsächlichen
 Verbrauch wäre die Ladesteuerung über die 365 gemessenen Tage höchstens € 1.018 wert gewesen — die
 Obergrenze dieser Rechnung, nicht ihr Ergebnis.
+
+Welcher Tarif zum Speicher gerechnet ist
+Für jedes Gerät zählt der günstigere von zwei Wegen: der Speicher im Festpreis (Ihr heutiger Tarif oder
+Ihr Vergleichstarif) oder am Börsenpreis mit Ladesteuerung. Ersparnis, Amortisation und Netto-Ersparnis
+eines Geräts sind gegen den günstigsten Weg ohne Speicher gerechnet, nicht gegen denselben Tarif ohne
+Speicher: was ein Tarifwechsel allein bringt, wird dem Speicher nicht zugerechnet.
 
 Konstante Batterieeigenschaften über den Betrachtungszeitraum
 Nutzbare Kapazität und Wirkungsgrad werden über den gesamten Horizont als unverändert angenommen.

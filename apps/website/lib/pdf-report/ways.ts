@@ -1,3 +1,4 @@
+import { fixedStorageNote } from '@/lib/storage-economics'
 import { displayedPriceLabel, peakShavingSavingPerYearOf } from 'shared'
 import type { MonthlyTariffComparison } from 'shared'
 
@@ -17,7 +18,9 @@ import {
   primaryEntryOf,
   recommendationVerdictOf,
   recommendedEntryOf,
+  fixedStorageWayOf,
   summaryWaysOf,
+  type FixedStorageWay,
   unknownTariffWaysOf,
   type SummaryWay,
   type SummaryWays,
@@ -69,7 +72,7 @@ import type { PdfReportAnalysis } from './types'
 /** Ein Balken: ein Weg und seine Kosten über den gemessenen Zeitraum. */
 export type WaysBar = {
   /** Stabiler Schlüssel für die Zeichnung (React-`key`, Farbwahl). */
-  key: 'today' | 'comparison' | 'uncontrolled' | 'seasonal' | 'controlled'
+  key: 'today' | 'comparison' | 'uncontrolled' | 'seasonal' | 'controlled' | 'fixed_storage'
   label: string
   eur: number
   /** Unterstellt dieser Balken eine Steuerung, die so noch nicht läuft? (Schraffur, D15 Block 2.) */
@@ -165,7 +168,13 @@ export function waysCountOf(analysis: PdfReportAnalysis): number {
   if (!ways) {
     const unknown = unknownTariffWaysOf(analysis)
     if (!unknown) return 0
-    return (unknown.baseline ? 1 : 0) + 1 + (unknown.controlledEur !== null ? 1 : 0) + peak
+    return (
+      (unknown.baseline ? 1 : 0) +
+      1 +
+      (unknown.controlledEur !== null ? 1 : 0) +
+      (unknown.fixedStorage ? 1 : 0) +
+      peak
+    )
   }
   return 1 + ways.ways.length + peak
 }
@@ -396,6 +405,68 @@ function controlledDeviceOf(
   }
 }
 
+/** Name des Wegs „Speicher im Festpreis" — Balken, Überschrift und Verweis aus Weg 4. */
+const fixedStorageLabel = (way: FixedStorageWay): string =>
+  `${way.side === 'own' ? 'Ihr heutiger Tarif' : way.tariffName} mit Speicher`
+
+/** Der Satz bei „Börsentarif mit Ladesteuerung", wenn derselbe Speicher im Festpreis günstiger ist. */
+const costlierThanFixedText = (way: FixedStorageWay): string =>
+  ` Mit demselben Speicher ist dieser Weg teurer als der empfohlene „${fixedStorageLabel(way)}".`
+
+const FIXED_STORAGE_METHOD =
+  'derselbe Speicher auf demselben Lastgang, aber zum Arbeitspreis und zur Grundgebühr des ' +
+  'Festpreises. Verglichen wird er mit dem Börsentarif samt Kappung; empfohlen ist der günstigere ' +
+  'der beiden Wege.'
+
+/** Balken und Absatz des empfohlenen Speichers im Festpreis; `outcome` ist der Vergleich im Fliesstext. */
+function fixedStorageWayParts(
+  analysis: PdfReportAnalysis,
+  way: FixedStorageWay,
+  days: string,
+  outcome: string,
+  pv: AnnualScenarioPvInput | undefined,
+): { bar: WaysBar; statement: ReportStatement } {
+  const device = controlledDeviceOf(analysis, pv)
+  const { yearly } = way
+  const peakEur = Math.round(yearly.peakShavingSavingPerYear)
+  const withoutEur = Math.round(yearly.costWithoutStoragePerYearEur)
+  const energyEur = Math.round(yearly.energySavingPerYear)
+  const row = (label: string, value: number, total = false): ReportRow => ({
+    label,
+    value: formatEur(value),
+    tone: 'neutral',
+    ...(total ? { total: true } : {}),
+  })
+  return {
+    bar: { key: 'fixed_storage', label: fixedStorageLabel(way), eur: way.costEur, model: true },
+    statement: {
+      id: 'ways_fixed_storage',
+      title: fixedStorageLabel(way),
+      amount: null,
+      rows: [
+        row('Kosten ohne Speicher pro Jahr', withoutEur),
+        row(
+          energyEur >= 0
+            ? 'Weniger Energiekosten durch den Speicher'
+            : 'Mehr Energiekosten durch den Speicher (Ladeverluste)',
+          -energyEur,
+        ),
+        ...(peakEur !== 0 ? [row(`${peakShavingWayLabel(analysis)} (Obergrenze)`, -peakEur)] : []),
+        // Summe der gezeigten Zeilen — dieselbe Zahl wie Ist-Kosten minus Ersparnis auf der Vorderseite.
+        row('Kosten mit Speicher pro Jahr', withoutEur - energyEur - peakEur, true),
+        ...(device?.rows ?? []),
+      ],
+      body:
+        `Der empfohlene Weg mit Speicher. ${fixedStorageNote(pv?.hasPv)} ` +
+        `Über die ${days} gemessenen Tage ${outcome}` +
+        (peakEur !== 0
+          ? ' In dieser Zahl und im Balken fehlt die Kappung, weil sie eine Jahresgrösse ist.'
+          : '') +
+        (device?.text ?? ''),
+    },
+  }
+}
+
 /** `pv` braucht, wer den Text rendert — ohne gilt für die Speicher-Zahlen `linear` (`headline-storage.ts`). */
 export function buildWaysChapter(
   analysis: PdfReportAnalysis,
@@ -424,6 +495,8 @@ export function buildWaysChapter(
   const peakSavingPerYear = peakShavingSavingOf(analysis)
   const tiered = primaryEntryOf(analysis)?.networkTier !== undefined
   const switchNames = switchPlanNamesOf(analysis)
+  const fixedStorage = fixedStorageWayOf(analysis)
+  const fixedWay = wayById(ways, 'fixed_storage')
   const seasonal = seasonalSwitchWayOf(analysis.tariffSwitchPlan, switchNames)
   const seasonalNotice = seasonalSwitchNoticeOf(analysis.tariffSwitchPlan, switchNames)
 
@@ -463,6 +536,18 @@ export function buildWaysChapter(
   /** „X gespart" bzw. „X MEHR gekostet" — ein Weg mit negativer Ersparnis senkt nichts. */
   const outcome = (way: SummaryWay, more: string, less: string): string =>
     way.eur > 0 ? `${formatEur(way.eur)} ${less}` : `${formatEur(Math.abs(way.eur))} ${more}`
+
+  const fixedParts =
+    fixedStorage && fixedWay
+      ? fixedStorageWayParts(
+          analysis,
+          fixedStorage,
+          days,
+          `hätte das ${outcome(fixedWay, 'mehr gekostet als Ihr heutiger Tarif.', 'weniger gekostet als Ihr heutiger Tarif.')}`,
+          pv,
+        )
+      : null
+  if (fixedParts) bars.push(fixedParts.bar)
 
   const statements: ReportStatement[] = []
   const methodNotes: WayMethodNote[] = []
@@ -519,8 +604,10 @@ export function buildWaysChapter(
         'die Grundgebühr des Lieferanten — Netzentgelt, Messpreis und Abgaben bleiben, was sie ' +
         `sind. Über die ${days} gemessenen Tage hätte das ` +
         outcome(comparisonWay, 'mehr gekostet als Ihr heutiger Tarif.', 'weniger gekostet.') +
-        ' Ein Festpreistarif bewegt sich über den Tag nicht, Ihr Speicher kann gegen ihn also ' +
-        'nicht steuern: dieser Weg ist unabhängig davon, ob Sie einen Speicher haben.',
+        (fixedStorage?.side === 'comparison'
+          ? ` Was ein Speicher in diesem Tarif zusätzlich bringt, steht unten bei „${fixedStorageLabel(fixedStorage)}".`
+          : ' Ein Festpreistarif bewegt sich über den Tag nicht, Ihr Speicher kann gegen ihn also ' +
+            'nicht steuern: dieser Weg ist unabhängig davon, ob Sie einen Speicher haben.'),
     },
     'getauscht sind allein Arbeitspreis und Grundgebühr des Lieferanten; Netzseite, Abgaben und ' +
       'Lastgang bleiben bit-genau dieselben.',
@@ -551,7 +638,8 @@ export function buildWaysChapter(
   if (seasonal) addWay(seasonal.statement, seasonal.method)
 
   if (controlWay) {
-    const device = controlledDeviceOf(analysis, pv)
+    // Läuft der Speicher im Festpreis, stehen Gerät und Urteil dort.
+    const device = fixedStorage ? null : controlledDeviceOf(analysis, pv)
     addWay({
       id: 'ways_load_control',
       title: controlledWayLabel(tariffName),
@@ -566,6 +654,7 @@ export function buildWaysChapter(
         outcome(controlWay, 'mehr gekostet als Ihr heutiger Tarif.', 'gespart.') +
         ` Der Wert der Ladesteuerung allein, der Abstand zu „${uncontrolledWayLabel(tariffName)}", beträgt ` +
         `${formatEur(switchWay.costEur - controlWay.costEur)}.` +
+        (fixedStorage ? costlierThanFixedText(fixedStorage) : '') +
         (device?.text ?? '') +
         (ways.controlVariant === 'predictive' ? ` ${PREDICTIVE_NOTE}` : ''),
       },
@@ -573,6 +662,8 @@ export function buildWaysChapter(
         (ways.controlVariant === 'predictive' ? ` ${PREDICTIVE_METHOD}` : ''),
     )
   }
+
+  if (fixedParts) addWay(fixedParts.statement, FIXED_STORAGE_METHOD)
 
   if (peakWayShown(analysis)) {
     addWay({
@@ -747,7 +838,7 @@ function buildUnknownTariffWaysChapter(
 
   if (ways.controlledEur !== null) {
     const controlValue = ways.uncontrolledEur - ways.controlledEur
-    const device = controlledDeviceOf(analysis)
+    const device = ways.fixedStorage ? null : controlledDeviceOf(analysis)
     bars.push({ key: 'controlled', label: controlledWayLabel(tariffName), eur: ways.controlledEur, model: true })
     addWay(
       {
@@ -764,12 +855,25 @@ function buildUnknownTariffWaysChapter(
             ? ` — ${formatEur(controlValue)} weniger als ohne Steuerung; das ist der Wert der Ladesteuerung.`
             : ' — nicht weniger als ohne Steuerung.') +
           againstBaseline(ways.controlledEur) +
+          (ways.fixedStorage ? costlierThanFixedText(ways.fixedStorage) : '') +
           (device?.text ?? '') +
           (ways.controlVariant === 'predictive' ? ` ${PREDICTIVE_NOTE}` : ''),
       },
       loadControlMethodOf(tariffName, seasonal !== null) +
         (ways.controlVariant === 'predictive' ? ` ${PREDICTIVE_METHOD}` : ''),
     )
+  }
+
+  if (ways.fixedStorage) {
+    const parts = fixedStorageWayParts(
+      analysis,
+      ways.fixedStorage,
+      days,
+      `hätte das ${formatEur(ways.fixedStorage.costEur)} gekostet.${againstBaseline(ways.fixedStorage.costEur)}`,
+      undefined,
+    )
+    bars.push(parts.bar)
+    addWay(parts.statement, FIXED_STORAGE_METHOD)
   }
 
   if (peakWayShown(analysis)) {

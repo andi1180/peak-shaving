@@ -1,3 +1,8 @@
+import {
+  hasStoragePathChoice,
+  STORAGE_PATH_METHOD_BODY,
+  STORAGE_PATH_METHOD_TITLE,
+} from '@/lib/storage-economics'
 import { dispatchMethodText, type DispatchMethodInput } from '@/lib/report-copy'
 
 /**
@@ -71,6 +76,14 @@ export function PrintMethodology({
         <Item title="Wie der Fahrplan entsteht">
           {dispatchMethodText({ analysis, isStandardProfile, withUpperBound: true })}
         </Item>
+
+        {analysis.perBattery &&
+          hasStoragePathChoice({
+            perBattery: analysis.perBattery,
+            existingBatteryAnalysis: analysis.existingBatteryAnalysis,
+          }) && (
+          <Item title={STORAGE_PATH_METHOD_TITLE}>{STORAGE_PATH_METHOD_BODY}</Item>
+        )}
 
         <Item title="Konstante Batterieeigenschaften über den Betrachtungszeitraum">
           Nutzbare Kapazität und Wirkungsgrad werden über den gesamten Horizont als unverändert

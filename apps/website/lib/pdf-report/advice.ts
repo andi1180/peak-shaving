@@ -1,3 +1,4 @@
+import { againstBestText, isPlainDynamic, tariffSideName } from '@/lib/storage-economics'
 import { NETZBETREIBER_LABELS, displayedPriceLabel, effectiveBillingModel } from 'shared'
 
 import { formatEur, formatPercent, formatYears } from '@/lib/format'
@@ -8,6 +9,7 @@ import {
   controlledWayLabel,
   dynamicTariffOf,
   hasEnteredSubsidy,
+  investmentAfterSubsidy,
   isAnnualized,
   storagePaysOff,
   levyNamesOf,
@@ -104,7 +106,7 @@ export function hasAdviceChapter(input: PdfReportInput): boolean {
  * ausgeschlossen, auch wenn sie mehr brächte — sie ist der eigene Punkt darunter.
  */
 function simpleWay(ways: SummaryWays): SummaryWay | null {
-  const candidates = ways.ways.filter((way) => way.id !== 'controlled' && way.eur > 0)
+  const candidates = ways.ways.filter((way) => way.id !== 'controlled' && way.id !== 'fixed_storage' && way.eur > 0)
   if (candidates.length === 0) return null
   return candidates.reduce((best, way) => (way.eur > best.eur ? way : best))
 }
@@ -218,6 +220,50 @@ function storagePoint(input: PdfReportInput): ReportPoint | null {
   }
 }
 
+function recommendedPath(input: PdfReportInput) {
+  const entry = recommendedEntryOf(input.analysis)
+  return entry ? headlineStorageOf(input.analysis, entry, input).path : null
+}
+
+/**
+ * Der empfohlene Speicher als eigener Punkt: Gerät, Tarif, Ersparnis und Rückzahlzeit gegen den
+ * günstigsten Weg ohne Speicher. `null`, wo ihn der Maximum-Punkt schon mit diesen Angaben nennt, ohne
+ * Pfadwahl im Ergebnis und beim Bestandsspeicher; rechnet er sich nicht, sagt der Punkt das.
+ */
+function recommendedPathPoint(input: PdfReportInput, namedByMaximum: boolean): ReportPoint | null {
+  const { analysis } = input
+  const entry = analysis.existingBatteryAnalysis ? undefined : recommendedEntryOf(analysis)
+  if (!entry || catalogVerdictIsNo(analysis)) return null
+  const headline = headlineStorageOf(analysis, entry, input)
+  const path = headline.path
+  if (!path) return null
+  const against =
+    againstBestText(analysis, path) ||
+    `gegenüber ${tariffSideName(analysis, path.best.side)} ohne Speicher`
+  if (headline.netSavingOverHorizonEur <= 0) {
+    return {
+      title: 'Speicher',
+      text:
+        `Derzeit nicht wirtschaftlich — ${entry.battery.name} brächte ${formatEur(headline.savingPerYearEur)} pro Jahr ` +
+        `${against} und bezahlt sich im Betrachtungszeitraum von ${analysis.assumptions.horizonYears} Jahren nicht.`,
+    }
+  }
+  if (namedByMaximum) return null
+  const where = path.kind === 'fixed' ? 'im Festpreis' : 'am Börsenpreis mit Ladesteuerung'
+  const peak =
+    Math.round(headline.spitzenEur) > 0
+      ? ` ${tierChangesWithStorage(analysis.current, entry) ? 'Kappung und Stufenwechsel tragen' : 'Die Kappung Ihrer Lastspitzen trägt'} dazu ${formatEur(headline.spitzenEur)} bei; das ist eine Obergrenze.`
+      : ''
+  return {
+    title: 'Speicher',
+    text: t`${entry.battery.name}, ${where} (${tariffSideName(analysis, path.side)}): ${formatEur(
+      headline.savingPerYearEur,
+    )} pro Jahr ${against}, Amortisation nach ${formatYears(headline.amortizationYears)}n bei ${formatEur(
+      investmentAfterSubsidy(entry),
+    )} Investition${hasEnteredSubsidy(entry) ? ' nach Förderung' : ''}.${peak}${ref(block('recommendation'), ` Die Einzelheiten stehen ${REF_PLACE}.`, '')}`,
+  }
+}
+
 /** Der Verweis statt einer Kaufaussage — genau dann, wenn das Gerätekapitel „Derzeit nicht" sagt. */
 function catalogNoPoint(input: PdfReportInput): ReportPoint | null {
   if (!catalogVerdictIsNo(input.analysis)) return null
@@ -271,6 +317,9 @@ function unknownTariffPoints(input: PdfReportInput): ReportPoint[] {
   const no = catalogNoPoint(input)
   if (no) {
     points.push(no)
+  } else if (verdict && !isPlainDynamic(recommendedPath(input))) {
+    const point = recommendedPathPoint(input, false)
+    if (point) points.push(point)
   } else if (verdict) {
     points.push({
       title: 'Speicher',
@@ -369,9 +418,22 @@ export function buildProposal(input: PdfReportInput): ReportStatement | null {
      */
     const controlled = ways.ways.find((way) => way.id === 'controlled')
     const threshold = simple ? simple.eur : 0
-    if (controlled && controlled.eur > threshold && !catalogVerdictIsNo(input.analysis)) {
-      points.push(maximumPoint(controlled, days, input))
-    }
+    const path = recommendedPath(input)
+    // Mit Pfadwahl nur, wo der Punkt Ersparnis und Rückzahlzeit nennt und beide am Börsentarif gemessen sind.
+    const maximumFits =
+      input.analysis.existingBatteryAnalysis != null ||
+      path === null ||
+      (isPlainDynamic(path) && storageSummarySource(input.analysis) !== null)
+    const maximum =
+      controlled &&
+      controlled.eur > threshold &&
+      maximumFits &&
+      !catalogVerdictIsNo(input.analysis)
+        ? maximumPoint(controlled, days, input)
+        : null
+    if (maximum) points.push(maximum)
+    const recommended = recommendedPathPoint(input, maximum !== null)
+    if (recommended) points.push(recommended)
   } else if (points.length === 0) {
     points.push(...ownTariffPoints(input))
   }

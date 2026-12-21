@@ -17,6 +17,7 @@ import {
   type EstimatedPvSummary,
   type TariffSourceRef,
   analysisForDisplay,
+  type BatteryRoiEntry,
   type DisplayPriceBasis,
   effectiveBillingModel,
 } from 'shared'
@@ -42,6 +43,14 @@ import {
   dynamicTariffOf,
   costsIncludePlannedPv,
 } from '@/lib/report-copy'
+import {
+  againstBestText,
+  analysisWithStorageEconomics,
+  fixedStorageTariffName,
+  isPlainDynamic,
+  storageEconomicsOf,
+  tariffGapLabel,
+} from '@/lib/storage-economics'
 import type { AnalysisRunInputs } from '@/lib/use-analysis'
 import { hasNegativeAddonVerdict } from '@/lib/pdf-report/comparison'
 import type { PdfReportOrigin } from '@/lib/pdf-report/types'
@@ -158,7 +167,8 @@ export function Report({
   country?: Country
 }) {
   const result = useMemo(
-    () => analysisForDisplay(netResult, priceDisplay),
+    // Erst die Speicher-Zahlen gegen den günstigsten Weg ohne Speicher, dann die Anzeigebasis.
+    () => analysisForDisplay(analysisWithStorageEconomics(netResult), priceDisplay),
     [netResult, priceDisplay],
   )
   // Batterie, deren Energiefluss-Chart + Annahmen-Panel-Felder (Wirkungsgrad/Preis) gerade
@@ -470,6 +480,20 @@ export function Report({
   /* ⚠ K3b-2: Die Bedingung steht am KASTEN und nicht mehr nur am Chart darin. Ohne Empfehlung
      blieben sonst Überschrift und Unterzeile stehen — „Kostenvergleich mit/ohne Batterie" über
      einer leeren Fläche, im echten Report gemessen. */
+  const plannedPv = costsIncludePlannedPv({ loadProfile })
+  const costed = { ...result, costsIncludePlannedPv: plannedPv }
+  /** Läuft der empfohlene Speicher im Festpreis, entfallen Wert der Ladesteuerung und Ladepreis. */
+  const fixedTariffName = fixedStorageTariffName(costed)
+  /** Aufschlüsselung einer Katalog-Karte: worauf ihre Ersparnis sich bezieht und was der Tarif kostet. */
+  const gapOf = (entry: BatteryRoiEntry) => {
+    const { path, tariffGapEur } = storageEconomicsOf(result, entry)
+    if (!path || isPlainDynamic(path)) return undefined
+    return {
+      against: againstBestText(costed, path),
+      label: tariffGapLabel(costed, path),
+      eur: tariffGapEur,
+    }
+  }
   const costChartBox = recommended && !dynamicTariffHint ? (
     <div className="rounded-lg border border-border bg-surface p-6 print:break-inside-avoid">
       <p className="mb-1 text-sm font-medium text-ink">Kostenvergleich mit/ohne Batterie</p>
@@ -480,6 +504,7 @@ export function Report({
         entry={recommended}
         currentLeistungspreisCostPerYear={result.current.leistungspreisCostPerYear}
         horizonYears={a.horizonYears}
+        tariffGap={gapOf(recommended)}
       />
     </div>
   ) : null
@@ -504,7 +529,6 @@ export function Report({
    * (s. unten) — dieselbe Stellung wie im Bestandsfall.
    */
   const tariffName = dynamicTariffOf(result).name
-  const plannedPv = costsIncludePlannedPv({ loadProfile })
   // Geplante, abgezogene PV: heute fehlt keine Einspeisung (PDF: `dataQualityNoticeOf`).
   const dataQualityWarnings = result.dataQuality.warnings.filter(
     (w) => !(plannedPv && w === IMPORT_ONLY_WITHOUT_PV_WARNING),
@@ -593,6 +617,7 @@ export function Report({
                     result.recommendation.rationale,
                     isAnnualized(recommended),
                     hasEnteredSubsidy(recommended),
+                    againstBestText(costed, storageEconomicsOf(result, recommended).path),
                   )
                 : `Dieser Report zeigt Ihren Lastgang, Ihre Stromkosten ${plannedPv ? 'mit der geplanten PV' : 'heute'} und den Vergleich mit den Börsenpreisen. Einen Speichervorschlag enthält er nicht — der Grund steht oben.`)}
       </p>
@@ -621,7 +646,7 @@ export function Report({
    */
   const primaryTrace = primaryEntry?.dispatchTrace
   const hourFlow = primaryTrace?.batteryFlowByHourMonth
-  const chargePrice = primaryTrace?.monthlyChargePrice
+  const chargePrice = fixedTariffName === null ? primaryTrace?.monthlyChargePrice : undefined
   const dispatchInsightSection =
     primaryEntry && (hourFlow || chargePrice) ? (
       <section
@@ -640,6 +665,7 @@ export function Report({
             grid={hourFlow}
             batteryName={primaryEntry.battery.name}
             country={country}
+            fixedTariff={fixedTariffName !== null}
           />
         )}
         {chargePrice && <ChargePriceChart price={chargePrice} country={country} />}
@@ -665,6 +691,7 @@ export function Report({
                   entry={entry}
                   catalogMeta={batteryCatalogMeta[entry.battery.id]}
                   tax={taxProp}
+                  tariffGap={gapOf(entry)}
                   dispatchNote={dispatchNote}
                   subsidyPrograms={result.assumptions.subsidyPrograms}
                 />
@@ -929,6 +956,7 @@ export function Report({
                 /* K3b: Preisstand und Wirkungsgrad-Herkunft GENAU dieses Geräts. */
                 catalogMeta={batteryCatalogMeta[recommended.battery.id]}
                 tax={taxProp}
+                tariffGap={gapOf(recommended)}
                 subsidyPrograms={result.assumptions.subsidyPrograms}
                 installationNote={installationPartialText(result)}
               />
@@ -952,6 +980,7 @@ export function Report({
             levyComponents={result.assumptions.levyComponents}
             tariffName={tariffName}
             plannedPv={plannedPv}
+            fixedTariffName={fixedTariffName}
           />
         </div>
         <div className="flex flex-col gap-6 lg:col-span-2">

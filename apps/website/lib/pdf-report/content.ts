@@ -1,4 +1,9 @@
 import { dispatchMethodText } from '@/lib/report-copy'
+import {
+  hasStoragePathChoice,
+  STORAGE_PATH_METHOD_BODY,
+  STORAGE_PATH_METHOD_TITLE,
+} from '@/lib/storage-economics'
 import type { PdfReportInput } from './types'
 
 /**
@@ -152,7 +157,7 @@ export function methodologyItemsFor(
     withUpperBound: true,
   })
 
-  return METHODOLOGY_ITEMS.filter(
+  const items = METHODOLOGY_ITEMS.filter(
     (item) => item.id !== 'methodik-prinzip4' || input.origin === 'client',
   ).map((item) =>
     item.id === 'methodik-fahrplan'
@@ -161,6 +166,13 @@ export function methodologyItemsFor(
         ? { ...item, body: ONE_SCHEDULE_NETWORK_TIER_BODY }
         : item,
   )
+  if (!hasStoragePathChoice(input.analysis)) return items
+  const after = items.findIndex((item) => item.id === 'methodik-fahrplan') + 1
+  return [
+    ...items.slice(0, after),
+    { id: 'methodik-tarifpfad', level: 2, title: STORAGE_PATH_METHOD_TITLE, body: STORAGE_PATH_METHOD_BODY },
+    ...items.slice(after),
+  ]
 }
 
 /** Die Demo-Fusszeile — ausschliesslich am Prüfstand/Demo-Fixture, s. `PdfReportOrigin`. */
@@ -355,7 +367,7 @@ export const WAYS_INTRO =
 export const WAYS_INTRO_PLANNED_PV =
   'Was Ihr Strom mit der geplanten PV kostet — und was jeder der geprüften Wege daran ändern würde.'
 
-const WAYS_NUMBER_WORD: Record<number, string> = { 2: 'Zwei', 3: 'Drei', 4: 'Vier', 5: 'Fünf' }
+const WAYS_NUMBER_WORD: Record<number, string> = { 2: 'Zwei', 3: 'Drei', 4: 'Vier', 5: 'Fünf', 6: 'Sechs', 7: 'Sieben' }
 
 /**
  * Die gezählte Kapitelüberschrift (D7-Revision).

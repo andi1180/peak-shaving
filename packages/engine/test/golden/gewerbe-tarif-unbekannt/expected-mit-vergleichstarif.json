@@ -224,6 +224,14 @@
    "netInvestment": 7199,
    "amortizationYears": 8.318388846776868,
    "netSavingOverHorizon": 1455.320124490696,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 865.4320124490696,
+   "amortizationVsBestYears": 8.318388846776868,
+   "netVsBestOverHorizon": 1455.320124490696,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -689,6 +697,14 @@
    "netInvestment": 5791,
    "amortizationYears": 8.132351892787245,
    "netSavingOverHorizon": 1329.9412434995102,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 712.094124349951,
+   "amortizationVsBestYears": 8.132351892787245,
+   "netVsBestOverHorizon": 1329.9412434995102,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -1154,6 +1170,14 @@
    "netInvestment": 9100,
    "amortizationYears": 9.238437173440627,
    "netSavingOverHorizon": 750.1508741774887,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 985.0150874177489,
+   "amortizationVsBestYears": 9.238437173440627,
+   "netVsBestOverHorizon": 750.1508741774887,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -1619,6 +1643,14 @@
    "netInvestment": 10950,
    "amortizationYears": 9.5106104294868,
    "netSavingOverHorizon": 563.4565559015027,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1151.3456555901503,
+   "amortizationVsBestYears": 9.5106104294868,
+   "netVsBestOverHorizon": 563.4565559015027,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -2084,6 +2116,14 @@
    "netInvestment": 6650,
    "amortizationYears": 9.483863641370398,
    "netSavingOverHorizon": 361.910178665421,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 701.1910178665421,
+   "amortizationVsBestYears": 9.483863641370398,
+   "netVsBestOverHorizon": 361.910178665421,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -2549,6 +2589,14 @@
    "netInvestment": 11200,
    "amortizationYears": 11.370384213465387,
    "netSavingOverHorizon": -1349.8491258225113,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 985.0150874177489,
+   "amortizationVsBestYears": 11.370384213465387,
+   "netVsBestOverHorizon": -1349.8491258225113,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -3014,6 +3062,14 @@
    "netInvestment": 13350,
    "amortizationYears": 11.595127783894865,
    "netSavingOverHorizon": -1836.5434440984973,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1151.3456555901503,
+   "amortizationVsBestYears": 11.595127783894865,
+   "netVsBestOverHorizon": -1836.5434440984973,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -3479,6 +3535,14 @@
    "netInvestment": 10138,
    "amortizationYears": 13.895023274449581,
    "netSavingOverHorizon": -2841.8625270661214,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 729.6137472933879,
+   "amortizationVsBestYears": 13.895023274449581,
+   "netVsBestOverHorizon": -2841.8625270661214,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -3944,6 +4008,14 @@
    "netInvestment": 12676,
    "amortizationYears": 14.283784188655453,
    "netSavingOverHorizon": -3801.6010084025183,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 887.4398991597482,
+   "amortizationVsBestYears": 14.283784188655453,
+   "netVsBestOverHorizon": -3801.6010084025183,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -4409,6 +4481,14 @@
    "netInvestment": 14756,
    "amortizationYears": 14.702905074101102,
    "netSavingOverHorizon": -4719.888139363407,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1003.6111860636593,
+   "amortizationVsBestYears": 14.702905074101102,
+   "netVsBestOverHorizon": -4719.888139363407,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -4875,6 +4955,14 @@
    "netInvestment": 19190,
    "amortizationYears": 13.35251356740993,
    "netSavingOverHorizon": -4818.174123830977,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1437.1825876169023,
+   "amortizationVsBestYears": 13.35251356740993,
+   "netVsBestOverHorizon": -4818.174123830977,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -5346,6 +5434,14 @@
    "netInvestment": 16052,
    "amortizationYears": 14.436597064730229,
    "netSavingOverHorizon": -4933.036210938983,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1111.8963789061017,
+   "amortizationVsBestYears": 14.436597064730229,
+   "netVsBestOverHorizon": -4933.036210938983,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -5817,6 +5913,14 @@
    "netInvestment": 17004,
    "amortizationYears": 14.995074816259374,
    "netSavingOverHorizon": -5664.2766519295255,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1133.9723348070474,
+   "amortizationVsBestYears": 14.995074816259374,
+   "netVsBestOverHorizon": -5664.2766519295255,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -6287,6 +6391,14 @@
    "netInvestment": 19189,
    "amortizationYears": 14.707598999992772,
    "netSavingOverHorizon": -6142.003002047153,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1304.6996997952847,
+   "amortizationVsBestYears": 14.707598999992772,
+   "netVsBestOverHorizon": -6142.003002047153,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -6752,6 +6864,14 @@
    "netInvestment": 22100,
    "amortizationYears": 15.87096706579189,
    "netSavingOverHorizon": -8175.202658800736,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1392.4797341199264,
+   "amortizationVsBestYears": 15.87096706579189,
+   "netVsBestOverHorizon": -8175.202658800736,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -7217,6 +7337,14 @@
    "netInvestment": 22999.999999999996,
    "amortizationYears": 15.65032828062331,
    "netSavingOverHorizon": -8303.822649856917,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1469.617735014308,
+   "amortizationVsBestYears": 15.65032828062331,
+   "netVsBestOverHorizon": -8303.822649856917,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -7683,6 +7811,14 @@
    "netInvestment": 26117,
    "amortizationYears": 15.025300885858952,
    "netSavingOverHorizon": -8734.985357897232,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1738.2014642102768,
+   "amortizationVsBestYears": 15.025300885858952,
+   "netVsBestOverHorizon": -8734.985357897232,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -8153,6 +8289,14 @@
    "netInvestment": 35600,
    "amortizationYears": 18.910407661704014,
    "netSavingOverHorizon": -16774.387862566,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1882.5612137434,
+   "amortizationVsBestYears": 18.910407661704014,
+   "netVsBestOverHorizon": -16774.387862566,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -8619,6 +8763,14 @@
    "netInvestment": 38200,
    "amortizationYears": 18.2874732283855,
    "netSavingOverHorizon": -17311.384321423575,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 2088.8615678576425,
+   "amortizationVsBestYears": 18.2874732283855,
+   "netVsBestOverHorizon": -17311.384321423575,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -9090,6 +9242,14 @@
    "netInvestment": 33690,
    "amortizationYears": 20.701201283322057,
    "netSavingOverHorizon": -17415.582134625984,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1627.4417865374016,
+   "amortizationVsBestYears": 20.701201283322057,
+   "netVsBestOverHorizon": -17415.582134625984,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -9561,6 +9721,14 @@
    "netInvestment": 32890,
    "amortizationYears": 21.580455328306417,
    "netSavingOverHorizon": -17649.357715284532,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1524.0642284715468,
+   "amortizationVsBestYears": 21.580455328306417,
+   "netVsBestOverHorizon": -17649.357715284532,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -10032,6 +10200,14 @@
    "netInvestment": 32915,
    "amortizationYears": 21.949593056370787,
    "netSavingOverHorizon": -17919.277794368245,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1499.5722205631755,
+   "amortizationVsBestYears": 21.949593056370787,
+   "netVsBestOverHorizon": -17919.277794368245,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -10503,6 +10679,14 @@
    "netInvestment": 39200,
    "amortizationYears": 19.54744933188901,
    "netSavingOverHorizon": -19146.232710755503,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 2005.3767289244497,
+   "amortizationVsBestYears": 19.54744933188901,
+   "netVsBestOverHorizon": -19146.232710755503,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -10974,6 +11158,14 @@
    "netInvestment": 35915,
    "amortizationYears": 22.64282236311452,
    "netSavingOverHorizon": -20053.46144087318,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1586.153855912682,
+   "amortizationVsBestYears": 22.64282236311452,
+   "netVsBestOverHorizon": -20053.46144087318,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -11445,6 +11637,14 @@
    "netInvestment": 44050,
    "amortizationYears": 18.56409069723981,
    "netSavingOverHorizon": -20321.393671573933,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 2372.8606328426067,
+   "amortizationVsBestYears": 18.56409069723981,
+   "netVsBestOverHorizon": -20321.393671573933,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -11916,6 +12116,14 @@
    "netInvestment": 41000,
    "amortizationYears": 20.330868003249314,
    "netSavingOverHorizon": -20833.620486126165,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 2016.6379513873835,
+   "amortizationVsBestYears": 20.330868003249314,
+   "netVsBestOverHorizon": -20833.620486126165,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -12387,6 +12595,14 @@
    "netInvestment": 41900,
    "amortizationYears": 20.77432827185759,
    "netSavingOverHorizon": -21730.876141126173,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 2016.9123858873827,
+   "amortizationVsBestYears": 20.77432827185759,
+   "netVsBestOverHorizon": -21730.876141126173,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -12858,6 +13074,14 @@
    "netInvestment": 44450,
    "amortizationYears": 23.6114500158074,
    "netSavingOverHorizon": -25624.387862566,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1882.5612137434,
+   "amortizationVsBestYears": 23.6114500158074,
+   "netVsBestOverHorizon": -25624.387862566,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -13329,6 +13553,14 @@
    "netInvestment": 46200,
    "amortizationYears": 24.527617679829365,
    "netSavingOverHorizon": -27364.08996459806,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1883.591003540194,
+   "amortizationVsBestYears": 24.527617679829365,
+   "netVsBestOverHorizon": -27364.08996459806,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -13800,6 +14032,14 @@
    "netInvestment": 49200,
    "amortizationYears": 24.60208661057198,
    "netSavingOverHorizon": -29201.69628747757,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1999.830371252243,
+   "amortizationVsBestYears": 24.60208661057198,
+   "netVsBestOverHorizon": -29201.69628747757,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -14271,6 +14511,14 @@
    "netInvestment": 80500,
    "amortizationYears": 40.6042171612564,
    "netSavingOverHorizon": -60674.473089753046,
+   "storagePath": "dynamic",
+   "bestWithoutStorage": {
+    "side": "dynamic",
+    "costPerYearEur": 20208.81899872974
+   },
+   "savingVsBestWithoutStoragePerYear": 1982.5526910246954,
+   "amortizationVsBestYears": 40.6042171612564,
+   "netVsBestOverHorizon": -60674.473089753046,
    "warnings": [
     "Tarif ohne Leistungspreis: es gibt keinen Leistungspreis-Anteil, der sich kappen liesse — die Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der Lastverschiebung zur Verfügung."
    ],
@@ -14721,6 +14969,14 @@
    "netSavingOverHorizon": 1455.320124490696,
    "horizonYears": 10
   }
+ },
+ "recommendedFixedPath": {
+  "batteryId": "f5d5344a-1d35-4bf0-ab51-faad2e7f888f",
+  "tariffSide": "comparison",
+  "costWithoutStoragePerYearEur": 20974.18152852673,
+  "energySavingPerYear": 4.592005120000977,
+  "peakShavingSavingPerYear": 0,
+  "costWithStoragePerYearEur": 20969.58952340673
  },
  "assumptions": {
   "roundTripEfficiency": 0.88,

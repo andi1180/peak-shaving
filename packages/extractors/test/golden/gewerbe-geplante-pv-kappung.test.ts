@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { mapDraftToTariffParams, simulateBattery } from 'engine'
-import { sumCovered, type LevySchedule } from 'shared'
+import { AWATTAR_HOURLY_AT_DYNAMIC, sumCovered, type LevySchedule } from 'shared'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { MeteringPointAnalysisRun } from '../../src/analysis/run-from-draft'
@@ -35,6 +35,7 @@ async function run(
   draft: Record<string, unknown>,
   pvJson = '',
   batteryCatalog = BATTERY_CATALOG,
+  dynamicTariff?: typeof AWATTAR_HOURLY_AT_DYNAMIC,
 ): Promise<MeteringPointAnalysisRun> {
   const { runAnalysisFromMeteringPointDraft } = await import('../../src/analysis/run-from-draft')
   return runAnalysisFromMeteringPointDraft(
@@ -46,7 +47,12 @@ async function run(
         bytes: new TextEncoder().encode(id === 'lastgang' ? csv : pvJson).buffer as ArrayBuffer,
         filename: id === 'lastgang' ? 'lastgang.csv' : 'pv-erzeugung.json',
       }),
-      fetchTariffPricing: async () => ({ gridTariffRows: GRID_TARIFF_ROWS, spotPrices, levies }),
+      fetchTariffPricing: async () => ({
+        gridTariffRows: GRID_TARIFF_ROWS,
+        spotPrices,
+        levies,
+        ...(dynamicTariff ? { dynamicTariff } : {}),
+      }),
     },
     { category: 'gewerbe' },
   )
@@ -154,4 +160,44 @@ describe('Golden File — Gewerbe, geplante PV mit Spitzenkappung', () => {
       ).toHaveLength(0)
     },
   )
+
+  it('günstiger Vergleichstarif: Speicher am Festpreis, gemessen am besten Weg ohne Speicher', async () => {
+    const { result } = await run(
+      {
+        ...PLANNED_PV_DRAFT,
+        estimatedPvPeakMode: 'measured_peaks',
+        energyPriceCtPerKwh: 8,
+        supplierSurchargeCtPerKwh: 2.35,
+        tariffComparisonProviderName: 'Synthetik Energie',
+        tariffComparisonEnergyPriceCtPerKwh: 7,
+        tariffComparisonBaseFeeEurPerMonth: 12,
+        tariffComparisonPriceBasis: 'net',
+      },
+      pvJson,
+      BATTERY_CATALOG,
+      AWATTAR_HOURLY_AT_DYNAMIC,
+    )
+    const top = result.perBattery[0]!
+    expect(top).toMatchObject({ storagePath: 'fixed', fixedTariffSide: 'comparison' })
+    expect(result.recommendation!.batteryId).toBe(top.battery.id)
+
+    const status = result.tariffOptimization
+    const months = status?.computable === true ? status.monthlyComparison! : undefined
+    const own = sumCovered(months!.currentTariffEur!)
+    const comparison = sumCovered(months!.comparisonTariffEur!)
+    expect(top.bestWithoutStorage).toEqual({ side: 'comparison', costPerYearEur: comparison })
+
+    // bester Weg ohne Speicher − Kosten mit Speicher am Festpreis = Kappung + Energie des Speichers.
+    const path = result.recommendedFixedPath!
+    expect(path.peakShavingSavingPerYear).toBeCloseTo(3571.54, 2)
+    expect(path.energySavingPerYear).toBeCloseTo(497.26, 2)
+    expect(top.savingVsBestWithoutStoragePerYear).toBeCloseTo(
+      comparison - path.costWithStoragePerYearEur,
+      8,
+    )
+    expect(top.savingVsBestWithoutStoragePerYear).toBeCloseTo(4068.8, 2)
+    // Der Tarifwechsel (Ist − Vergleich) steckt nicht darin; gegen „heute" kommt er dazu.
+    expect(own - comparison).toBeCloseTo(6373.06, 2)
+    expect(own - path.costWithStoragePerYearEur).toBeCloseTo(10441.86, 2)
+  }, TIMEOUT_MS)
 })

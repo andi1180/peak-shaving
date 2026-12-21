@@ -26,12 +26,10 @@ Erstellt am                        30.09.2026
 Muster Gastro GmbH · Zeitraum 28.03.2026 – 31.08.2026 · Erstellt am 30.09.2026
 
 Auf einen Blick
-   Ersparnis pro Jahr                                                Speicher allein               Gesamtmaßnahme
-   bis zu                                                            frühestens                    frühestens
+   Ersparnis pro Jahr                                                Rückzahlzeit des Speichers
+   bis zu                                                            frühestens
 
-   € 10.124                                                          ca. 3,7 Jahre                 ca. 0,8 Jahre
-                                                                                                   alle Maßnahmen zusammen
-
+   € 10.124                                                          ca. 3,7 Jahre
    davon € 8.025 ohne Investition (Tarifwechsel)                     € 7.691 Investition, spart bis zu € 2.099/Jahr
 
 geschätzt, hochgerechnet aus 157 gemessenen Tagen (März bis August)
@@ -192,8 +190,6 @@ Was der empfohlene Speicher zusätzlich bringt
  Beträge gerundet
 
  Amortisation                                                                                                     3,7 Jahre
-
- Amortisation Gesamtmaßnahme (Tarifwechsel, Ladesteuerung, Spitzenkappung)                                 ca. 0,8 Jahre
 
 Der Tarifwechsel (€ 4.183 über die 157 gemessenen Tage) wirkt auch ohne Speicher und ist in diesen
 Zahlen nicht enthalten. Vorausberechnung, keine Zusage: Der Kappungs-Anteil ist eine Obergrenze, weil er
@@ -404,7 +400,7 @@ Davon durch den Speicher: € 2.099 (21 %). Spitzenkappung ist eine Obergrenze.
 
 
 COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 8 von 20
-      COOLiN ENERGY         Muster Gastro GmbH
+      COOLiN ENERGY        Muster Gastro GmbH
 
 
 
@@ -414,36 +410,32 @@ Welches Gerät — und was es kostet.
 
 Unsere Empfehlung: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
 3,7 Jahre bis sich die Investition von € 7.691 bezahlt gemacht hat
-Gesamtmaßnahme: frühestens ca. 0,8 Jahre
-Mit Tarifwechsel, Ladesteuerung und Spitzenkappung zusammen ist die Investition frühestens nach ca. 0,8 Jahren
-amortisiert. Der Tarifwechsel selbst erfordert keine Investition; der Speicher allein amortisiert sich frühestens in 3,7 Jahren.
+    Speicher (15 kW / 29,2 kWh)                                                                          € 5.791
 
-    Speicher (15 kW / 29,2 kWh)                                                                                      € 5.791
+    Installationspauschale (Richtwert)                                                                   € 1.900
 
-    Installationspauschale (Richtwert)                                                                               € 1.900
+    Gesamtinvestition                                                                                     € 7.691
 
-    Gesamtinvestition                                                                                                 € 7.691
+    Ersparnis pro Jahr (auf ein Jahr hochgerechnet)                                                     € 2.099
 
-    Ersparnis pro Jahr (auf ein Jahr hochgerechnet)                                                                 € 2.099
+    Netto über 10 Jahre                                                                                € 13.299
 
-    Netto über 10 Jahre                                                                                            € 13.299
+    Kapp-Schwelle                                        zwischen 24,9 kW und 30 kW (je Abrechnungsperiode)
 
-    Kapp-Schwelle                                         zwischen 24,9 kW und 30 kW (je Abrechnungsperiode)
+    Ø Monatsspitze heute                                                                                42,6 kW
 
-    Ø Monatsspitze heute                                                                                            42,6 kW
+    Ø Monatsspitze mit dem Speicher                                                                      27,6 kW
 
-    Ø Monatsspitze mit dem Speicher                                                                                  27,6 kW
-
-    EAG-Förderbeitrag Leistung heute                                                     € 240 pro Jahr (€ 5,62 / kW·a)
+    EAG-Förderbeitrag Leistung heute                                            € 240 pro Jahr (€ 5,62 / kW·a)
 
 Steuerliche Wirkung (Richtwert)
-    Investitionsfreibetrag, einmalig                                            € 677 · Amortisation 0,4 Jahre kürzer
+    Investitionsfreibetrag, einmalig                                     € 677 · Amortisation 0,4 Jahre kürzer
 
-    Steuerersparnis durch Abschreibung, über 10 Jahre                                                          € 308 / Jahr
+    Steuerersparnis durch Abschreibung, über 10 Jahre                                              € 308 / Jahr
 
-    Amortisation nach Steuern                                                                                      4,5 Jahre
+    Amortisation nach Steuern                                                                          4,5 Jahre
 
-    Netto nach Steuern über 10 Jahre                                                                                 € 8.656
+    Netto nach Steuern über 10 Jahre                                                                     € 8.656
 
 Richtwert, keine Steuerberatung. Die Ersparnis ist steuerpflichtig und berücksichtigt, deshalb dauert die
 Amortisation nach Steuern länger; der Investitionsfreibetrag verkürzt sie um 0,4 Jahre.
@@ -471,7 +463,7 @@ Amortisation nach Steuern länger; der Investitionsfreibetrag verkürzt sie um 0
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                     www.coolin.at · Seite 9 von 20
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                         www.coolin.at · Seite 9 von 20
     COOLiN ENERGY          Muster Gastro GmbH
 
 

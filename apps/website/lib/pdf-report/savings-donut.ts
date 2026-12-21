@@ -75,12 +75,14 @@ export function buildSavingsDonut(
   },
   /** Der Speicher wechselt die Netzentgelt-Stufe — nur die Beschriftung des Leistungs-Anteils. */
   tierChange = false,
+  /** Der Speicher läuft im Festpreis — nur die Beschriftung des Energie-Anteils. */
+  fixed = false,
 ): SavingsDonut | null {
   const { switchEur, controlEur, peakEur } = parts
   const peakName = tierChange ? 'Kappung und Stufenwechsel' : 'Spitzenkappung'
   const all: SavingsDonutNegative[] = [
     { key: 'switch', label: 'Tarifwechsel', eur: switchEur },
-    { key: 'control', label: 'Ladesteuerung', eur: controlEur },
+    { key: 'control', label: fixed ? 'Speicher im Festpreis' : 'Ladesteuerung', eur: controlEur },
     { key: 'peak', label: `${peakName} (Obergrenze)`, eur: peakEur },
   ]
   const raw = all.filter((s) => s.eur > 0)

@@ -2,13 +2,16 @@ import { effectiveBillingModel, type BatteryRoiEntry, type MonthlyTariffComparis
 
 import { formatEur, formatYears } from '@/lib/format'
 import { dynamicTariffHintKind, dynamicTariffOf, loadControlValueOf } from '@/lib/report-copy'
+import {
+  isPlainDynamic,
+  tariffGapLabel,
+  tariffSideName,
+} from '@/lib/storage-economics'
 import { totalInvestmentRow } from './investment-rows'
 import type { ReportRow, ReportStatement } from './statement'
 import { recommendedEntryOf, summaryWaysOf } from './summary'
 import type { AnnualScenarioPvInput } from './annual-scenario'
-import type { ExecutiveSummary } from './executive-summary'
 import { headlineStorageOf } from './headline-storage'
-import { aboutDuration, totalAmortizationOf } from './total-amortization'
 import type { PdfReportAnalysis } from './types'
 import { buildWaysChapter } from './ways'
 import { TIER_CHANGE_SHARE_LABEL, tierChangesWithStorage } from './tier-change'
@@ -39,8 +42,6 @@ export function storageSummarySource(
 export function buildStorageSummary(
   analysis: PdfReportAnalysis,
   pv?: AnnualScenarioPvInput,
-  /** Die Vorderseite, falls es sie gibt — die Amortisation der Gesamtmaßnahme liest sie von dort. */
-  executiveSummary?: ExecutiveSummary | null,
 ): ReportStatement | null {
   const source = storageSummarySource(analysis)
   if (!source) return null
@@ -49,6 +50,13 @@ export function buildStorageSummary(
   const control = loadControlValueOf(entry, comparison)
   const headline = headlineStorageOf(analysis, entry, pv)
   const annualized = control.annualizedEur !== null
+  const path = headline.path
+  const fixed = path?.kind === 'fixed'
+  // Im Festpreis ist der gemessene Anteil der des Festpreis-Laufs, nicht der Abstand der Börsentarif-Wege.
+  const measuredEur = fixed
+    ? headline.ladesteuerungEur / entry.annualizationFactor
+    : control.overCoveredDaysEur
+  const gapEur = Math.round(headline.tariffGapEur)
   const row = (label: string, value: string, extra: Partial<ReportRow> = {}): ReportRow => ({
     label,
     value,
@@ -59,7 +67,6 @@ export function buildStorageSummary(
   const summaryWays = summaryWaysOf(analysis)
   const tariffSwitch = summaryWays?.ways.find((way) => way.id === 'tariff_switch')
   const days = control.coveredDays
-  const totalAmortization = executiveSummary ? totalAmortizationOf(executiveSummary) : null
   const tierChange = tierChangesWithStorage(analysis.current, entry)
   const annualMax = effectiveBillingModel(analysis.assumptions.billingModel) === 'annual_max'
 
@@ -69,10 +76,14 @@ export function buildStorageSummary(
     amount: null,
     rows: [
       row(entry.battery.name, totalInvestmentRow(entry).value, { hint: 'Gesamtinvestition' }),
-      row(`Ladesteuerung (${dynamicTariffOf(analysis).name})`, formatEur(headline.ladesteuerungEur), {
+      row(
+        fixed
+          ? `Speicher im Festpreis (${tariffSideName(analysis, path.side)})`
+          : `Ladesteuerung (${dynamicTariffOf(analysis).name})`,
+        formatEur(headline.ladesteuerungEur), {
         ...(annualized
           ? {
-              hint: `hochgerechnet aus ${days} gemessenen Tagen; gemessen ${formatEur(control.overCoveredDaysEur)}`,
+              hint: `hochgerechnet aus ${days} gemessenen Tagen; gemessen ${formatEur(measuredEur)}`,
             }
           : {}),
       }),
@@ -80,28 +91,25 @@ export function buildStorageSummary(
         tierChange ? TIER_CHANGE_SHARE_LABEL : 'Kappung der Lastspitzen',
         formatEur(headline.spitzenEur),
       ),
+      ...(path && gapEur !== 0 ? [row(tariffGapLabel(analysis, path), formatEur(gapEur))] : []),
       row('Zusammen pro Jahr', formatEur(headline.savingPerYearEur), {
         hint: 'Beträge gerundet',
         total: true,
       }),
       row('Amortisation', formatYears(headline.amortizationYears)),
-      ...(totalAmortization
-        ? [
-            row(
-              `Amortisation Gesamtmaßnahme (Tarifwechsel, Ladesteuerung, ${tierChange ? 'Kappung und Stufenwechsel' : 'Spitzenkappung'})`,
-              aboutDuration(totalAmortization.years),
-            ),
-          ]
-        : []),
     ],
     body:
-      (tariffSwitch && tariffSwitch.eur > 0
+      (path && !isPlainDynamic(path)
+        ? `Gerechnet gegen den günstigsten Weg ohne Speicher (${tariffSideName(analysis, path.best.side)}). `
+        : tariffSwitch && tariffSwitch.eur > 0
         ? `Der Tarifwechsel (${formatEur(tariffSwitch.eur)} über die ${summaryWays!.coveredDays} ` +
           'gemessenen Tage) ' +
           'wirkt auch ohne Speicher und ist in diesen Zahlen nicht enthalten. '
         : '') +
       `Vorausberechnung, keine Zusage: Der ${tierChange ? 'Anteil aus Kappung und Stufenwechsel' : 'Kappungs-Anteil'} ist eine Obergrenze, weil er voraussetzt, ` +
       `dass der Speicher ${annualMax ? 'die Jahresspitze' : 'jede Monatsspitze'} rechtzeitig kennt` +
-      (annualized ? '; der Ladesteuerungs-Anteil ist auf ein Jahr hochgerechnet.' : '.'),
+      (annualized
+        ? `; der ${fixed ? 'Anteil des Speichers im Festpreis' : 'Ladesteuerungs-Anteil'} ist auf ein Jahr hochgerechnet.`
+        : '.'),
   }
 }

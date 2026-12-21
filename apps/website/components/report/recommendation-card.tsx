@@ -61,7 +61,9 @@ function SavingRow({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex items-center justify-between border-t border-border py-2 text-sm">
       <span className="text-text-muted">{label}</span>
-      <Num className="font-medium text-positive">{formatEur(value)}</Num>
+      <Num className={value < 0 ? 'font-medium text-warning' : 'font-medium text-positive'}>
+        {formatEur(value)}
+      </Num>
     </div>
   )
 }
@@ -165,6 +167,8 @@ type RecommendationCardProps = (
       catalogMeta?: BatteryCatalogMeta
       /** Steuerangaben und Horizont für den Nach-Steuer-Richtwert — nur, wo er gerechnet ist. */
       tax?: { assumptions: AnalysisTaxAssumptions; horizonYears: number }
+      /** Bezug der Ersparnis und Tarifunterschied — nur, wo nicht der Börsentarif selbst die Bezugsgrösse ist. */
+      tariffGap?: { against: string; label: string; eur: number }
     }
 ) & {
   /** §6.2-Vorbehalt zum Fahrplan (`dispatchMethodText`), einmal im Report gebildet. */
@@ -192,6 +196,8 @@ export function RecommendationCard(props: RecommendationCardProps) {
   /* K3b: nur am Katalog-Gerät — der Bestandsspeicher hat seine eigene Annahme-Kennzeichnung. */
   const catalogMeta = props.variant === 'existing' || props.variant === 'addon' ? undefined : props.catalogMeta
   const tax = props.variant === 'existing' || props.variant === 'addon' ? undefined : props.tax
+  const tariffGap =
+    props.variant === 'existing' || props.variant === 'addon' ? undefined : props.tariffGap
   const subsidyShown =
     roi && hasEnteredSubsidy(roi) ? displayedInvestmentOf(roi, props.subsidyPrograms) : null
   const ifb =
@@ -320,6 +326,7 @@ export function RecommendationCard(props: RecommendationCardProps) {
               <p className="text-xs text-text-muted">
                 {vatNote(entry)}
                 {isAnnualized(entry) && `, ${ANNUALIZED_LABEL}`}
+                {tariffGap && `, ${tariffGap.against}`}
               </p>
             </div>
           )}
@@ -441,6 +448,9 @@ export function RecommendationCard(props: RecommendationCardProps) {
               value={entry.leistungspreisSavingPerYear}
             />
             <SavingRow label="Energie-Anteil" value={entry.energySavingPerYear} />
+            {tariffGap && Math.round(tariffGap.eur) !== 0 && (
+              <SavingRow label={tariffGap.label} value={tariffGap.eur} />
+            )}
             <div className="flex items-center justify-between border-t-2 border-border py-2 text-sm font-semibold">
               <span className="text-ink">Gesamt</span>
               <Num className="text-positive">{formatEur(entry.totalSavingPerYear)}</Num>
