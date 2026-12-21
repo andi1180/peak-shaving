@@ -1,6 +1,7 @@
 import { countryDisplay, priceBasisLabel, type BillingModel } from 'shared'
 
 import { formatEur } from '@/lib/format'
+import { contractPriceNote } from '@/lib/own-contract'
 import {
   currentTariffLabel,
   FALLBACK_DYNAMIC_TARIFF,
@@ -25,6 +26,8 @@ export type ExecutiveSummaryCopy = {
   paybackBox: { label: string; prefix: string | null; value: string; sub: string } | null
   /** Zeile unter den Boxen: Rechenbasis, bei unbekanntem Tarif mit dem Hinweis darauf. */
   basisLine: string
+  /** Informationszeile zum neuen Preis des eigenen Vertrags, direkt unter der Rechenbasis. */
+  contractNote?: string
   wayLabels: string[]
   /** Überschrift der Wege, nur wo sie nicht „pro Jahr" lautet (einfachere Fassung, gemessener Zeitraum). */
   waysTitle?: string
@@ -52,11 +55,18 @@ function runs(template: string): CopyRun[] {
     .filter((run) => run.text !== '')
 }
 
-function wayLabel(way: ExecutiveSummaryWay, spot: string, plannedPv: boolean): string {
+function wayLabel(
+  way: ExecutiveSummaryWay,
+  spot: string,
+  plannedPv: boolean,
+  ownContract: boolean,
+): string {
   switch (way.id) {
     case 'today':
       return currentTariffLabel(plannedPv)
     case 'comparison':
+      // Der Name trägt den Zusatz „(Ihr eigener Vertrag)" schon.
+      if (ownContract && way.supplier) return way.supplier
       return way.supplier ? `${way.supplier} (Ihr gefundener Tarif)` : 'Ihr gefundener Tarif'
     case 'spot':
       return `${spot} (Börsenpreis)`
@@ -77,6 +87,7 @@ const againstBest = (s: ExecutiveSummary): string =>
 function storageTariff(s: ExecutiveSummary): string {
   const way = s.ways.find((w) => w.id === 'fixed-storage')
   if (!way) return `mit ${spotName(s) || 'dynamischem Tarif'}`
+  if (s.ownContract) return 'in Ihrem eigenen Vertrag'
   return way.fixedSide === 'own' ? 'in Ihrem heutigen Tarif' : `mit ${comparisonTarget(way)}`
 }
 
@@ -215,8 +226,49 @@ const fixedStorageSubject = (way: ExecutiveSummaryWay): string =>
     ? 'Mit einem Speicher in Ihrem heutigen Tarif'
     : `Mit dem Wechsel zu ${comparisonTarget(way)} und einem Speicher`
 
+/**
+ * Wege-Satz beim eigenen Vertrag: ausgegangen wird von dessen neuem Preis, nicht von heute — sonst
+ * stünde die Preisänderung als Wirkung der Maßnahme da. `null`, wo das nicht zutrifft.
+ */
+function ownContractSentence(s: ExecutiveSummary, fee: string, peak: string): string | null {
+  const own = s.ways.find((way) => way.id === 'comparison')
+  if (!s.ownContract || !own) return null
+  const base =
+    `${todayWithoutPvSentence(s)}Zum neuen Preis Ihres eigenen Vertrags kostet Ihr Strom` +
+    `${withPlannedPv(s)} rund ${formatEur(own.costPerYearEur)}`
+  const spot = s.ways.find((way) => way.id === 'spot')
+  const way =
+    s.ways.find((w) => w.isRecommended) ??
+    (spot && spot.costPerYearEur < own.costPerYearEur ? spot : undefined)
+  if (!way) return `${base}${fee}; keiner der geprüften Tarifwege ist günstiger.`
+  const whose = s.variant === 'bestandsspeicher' ? 'Ihrem Speicher' : 'einem Speicher'
+  const what =
+    way.id === 'fixed-storage'
+      ? 'mit einem Speicher dazu'
+      : way.id === 'spot-storage'
+        ? `mit ${spotName(s)} und ${whose}, der günstig lädt,`
+        : `mit dem Wechsel zu ${spotName(s)}`
+  return `${base}; ${what} sind es rund ${formatEur(way.costPerYearEur)}${fee}${peak}.`
+}
+
+const contractNoteOf = (s: ExecutiveSummary): Pick<ExecutiveSummaryCopy, 'contractNote'> =>
+  s.ownContract?.changeEur == null
+    ? {}
+    : { contractNote: contractPriceNote(s.ownContract.changeEur, amountBasis(s)) }
+
 function waysSentence(s: ExecutiveSummary): string {
   const recommended = s.ways.find((way) => way.isRecommended)
+  const tierChange = s.storage?.tierChange === true
+  const fee = s.hasLeistungspreis
+    ? tierChange
+      ? ' — ohne Netzentgelt aus Leistung und Stufe'
+      : ' — ohne Spitzengebühr'
+    : ''
+  const peak = s.storage?.upperBound
+    ? `; ${tierChange ? 'dessen' : 'deren'} Einsparung (bis zu ${formatEur(s.storage.peakEur)}) kommt hinzu`
+    : ''
+  const own = ownContractSentence(s, fee, peak)
+  if (own) return own
   // Ohne Börsenseite gibt es nur „Ihr Tarif heute" — und den Grund, warum kein Vergleich daneben steht.
   if (!recommended) {
     const today = s.todayCostPerYearEur ?? 0
@@ -229,15 +281,6 @@ function waysSentence(s: ExecutiveSummary): string {
       : recommended.id === 'fixed-storage'
         ? fixedStorageSubject(recommended)
       : `Mit dem Wechsel zu ${recommended.id === 'comparison' ? comparisonTarget(recommended) : spotName(s)}`
-  const tierChange = s.storage?.tierChange === true
-  const fee = s.hasLeistungspreis
-    ? tierChange
-      ? ' — ohne Netzentgelt aus Leistung und Stufe'
-      : ' — ohne Spitzengebühr'
-    : ''
-  const peak = s.storage?.upperBound
-    ? `; ${tierChange ? 'dessen' : 'deren'} Einsparung (bis zu ${formatEur(s.storage.peakEur)}) kommt hinzu`
-    : ''
   if (s.todayCostPerYearEur === null && recommended.id === 'fixed-storage') {
     return `${subject} liegen Ihre Kosten bei rund ${formatEur(recommended.costPerYearEur)}${fee}${peak}.`
   }
@@ -292,7 +335,10 @@ export function executiveSummaryCopy(s: ExecutiveSummary): ExecutiveSummaryCopy 
       s.variant === 'tarif-unbekannt'
         ? `${withVat(s, basisText(s))} · ${UNKNOWN_TARIFF_NOTE}`
         : withVat(s, basisText(s)),
-    wayLabels: s.ways.map((way) => wayLabel(way, spotName(s), s.plannedPv !== undefined)),
+    ...contractNoteOf(s),
+    wayLabels: s.ways.map((way) =>
+      wayLabel(way, spotName(s), s.plannedPv !== undefined, s.ownContract !== undefined),
+    ),
     loadSentence: loadSentence(s),
     waysSentence: waysSentence(s),
     storageSaving:
@@ -380,6 +426,8 @@ function simpleWaysSentence(s: ExecutiveSummary): string {
   const peak = s.storage?.upperBound
     ? `; deren Einsparung (bis zu ${formatEur(s.storage.peakEur)}${s.header.basis === 'measured' ? ' pro Jahr' : ''}) kommt hinzu`
     : ''
+  const own = ownContractSentence(s, fee, peak)
+  if (own) return own
   const byId = (id: ExecutiveSummaryWay['id']) => s.ways.find((way) => way.id === id)
   const today = byId('today')
   const spot = byId('spot')
@@ -454,10 +502,11 @@ function simpleCopy(
     savingBox: simpleSavingBox(s, simple),
     paybackBox: paybackBox(s),
     basisLine: simpleBasisLine(s, simple),
+    ...contractNoteOf(s),
     wayLabels: s.ways.map((way) =>
       way.id === 'spot-storage' && s.variant === 'bestandsspeicher'
         ? `${spot} mit Ihrem Speicher, der günstig lädt`
-        : wayLabel(way, spot, s.plannedPv !== undefined),
+        : wayLabel(way, spot, s.plannedPv !== undefined, s.ownContract !== undefined),
     ),
     ...(s.header.basis === 'measured' ? { waysTitle: `Ihre Stromkosten ${amountBasis(s)}` } : {}),
     loadSentence: loadSentence(s),

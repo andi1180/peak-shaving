@@ -20,6 +20,7 @@ import {
   storagePaysOff,
   dynamicTariffOf,
 } from '@/lib/report-copy'
+import { isOwnContract } from '@/lib/own-contract'
 import { isPlainDynamic, tariffSideName, type StoragePath, type TariffSide } from '@/lib/storage-economics'
 import { annualScenarioSavingsOf } from './annual-scenario'
 import { dailyPeaksOf } from './daily-peaks'
@@ -148,6 +149,12 @@ export type ExecutiveSummary = {
    * `todayWithoutPvEur` sind die gemessenen Kosten ohne PV in der Basis der Seite (`null` = unbekannt).
    */
   plannedPv?: { todayWithoutPvEur: number | null }
+  /**
+   * Nur, wenn der Vergleichstarif der künftige Preis des eigenen Vertrags ist: dann zählt jede
+   * Ersparnis gegenüber ihm. `changeEur` = heute minus neuer Preis, in der Basis der Seite
+   * (`null` ohne bekannten heutigen Tarif) — eine Information, nie Teil der Ersparnis.
+   */
+  ownContract?: { changeEur: number | null }
   /** Nur in Stufe 1 — steht unter den Wegen und ist keine Empfehlung (`seasonalSwitchReviewOf`). */
   switchReview?: string
   /** Anzeigebasis der Beträge; fehlt = netto. */
@@ -293,6 +300,27 @@ function ownTariffYearlyOf(
     return ownWays('linear', (own.costTodayEur * DAYS_PER_YEAR) / own.coveredDays, own.coveredDays)
   }
   return null
+}
+
+/** Wogegen die Seite Ersparnis zählt: „Ihr Tarif heute", beim eigenen Vertrag dessen neuer Preis. */
+const referenceEurOf = (
+  analysis: PdfReportInput['analysis'],
+  yearly: YearlyWays | null,
+): number | null =>
+  yearly && yearly.todayEur !== null && yearly.comparison && isOwnContract(analysis)
+    ? yearly.comparison.eur
+    : (yearly?.todayEur ?? null)
+
+function ownContractOf(
+  analysis: PdfReportInput['analysis'],
+  yearly: YearlyWays | null,
+): Pick<ExecutiveSummary, 'ownContract'> {
+  if (!yearly?.comparison || !isOwnContract(analysis)) return {}
+  return {
+    ownContract: {
+      changeEur: yearly.todayEur === null ? null : yearly.todayEur - yearly.comparison.eur,
+    },
+  }
 }
 
 /** Die gemessenen Wege als Jahreskosten, mit `factor` auf ein Jahr gestreckt (1 bei einem ganzen Jahr). */
@@ -456,10 +484,11 @@ function fullSummaryOf(input: PdfReportInput): ExecutiveSummary | SimpleReason {
     : bestTariff === 'comparison'
       ? yearly.comparison!.eur
       : spotEur
+  const referenceEur = referenceEurOf(analysis, yearly)
   const stages: ExecutiveSummaryStage[] =
-    yearly.todayEur === null || tariffCost === null
+    referenceEur === null || tariffCost === null
       ? []
-      : [{ id: 'ohne-anschaffung', savingPerYearEur: euros(yearly.todayEur - tariffCost) }]
+      : [{ id: 'ohne-anschaffung', savingPerYearEur: euros(referenceEur - tariffCost) }]
   const storage = withStorage && headline ? storageOf(input, catalogStorage!, headline) : null
   if (storage) {
     stages.push({
@@ -478,7 +507,9 @@ function fullSummaryOf(input: PdfReportInput): ExecutiveSummary | SimpleReason {
         ? fixedStorage
           ? 'fixed-storage'
           : 'spot-storage'
-        : bestTariff
+        : bestTariff === 'comparison' && isOwnContract(analysis)
+          ? null // Der eigene Vertrag ist kein Weg, den man wählt.
+          : bestTariff
   const ways = waysOf(yearly, recommendedWay, withStorage ? fixedStorage : null)
 
   const switchReview = seasonalSwitchReviewOf(analysis, input)
@@ -486,6 +517,7 @@ function fullSummaryOf(input: PdfReportInput): ExecutiveSummary | SimpleReason {
   return {
     variant,
     ...plannedPvOf(analysis, yearly.basis, yearly.measuredDays),
+    ...ownContractOf(analysis, yearly),
     ...(switchReview ? { switchReview } : {}),
     // Abgelesen an den Zahlen selbst; nur bei Brutto gesetzt, damit die Netto-Seite bitgleich bleibt.
     ...(displayedPriceBasis(analysis) === 'gross' ? { priceBasis: 'gross' as const } : {}),
@@ -701,6 +733,7 @@ function simpleSummaryOf(input: PdfReportInput, reason: SimpleReason): Executive
   )
 
   const today = yearly?.todayEur ?? null
+  const referenceEur = referenceEurOf(analysis, yearly)
   const spotEur = yearly?.spotEur ?? null
   const candidates: { id: ExecutiveSummaryWayId; eur: number }[] = [
     ...(yearly?.comparison ? [{ id: 'comparison' as const, eur: yearly.comparison.eur }] : []),
@@ -732,12 +765,12 @@ function simpleSummaryOf(input: PdfReportInput, reason: SimpleReason): Executive
       ? 'fixed-storage'
       : storage && yearly?.spotStorageEur != null
       ? 'spot-storage'
-      : tariffWay && (today === null || tariffWay.eur < today)
+      : tariffWay && (referenceEur === null || tariffWay.eur < referenceEur)
         ? tariffWay.id
         : null
   const switchSavingEur =
-    today !== null && tariffWay && variant !== 'tarif-unbekannt-messzeitraum'
-      ? today - tariffWay.eur
+    referenceEur !== null && tariffWay && variant !== 'tarif-unbekannt-messzeitraum'
+      ? referenceEur - tariffWay.eur
       : null
 
   const ways = yearly ? waysOf(yearly, recommendedWay, fixedStorage) : []
@@ -757,6 +790,7 @@ function simpleSummaryOf(input: PdfReportInput, reason: SimpleReason): Executive
   return {
     variant,
     ...plannedPvOf(analysis, basis, yearly?.measuredDays ?? analysis.dataQuality.coveredDays),
+    ...ownContractOf(analysis, yearly),
     ...(displayedPriceBasis(analysis) === 'gross' ? { priceBasis: 'gross' as const } : {}),
     simple: {
       switchSavingEur,

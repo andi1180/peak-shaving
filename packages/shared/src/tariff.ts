@@ -135,6 +135,13 @@ export const comparisonTariffSourceSchema = z.enum([
 ])
 export type ComparisonTariffSource = z.infer<typeof comparisonTariffSourceSchema>
 
+/**
+ * Was der Vergleichstarif für den Kunden ist: das Angebot eines anderen Lieferanten oder der
+ * künftige Preis seines laufenden Vertrags. Im zweiten Fall gilt der heutige Preis nicht weiter.
+ */
+export const comparisonTariffRelationSchema = z.enum(['other_supplier', 'own_contract'])
+export type ComparisonTariffRelation = z.infer<typeof comparisonTariffRelationSchema>
+
 /** Ein echter Kalendertag als `JJJJ-MM-TT` — der 31.02. passt ins Muster, ist aber keiner. */
 export function isIsoCalendarDate(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -154,6 +161,8 @@ export const comparisonSupplierTariffSchema = z.object({
   source: comparisonTariffSourceSchema.optional(),
   /** Stand des Angebots, `JJJJ-MM-TT`. Fehlt bei Entwürfen von vor dieser Angabe. */
   offerDate: z.string().refine(isIsoCalendarDate).optional(),
+  /** Nur bei `own_contract` gesetzt; fehlt = Angebot eines anderen Lieferanten. */
+  relation: comparisonTariffRelationSchema.optional(),
 })
 export type ComparisonSupplierTariff = z.infer<typeof comparisonSupplierTariffSchema>
 

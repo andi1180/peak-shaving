@@ -40,6 +40,8 @@ export const TARIFF_COMPARISON_BASE_FEE_KEY = 'tariffComparisonBaseFeeEurPerMont
 export const TARIFF_COMPARISON_PRICE_BASIS_KEY = 'tariffComparisonPriceBasis'
 export const TARIFF_COMPARISON_SOURCE_KEY = 'tariffComparisonSource'
 export const TARIFF_COMPARISON_OFFER_DATE_KEY = 'tariffComparisonOfferDate'
+/** `other_supplier` | `own_contract`; fehlt in Bestandsentwürfen = Angebot eines anderen Lieferanten. */
+export const TARIFF_COMPARISON_RELATION_KEY = 'tariffComparisonRelation'
 
 /**
  * Heute als `JJJJ-MM-TT` in Wiener Ortszeit — EINE Quelle für Vorgabe und Prüfung, sonst wäre das
@@ -68,6 +70,7 @@ export function comparisonFormValues(saved: {
   priceBasis: string
   source: string | null
   offerDate: string | null
+  relation: string
 }): Record<string, string> {
   const amount = (value: number) => String(value).replace('.', ',')
   return {
@@ -77,11 +80,12 @@ export function comparisonFormValues(saved: {
     priceBasis: saved.priceBasis,
     source: saved.source ?? '',
     offerDate: saved.offerDate ?? offerDateToday(),
+    relation: saved.relation,
   }
 }
 
 /**
- * ALLE sechs Schlüssel des Vergleichstarifs — der Löschweg entfernt sie gemeinsam.
+ * ALLE sieben Schlüssel des Vergleichstarifs — der Löschweg entfernt sie gemeinsam.
  *
  * ⚠ ABGELEITET, NICHT ABGESCHRIEBEN, und hier wiegt das schwerer als anderswo: `currentComparison`
  * (die Leseseite) gibt `null` zurück, sobald eines der vier Preisfelder fehlt. Bliebe beim Löschen eines
@@ -96,4 +100,5 @@ export const TARIFF_COMPARISON_DRAFT_KEYS: readonly string[] = [
   TARIFF_COMPARISON_PRICE_BASIS_KEY,
   TARIFF_COMPARISON_SOURCE_KEY,
   TARIFF_COMPARISON_OFFER_DATE_KEY,
+  TARIFF_COMPARISON_RELATION_KEY,
 ]

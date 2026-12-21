@@ -268,6 +268,8 @@ export type MonthlyTariffComparison = {
   comparisonTariffEur?: (number | null)[]
   /** Der Name des Lieferanten zu `comparisonTariffEur` — gemeinsam gesetzt oder gemeinsam weg. */
   comparisonSupplier?: string
+  /** Gesetzt, wenn der Vergleichstarif der künftige Preis des eigenen Vertrags ist. */
+  comparisonRelation?: 'own_contract'
   /**
    * OBERGRENZE zu `spotWithBatteryEur`: derselbe Speicher, aber geplant mit dem gemessenen Tag
    * statt mit der Vorabend-Erwartung (perfektes Wissen). Seit Fassung 13 ist

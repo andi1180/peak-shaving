@@ -1,4 +1,5 @@
 import {
+  comparisonTariffRelationSchema,
   comparisonTariffSourceSchema,
   DEFAULT_DRAFT_BILLING_MODEL,
   describeTariffParamsProblems,
@@ -28,6 +29,7 @@ const COMPARISON_DRAFT_KEYS = {
   priceBasis: 'tariffComparisonPriceBasis',
   source: 'tariffComparisonSource',
   offerDate: 'tariffComparisonOfferDate',
+  relation: 'tariffComparisonRelation',
 } as const
 
 /**
@@ -223,9 +225,11 @@ export function mapDraftToTariffParams(
     // Fehlende oder ungültige Angaben lassen den Schlüssel weg, damit Bestandsläufe objektgleich bleiben.
     const source = comparisonTariffSourceSchema.safeParse(draft[COMPARISON_DRAFT_KEYS.source])
     const offerDate = draft[COMPARISON_DRAFT_KEYS.offerDate]
+    const relation = comparisonTariffRelationSchema.safeParse(draft[COMPARISON_DRAFT_KEYS.relation])
     const origin = {
       ...(source.success ? { source: source.data } : {}),
       ...(isIsoCalendarDate(offerDate) ? { offerDate } : {}),
+      ...(relation.data === 'own_contract' ? { relation: relation.data } : {}),
     }
     candidate.comparisonSupplier =
       priceBasis === 'gross'

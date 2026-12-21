@@ -378,7 +378,13 @@ function monthlyComparisonOf(
     ...(spotPrices ? { spotWithoutControlEur: mask(withoutControl) } : {}),
     ...(gridAfterKw && spotPrices ? { spotWithBatteryEur: mask(withBattery) } : {}),
     ...(comparisonPrices && comparisonTariff
-      ? { comparisonTariffEur: mask(comparison), comparisonSupplier: comparisonTariff.supplier }
+      ? {
+          comparisonTariffEur: mask(comparison),
+          comparisonSupplier: comparisonTariff.supplier,
+          ...(comparisonTariff.relation === 'own_contract'
+            ? { comparisonRelation: comparisonTariff.relation }
+            : {}),
+        }
       : {}),
     coveredMonths: covered.filter(Boolean).length,
     fixedCosts,

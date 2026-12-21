@@ -1,7 +1,8 @@
+import { isOwnContract } from '@/lib/own-contract'
 import { dispatchMethodText } from '@/lib/report-copy'
 import {
   hasStoragePathChoice,
-  STORAGE_PATH_METHOD_BODY,
+  storagePathMethodBody,
   STORAGE_PATH_METHOD_TITLE,
 } from '@/lib/storage-economics'
 import type { PdfReportInput } from './types'
@@ -170,7 +171,7 @@ export function methodologyItemsFor(
   const after = items.findIndex((item) => item.id === 'methodik-fahrplan') + 1
   return [
     ...items.slice(0, after),
-    { id: 'methodik-tarifpfad', level: 2, title: STORAGE_PATH_METHOD_TITLE, body: STORAGE_PATH_METHOD_BODY },
+    { id: 'methodik-tarifpfad', level: 2, title: STORAGE_PATH_METHOD_TITLE, body: storagePathMethodBody(isOwnContract(input.analysis)) },
     ...items.slice(after),
   ]
 }

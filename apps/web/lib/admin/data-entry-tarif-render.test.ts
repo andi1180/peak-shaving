@@ -77,6 +77,12 @@ describe('Tarif-Station — Vergleichstarif', () => {
     expect(html).not.toContain(MISSING_ORIGIN)
   })
 
+  it('eigener Vertrag steht in „Aktuell vermerkt"; das Formular bietet beide Lesarten, Vorgabe Angebot', () => {
+    const OWN = 'Künftiger Preis meines eigenen Vertrags'
+    expect(render({ ...saved, tariffComparisonRelation: 'own_contract' })).toContain(OWN)
+    expect(render(saved)).not.toContain(OWN)
+  })
+
   it.each([
     ['Quelle fehlt', { tariffComparisonOfferDate: '2026-10-12' }],
     ['Datum fehlt', { tariffComparisonSource: 'angebot' }],

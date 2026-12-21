@@ -1,3 +1,8 @@
+import {
+  isOwnContract,
+  OWN_CONTRACT_NEW_PRICE,
+  OWN_CONTRACT_NEW_PRICE_DATIVE,
+} from '@/lib/own-contract'
 import { fixedStorageNote } from '@/lib/storage-economics'
 import { displayedPriceLabel, peakShavingSavingPerYearOf } from 'shared'
 import type { MonthlyTariffComparison } from 'shared'
@@ -488,6 +493,7 @@ export function buildWaysChapter(
   const tariffName = dynamicTariffOf(analysis).name
 
   const comparisonWay = wayById(ways, 'comparison_tariff')
+  const ownContract = ways.ownContractEur !== undefined
   const switchWay = wayById(ways, 'tariff_switch')!
   /* K3b-2: `undefined`, wenn ohne Speicher gerechnet wurde — dann gibt es Weg 4 nicht, weder als
      Balken noch als Absatz. `waysCountOf` zählt ihn aus derselben Liste und ist damit schon mit. */
@@ -593,13 +599,19 @@ export function buildWaysChapter(
   if (comparisonWay) {
     addWay({
       id: 'ways_comparison_tariff',
-      title: ways.comparisonSupplier
+      title: ownContract
+        ? OWN_CONTRACT_NEW_PRICE
+        : ways.comparisonSupplier
         ? `Ihr Vergleichstarif (${ways.comparisonSupplier})`
         : 'Ihr Vergleichstarif',
       amount: null,
       rows: [],
       body:
-        'Der Tarif, den Sie selbst gefunden und uns genannt haben. Gerechnet wird er mit demselben ' +
+        (ownContract
+          ? `Kein Wechsel, sondern Ihr laufender Vertrag zum künftigen Preis: ${ways.comparisonSupplier}. ` +
+            'Die Änderung kommt ohne Ihr Zutun und zählt deshalb nicht als Maßnahme. '
+          : 'Der Tarif, den Sie selbst gefunden und uns genannt haben. ') +
+        'Gerechnet wird er mit demselben ' +
         'Lastgang wie Ihr heutiger Vertrag; getauscht sind ausschliesslich der Arbeitspreis und ' +
         'die Grundgebühr des Lieferanten — Netzentgelt, Messpreis und Abgaben bleiben, was sie ' +
         `sind. Über die ${days} gemessenen Tage hätte das ` +
@@ -763,13 +775,16 @@ function buildUnknownTariffWaysChapter(
   const peakSavingPerYear = peakShavingSavingOf(analysis)
   const tiered = primaryEntryOf(analysis)?.networkTier !== undefined
 
+  const ownContract = isOwnContract(analysis)
+
   /** Gegenüber dem Vergleichstarif — leer ohne ihn. */
   const againstBaseline = (costEur: number): string => {
     if (!baseline) return ''
     const diff = baseline.eur - costEur
+    const reference = ownContract ? OWN_CONTRACT_NEW_PRICE_DATIVE : 'Ihrem Vergleichstarif'
     return diff > 0
-      ? ` Gegenüber Ihrem Vergleichstarif sind das ${formatEur(diff)} weniger.`
-      : ` Gegenüber Ihrem Vergleichstarif sind das ${formatEur(Math.abs(diff))} mehr.`
+      ? ` Gegenüber ${reference} sind das ${formatEur(diff)} weniger.`
+      : ` Gegenüber ${reference} sind das ${formatEur(Math.abs(diff))} mehr.`
   }
 
   const switchNames = switchPlanNamesOf(analysis)
@@ -794,11 +809,16 @@ function buildUnknownTariffWaysChapter(
     addWay(
       {
         id: 'ways_comparison_tariff',
-        title: baseline.supplier ? `Ihr Vergleichstarif (${baseline.supplier})` : 'Ihr Vergleichstarif',
+        title: ownContract
+          ? OWN_CONTRACT_NEW_PRICE
+          : baseline.supplier ? `Ihr Vergleichstarif (${baseline.supplier})` : 'Ihr Vergleichstarif',
         amount: null,
         rows: [],
         body:
-          'Der Tarif, den Sie selbst gefunden und uns genannt haben. Ihren heutigen Tarif kennen wir ' +
+          (ownContract
+            ? `Ihr laufender Vertrag zum künftigen Preis: ${baseline.supplier}. Die Änderung kommt ohne Ihr Zutun. `
+            : 'Der Tarif, den Sie selbst gefunden und uns genannt haben. ') +
+          'Ihren heutigen Tarif kennen wir ' +
           'nicht; dieser Tarif ist deshalb die Bezugsgrösse der folgenden Wege. Über die ' +
           `${days} gemessenen Tage hätte er ${formatEur(baseline.eur)} für Energie, Netz und ` +
           'Abgaben gekostet — mit demselben Lastgang, denselben Netzentgelten und denselben ' +

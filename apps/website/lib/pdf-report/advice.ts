@@ -1,3 +1,4 @@
+import { OWN_CONTRACT_NEW_PRICE_DATIVE } from '@/lib/own-contract'
 import { againstBestText, isPlainDynamic, tariffSideName } from '@/lib/storage-economics'
 import { NETZBETREIBER_LABELS, displayedPriceLabel, effectiveBillingModel } from 'shared'
 
@@ -25,6 +26,7 @@ import { block, ref, t, REF_PLACE } from './report-text'
 import type { ReportPoint, ReportStatement } from './statement'
 import { storageSummarySource } from './storage-summary'
 import {
+  measureWaysOf,
   recommendationVerdictOf,
   recommendedEntryOf,
   summaryWaysOf,
@@ -106,9 +108,26 @@ export function hasAdviceChapter(input: PdfReportInput): boolean {
  * ausgeschlossen, auch wenn sie mehr brächte — sie ist der eigene Punkt darunter.
  */
 function simpleWay(ways: SummaryWays): SummaryWay | null {
-  const candidates = ways.ways.filter((way) => way.id !== 'controlled' && way.id !== 'fixed_storage' && way.eur > 0)
+  const candidates = measureWaysOf(ways).filter((way) => way.id !== 'controlled' && way.id !== 'fixed_storage' && way.eur > 0)
   if (candidates.length === 0) return null
   return candidates.reduce((best, way) => (way.eur > best.eur ? way : best))
+}
+
+/** Beim eigenen Vertrag sind die Beträge gegenüber dessen neuem Preis gemeint, nicht gegenüber heute. */
+const ownContractBasis = (ways: SummaryWays): string =>
+  ways.ownContractEur === undefined ? '' : ` als mit ${OWN_CONTRACT_NEW_PRICE_DATIVE}`
+
+/** Der neue Vertragspreis als Information — kein Rat, zu tun ist nichts. */
+function contractPoint(ways: SummaryWays, days: string): ReportPoint | null {
+  if (ways.ownContractEur === undefined) return null
+  const change = Math.round(ways.costTodayEur - ways.ownContractEur)
+  return {
+    title: 'Ihr neuer Vertragspreis',
+    text:
+      `${ways.comparisonSupplier}: Zum neuen Preis zahlen Sie rund ${formatEur(Math.abs(change))} ` +
+      `${change >= 0 ? 'weniger' : 'mehr'} als heute, gerechnet über die ${days} gemessenen Tage. ` +
+      'Das kommt ohne Ihr Zutun.',
+  }
 }
 
 function simplePoint(ways: SummaryWays, way: SummaryWay, days: string, tariffName: string): ReportPoint {
@@ -124,7 +143,7 @@ function simplePoint(ways: SummaryWays, way: SummaryWay, days: string, tariffNam
   return {
     title: 'Wollen Sie es einfach halten',
     text:
-      `${what} — ${formatEur(way.eur)} weniger über die ${days} gemessenen Tage, ohne Umstellung ` +
+      `${what} — ${formatEur(way.eur)} weniger über die ${days} gemessenen Tage${ownContractBasis(ways)}, ohne Umstellung ` +
       'an Speicher oder Verbrauch.',
   }
 }
@@ -142,7 +161,12 @@ function simplePoint(ways: SummaryWays, way: SummaryWay, days: string, tariffNam
  * Katalog-Gerät stehen Investition und Urteil daneben (#378, `catalogStorageNote`); der
  * Bestandsspeicher ist bezahlt.
  */
-function maximumPoint(way: SummaryWay, days: string, input: PdfReportInput): ReportPoint {
+function maximumPoint(
+  way: SummaryWay,
+  days: string,
+  input: PdfReportInput,
+  basis: string,
+): ReportPoint {
   const controlledLabel = controlledWayLabel(dynamicTariffOf(input.analysis).name)
   const storage = catalogStorageNote(input.analysis)
   /* Rechnet sich das Katalog-Gerät nicht, ist der Punkt eine Feststellung und kein Rat. */
@@ -156,7 +180,7 @@ function maximumPoint(way: SummaryWay, days: string, input: PdfReportInput): Rep
     return {
       title: 'Wollen Sie das Maximum',
       text:
-        `${controlledLabel} — ${formatEur(way.eur)} weniger über dieselben ${days} Tage. ` +
+        `${controlledLabel} — ${formatEur(way.eur)} weniger über dieselben ${days} Tage${basis}. ` +
         `${tierChangesWithStorage(input.analysis.current, recommended) ? 'Dazu kommen Kappung und Stufenwechsel' : 'Dazu kommt die Kappung Ihrer Lastspitzen'} mit dem Speicher (${recommended.battery.name}, ` +
         `Investition ${formatEur(recommended.totalInvestment)}): ` +
         `${formatEur(headline.spitzenEur)} pro Jahr, unabhängig vom Stromvertrag ` +
@@ -169,7 +193,7 @@ function maximumPoint(way: SummaryWay, days: string, input: PdfReportInput): Rep
   return {
     title: neutral ? 'Mit Speicher und Ladesteuerung' : 'Wollen Sie das Maximum',
     text:
-      `${controlledLabel} — ${formatEur(way.eur)} weniger über dieselben ${days} Tage.` +
+      `${controlledLabel} — ${formatEur(way.eur)} weniger über dieselben ${days} Tage${basis}.` +
       (storage ? ` ${storage}` : '') +
       (neutral ? '' : ' Sprechen Sie uns an, wenn Sie dabei Unterstützung möchten.'),
   }
@@ -408,6 +432,8 @@ export function buildProposal(input: PdfReportInput): ReportStatement | null {
 
   if (ways) {
     const days = String(ways.coveredDays)
+    const contract = contractPoint(ways, days)
+    if (contract) points.push(contract)
     const simple = simpleWay(ways)
     if (simple) points.push(simplePoint(ways, simple, days, dynamicTariffOf(input.analysis).name))
 
@@ -416,7 +442,7 @@ export function buildProposal(input: PdfReportInput): ReportStatement | null {
      * die Bezugsgrösse selbst (eine Ersparnis über null). Gleichstand zählt nicht: „X"
      * neben demselben X eine Zeile darüber wäre zweimal dieselbe Zahl unter zwei Vorschlägen.
      */
-    const controlled = ways.ways.find((way) => way.id === 'controlled')
+    const controlled = measureWaysOf(ways).find((way) => way.id === 'controlled')
     const threshold = simple ? simple.eur : 0
     const path = recommendedPath(input)
     // Mit Pfadwahl nur, wo der Punkt Ersparnis und Rückzahlzeit nennt und beide am Börsentarif gemessen sind.
@@ -429,7 +455,7 @@ export function buildProposal(input: PdfReportInput): ReportStatement | null {
       controlled.eur > threshold &&
       maximumFits &&
       !catalogVerdictIsNo(input.analysis)
-        ? maximumPoint(controlled, days, input)
+        ? maximumPoint(controlled, days, input, ownContractBasis(ways))
         : null
     if (maximum) points.push(maximum)
     const recommended = recommendedPathPoint(input, maximum !== null)

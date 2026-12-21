@@ -272,6 +272,17 @@ besten Weg ohne Speicher gerechnet wäre sie die Rückzahlzeit des Speichers. Be
 Ladesteuerung und Ladepreis entfallen. Snapshot `gewerbe-geplante-pv-kappung.festpreis-speicher`. **⚠** Die Archivspalte `annualSavingEur`
 (`analysis-bundle.ts`) trägt weiter die Ersparnis gegen denselben Tarif.
 
+### Vergleichstarif als künftiger Preis des eigenen Vertrags (21.12.2026)
+
+Entwurfsschlüssel `tariffComparisonRelation` (`other_supplier` | `own_contract`, Tarif-Station); fehlend = `other_supplier`, dann alles bitgleich. Nur
+`own_contract` reist in den Contract (`comparisonSupplier.relation` → `monthlyComparison.comparisonRelation`). **Engine:** der heutige Preis ist kein Weg mehr —
+Festpreis-Pfad = Vergleichstarif, `bestWithoutStorage` = min(Vergleichstarif, Börse) (`storage-path.ts`). `ENGINE_VERSION` 1.9.18-mvp, kein Bündel-Sprung.
+**Report:** Name mit Zusatz „(Ihr eigener Vertrag)" und Wegfall der Wechselprüfung entstehen an EINER Stelle (`analysisWithOwnContract`,
+`apps/website/lib/own-contract.ts`, an beiden Eingängen). Ersparnis zählt überall ab dem NEUEN Preis (`measureWaysOf`, `referenceEurOf`,
+`annualScenarioSavingsOf`), die Preisänderung steht nur als Informationszeile; das Wege-Kapitel misst weiter an „Ihr Tarif heute".
+**⚠** Wer eine neue Ersparnis über die Tarifwege bildet, nimmt `measureWaysOf`, nicht `ways.ways`. **⚠** Ohne dynamischen Tarif gibt es keinen
+Tarifvergleich — der Speicher rechnet dort weiter zum heutigen Preis, auch bei `own_contract`. Snapshot `….festpreis-speicher-eigener-vertrag`.
+
 ### Speicher im Fixpreis entlädt bei Gleichstand (21.12.2026)
 
 `runSurplusOptimizedDispatch` läuft mit `tieBreak: 'discharge'`, sobald die Preisreihe keinen Börsenpreis enthält (`isDynamicPriceSeries`, `tou.ts`) —

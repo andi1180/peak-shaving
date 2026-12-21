@@ -18,17 +18,20 @@ import {
   TARIFF_COMPARISON_PRICE_BASES,
   TARIFF_COMPARISON_PRICE_BASIS_KEY,
   TARIFF_COMPARISON_PROVIDER_NAME_KEY,
+  TARIFF_COMPARISON_RELATION_KEY,
   TARIFF_COMPARISON_SOURCE_KEY,
   comparisonFormValues,
   offerDateToday,
   type TariffComparisonPriceBasis,
 } from '@/lib/admin/tariff-draft'
 import {
+  comparisonTariffRelationSchema,
   comparisonTariffSourceSchema,
   DEFAULT_DYNAMIC_SUPPLIER_NAME,
   DYNAMIC_TARIFF_DRAFT_KEYS,
   isIsoCalendarDate,
   readDraftDynamicTariff,
+  type ComparisonTariffRelation,
   type ComparisonTariffSource,
 } from 'shared'
 import type { MeteringPointSummary } from '@/lib/admin/metering-points'
@@ -86,6 +89,11 @@ const COMPARISON_SOURCE_LABEL: Record<ComparisonTariffSource, string> = {
   sonstige: 'sonstige',
 }
 
+const COMPARISON_RELATION_LABEL: Record<ComparisonTariffRelation, string> = {
+  other_supplier: 'Angebot eines anderen Lieferanten',
+  own_contract: 'Künftiger Preis meines eigenen Vertrags',
+}
+
 /**
  * Platzhalter der Betragsfelder — ein FORMAT-Hinweis, kein Beispielwert.
  *
@@ -117,6 +125,7 @@ type TariffComparison = {
   priceBasis: TariffComparisonPriceBasis
   source: ComparisonTariffSource | null
   offerDate: string | null
+  relation: ComparisonTariffRelation
 }
 
 /** `JJJJ-MM-TT` als `TT.MM.JJJJ`, ohne `Date`: ein Kalendertag hat keine Zeitzone. */
@@ -150,6 +159,9 @@ function currentComparison(point: MeteringPointSummary): TariffComparison | null
 
   const source = comparisonTariffSourceSchema.safeParse(point.draft[TARIFF_COMPARISON_SOURCE_KEY])
   const offerDate = point.draft[TARIFF_COMPARISON_OFFER_DATE_KEY]
+  const relation = comparisonTariffRelationSchema.safeParse(
+    point.draft[TARIFF_COMPARISON_RELATION_KEY],
+  )
 
   return {
     providerName,
@@ -158,6 +170,7 @@ function currentComparison(point: MeteringPointSummary): TariffComparison | null
     priceBasis,
     source: source.success ? source.data : null,
     offerDate: isIsoCalendarDate(offerDate) ? offerDate : null,
+    relation: relation.success ? relation.data : 'other_supplier',
   }
 }
 
@@ -376,6 +389,9 @@ export function DataEntryTarif({
                     <span className="tabular-nums">{formatOfferDate(comparison.offerDate)}</span>
                   </>
                 )}
+                {comparison.relation === 'own_contract' && (
+                  <> · {COMPARISON_RELATION_LABEL.own_contract}</>
+                )}
               </p>
 
               {/* Kein Pflichtfeld: Bestandsentwürfe rechnen weiter, der Report nennt dann nur den Anbieter. */}
@@ -451,6 +467,21 @@ export function DataEntryTarif({
             <form action={comparisonAction} className="mt-4 flex flex-col gap-4">
               <input type="hidden" name="projectId" value={projectId} />
               <input type="hidden" name="meteringPointId" value={meteringPoint.id} />
+
+              <AdminSelect
+                key={`relation:${formValues.relation ?? ''}`}
+                id={`${formId}-relation`}
+                name="relation"
+                label="Was ist dieser Tarif?"
+                defaultValue={formValues.relation ?? 'other_supplier'}
+                error={comparisonFormState.fieldErrors?.relation}
+              >
+                {comparisonTariffRelationSchema.options.map((relation) => (
+                  <option key={relation} value={relation}>
+                    {COMPARISON_RELATION_LABEL[relation]}
+                  </option>
+                ))}
+              </AdminSelect>
 
               <AdminField
                 id={`${formId}-providerName`}
