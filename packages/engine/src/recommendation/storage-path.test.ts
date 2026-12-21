@@ -173,6 +173,37 @@ describe('Pfadwahl je Gerät', () => {
     )
   })
 
+  it('eigener Vertrag mit Preiserhöhung: Festpreis-Pfad und bester Weg rechnen zum neuen Preis, nicht zum heutigen', () => {
+    const today = { ...tariff, energyPriceCtPerKwh: 1 }
+    const next = {
+      supplier: 'Synthetik Energie',
+      energyPriceCtPerKwh: 2,
+      baseFeeEurPerMonth: 3,
+      priceBasis: 'net' as const,
+    }
+    const offer = analyse({ ...today, comparisonSupplier: next }, pricing)
+    const contract = analyse(
+      { ...today, comparisonSupplier: { ...next, relation: 'own_contract' } },
+      pricing,
+    )
+    const months = comparisonOf(contract)
+    const factor = 365 / DAYS
+    const own = sumCovered(months.currentTariffEur!) * factor
+    const future = sumCovered(months.comparisonTariffEur!) * factor
+    expect(future - own).toBeGreaterThan(5)
+
+    expect(comparisonOf(offer)).not.toHaveProperty('comparisonRelation')
+    expect(offer.perBattery[0]!.bestWithoutStorage).toEqual({ side: 'own', costPerYearEur: own })
+    expect(offer.recommendedFixedPath!.tariffSide).toBe('own')
+
+    expect(months.comparisonRelation).toBe('own_contract')
+    const best = contract.perBattery[0]!.bestWithoutStorage!
+    expect(best.side).toBe('comparison')
+    expect(best.costPerYearEur).toBeCloseTo(future, 8)
+    expect(contract.recommendedFixedPath!.tariffSide).toBe('comparison')
+    expect(contract.recommendedFixedPath!.costWithoutStoragePerYearEur).toBeCloseTo(future, 8)
+  })
+
   it('ohne dynamischen Tarif: keine neuen Felder, Reihung nach Netto über den Horizont', () => {
     for (const prices of [undefined, { ...pricing, dynamicTariff: null }]) {
       const result = analyse(tariff, prices)

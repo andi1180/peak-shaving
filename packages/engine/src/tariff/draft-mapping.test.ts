@@ -71,6 +71,17 @@ describe('mapDraftToTariffParams — Vergleichstarif', () => {
     }
   })
 
+  it('eigener Vertrag reist mit; Angebot, Unsinn und fehlende Angabe ergeben denselben Tarif', () => {
+    const mapped = (relation?: unknown) =>
+      mapDraftToTariffParams({
+        ...entered('net'),
+        ...(relation === undefined ? {} : { tariffComparisonRelation: relation }),
+      }).comparisonSupplier
+    expect(mapped('own_contract')).toEqual({ ...mapped(), relation: 'own_contract' })
+    expect(mapped('other_supplier')).toEqual(mapped())
+    expect(mapped('quatsch')).toEqual(mapped())
+  })
+
   it('Bestandsentwurf oder ungültige Angaben: Schlüssel fehlen, objektgleich zum Stand davor', () => {
     const before = {
       supplier: 'Anbieter',

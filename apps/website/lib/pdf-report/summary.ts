@@ -37,6 +37,12 @@ import {
   uncontrolledWayLabel,
 } from '@/lib/report-copy'
 import {
+  contractPriceNote,
+  isOwnContract,
+  OWN_CONTRACT_NEW_PRICE,
+  OWN_CONTRACT_NEW_PRICE_DATIVE,
+} from '@/lib/own-contract'
+import {
   againstBestText,
   isPlainDynamic,
   recommendedFixedPathOf,
@@ -229,6 +235,11 @@ export type SummaryWays = {
   controlVariant: ControlVariant | null
   /** Der Lieferant zu Weg 2 — `null`, wenn es den Weg nicht gibt. */
   comparisonSupplier: string | null
+  /**
+   * Kosten zum neuen Preis des eigenen Vertrags — nur, wenn der Vergleichstarif genau das ist.
+   * Dann misst sich jede Ersparnis daran (`measureWaysOf`), nicht an `costTodayEur`.
+   */
+  ownContractEur?: number
   /** Welcher Festpreis hinter dem Weg `fixed_storage` steht; fehlt ohne ihn. */
   fixedStorageSide?: FixedTariffSide
 }
@@ -359,6 +370,9 @@ export function summaryWaysOf(analysis: PdfReportAnalysis): SummaryWays | null {
     ways,
     controlVariant: costs.controlVariant,
     comparisonSupplier: costs.comparisonSupplier,
+    ...(isOwnContract(analysis) && costs.comparisonTariffEur !== null
+      ? { ownContractEur: costs.comparisonTariffEur }
+      : {}),
     ...(fixedStorage ? { fixedStorageSide: fixedStorage.side } : {}),
   }
 }
@@ -498,6 +512,8 @@ export type SummaryAnnualTotal = {
   switchToComparison: boolean
   /** Der Speicher läuft im Festpreis statt am Börsentarif. */
   fixed: boolean
+  /** Die Zahl misst sich am neuen Preis des eigenen Vertrags. */
+  ownContract?: true
 }
 
 export function summaryAnnualTotalOf(
@@ -511,7 +527,7 @@ export function summaryAnnualTotalOf(
   const shares: SummaryAnnualTotal['shares'] = [
     {
       key: 'switch' as const,
-      label: 'Tarifwechsel',
+      label: s.ownContract ? 'Tarifwahl gegenüber Ihrem Vertrag' : 'Tarifwechsel',
       eur: s.stages.find((st) => st.id === 'ohne-anschaffung')?.savingPerYearEur ?? 0,
     },
     {
@@ -528,6 +544,7 @@ export function summaryAnnualTotalOf(
     shares,
     switchToComparison: s.ways.find((way) => way.isRecommended)?.id === 'comparison',
     fixed: s.storage?.fixedSide != null,
+    ...(s.ownContract ? { ownContract: true as const } : {}),
   }
 }
 
@@ -540,6 +557,8 @@ export function summaryExplainsAnnualTotal(
   const primary = primaryEntryOf(analysis)
   return total.shares.length > 1 || (primary !== undefined && demandSavingShown(primary))
 }
+
+const OWN_CONTRACT_BASIS = `, gegenüber ${OWN_CONTRACT_NEW_PRICE_DATIVE}`
 
 function annualTotalKpi(total: SummaryAnnualTotal, note: string | undefined): SummaryKpi {
   const projected = total.basis !== 'annual'
@@ -561,7 +580,7 @@ function annualTotalKpi(total: SummaryAnnualTotal, note: string | undefined): Su
     value: `${total.upperBound ? 'bis zu ' : ''}${formatEur(total.totalEur)}`,
     caption: [
       'Mögliche Ersparnis',
-      `${how}, ${projected ? 'pro Jahr hochgerechnet' : only ? 'im selben Zeitraum' : 'pro Jahr'}`,
+      `${how}${total.ownContract ? OWN_CONTRACT_BASIS : ''}, ${projected ? 'pro Jahr hochgerechnet' : only ? 'im selben Zeitraum' : 'pro Jahr'}`,
     ],
     ...(only
       ? {}
@@ -614,9 +633,43 @@ export function summaryCostTodayYearOf(
   }
 }
 
+/**
+ * Die Wege als Maßnahmen: gegenüber heute, beim eigenen Vertrag gegenüber dessen neuem Preis — und
+ * der Vertrag selbst ist dann kein Weg, weil seine Änderung von selbst kommt.
+ */
+export function measureWaysOf(ways: SummaryWays): readonly SummaryWay[] {
+  const reference = ways.ownContractEur
+  if (reference === undefined) return ways.ways
+  return ways.ways
+    .filter((way) => way.id !== 'comparison_tariff')
+    .map((way) => ({ ...way, eur: reference - way.costEur }))
+}
+
 /** Die Wege, auf denen im gemessenen Zeitraum tatsächlich etwas zu sparen war. */
 function positiveWays(ways: SummaryWays): SummaryWay[] {
-  return ways.ways.filter((way) => way.eur > 0)
+  return measureWaysOf(ways).filter((way) => way.eur > 0)
+}
+
+/** Beide Kopfzahlen stehen nebeneinander; die Informationszeile gehört unter die letzte. */
+function withContractNote(kpis: SummaryKpi[], note: string | null): SummaryKpi[] {
+  if (note === null) return kpis
+  return kpis.map((kpi, i) =>
+    i === kpis.length - 1 ? { ...kpi, note: kpi.note ? `${note} ${kpi.note}` : note } : kpi,
+  )
+}
+
+function contractNoteOf(
+  ways: SummaryWays | null,
+  front: ExecutiveSummary | null | undefined,
+): string | null {
+  if (ways?.ownContractEur === undefined) return null
+  const yearly = front && !front.simple ? front.ownContract?.changeEur : undefined
+  return yearly == null
+    ? contractPriceNote(
+        ways.costTodayEur - ways.ownContractEur,
+        `über die ${ways.coveredDays} gemessenen Tage`,
+      )
+    : contractPriceNote(yearly, 'pro Jahr')
 }
 
 /**
@@ -722,7 +775,9 @@ export function buildSummaryKpis(
     value: min === max ? formatEur(max) : `${formatEur(min)} – ${formatEur(max)}`,
     caption: [
       'Mögliche Ersparnis',
-      only === undefined
+      ways.ownContractEur !== undefined
+        ? `${only === undefined ? 'je nach gewähltem Weg' : only.id === 'fixed_storage' ? 'mit einem Speicher' : only.id === 'controlled' ? 'mit gezielter Ladesteuerung' : 'durch einen Tarifwechsel'}${OWN_CONTRACT_BASIS}, im selben Zeitraum`
+        : only === undefined
         ? 'je nach gewähltem Weg, im selben Zeitraum'
         : only.id === 'controlled'
           ? 'mit gezielter Ladesteuerung, im selben Zeitraum'
@@ -802,6 +857,7 @@ const SWITCH_WAY = 'ein einfacher Tarifwechsel ohne jede Umstellung'
 function wayPhrase(way: SummaryWay, ways: SummaryWays, hasBattery: boolean): string {
   if (way.id === 'controlled') return controlledWay(hasBattery)
   if (way.id === 'fixed_storage') {
+    if (ways.ownContractEur !== undefined) return 'ein Speicher zum neuen Preis Ihres eigenen Vertrags'
     return ways.fixedStorageSide === 'own'
       ? 'ein Speicher in Ihrem heutigen Tarif'
       : `der von Ihnen gefundene Tarif${ways.comparisonSupplier ? ` (${ways.comparisonSupplier})` : ''} zusammen mit einem Speicher`
@@ -843,6 +899,17 @@ function seasonalSwitchSaves(analysis: PdfReportAnalysis, ways: SummaryWays): bo
  * angegeben hat), und ein Literal liefe beim nächsten Weg still daneben.
  */
 function waysSentence(ways: SummaryWays, hasBattery: boolean, seasonalSaves = false): string {
+  if (ways.ownContractEur === undefined) return measuresSentence(ways, hasBattery, seasonalSaves)
+  return (
+    `Ihr laufender Vertrag bekommt einen neuen Preis: ${ways.comparisonSupplier}. Das kommt ohne ` +
+    'Ihr Zutun; alle Ersparnisse sind deshalb gegenüber diesem neuen Preis gerechnet. ' +
+    measuresSentence(ways, hasBattery, seasonalSaves)
+  )
+}
+
+function measuresSentence(ways: SummaryWays, hasBattery: boolean, seasonalSaves: boolean): string {
+  // Bezugsgrösse im Satz: der heutige Tarif, beim eigenen Vertrag dessen neuer Preis.
+  const own = ways.ownContractEur !== undefined
   const positive = positiveWays(ways)
   const phrases = positive.map((way) => wayPhrase(way, ways, hasBattery))
   if (seasonalSaves) {
@@ -866,7 +933,7 @@ function waysSentence(ways: SummaryWays, hasBattery: boolean, seasonalSaves = fa
     const rest = !only
       ? ''
       : only.id === 'controlled'
-        ? ' Ein reiner Tarifwechsel ohne Steuerung käme Sie in Ihrem Fall teurer als Ihr heutiger Tarif.'
+        ? ` Ein reiner Tarifwechsel ohne Steuerung käme Sie in Ihrem Fall teurer als ${own ? OWN_CONTRACT_NEW_PRICE : 'Ihr heutiger Tarif'}.`
         : hasControlled
           ? ' Die zusätzliche Ladesteuerung bringt in Ihrem Fall nichts darüber hinaus.'
           : ''
@@ -878,9 +945,9 @@ function waysSentence(ways: SummaryWays, hasBattery: boolean, seasonalSaves = fa
   return hasControlled
     ? 'Keiner der geprüften Tarifwege hätte Ihre Stromkosten im gemessenen Zeitraum gesenkt: weder ' +
       'ein reiner Wechsel zu einem Börsenpreis-Tarif noch derselbe Tarif mit gezielter ' +
-      'Ladesteuerung wäre günstiger gewesen als Ihr heutiger. Die Zahlen dazu stehen weiter hinten.'
+      `Ladesteuerung wäre günstiger gewesen als ${own ? OWN_CONTRACT_NEW_PRICE : 'Ihr heutiger'}. Die Zahlen dazu stehen weiter hinten.`
     : 'Keiner der geprüften Tarifwege hätte Ihre Stromkosten im gemessenen Zeitraum gesenkt: auch ' +
-      'ein Wechsel zu einem Börsenpreis-Tarif wäre nicht günstiger gewesen als Ihr heutiger. ' +
+      `ein Wechsel zu einem Börsenpreis-Tarif wäre nicht günstiger gewesen als ${own ? OWN_CONTRACT_NEW_PRICE : 'Ihr heutiger'}. ` +
       'Die Zahlen dazu stehen weiter hinten.'
 }
 
@@ -897,7 +964,9 @@ function unknownTariffOverview(analysis: PdfReportAnalysis, ways: UnknownTariffW
         ? ' — einmal ohne Steuerung und einmal mit gezielter Ladesteuerung Ihres Speichers.'
         : ` — einmal ${analysis.costsIncludePlannedPv ? 'mit der geplanten PV ohne Speicher' : 'so, wie Sie heute Strom beziehen'}, und einmal mit einem Speicher, der gezielt in den günstigen Stunden lädt.`
   const baseline = ways.baseline
-    ? ` Der von Ihnen gefundene Tarif${ways.baseline.supplier ? ` (${ways.baseline.supplier})` : ''} hätte im selben Zeitraum ${formatEur(ways.baseline.eur)} gekostet; was die Wege gegenüber ihm sparen, steht weiter hinten.`
+    ? isOwnContract(analysis)
+      ? ` Zum neuen Preis Ihres eigenen Vertrags hätte Ihr Strom im selben Zeitraum ${formatEur(ways.baseline.eur)} gekostet; was die Wege gegenüber ihm sparen, steht weiter hinten.`
+      : ` Der von Ihnen gefundene Tarif${ways.baseline.supplier ? ` (${ways.baseline.supplier})` : ''} hätte im selben Zeitraum ${formatEur(ways.baseline.eur)} gekostet; was die Wege gegenüber ihm sparen, steht weiter hinten.`
     : ''
   const verdict = recommendationVerdictOf(analysis)
   const primary = primaryEntryOf(analysis)
@@ -1001,10 +1070,10 @@ export function buildOverview(
       : ''
 
   // Im eigenen Festpreis senkt der Speicher oft nur die Spitzen — die zählt keiner der Wege oben mit.
-  const fixedWay = ways.ways.find((way) => way.id === 'fixed_storage')
+  const fixedWay = measureWaysOf(ways).find((way) => way.id === 'fixed_storage')
   const fixedPeakPart =
     fixedWay && fixedWay.eur <= 0 && (recommendedEntryOf(analysis)?.netSavingOverHorizon ?? 0) > 0
-      ? ' Der empfohlene Speicher senkt in Ihrem Festpreis stattdessen Ihre Lastspitzen.'
+      ? ` Der empfohlene Speicher senkt in ${ways.ownContractEur !== undefined ? 'Ihrem eigenen Vertrag' : 'Ihrem Festpreis'} stattdessen Ihre Lastspitzen.`
       : ''
 
   return t`${equipment} ${waysSentence(ways, existing != null, seasonalSwitchSaves(analysis, ways))}${fixedPeakPart}${peakPart}${noRecommendation}`
@@ -1376,12 +1445,15 @@ export function buildReportSummary(
   return {
     ...(switchReview ? { switchReview } : {}),
     kpis: ways
-      ? buildSummaryKpis(
-          analysis,
-          ways,
-          input.gridProfileContainsPv === true,
-          annualTotal,
-          costYear,
+      ? withContractNote(
+          buildSummaryKpis(
+            analysis,
+            ways,
+            input.gridProfileContainsPv === true,
+            annualTotal,
+            costYear,
+          ),
+          contractNoteOf(ways, context?.executiveSummary),
         )
       : unknownWays
         ? buildUnknownTariffKpis(analysis, unknownWays)

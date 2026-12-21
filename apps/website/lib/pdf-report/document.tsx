@@ -945,6 +945,7 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
         )}
       </View>
       <Text style={styles.execBasis}>{copy.basisLine}</Text>
+      {copy.contractNote && <Text style={styles.execReview}>{copy.contractNote}</Text>}
 
       {summary.load.dailyPeaks.length > 0 && (
         <>
@@ -953,7 +954,7 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
           <ExecLoadChart
             load={summary.load}
             slot={
-              summary.switchReview
+              summary.switchReview || copy.contractNote
                 ? { ...EXEC_SLOTS.load, height: EXEC_SLOTS.load.height - EXEC_SWITCH_REVIEW_PT }
                 : EXEC_SLOTS.load
             }

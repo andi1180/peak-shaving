@@ -20,6 +20,7 @@ import {
   type BatteryRoiEntry,
   type DisplayPriceBasis,
   effectiveBillingModel,
+  sumCovered,
 } from 'shared'
 
 import {
@@ -43,6 +44,7 @@ import {
   dynamicTariffOf,
   costsIncludePlannedPv,
 } from '@/lib/report-copy'
+import { analysisWithOwnContract, contractPriceNote, isOwnContract } from '@/lib/own-contract'
 import {
   againstBestText,
   analysisWithStorageEconomics,
@@ -168,7 +170,11 @@ export function Report({
 }) {
   const result = useMemo(
     // Erst die Speicher-Zahlen gegen den günstigsten Weg ohne Speicher, dann die Anzeigebasis.
-    () => analysisForDisplay(analysisWithStorageEconomics(netResult), priceDisplay),
+    () =>
+      analysisForDisplay(
+        analysisWithOwnContract(analysisWithStorageEconomics(netResult)),
+        priceDisplay,
+      ),
     [netResult, priceDisplay],
   )
   // Batterie, deren Energiefluss-Chart + Annahmen-Panel-Felder (Wirkungsgrad/Preis) gerade
@@ -537,6 +543,14 @@ export function Report({
     result.tariffOptimization?.computable === true
       ? result.tariffOptimization.monthlyComparison
       : undefined
+  const contractNote =
+    isOwnContract(result) && monthlyComparison?.currentTariffEur
+      ? contractPriceNote(
+          sumCovered(monthlyComparison.currentTariffEur) -
+            sumCovered(monthlyComparison.comparisonTariffEur!),
+          `über die ${result.dataQuality.coveredDays} gemessenen Tage`,
+        )
+      : null
   /*
    * ⚠ ÜBER BEIDE SPALTEN. Gemessen: in einer halben Spalte ist die Zeichenfläche rund 300 px
    * breit, und 12 Monate × 3 Reihen ergeben dort 2 px schmale Balken — eine Abbildung, die man
@@ -563,6 +577,7 @@ export function Report({
         tariffName={tariffName}
         plannedPv={plannedPv}
       />
+      {contractNote && <p className="mt-2 text-sm text-text">{contractNote}</p>}
     </div>
   ) : null
 

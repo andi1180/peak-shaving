@@ -9,7 +9,7 @@ import {
 } from '@/lib/storage-economics'
 import { totalInvestmentRow } from './investment-rows'
 import type { ReportRow, ReportStatement } from './statement'
-import { recommendedEntryOf, summaryWaysOf } from './summary'
+import { measureWaysOf, recommendedEntryOf, summaryWaysOf } from './summary'
 import type { AnnualScenarioPvInput } from './annual-scenario'
 import { headlineStorageOf } from './headline-storage'
 import type { PdfReportAnalysis } from './types'
@@ -65,7 +65,8 @@ export function buildStorageSummary(
   })
 
   const summaryWays = summaryWaysOf(analysis)
-  const tariffSwitch = summaryWays?.ways.find((way) => way.id === 'tariff_switch')
+  const tariffSwitch =
+    summaryWays && measureWaysOf(summaryWays).find((way) => way.id === 'tariff_switch')
   const days = control.coveredDays
   const tierChange = tierChangesWithStorage(analysis.current, entry)
   const annualMax = effectiveBillingModel(analysis.assumptions.billingModel) === 'annual_max'

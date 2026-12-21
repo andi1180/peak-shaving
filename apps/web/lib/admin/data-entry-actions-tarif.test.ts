@@ -9,6 +9,7 @@ import {
   TARIFF_COMPARISON_PROVIDER_NAME_KEY,
   TARIFF_COMPARISON_SOURCE_KEY,
   comparisonFormValues,
+  TARIFF_COMPARISON_RELATION_KEY,
   offerDateToday,
 } from './tariff-draft'
 
@@ -92,6 +93,7 @@ const VALID_COMPARISON = {
   priceBasis: 'net',
   source: 'tarife_at',
   offerDate: '2026-10-12',
+  relation: 'other_supplier',
 }
 
 function comparisonForm(overrides: Partial<typeof VALID_COMPARISON> = {}): FormData {
@@ -111,6 +113,7 @@ const COMPARISON_KEYS = [
   TARIFF_COMPARISON_PRICE_BASIS_KEY,
   TARIFF_COMPARISON_SOURCE_KEY,
   TARIFF_COMPARISON_OFFER_DATE_KEY,
+  TARIFF_COMPARISON_RELATION_KEY,
 ]
 
 describe('Tarif-Station — Vergleichstarif', () => {
@@ -120,7 +123,7 @@ describe('Tarif-Station — Vergleichstarif', () => {
     withDraftWrappers()
   })
 
-  it('schreibt alle sechs Felder in EINEM Aufruf — Komma als Dezimaltrennzeichen', async () => {
+  it('schreibt alle sieben Felder in EINEM Aufruf — Komma als Dezimaltrennzeichen', async () => {
     const state = await saveMeteringPointTariffComparisonAction({}, comparisonForm())
 
     expect(state.fieldErrors).toBeUndefined()
@@ -134,6 +137,7 @@ describe('Tarif-Station — Vergleichstarif', () => {
     expect(draft[TARIFF_COMPARISON_PRICE_BASIS_KEY]).toBe('net')
     expect(draft[TARIFF_COMPARISON_SOURCE_KEY]).toBe('tarife_at')
     expect(draft[TARIFF_COMPARISON_OFFER_DATE_KEY]).toBe('2026-10-12')
+    expect(draft[TARIFF_COMPARISON_RELATION_KEY]).toBe('other_supplier')
 
     // Der Bestand der übrigen Stationen bleibt unberührt.
     expect(draft.energyPriceCtPerKwh).toBe(EXISTING.energyPriceCtPerKwh)
@@ -168,6 +172,7 @@ describe('Tarif-Station — Vergleichstarif', () => {
     ['baseFeeEurPerMonth (negativ)', { baseFeeEurPerMonth: '-0,5' }, 'baseFeeEurPerMonth'],
     ['source (leer)', { source: '' }, 'source'],
     ['source (unbekannt)', { source: 'quatsch' }, 'source'],
+    ['relation (unbekannt)', { relation: 'quatsch' }, 'relation'],
     ['offerDate (leer)', { offerDate: '' }, 'offerDate'],
     ['offerDate (kein Kalendertag)', { offerDate: '2026-02-31' }, 'offerDate'],
     ['offerDate (Zukunft)', { offerDate: '2999-01-01' }, 'offerDate'],
@@ -200,7 +205,7 @@ describe('Tarif-Station — Vergleichstarif', () => {
     expect(offerDateToday(new Date('2026-11-05T23:30:00Z'))).toBe('2026-11-06')
   })
 
-  it('Bearbeiten: alle sechs Werte vorbelegt, ungerundet und mit Komma', () => {
+  it('Bearbeiten: alle sieben Werte vorbelegt, ungerundet und mit Komma', () => {
     expect(
       comparisonFormValues({
         providerName: 'Beispiel Energie',
@@ -209,6 +214,7 @@ describe('Tarif-Station — Vergleichstarif', () => {
         priceBasis: 'gross',
         source: 'angebot',
         offerDate: '2026-10-12',
+        relation: 'own_contract',
       }),
     ).toEqual({
       providerName: 'Beispiel Energie',
@@ -217,6 +223,7 @@ describe('Tarif-Station — Vergleichstarif', () => {
       priceBasis: 'gross',
       source: 'angebot',
       offerDate: '2026-10-12',
+      relation: 'own_contract',
     })
   })
 
@@ -228,6 +235,7 @@ describe('Tarif-Station — Vergleichstarif', () => {
       priceBasis: 'net',
       source: null,
       offerDate: null,
+      relation: 'other_supplier',
     })
     expect(values.source).toBe('')
     expect(values.offerDate).toBe(offerDateToday())
@@ -249,7 +257,7 @@ describe('Tarif-Station — Vergleichstarif', () => {
     expect(draft[TARIFF_COMPARISON_SOURCE_KEY]).toBe('angebot')
   })
 
-  it('Löschen entfernt alle sechs Schlüssel, der Bestand bleibt', async () => {
+  it('Löschen entfernt alle sieben Schlüssel, der Bestand bleibt', async () => {
     await saveMeteringPointTariffComparisonAction({}, comparisonForm())
     const fd = new FormData()
     fd.set('projectId', PROJECT_ID)
@@ -258,7 +266,7 @@ describe('Tarif-Station — Vergleichstarif', () => {
     const state = await deleteMeteringPointTariffComparisonAction({}, fd)
 
     expect(state.success).toBeDefined()
-    expect(COMPARISON_KEYS).toHaveLength(6)
+    expect(COMPARISON_KEYS).toHaveLength(7)
     for (const key of COMPARISON_KEYS) expect(draft).not.toHaveProperty(key)
     expect(draft.energyPriceCtPerKwh).toBe(EXISTING.energyPriceCtPerKwh)
   })

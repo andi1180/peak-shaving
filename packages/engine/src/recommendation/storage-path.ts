@@ -45,7 +45,11 @@ export function storagePathContext(
 
   const perYear = (series: (number | null)[]) => sumCovered(series) * annualizationFactor(loadProfile)
   const dynamicCostPerYearEur = perYear(comparison.spotWithoutControlEur)
-  const own = comparison.currentTariffEur ? perYear(comparison.currentTariffEur) : null
+  // Künftiger Preis des eigenen Vertrags: der heutige gilt nicht weiter und ist kein Weg mehr.
+  const own =
+    comparison.currentTariffEur && comparison.comparisonRelation !== 'own_contract'
+      ? perYear(comparison.currentTariffEur)
+      : null
   const other = comparison.comparisonTariffEur ? perYear(comparison.comparisonTariffEur) : null
 
   const side: FixedTariffSide | null =

@@ -174,6 +174,16 @@ const PLANNED_PV: SnapshotCase = {
   executiveSummary: 'tarif-und-speicher',
 }
 
+const FESTPREIS_SPEICHER_DRAFT = {
+  estimatedPvPeakMode: 'measured_peaks',
+  energyPriceCtPerKwh: 8,
+  supplierSurchargeCtPerKwh: 2.35,
+  tariffComparisonProviderName: 'Synthetik Energie',
+  tariffComparisonEnergyPriceCtPerKwh: 7,
+  tariffComparisonBaseFeeEurPerMonth: 12,
+  tariffComparisonPriceBasis: 'net',
+}
+
 // Varianten mit den Annahmen der Tarif-Station: Förderung und Horizont reisen über den Entwurf.
 const CASES: SnapshotCase[] = [
   PRIVAT,
@@ -327,15 +337,7 @@ const CASES: SnapshotCase[] = [
   {
     ...PLANNED_PV,
     name: 'gewerbe-geplante-pv-kappung.festpreis-speicher',
-    draftPatch: {
-      estimatedPvPeakMode: 'measured_peaks',
-      energyPriceCtPerKwh: 8,
-      supplierSurchargeCtPerKwh: 2.35,
-      tariffComparisonProviderName: 'Synthetik Energie',
-      tariffComparisonEnergyPriceCtPerKwh: 7,
-      tariffComparisonBaseFeeEurPerMonth: 12,
-      tariffComparisonPriceBasis: 'net',
-    },
+    draftPatch: FESTPREIS_SPEICHER_DRAFT,
     pricingPatch: { dynamicTariff: AWATTAR_HOURLY_AT_DYNAMIC },
     textChecks: {
       contains: [
@@ -349,6 +351,21 @@ const CASES: SnapshotCase[] = [
         'Welcher Tarif zum Speicher gerechnet ist',
       ],
       absent: ['Wert der Ladesteuerung unter', 'Zu welchem Preis wird geladen?', 'Gesamtmaßnahme'],
+    },
+  },
+  // Fall G, der Vergleichstarif ist der künftige Preis des eigenen Vertrags: keine Maßnahme, nur Information.
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.festpreis-speicher-eigener-vertrag',
+    draftPatch: { ...FESTPREIS_SPEICHER_DRAFT, tariffComparisonRelation: 'own_contract' },
+    pricingPatch: { dynamicTariff: AWATTAR_HOURLY_AT_DYNAMIC },
+    textChecks: {
+      contains: [
+        'Ihr neuer Vertragspreis: rund € 6.373 pro Jahr weniger, ohne Ihr Zutun.',
+        'Synthetik Energie (Ihr eigener Vertrag)',
+        'Ihr eigener Vertrag zum neuen Preis',
+      ],
+      absent: ['gefunden', 'Wechseln Sie', 'Ihr Vergleichstarif', 'Wechsel im Jahreslauf'],
     },
   },
   {
@@ -762,9 +779,14 @@ describe('Report-Snapshots der Referenzfälle', () => {
       expect(front.variant).toBe(c.executiveSummary)
       // Mit Speicherempfehlung ist die Gesamtzahl nie kleiner als der beste Einzelweg ohne Speicher (± Rundung).
       if (!front.simple && front.storage && front.todayCostPerYearEur !== null) {
-        const without = front.ways.filter((way) => ['today', 'comparison', 'spot'].includes(way.id))
+        // Beim eigenen Vertrag zählt ab dessen neuem Preis; der heutige gilt nicht weiter.
+        const own = front.ownContract && front.ways.find((way) => way.id === 'comparison')
+        const ids = own ? ['comparison', 'spot'] : ['today', 'comparison', 'spot']
+        const without = front.ways.filter((way) => ids.includes(way.id))
         const best = Math.min(...without.map((way) => way.costPerYearEur))
-        expect(front.header.savingPerYearEur).toBeGreaterThanOrEqual(front.todayCostPerYearEur - best - 1)
+        expect(front.header.savingPerYearEur).toBeGreaterThanOrEqual(
+          (own?.costPerYearEur ?? front.todayCostPerYearEur) - best - 1,
+        )
       }
       // Mit Förderung trägt das PDF mindestens einen Förderblock — ausser kein Zusatzspeicher rechnet sich.
       const blocks = checkSubsidyArithmetic(pdfText)

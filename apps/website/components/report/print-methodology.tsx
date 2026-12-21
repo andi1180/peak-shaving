@@ -1,8 +1,9 @@
 import {
   hasStoragePathChoice,
-  STORAGE_PATH_METHOD_BODY,
+  storagePathMethodBody,
   STORAGE_PATH_METHOD_TITLE,
 } from '@/lib/storage-economics'
+import { isOwnContract } from '@/lib/own-contract'
 import { dispatchMethodText, type DispatchMethodInput } from '@/lib/report-copy'
 
 /**
@@ -82,7 +83,7 @@ export function PrintMethodology({
             perBattery: analysis.perBattery,
             existingBatteryAnalysis: analysis.existingBatteryAnalysis,
           }) && (
-          <Item title={STORAGE_PATH_METHOD_TITLE}>{STORAGE_PATH_METHOD_BODY}</Item>
+          <Item title={STORAGE_PATH_METHOD_TITLE}>{storagePathMethodBody(isOwnContract(analysis))}</Item>
         )}
 
         <Item title="Konstante Batterieeigenschaften über den Betrachtungszeitraum">

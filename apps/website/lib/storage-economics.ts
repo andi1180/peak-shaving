@@ -7,6 +7,7 @@ import type {
   StoragePathFields,
 } from 'shared'
 
+import { OWN_CONTRACT_NEW_PRICE } from '@/lib/own-contract'
 import { currentTariffLabel, dynamicTariffOf } from '@/lib/report-copy'
 
 export type TariffSide = FixedTariffSide | 'dynamic'
@@ -250,9 +251,13 @@ export function fixedStorageNote(hasPv?: boolean): string {
 
 /** Der Methodik-Absatz zur Pfadwahl — nur, wo sie gerechnet ist. */
 export const STORAGE_PATH_METHOD_TITLE = 'Welcher Tarif zum Speicher gerechnet ist'
-export const STORAGE_PATH_METHOD_BODY =
-  'Für jedes Gerät zählt der günstigere von zwei Wegen: der Speicher im Festpreis (Ihr heutiger Tarif ' +
-  'oder Ihr Vergleichstarif) oder am Börsenpreis mit Ladesteuerung. Ersparnis, Amortisation und ' +
+export const storagePathMethodBody = (ownContract: boolean): string =>
+  `Für jedes Gerät zählt der günstigere von zwei Wegen: der Speicher im Festpreis (${
+    ownContract
+      ? `${OWN_CONTRACT_NEW_PRICE}; der heutige Preis zählt nicht, weil er nicht weiter gilt`
+      : 'Ihr heutiger Tarif oder Ihr Vergleichstarif'
+  }) oder am Börsenpreis` +
+  ' mit Ladesteuerung. Ersparnis, Amortisation und ' +
   'Netto-Ersparnis eines Geräts sind gegen den günstigsten Weg ohne Speicher gerechnet, nicht gegen ' +
   'denselben Tarif ohne Speicher: was ein Tarifwechsel allein bringt, wird dem Speicher nicht zugerechnet.'
 

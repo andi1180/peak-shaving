@@ -8,6 +8,7 @@ import {
   TARIFF_COMPARISON_PRICE_BASIS_KEY,
   TARIFF_COMPARISON_PROVIDER_NAME_KEY,
   TARIFF_COMPARISON_OFFER_DATE_KEY,
+  TARIFF_COMPARISON_RELATION_KEY,
   TARIFF_COMPARISON_SOURCE_KEY,
   offerDateToday,
 } from './tariff-draft'
@@ -16,6 +17,7 @@ import {
   DYNAMIC_TARIFF_DRAFT_KEYS,
   ANALYSIS_HORIZON_YEARS_MAX,
   ANALYSIS_HORIZON_YEARS_MIN,
+  comparisonTariffRelationSchema,
   comparisonTariffSourceSchema,
   DEPRECIATION_YEARS_MAX,
   DEPRECIATION_YEARS_MIN,
@@ -99,6 +101,7 @@ export async function saveMeteringPointTariffComparisonAction(
   const baseFeeRaw = String(formData.get('baseFeeEurPerMonth') ?? '')
   const source = String(formData.get('source') ?? '')
   const offerDate = String(formData.get('offerDate') ?? '').trim()
+  const relation = String(formData.get('relation') ?? '')
 
   const fieldErrors: Record<string, string> = {}
   if (providerName === '') {
@@ -118,6 +121,9 @@ export async function saveMeteringPointTariffComparisonAction(
   if (!comparisonTariffSourceSchema.safeParse(source).success) {
     fieldErrors.source = 'Bitte die Quelle des Preises angeben.'
   }
+  if (!comparisonTariffRelationSchema.safeParse(relation).success) {
+    fieldErrors.relation = 'Bitte angeben, was dieser Tarif für den Kunden ist.'
+  }
   if (!isIsoCalendarDate(offerDate)) {
     fieldErrors.offerDate = 'Bitte das Angebotsdatum angeben.'
   } else if (offerDate > offerDateToday()) {
@@ -134,6 +140,7 @@ export async function saveMeteringPointTariffComparisonAction(
         baseFeeEurPerMonth: baseFeeRaw,
         source,
         offerDate,
+        relation,
       },
     }
   }
@@ -148,6 +155,7 @@ export async function saveMeteringPointTariffComparisonAction(
       { field: TARIFF_COMPARISON_PRICE_BASIS_KEY, value: priceBasis },
       { field: TARIFF_COMPARISON_SOURCE_KEY, value: source },
       { field: TARIFF_COMPARISON_OFFER_DATE_KEY, value: offerDate },
+      { field: TARIFF_COMPARISON_RELATION_KEY, value: relation },
     ],
     'Vergleichstarif',
   )
@@ -157,7 +165,7 @@ export async function saveMeteringPointTariffComparisonAction(
 }
 
 /**
- * Den eingetragenen Vergleichstarif wieder entfernen — ALLE SECHS Felder gemeinsam.
+ * Den eingetragenen Vergleichstarif wieder entfernen — ALLE SIEBEN Felder gemeinsam.
  *
  * ⚠ WARUM SIE NICHT EINZELN LÖSCHBAR SIND: `currentComparison` (die Leseseite) gibt `null`
  * zurück, sobald eines der vier Preisfelder fehlt. Bliebe eines stehen, verschwände die Zusammenfassung

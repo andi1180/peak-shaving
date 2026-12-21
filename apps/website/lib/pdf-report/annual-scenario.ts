@@ -2,6 +2,11 @@ import { EXISTING_BATTERY_ID, annualBasisApplies, displayedPriceLabel } from 'sh
 import type { AnnualScenario, AnnualScenarioWays } from 'shared'
 
 import { formatEur } from '@/lib/format'
+import {
+  contractPriceNote,
+  isOwnContract,
+  OWN_CONTRACT_NEW_PRICE_DATIVE,
+} from '@/lib/own-contract'
 import { controlledWayLabel, dynamicTariffOf, uncontrolledWayLabel } from '@/lib/report-copy'
 import {
   againstBestText,
@@ -101,6 +106,9 @@ export function annualScenarioSavingsOf(
   if (!scenario || !annualBasisApplies(scenario, comparison, pv)) return null
   const { currentTariffEur, spotWithoutControlEur, controlledEur } = scenario.ways
   if (currentTariffEur === null || controlledEur === null) return null
+  // Beim eigenen Vertrag zählt die Ersparnis ab dessen neuem Preis; seine Änderung ist keine Maßnahme.
+  const referenceEur =
+    (isOwnContract(analysis) ? scenario.ways.comparisonTariffEur : null) ?? currentTariffEur
   const recommended = analysis.perBattery.find((p) => p.battery.id === scenario.device?.batteryId)
   const economics = recommended ? storageEconomicsOf(analysis, recommended) : null
   if (economics?.path && economics.basis === 'annual') {
@@ -113,7 +121,7 @@ export function annualScenarioSavingsOf(
       switchEur:
         economics.path.side === 'own'
           ? 0
-          : euros(currentTariffEur - economics.path.costWithoutStorageEur),
+          : euros(referenceEur - economics.path.costWithoutStorageEur),
       controlEur: economics.energyEur,
       peakEur: economics.peakEur,
       economics,
@@ -125,7 +133,7 @@ export function annualScenarioSavingsOf(
     spotWithoutControlEur,
     controlledEur,
     economics: null,
-    switchEur: spotWithoutControlEur === null ? 0 : euros(currentTariffEur - spotWithoutControlEur),
+    switchEur: spotWithoutControlEur === null ? 0 : euros(referenceEur - spotWithoutControlEur),
     controlEur: euros((spotWithoutControlEur ?? currentTariffEur) - controlledEur),
     peakEur: peakEurOf(scenario.ways.peakShavingSavingEur),
   }
@@ -166,9 +174,10 @@ export function buildAnnualScenarioChapter(input: PdfReportInput): AnnualScenari
   // Läuft der Speicher im Festpreis, steht dieser Weg zusätzlich da; der Tarifwechsel meint dann ihn.
   const path = savings.economics?.path ?? null
   const fixed = path?.kind === 'fixed'
+  const ownContract = isOwnContract(analysis)
   const switchTarget = path ? tariffSideName(analysis, path.side) : tariffName
   const comparisonCostEur =
-    path && [path.side, path.best.side].includes('comparison')
+    ownContract || (path && [path.side, path.best.side].includes('comparison'))
       ? scenario.ways.comparisonTariffEur
       : null
   const window = `${formatDate(scenario.windowFromDate)} bis ${formatDate(scenario.windowToDate)}`
@@ -244,7 +253,7 @@ export function buildAnnualScenarioChapter(input: PdfReportInput): AnnualScenari
   const toneOf = (eur: number): ReportRow['tone'] => (eur >= 0 ? 'positive' : 'warning')
 
   const rows: ReportRow[] = [
-    ...(ownTariff || path?.side === 'own'
+    ...(ownTariff || path?.side === 'own' || (ownContract && path?.side === 'comparison')
       ? []
       : [{ label: `Tarifwechsel zu ${switchTarget}`, value: formatEur(switchEur), tone: toneOf(switchEur) }]),
     {
@@ -296,7 +305,11 @@ export function buildAnnualScenarioChapter(input: PdfReportInput): AnnualScenari
     },
     rows,
     body:
-      'Gegenüber Ihrem heutigen Tarif, je Jahr. Die Zeilen bauen aufeinander auf und dürfen hier ' +
+      `Gegenüber ${ownContract ? OWN_CONTRACT_NEW_PRICE_DATIVE : 'Ihrem heutigen Tarif'}, je Jahr. ` +
+      (ownContract && comparisonCostEur !== null
+        ? `${contractPriceNote(currentTariffEur - comparisonCostEur, 'pro Jahr')} `
+        : '') +
+      'Die Zeilen bauen aufeinander auf und dürfen hier ' +
       'zusammengezählt werden: alle drei beziehen sich auf dieselben 365 Tage.' +
       (savings.economics && Math.round(savings.economics.tariffGapEur) !== 0
         ? ` Der Speicher selbst bringt ${formatEur(savings.economics.savingPerYearEur)} pro Jahr ` +

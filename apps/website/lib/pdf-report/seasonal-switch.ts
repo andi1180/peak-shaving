@@ -14,6 +14,7 @@ import {
 } from 'shared'
 
 import { formatDateOnly, formatEur, formatPercent } from '@/lib/format'
+import { isOwnContract } from '@/lib/own-contract'
 import { dynamicTariffOf } from '@/lib/report-copy'
 import type { ReportNotice, ReportRow, ReportStatement } from './statement'
 import type { PdfReportAnalysis, PdfReportInput } from './types'
@@ -320,7 +321,9 @@ export function comparisonTariffHintsOf(
   const source = origin?.source ? ` laut ${SOURCE_LABEL[origin.source]}` : ''
   const date = origin?.offerDate ? ` vom ${formatDateOnly(origin.offerDate)}` : ''
   const hints = [
-    `Vergleichstarif: ${supplier},${source}${date}${source || date ? ',' : ''} ohne Bindung und ohne Neukundenbonus.`,
+    isOwnContract(analysis)
+      ? `Vergleichstarif: ${supplier}${source || date ? `,${source}${date}` : ''} — künftiger Preis des eigenen Vertrags.`
+      : `Vergleichstarif: ${supplier},${source}${date}${source || date ? ',' : ''} ohne Bindung und ohne Neukundenbonus.`,
   ]
   if (origin?.enteredPriceBasis === 'gross') {
     const ratePercent = Math.round(vatRateFor(input?.country) * 100)
