@@ -116,7 +116,7 @@ export type IntervalState = {
 
 /**
  * Wer bei exakt gleichen Kosten gewinnt. Ohne Angabe: Halten vor Entladen (bisheriges Verhalten,
- * aWATTar-Pfad). `discharge`: Entladen vor Halten — für den Lauf im eigenen Tarif, s. `decideInterval`.
+ * aWATTar-Pfad). `discharge`: Entladen vor Halten — ohne dynamischen Tarif, s. `decideInterval`.
  */
 export type TieBreak = 'discharge'
 
@@ -355,7 +355,7 @@ export type SurplusDispatchInput = {
   startSocKwh: number
   deltaH: number
   states?: number
-  /** Nur der Lauf im eigenen Tarif setzt `discharge`; ohne Angabe bitgleich zum bisherigen Verhalten. */
+  /** `discharge` bei jeder Preisreihe ohne dynamischen Tarif; mit Börsenpreisen keine Angabe. */
   tieBreak?: TieBreak
   /** Modus `measured_peaks`: gemessener Bezug ohne PV-Abzug (`IntervalState.measuredKw`). */
   measuredDraws?: number[]

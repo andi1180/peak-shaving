@@ -71,7 +71,12 @@ export type IntervalTariffRates = {
 
 /** Planen und bewerten die Raten auf einer echten Preisreihe (Börse oder eigener Tarif)? */
 export function hasPriceSeries(rates: IntervalTariffRates): boolean {
-  return rates.tariffOptimization?.computable === true || rates.ownTariffPriceSeries === true
+  return isDynamicPriceSeries(rates) || rates.ownTariffPriceSeries === true
+}
+
+/** Enthält die Reihe Börsenpreise? Sonst ist sie der eigene Tarif (Fixpreis, ggf. mit Zeitfenstern). */
+export function isDynamicPriceSeries(rates: IntervalTariffRates): boolean {
+  return rates.tariffOptimization?.computable === true
 }
 
 /**

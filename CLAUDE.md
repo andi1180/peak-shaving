@@ -251,6 +251,13 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 `apps/website/middleware.ts` weist jede Anfrage (Seiten, RSC, Server Actions; ausgenommen `_next/static`, `_next/image`, `brand/`, `report-fonts/`) ohne gültiges Token im Query-Parameter `zugang` mit 401 ab; coolin.at stellt es nur nach der Admin-Prüfung aus (`shared/calculator-access.ts`, HMAC-SHA256, 12 h). Fail-closed: ohne `CALCULATOR_ACCESS_SECRET` (beide Vercel-Projekte, gleicher Wert) 401 für alle. Alle Antworten tragen `X-Robots-Tag: noindex, nofollow` (`next.config.mjs`), bewusst keine robots.txt.
 **⚠** Eine neue Navigation innerhalb der Rechner-App muss den Parameter mitführen, sonst endet sie in 401; Messläufe gegen die Live-URL brauchen ein Token.
 
+### Speicher im Fixpreis entlädt bei Gleichstand (21.12.2026)
+
+`runSurplusOptimizedDispatch` läuft mit `tieBreak: 'discharge'`, sobald die Preisreihe keinen Börsenpreis enthält (`isDynamicPriceSeries`, `tou.ts`) —
+in `simulate.ts` und `optimal-control.ts` gleich, sonst könnte die Rückblick-Obergrenze unter dem Wert liegen. Vorher blieb der Speicher bei konstantem
+Preis voll stehen; die Energie-Ersparnis stimmt ohne Kappung jetzt mit `ownTariffStorage` überein. Mit dynamischem Tarif bitgleich. `ENGINE_VERSION`
+1.9.16-mvp, kein Bündel-Sprung. **⚠** HT/NT-Tarife ohne dynamischen Tarif haben keine volle Preisreihe und erreichen diesen Planer nicht.
+
 ### Kappungs-Diagramm und Schwellenlinie ohne Wege-Kapitel (19.12.2026)
 
 `peakShavingChartData` hängt an der gerechneten Kappung (`peakWayShown`), nicht mehr am Wege-Kapitel — damit steht auch die Linie im Lastgang-Block

@@ -13,7 +13,7 @@ import {
 } from './planning'
 import { alignPvGrossToLoad } from './pv'
 import { runSurplusOptimizedDispatch } from './surplus-optimization'
-import { hasPriceSeries, intervalTariffRates } from './tou'
+import { hasPriceSeries, intervalTariffRates, isDynamicPriceSeries } from './tou'
 
 /**
  * Gesamt-Ergebnis der Batterie-Simulation für EINEN Kandidaten (§3.6/§3.6.1). Trägt die
@@ -202,6 +202,7 @@ export function simulateBattery(
         startSocKwh: socStart,
         deltaH,
         measuredDraws: measuredLoad && drawSeries(measuredLoad),
+        tieBreak: isDynamicPriceSeries(rates) ? undefined : 'discharge',
       })
     : runCombinedDispatch(
         draws,
