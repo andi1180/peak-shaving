@@ -31,7 +31,7 @@ export {
   evaluateTariffOptimization,
   combinedIntervalPrices,
 } from './tou'
-export type { IntervalTariffRates, CombinedIntervalPrices } from './tou'
+export type { IntervalTariffRates, CombinedIntervalPrices, IntervalPriceParts } from './tou'
 // Tages-Rangfolge für Laden/Entladen (§3.6 Schritt 5, 02.09.2026): zwei Schranken auf denselben
 // EINEN Fahrplan — Ladeobergrenze und Preis-Untergrenze —, gebildet aus der Preisreihe (Delta 4)
 // und der Physik des Kandidaten. Aktiv nur bei einer echten Preiskurve, nicht beim HT/NT-Fenster.
@@ -42,8 +42,12 @@ export type { DailyPriceOrder, DailyPriceOrderInputs } from './daily-price-order
 // `combinedIntervalPrices`, nur mit unterschiedlicher Energiepreis-Eingabe.
 export {
   buildMonthlyTariffComparison,
+  buildMonthlyTariffComparisonWithParts,
   buildOwnTariffMonthlyComparison,
+  buildOwnTariffMonthlyComparisonWithParts,
+  ownTariffIntervalPrices,
 } from './monthly-tariff-comparison'
+export type { MonthlyComparisonParts, WayCostParts } from './monthly-tariff-comparison'
 // ⚠ `parseClockMinutes` wird hier NICHT mehr re-exportiert: Es liegt seit dem 02.09.2026 in
 // `shared` (`tariff-window-rules.ts`) und ist von dort erreichbar. Ein zweiter Weg zur selben
 // Funktion wäre genau die Doppelung, die das Verschieben vermeiden sollte — und er hatte

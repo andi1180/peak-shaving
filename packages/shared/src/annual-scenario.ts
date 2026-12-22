@@ -1,4 +1,5 @@
 import type {
+  AnnualCosts,
   EnergySavingComponents,
   RecommendedFixedPath,
   StoragePathFields,
@@ -123,6 +124,8 @@ export type AnnualScenario = {
    * Vergleichstarif, Börsenseite und Jahresbasis (`annualBasisApplies`); fehlt sonst.
    */
   switchPlan?: AnnualSwitchPlan
+  /** `AnalysisResult.annualCosts` des Jahreslaufs; fehlt bei Ergebnissen vor `ENGINE_VERSION` 1.9.20-mvp. */
+  annualCosts?: AnnualCosts
   fill: AnnualScenarioFill
   ways: AnnualScenarioWays
 }

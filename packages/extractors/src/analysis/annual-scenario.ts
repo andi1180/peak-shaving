@@ -195,6 +195,7 @@ export async function buildAnnualScenario(
       measuredDays: year.measuredDays,
       projectedDays: year.projectedDays,
       ...(switchPlan ? { switchPlan } : {}),
+      ...(result.annualCosts ? { annualCosts: result.annualCosts } : {}),
       fill: {
         blockFromDate: year.block.fromDate,
         blockToDate: year.block.toDate,

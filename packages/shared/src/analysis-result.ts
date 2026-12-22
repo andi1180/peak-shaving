@@ -219,6 +219,38 @@ export type EnergySavingComponents = {
   feedInPartPerYear: number
 }
 
+/**
+ * Jahreskosten eines Tarifwegs OHNE Speicher in Teilen (netto, gleicher `annualizationFactor` wie die
+ * Monatsreihe). `totalCostPerYear` ist exakt die Jahreszahl der Pfadwahl (Monatsreihe × Faktor), ohne
+ * Leistungspreis; `leviesCostPerYear` ist der Rest, damit die Summe aufgeht.
+ */
+export type WayCostComponents = {
+  /** Energiepreis samt Aufschlag und Lieferanten-Grundgebühr, je mit Gebrauchsabgabe. */
+  energyCostPerYear: number
+  /** Netz-Arbeitspreis, Netzverlust, Netz-Jahrespauschale, Messpreis, je mit Gebrauchsabgabe. */
+  gridCostPerYear: number
+  /** Abgaben je kWh, EAG-Pauschale, EAG-Grundpreis in €/Jahr. */
+  leviesCostPerYear: number
+  /** Einspeiseerlös als Kosten: negativ oder 0. */
+  feedInCostPerYear: number
+  totalCostPerYear: number
+}
+
+/** Jahreskosten ohne Speicher je Tarifweg plus der Leistungsteil; fehlt ohne rechenbare Preisreihe. */
+export type AnnualCosts = {
+  /** Ein Weg fehlt, wenn es seine Monatsreihe nicht gibt (`own`: Ist-Tarif, `dynamic`: Börse ohne Steuerung). */
+  ways: { own?: WayCostComponents; comparison?: WayCostComponents; dynamic?: WayCostComponents }
+  demand: {
+    /**
+     * `current.leistungspreisCostPerYear` × Gebrauchsabgabe-Faktor. Anders als das Ist-Kosten-Feld
+     * MIT Gebrauchsabgabe, weil die Leistungspreis-Ersparnis des Speichers sie auch enthält.
+     */
+    gridCostPerYear: number
+    /** `current.eagGrundpreisCostPerYear`, sonst 0. */
+    leviesCostPerYear: number
+  }
+}
+
 export type BatteryResultEntry = {
   battery: BatteryCandidate
   newBilledKw: number
@@ -683,6 +715,11 @@ export type AnalysisResult = {
    * wurde und der Ist-Tarif bekannt ist. Additiv: kein `bundleVersion`-Sprung.
    */
   plannedPvValue?: PlannedPvValue
+  /**
+   * Jahreskosten ohne Speicher je Tarifweg in Teilen, auf dem gerechneten Lastgang (bei geplanter PV
+   * nach Abzug). Fehlt ohne rechenbare Preisreihe. Additiv: kein `bundleVersion`-Sprung.
+   */
+  annualCosts?: AnnualCosts
   /**
    * Halbjahreswechsel Fix ↔ Börse, ohne Speicher; Tarif-Kennungen `comparison` und `spot`.
    * Fehlt ohne Vergleichstarif oder Börsenseite ganz. Additiv: kein `bundleVersion`-Sprung.
