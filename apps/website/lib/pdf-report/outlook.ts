@@ -57,12 +57,72 @@ export function signedPercent(share: number): string {
   return `${value > 0 ? '+' : '−'}${percentFormat.format(Math.abs(value))} %`
 }
 
-const amortizationText = (years: number | null) =>
-  years === null ? 'rechnet sich nicht' : formatYears(years)
+/** Darüber steht keine Jahreszahl mehr, auch nicht bei „nicht bis Jahr 40". */
+export const OUTLOOK_AMORTIZATION_SHOWN_YEARS = 20
+
+export const amortizationText = (years: number | null): string =>
+  years === null || years > OUTLOOK_AMORTIZATION_SHOWN_YEARS
+    ? `über ${OUTLOOK_AMORTIZATION_SHOWN_YEARS} Jahre`
+    : formatYears(years)
 
 /** „a", „a und b", „a, b und c". */
 const listOf = (items: string[]) =>
   items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} und ${items.at(-1)}`
+
+export type OutlookNetPart = { kind: 'pv' | 'storage' | 'tariff'; netEur: number }
+
+const PART_SUBJECT: Record<OutlookNetPart['kind'], string> = {
+  pv: 'Die PV-Anlage',
+  storage: 'Der Speicher',
+  tariff: 'Die Tarifwahl',
+}
+const PART_INVESTMENT: Record<OutlookNetPart['kind'], string | null> = {
+  pv: 'ihrer Investition',
+  storage: 'seiner Investition',
+  tariff: null,
+}
+
+/** Die Netto-Sätze der Einleitung; jede Maßnahme mit negativem Netto wird genannt, auch bei positiver Summe. */
+export function netSentences(
+  parts: OutlookNetPart[],
+  totalNetEur: number,
+  horizonYears: number,
+  investments: number,
+): string[] {
+  const h = horizonYears
+  const net = Math.round(totalNetEur)
+  const what = investments > 1 ? 'der Investitionen' : 'der Investition'
+  if (parts.length <= 1) {
+    return [
+      net >= 0
+        ? `Über ${h} Jahre bleiben nach Abzug ${what} rund ${formatEur(net)}.`
+        : `Über ${h} Jahre rechnet sich das in diesem Szenario nicht: nach Abzug ${what} fehlen rund ${formatEur(-net)}.`,
+    ]
+  }
+  const rounded = parts.map((part) => ({ ...part, net: Math.round(part.netEur) }))
+  const losing = rounded.filter((part) => part.net < 0)
+  const gaining = rounded.filter((part) => part.net >= 0)
+  if (net >= 0) {
+    return [
+      `Über ${h} Jahre bleiben nach Abzug ${what} rund ${formatEur(net)}.`,
+      ...losing.map(
+        (part) =>
+          `${PART_SUBJECT[part.kind]} für sich rechnet sich dabei nicht: Es fehlen rund ${formatEur(-part.net)}.`,
+      ),
+    ]
+  }
+  return [
+    ...losing.map(
+      (part) =>
+        `${PART_SUBJECT[part.kind]} rechnet sich in diesem Szenario über ${h} Jahre nicht: Es fehlen rund ${formatEur(-part.net)}.`,
+    ),
+    ...gaining.map((part) => {
+      const investment = PART_INVESTMENT[part.kind]
+      return `${PART_SUBJECT[part.kind]} allein bringt ${investment ? `nach Abzug ${investment} ` : ''}rund ${formatEur(part.net)}.`
+    }),
+    `Zusammen fehlen nach Abzug ${what} rund ${formatEur(-net)}.`,
+  ]
+}
 
 function summaryOf(model: OutlookModel, price: string): string {
   const mid = model.scenarios.mid
@@ -81,13 +141,12 @@ function summaryOf(model: OutlookModel, price: string): string {
   ]
   const investments = (model.hasPv ? 1 : 0) + (model.hasStorage ? 1 : 0)
   if (mid.totalNetEur !== null) {
-    const net = Math.round(mid.totalNetEur)
-    const what = investments > 1 ? 'der Investitionen' : 'der Investition'
-    sentences.push(
-      net >= 0
-        ? `Über ${h} Jahre bleiben nach Abzug ${what} rund ${formatEur(net)}.`
-        : `Über ${h} Jahre rechnet sich das in diesem Szenario nicht: nach Abzug ${what} fehlen rund ${formatEur(-net)}.`,
-    )
+    const parts: OutlookNetPart[] = [
+      ...(mid.pv ? [{ kind: 'pv' as const, netEur: mid.pv.netEur }] : []),
+      ...(mid.storage ? [{ kind: 'storage' as const, netEur: mid.storage.netEur }] : []),
+      ...(mid.tariff ? [{ kind: 'tariff' as const, netEur: mid.tariff.netEur }] : []),
+    ]
+    sentences.push(...netSentences(parts, mid.totalNetEur, h, investments))
   } else if (mid.storage) {
     const net = Math.round(mid.storage.netEur)
     sentences.push(
@@ -217,11 +276,14 @@ function reasonsOf(model: OutlookModel): ReportTable {
 function notesOf(model: OutlookModel, input: PdfReportInput): string {
   const { analysis } = input
   const entry = analysis.perBattery.find((e) => e.battery.id === analysis.recommendation?.batteryId)
-  const aging = [model.hasPv ? 'PV' : null, model.hasStorage ? 'Speicher' : null].filter(Boolean)
+  const aging = [
+    model.hasPv ? 'der PV-Anlage' : null,
+    model.hasStorage ? 'des Speichers' : null,
+  ].filter((item): item is string => item !== null)
   return [
     'Szenarien, keine Vorhersage.',
     'Jahr 1 entspricht den Zahlen dieses Reports, Änderungen gelten ab Jahr 2.',
-    `„${OUTLOOK_SCENARIO_LABELS.unchanged}" rechnet ohne Alterung${aging.length ? ` von ${listOf(aging as string[])}` : ''}.`,
+    `„${OUTLOOK_SCENARIO_LABELS.unchanged}" rechnet ohne Alterung ${listOf(aging)}.`,
     'Abgaben bleiben gleich.',
     'Die Einspeisevergütung steigt nicht; sie sinkt mit, wenn der Energiepreis sinkt.',
     ...(model.hasStorage ? ['Der Speicher fährt jedes Jahr wie im ersten.'] : []),
