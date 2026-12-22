@@ -159,6 +159,7 @@ function buildPerBatteryEntry(
     energySavingPerYear: savings.energySavingPerYear,
     energySavingOverCoveredPeriod: savings.energySavingOverCoveredPeriod,
     energySavingBasis: savings.energySavingBasis,
+    energySavingComponents: savings.energySavingComponents,
     annualizationFactor: savings.annualizationFactor,
     coveredDays: savings.coveredDays,
     totalSavingPerYear: savings.totalSavingPerYear,

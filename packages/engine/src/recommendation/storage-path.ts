@@ -105,6 +105,7 @@ export function chooseStoragePath(
           tariffSide: context.fixed.side,
           costWithoutStoragePerYearEur: context.fixed.costPerYearEur,
           energySavingPerYear: fixed.energySavingPerYear,
+          energySavingComponents: fixed.energySavingComponents,
           peakShavingSavingPerYear: fixed.leistungspreisSavingPerYear + fixed.eagDemandSavingPerYear,
           costWithStoragePerYearEur: context.fixed.costPerYearEur - fixed.totalSavingPerYear,
         }

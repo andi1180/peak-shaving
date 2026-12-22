@@ -2,6 +2,7 @@ import {
   demandChargePerYear,
   type BatteryCandidate,
   type EnergySavingBasis,
+  type EnergySavingComponents,
   type LevySchedule,
   type LoadProfile,
   type NetworkTierSummary,
@@ -26,6 +27,7 @@ import {
 import { getTariffStrategy } from '../tariff/strategy'
 import { usageLevyFactor } from '../tariff/usage-levy'
 import { annualizationFactor, coveredDaysOf } from './annualization'
+import { energySavingComponentsOf } from './energy-components'
 
 /**
  * Kombinierter Dispatch → Ersparnis (§3.7). EIN Simulationslauf (§3.6), zwei exakte Anteile:
@@ -52,6 +54,8 @@ export type BatterySavings = {
   energySavingOverCoveredPeriod: number
   /** Womit bewertet wurde — `energy_price_only` ist eine Einschränkung, s. `EnergySavingBasis`. */
   energySavingBasis: EnergySavingBasis
+  /** `energySavingPerYear` in Energie, Netz, Abgaben und Einspeisung (`energy-components.ts`). */
+  energySavingComponents: EnergySavingComponents
   /** `365 / coveredDays` bei einem echten Teilzeitraum-Lastgang, sonst exakt `1` (s. `annualizationFactor`). */
   annualizationFactor: number
   /** Abgedeckte Tage des Lastgangs — die Bezugsgrösse des Faktors, damit der Report sie benennen kann. */
@@ -112,8 +116,9 @@ export function computeBatterySavings(
     feedInCtPerKwh: feedInTariffCtPerKwh(loadProfile, tariffParams),
     deltaHours: intervalHours(loadProfile),
   }
+  const gridBeforeKw = drawSeries(loadProfile)
   const energySavingOverCoveredPeriod =
-    energyCostEur(drawSeries(loadProfile), prices).totalEur -
+    energyCostEur(gridBeforeKw, prices).totalEur -
     energyCostEur(sim.dispatch.gridAfterKw, prices).totalEur
   const energySavingBasis: EnergySavingBasis =
     rates.tariffOptimization?.computable === true
@@ -124,6 +129,14 @@ export function computeBatterySavings(
   // Der Leistungspreis-Anteil ist bereits eine Jahresgrösse; hochgerechnet wird nur die Energie.
   const factor = annualizationFactor(loadProfile)
   const energySavingPerYear = energySavingOverCoveredPeriod * factor
+  const energySavingComponents = energySavingComponentsOf(
+    gridBeforeKw,
+    sim.dispatch.gridAfterKw,
+    prices,
+    rates.priceParts,
+    factor,
+    energySavingPerYear,
+  )
 
   // ── Zuschreibung der Spitzenkappung (§3.6/§3.7; Martins Semantik OP#5, Delta 3/8) ───────────────
   // controlType ist eine Frage der STEUERUNGS-Konfiguration, nicht der Batteriezelle.
@@ -258,6 +271,7 @@ export function computeBatterySavings(
     energySavingPerYear,
     energySavingOverCoveredPeriod,
     energySavingBasis,
+    energySavingComponents,
     annualizationFactor: factor,
     coveredDays: coveredDaysOf(loadProfile),
     totalSavingPerYear,

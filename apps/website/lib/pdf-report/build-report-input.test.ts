@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 import type { AnalysisResult, LoadProfile } from 'shared'
 
@@ -247,6 +249,42 @@ describe('buildReportInputFromRenderRequest', () => {
     expect(input.analysis.tariffSwitchPlan).toBe(SWITCH_PLAN)
     /* Positivkontrolle: ein Feld, das schon immer durchgereicht wird, mit derselben Prüfung. */
     expect(input.analysis.tariffOptimization).toBe(ANALYSIS.tariffOptimization)
+  })
+
+  it('reicht die Teile der Energie-Ersparnis bis in den Report-Input durch', () => {
+    const golden = JSON.parse(
+      readFileSync(
+        new URL('../../../../packages/engine/test/golden/baeckerei/expected.json', import.meta.url),
+        'utf8',
+      ),
+    ) as AnalysisResult
+    const components = { energyPartPerYear: 3, gridPartPerYear: 2, leviesPartPerYear: 1, feedInPartPerYear: -0.5 }
+    const device = { batteryId: 'x', energySavingPerYear: 5.5, energySavingComponents: components, peakShavingSavingEur: 0 }
+    const readout = readRenderRequest({
+      data: [
+        {
+          ...ROW,
+          analysis_result: {
+            ...ANALYSIS,
+            perBattery: golden.perBattery,
+            recommendedFixedPath: golden.recommendedFixedPath,
+            annualScenario: { ...SCENARIO, devices: [device] },
+          },
+        },
+      ],
+      error: null,
+    })
+    if (readout.status !== 'ok') throw new Error('Übergabe sollte lesbar sein')
+
+    const { analysis } = buildReportInputFromRenderRequest(readout.request, NOW)
+
+    expect(analysis.perBattery[0]!.energySavingComponents).toBeDefined()
+    expect(analysis.perBattery[0]!.energySavingComponents).toEqual(golden.perBattery[0]!.energySavingComponents)
+    expect(analysis.recommendedFixedPath?.energySavingComponents).toBeDefined()
+    expect(analysis.recommendedFixedPath?.energySavingComponents).toEqual(
+      golden.recommendedFixedPath?.energySavingComponents,
+    )
+    expect(analysis.annualScenario?.devices?.[0]?.energySavingComponents).toEqual(components)
   })
 
   it('lässt die Grundgebühr ohne Angabe aus dem Preisstand-Satz weg', () => {

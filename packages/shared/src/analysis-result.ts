@@ -205,6 +205,20 @@ export type NetworkTierSummary = {
   correctionEur: number
 }
 
+/**
+ * `energySavingPerYear` in vier Teilen (netto, pro Jahr, gleicher `annualizationFactor`); die Summe ist
+ * `energySavingPerYear`. Die Gebrauchsabgabe steckt in Energie bzw. Netz (Prozentsatz auf ihre Basis),
+ * `leviesPartPerYear` ist der Rest (Elektrizitätsabgabe, EAG-Förderbeitrag Arbeit, DE-Posten je kWh).
+ * Ohne volle Preisreihe (`energy_price_only`) sind Netz und Abgaben exakt 0.
+ */
+export type EnergySavingComponents = {
+  energyPartPerYear: number
+  gridPartPerYear: number
+  leviesPartPerYear: number
+  /** Änderung des Einspeiseerlöses; negativ, wenn mit Speicher weniger eingespeist wird. */
+  feedInPartPerYear: number
+}
+
 export type BatteryResultEntry = {
   battery: BatteryCandidate
   newBilledKw: number
@@ -225,6 +239,8 @@ export type BatteryResultEntry = {
   /** Der GEMESSENE Energie-Anteil über den abgedeckten Zeitraum (nicht hochgerechnet). */
   energySavingOverCoveredPeriod: number
   energySavingBasis: EnergySavingBasis
+  /** `energySavingPerYear` in Teilen; fehlt bei Ergebnissen vor `ENGINE_VERSION` 1.9.19-mvp. */
+  energySavingComponents?: EnergySavingComponents
   /** `365 / coveredDays` bei einem echten Teilzeitraum-Lastgang, sonst exakt `1`. */
   annualizationFactor: number
   /** Abgedeckte Tage — die Bezugsgrösse des Faktors, damit Report/CSV sie benennen können. */
@@ -366,6 +382,8 @@ export type RecommendedFixedPath = {
   tariffSide: FixedTariffSide
   costWithoutStoragePerYearEur: number
   energySavingPerYear: number
+  /** `energySavingPerYear` in Teilen; fehlt bei Ergebnissen vor `ENGINE_VERSION` 1.9.19-mvp. */
+  energySavingComponents?: EnergySavingComponents
   /** Leistungspreis inkl. Gebrauchsabgabe plus EAG-Förderbeitrag Leistung. */
   peakShavingSavingPerYear: number
   /** Kosten ohne Speicher − Energie-Ersparnis − Spitzenkappung. */

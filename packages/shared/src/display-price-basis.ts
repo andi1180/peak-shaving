@@ -122,6 +122,11 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   energyPriceCtPerKwh: 'price',
   energySavingOverCoveredPeriod: 'money',
   energySavingPerYear: 'money',
+  // Teile von `energySavingPerYear`: alle 'money', damit ihre Summe auch brutto zur Gesamtzahl passt.
+  energyPartPerYear: 'money',
+  gridPartPerYear: 'money',
+  leviesPartPerYear: 'money',
+  feedInPartPerYear: 'money',
   eurPerKwYear: 'money',
   eurPerKwh: 'money',
   estimatedAnnualConsumptionKwh: 'other',

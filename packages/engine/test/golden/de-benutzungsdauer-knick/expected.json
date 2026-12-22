@@ -150,6 +150,12 @@
    "energySavingPerYear": 213.67752057344114,
    "energySavingOverCoveredPeriod": 213.67752057344114,
    "energySavingBasis": "full_price",
+   "energySavingComponents": {
+    "energyPartPerYear": 266.73722280414034,
+    "gridPartPerYear": -33.18233298060093,
+    "leviesPartPerYear": -19.87736925009827,
+    "feedInPartPerYear": 0
+   },
    "annualizationFactor": 1,
    "coveredDays": 365,
    "totalSavingPerYear": 667.4650733381859,
@@ -1315,6 +1321,12 @@
    "energySavingPerYear": 80.91109832113216,
    "energySavingOverCoveredPeriod": 80.91109832113216,
    "energySavingBasis": "full_price",
+   "energySavingComponents": {
+    "energyPartPerYear": 102.12743945550471,
+    "gridPartPerYear": -13.268066323216619,
+    "leviesPartPerYear": -7.948274811155937,
+    "feedInPartPerYear": 0
+   },
    "annualizationFactor": 1,
    "coveredDays": 365,
    "totalSavingPerYear": 107.21825534269556,
@@ -2468,6 +2480,12 @@
   "tariffSide": "own",
   "costWithoutStoragePerYearEur": 39165.99966930044,
   "energySavingPerYear": 1.5852985739911674,
+  "energySavingComponents": {
+   "energyPartPerYear": 0.9444452497694227,
+   "gridPartPerYear": 0.4136670193990071,
+   "leviesPartPerYear": 0.2271863048227376,
+   "feedInPartPerYear": 0
+  },
   "peakShavingSavingPerYear": 437.98499720922337,
   "costWithStoragePerYearEur": 38726.429373517225
  },
