@@ -331,6 +331,11 @@ const OPTIONAL_SECTION_LABELS: { id: ReportOptionalSection; label: string; hint:
     hint: 'Höchste Viertelstunde, Schwelle und Leistungspreis je Monat — nur bei monatlicher Leistungsabrechnung.',
   },
   {
+    id: 'outlook',
+    label: 'Ausblick: Preisszenarien',
+    hint: 'Kosten und Amortisation bei niedrigen, mittleren und hohen Preisen. Nur ohne Bestandsspeicher; bei geplanter PV ab 365 Messtagen.',
+  },
+  {
     id: 'hour_flow',
     label: 'Stunden-Heatmap',
     hint: 'Wann der Speicher über das Jahr lädt und entlädt.',
