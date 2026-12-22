@@ -654,6 +654,40 @@ describe('runAnalysisFromMeteringPointDraft — tariffPricing', () => {
     )
   })
 
+  it('Tarifstand bei NE 7 ohne Leistungsmessung: Jahrespauschale der Zeile ergibt Leistungspreis 0', async () => {
+    const draft = { ...DRAFT, meteringVariant: 'ohne_leistungsmessung', ratesAsOfDate: '2027-01-01' }
+    delete (draft as Record<string, unknown>).leistungspreisEurPerKwYear
+    const fetchTariffPricing = vi.fn(
+      async (request: { window: { startIso: string; endIso: string }; intervalMinutes: number }) => ({
+        gridTariffRows: [
+          { ...GRID_ROWS[0]!, validUntil: '2026-12-31' },
+          {
+            ...GRID_ROWS[0]!,
+            validFrom: '2027-01-01',
+            grundpreisAmount: 54,
+            grundpreisUnit: 'eur_per_year',
+          },
+        ],
+        spotPrices: spotSeries(request.window, request.intervalMinutes),
+        levies: LEVIES_NONE,
+      }),
+    )
+    const { result } = await runAnalysisFromMeteringPointDraft(
+      'mp-1',
+      ports({
+        readMeteringPoint: async () => ({ draft, sourceDocumentId: 'doc-1' }),
+        fetchTariffPricing,
+      }),
+    )
+    expect(fetchTariffPricing.mock.calls[0]![0]).toMatchObject({ ratesAsOf: '2027-01-01' })
+    expect(result.ratesAsOf).toEqual({
+      date: '2027-01-01',
+      demandPriceEurPerKwYear: 0,
+      draftDemandPriceEurPerKwYear: null,
+    })
+    expect(result.current.leistungspreisCostPerYear).toBe(0)
+  })
+
   it('zwingt die Messvariante bei NE 3–6 auf null, unabhängig vom Entwurfswert', async () => {
     const fetchTariffPricing = vi.fn(
       async (request: { netzebene: number | null; meteringVariant: string | null }) => {

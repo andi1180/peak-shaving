@@ -219,6 +219,39 @@ describe('buildAnnualScenario', () => {
     expect(out.value.projectedDays).toBe(208)
   })
 
+  it('Teiljahr mit gewähltem Tarifstand: die Zeile des Stichtags gilt über das ganze Fenster', async () => {
+    const later = (validFrom: string): GridTariffRowInput => ({
+      ...gridRow(validFrom),
+      netzverlustCtPerKwh: 3,
+      windows: [{ ...gridRow().windows[0]!, ctPerKwh: 1.8 }],
+    })
+    const base = {
+      payload: payloadOf('2026-03-27T23:00:00Z', '2026-08-31T22:00:00Z'),
+      horizonYears: 10,
+      catalog: [CATALOG[0]!],
+    }
+    const chosen = await buildAnnualScenario({
+      ...base,
+      ratesAsOf: '2027-01-01',
+      fetchTariffPricing: async (request) => ({
+        ...(await pricingWith(gridRow())(request)),
+        gridTariffRows: [gridRow('2024-01-01', '2026-12-31'), later('2027-01-01')],
+      }),
+    })
+    /* Gegenprobe: dieselbe Zeile, als gälte sie schon immer — ohne gewählten Stand. */
+    const reference = await buildAnnualScenario({
+      ...base,
+      fetchTariffPricing: pricingWith(later('2024-01-01')),
+    })
+    if (!chosen.ok || !reference.ok) throw new Error('unerwartet abgelehnt')
+
+    expect(chosen.value.ratesAsOf).toBe('2027-01-01')
+    expect(chosen.value.measuredDays).toBe(157)
+    const { ratesAsOf: _a, ...chosenRest } = chosen.value
+    const { ratesAsOf: _b, ...referenceRest } = reference.value
+    expect(chosenRest).toEqual(referenceRest)
+  })
+
   it('ohne Netzentgelt-Zeile am Stichtag: nicht berechenbar, kein Rückfall auf eine andere Zeile', async () => {
     const out = await buildAnnualScenario({
       payload: payloadOf('2026-03-27T23:00:00Z', '2026-08-31T22:00:00Z'),

@@ -69,6 +69,8 @@ export type PvValueOptions = {
    */
   annualWindow: { fromDate: string; toDate: string } | null
   fetchTariffPricing: PvValuePricingReader
+  /** Gewählter Tarifstand (`YYYY-MM-DD`) für die Jahreszahl; fehlt er, gilt das Fensterende. */
+  ratesAsOf?: string
 }
 
 /**
@@ -181,10 +183,10 @@ async function annualCosts(
   const window = analysisWindow(year.profile)
   if (window === null) return null
 
-  // Derselbe Satzstand wie im Jahres-Szenario: Stichtag ist das Fensterende.
+  // Derselbe Satzstand wie im Jahres-Szenario: der gewählte Stand, sonst das Fensterende.
   const pricing = pinRatesToDate(
     await options.fetchTariffPricing({ window, intervalMinutes: year.profile.intervalMinutes }),
-    year.windowToDate,
+    options.ratesAsOf ?? year.windowToDate,
     { fromDate: year.windowFromDate, toDate: year.windowToDate },
   )
 

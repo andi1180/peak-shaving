@@ -225,6 +225,49 @@ describe('buildPvValueScenario', () => {
  * (unter der Schwelle), 8 Tage mit 12 kWh (darüber). Gemessen wird, dass nur die 8 Tage Erzeugung
  * tragen — und dass der Februar-Balken dabei trotzdem ein normaler Monat bleibt.
  */
+describe('buildPvValueScenario — gewählter Tarifstand', () => {
+  /** Ein späterer Stand mit anderen Netzsätzen, ab 01.01.2027. */
+  const row2027 = (validFrom: string): GridTariffRowInput => ({
+    ...gridRow(),
+    validFrom,
+    netzverlustCtPerKwh: 3,
+    windows: [{ ...gridRow().windows[0]!, ctPerKwh: 1.8 }],
+  })
+
+  it('die Jahreszahl rechnet mit der Zeile des Stichtags, nicht mit der des Fensters', async () => {
+    const options = {
+      payload: payload(),
+      measuredWithPvEur: MEASURED_WITH_PV_EUR,
+      pvGross: pvGross(),
+      outageMonths: OUTAGE,
+      annualWindow: { fromDate: '2025-01-01', toDate: '2025-12-31' },
+    }
+    const chosen = await buildPvValueScenario({
+      ...options,
+      ratesAsOf: '2027-01-01',
+      fetchTariffPricing: async ({ window }) => ({
+        ...pricing(window),
+        gridTariffRows: [{ ...gridRow(), validUntil: '2026-12-31' }, row2027('2027-01-01')],
+      }),
+    })
+    /* Gegenprobe: dieselbe Zeile, als gälte sie schon immer. */
+    const reference = await buildPvValueScenario({
+      ...options,
+      fetchTariffPricing: async ({ window }) => ({
+        ...pricing(window),
+        gridTariffRows: [row2027('2024-01-01')],
+      }),
+    })
+    expect(chosen!.annual).toEqual(reference!.annual)
+    /* Und der Stand wirkt: mit den Sätzen des Fensters wäre die Zahl eine andere. */
+    const asMeasured = await buildPvValueScenario({
+      ...options,
+      fetchTariffPricing: async ({ window }) => pricing(window),
+    })
+    expect(chosen!.annual!.valueEur).not.toBeCloseTo(asMeasured!.annual!.valueEur, 2)
+  })
+})
+
 const DAYS_2M = 31 + 28
 const QUIET_FEB_DAYS = 20
 /** 6 h × 0,1 kW = 0,6 kWh im Fenster — unter `PV_DAY_MIN_DEMAND_KWH`. */

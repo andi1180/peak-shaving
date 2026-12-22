@@ -27,6 +27,7 @@ import {
   BILLING_MODELS,
   DEFAULT_DRAFT_BILLING_MODEL,
   tariffParamsSchema,
+  isIsoCalendarDate,
   type BillingModel,
   type PriceBasis,
 } from './tariff'
@@ -190,6 +191,24 @@ export const OUTLOOK_ALL_DRAFT_KEYS: readonly string[] = [
   ...Object.values(OUTLOOK_DRAFT_KEYS),
   OUTLOOK_REASON_DRAFT_KEY,
 ]
+
+/**
+ * Tarifstand für Netzentgelte und Abgaben (`YYYY-MM-DD`): fehlt er, gelten die Sätze des
+ * Lastgang-Zeitraums. Eigenes Formular der Tarif-Station; nur der Mensch setzt ihn, nie der Assistent.
+ */
+export const RATES_AS_OF_DRAFT_KEY = 'ratesAsOfDate'
+
+export type DraftRatesAsOf =
+  | { kind: 'absent' }
+  | { kind: 'date'; date: string }
+  | { kind: 'invalid'; raw: unknown }
+
+/** Der gewählte Tarifstand; ein vorhandener, aber ungültiger Wert ist `invalid`, kein Rückfall. */
+export function readDraftRatesAsOf(draft: Record<string, unknown>): DraftRatesAsOf {
+  const raw = draft[RATES_AS_OF_DRAFT_KEY]
+  if (raw === undefined || raw === null) return { kind: 'absent' }
+  return isIsoCalendarDate(raw) ? { kind: 'date', date: raw } : { kind: 'invalid', raw }
+}
 
 /** Die Schlüssel des Förderprogramms `index` (0 bis `SUBSIDY_PROGRAMS_MAX − 1`) — flach, weil Entwurfswerte Skalare sind. */
 export function subsidyProgramDraftKeys(index: number) {

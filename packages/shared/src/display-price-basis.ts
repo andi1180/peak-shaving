@@ -70,6 +70,8 @@ export type AnalysisNumericKey = NumericKeysOf<AnalysisResult>
  * Die Einspeisevergütung NICHT: ein privater Anlagenbetreiber bekommt sie ohne USt.
  */
 const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
+  demandPriceEurPerKwYear: 'money',
+  draftDemandPriceEurPerKwYear: 'money',
   amortizationVsBestYears: 'other',
   amortizationYears: 'other',
   amortizationYearsAfterTax: 'other',
