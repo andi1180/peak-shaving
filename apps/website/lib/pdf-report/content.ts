@@ -192,6 +192,7 @@ export const SECTION_ID = {
   pvValue: 'pv-anlage',
   monthlyPeaks: 'monatsspitzen',
   recommendation: 'empfehlung',
+  outlook: 'ausblick',
   detail: 'kostenverlauf',
   monthly: 'monatsvergleich',
   insight: 'ladeverhalten',
@@ -344,6 +345,17 @@ export const MONTHLY_PEAKS_SECTION: ReportSection = {
   level: 1,
   title: 'Ihre Monatsspitzen',
 }
+
+/** Baustein „Ausblick" (`outlook.ts`), Standard aus — steht direkt hinter der Empfehlung. */
+export const OUTLOOK_SECTION: ReportSection = {
+  id: SECTION_ID.outlook,
+  level: 1,
+  title: 'Ausblick: Wenn sich die Preise ändern',
+}
+
+export const OUTLOOK_INTRO =
+  'Was Ihre Stromkosten und die Maßnahmen über die Jahre bedeuten, wenn Energiepreis und ' +
+  'Netzentgelt anders laufen als heute.'
 
 export const MONTHLY_PEAKS_INTRO = 'Welche Viertelstunde jeden Monat Ihren Leistungspreis bestimmt.'
 
@@ -642,6 +654,7 @@ export const REPORT_SECTIONS: Record<ReportSectionKey, ReportSection> = {
   [SECTION_ID.pvValue]: PV_VALUE_SECTION,
   [SECTION_ID.monthlyPeaks]: MONTHLY_PEAKS_SECTION,
   [SECTION_ID.recommendation]: RECOMMENDATION_SECTION,
+  [SECTION_ID.outlook]: OUTLOOK_SECTION,
   [SECTION_ID.detail]: DETAIL_SECTION,
   [SECTION_ID.monthly]: MONTHLY_SECTION,
   [SECTION_ID.insight]: INSIGHT_SECTION,
@@ -733,6 +746,8 @@ export type ReportChapterPresence = {
    * zwei Kapitel weiter.
    */
   recommendation: boolean
+  /** `true` = der Baustein „Ausblick" steht — s. `hasOutlookChapter` (`outlook.ts`); fehlt = nein. */
+  outlook?: boolean
   /**
    * `true` = der Monatsvergleich steht als eigenes Kapitel — s. `hasMonthlyChapter` (`detail.ts`).
    * Im Bestandsfall `false`: dort steht er im Detail-Kapitel an der Stelle des Kostenverlaufs.
@@ -783,6 +798,7 @@ export function buildReportAgenda(
     ...(presence.pvValue ? [PV_VALUE_SECTION] : []),
     ...(presence.monthlyPeaks ? [MONTHLY_PEAKS_SECTION] : []),
     ...(presence.recommendation ? [RECOMMENDATION_SECTION] : []),
+    ...(presence.outlook ? [OUTLOOK_SECTION] : []),
     ...(presence.detail ? [DETAIL_SECTION] : []),
     ...(presence.monthly ? [MONTHLY_SECTION] : []),
     ...(presence.insight ? [INSIGHT_SECTION] : []),

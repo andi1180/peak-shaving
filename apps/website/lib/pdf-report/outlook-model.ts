@@ -59,6 +59,8 @@ export type OutlookModel = {
   hasPv: boolean
   /** PV ohne bekannte Investition: Amortisation, Netto und Gesamtsumme entfallen. */
   pvInvestmentKnown: boolean
+  /** Wert der PV im Jahr 1 (beim eigenen Vertrag zum neuen Preis); `null` ohne PV. */
+  pvValuePerYearEur: number | null
   hasStorage: boolean
   hasTariff: boolean
   assumptions: ResolvedOutlookAssumptions
@@ -332,6 +334,7 @@ export function buildOutlookModel(input: PdfReportInput): OutlookModel | null {
     ownContract: base.ownContract,
     hasPv: base.pv !== null,
     pvInvestmentKnown: base.pv?.investmentEur != null,
+    pvValuePerYearEur: base.pv ? total(base.pv.vector) : null,
     hasStorage: base.storage !== null,
     hasTariff: !isZero(base.tariff),
     assumptions,

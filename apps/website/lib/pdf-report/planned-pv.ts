@@ -2,6 +2,7 @@ import { displayedPriceBasis, displayedPriceLabel } from 'shared'
 import type { PlannedPvMonth, PlannedPvPeriod } from 'shared'
 
 import { formatEur, formatKwh, formatPercent, formatYears } from '@/lib/format'
+import { isOwnContract } from '@/lib/own-contract'
 import { hasDemandChargeComponent } from '@/lib/report-copy'
 import type { ReportFigure, ReportRow, ReportStatement } from './statement'
 import type { PdfReportAnalysis, PdfReportInput } from './types'
@@ -31,6 +32,23 @@ export const shownValueEur = (period: PlannedPvPeriod): number =>
 /** Wo der Eigenverbrauch stattfindet — Haushalt oder Betrieb, abgelesen an der Anzeigebasis. */
 export const selfConsumptionSite = (analysis: PdfReportAnalysis): string =>
   displayedPriceBasis(analysis) === 'gross' ? 'im Haushalt' : 'im Betrieb'
+
+/** Beim eigenen Vertrag: der Jahreswert zum neuen Vertragspreis, mit Amortisation bei bekannter Investition. */
+function contractPriceRows(
+  analysis: PdfReportAnalysis,
+  row: (label: string, value: string) => ReportRow,
+): ReportRow[] {
+  const pv = analysis.plannedPvValue
+  const atContract = pv?.annualAtContractPrice
+  if (!atContract || !isOwnContract(analysis)) return []
+  const { valueEur } = atContract
+  return [
+    row('Wert der PV pro Jahr zum neuen Vertragspreis', formatEur(valueEur)),
+    ...(pv.investmentEur !== undefined && valueEur > 0
+      ? [row('Amortisation zum neuen Vertragspreis', formatYears(pv.investmentEur / valueEur))]
+      : []),
+  ]
+}
 
 export function buildPlannedPvChapter(
   input: Pick<PdfReportInput, 'analysis' | 'estimatedPv'>,
@@ -85,6 +103,7 @@ export function buildPlannedPvChapter(
       ...(pv.amortizationYears == null
         ? []
         : [row('Amortisation der PV-Anlage', formatYears(pv.amortizationYears))]),
+      ...contractPriceRows(input.analysis, row),
     ],
     body: annual
       ? ''

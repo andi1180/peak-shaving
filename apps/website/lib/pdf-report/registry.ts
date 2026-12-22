@@ -28,6 +28,7 @@ import type { ReportBuildContext } from './context'
 import { buildMonthly, buildMonthlyChapter } from './detail'
 import { buildChargePrice, buildHourFlow } from './insight'
 import { buildMonthlyPeaksChapter, MONTHLY_PEAKS_TABLE_ID } from './monthly-peaks'
+import { buildOutlookChapter, OUTLOOK_TABLE_ID } from './outlook'
 import { buildLoadControl, buildRecommendation, dynamicTariffHintStatement } from './recommendation'
 import { peaksAreMeasured } from './peak-load'
 import { buildPvValueChapter } from './pv-value'
@@ -119,6 +120,8 @@ export type ReportBaukastenId =
   /* Kapitel 2 — Empfehlung und Wirtschaftlichkeit */
   | 'recommendation'
   | 'load_control'
+  /* Kapitel „Ausblick" — Standard aus */
+  | 'outlook'
   /* Kapitel „Ihre PV-Anlage" */
   | 'pv_value_finding'
   /* Kapitel 3 oder 4 — der Monatsvergleich (ein Erzeuger, zwei Orte) */
@@ -180,7 +183,7 @@ export type ReportBaukastenEntry =
 
 export type ReportBaukastenRegistry = {
   /**
-   * Alle 25 Einträge, in Kapitel- und Leserichtung.
+   * Alle 26 Einträge, in Kapitel- und Leserichtung.
    *
    * ⚠ Stufe D LIEST diese Reihenfolge als die Leseordnung des Dokuments (`layout.ts`) — bis dahin
    * war sie eine Ordnungshilfe. Sie muss deshalb der Folge im JSX entsprechen; `limitations` stand
@@ -208,6 +211,7 @@ const SECTION_OF: Record<ReportBaukastenId, ReportSectionKey> = {
   monthly_peaks: SECTION_ID.monthlyPeaks,
   recommendation: SECTION_ID.recommendation,
   load_control: SECTION_ID.recommendation,
+  outlook: SECTION_ID.outlook,
   monthly_comparison: SECTION_ID.detail,
   hour_flow: SECTION_ID.insight,
   charge_price: SECTION_ID.insight,
@@ -340,6 +344,8 @@ export function buildReportRegistry(
     statement('load_control', () =>
       context.hasRecommendation ? buildLoadControl(analysis, context.primaryEntry, input) : null,
     ),
+
+    table(OUTLOOK_TABLE_ID, () => buildOutlookChapter(input)?.table ?? null),
 
     /*
      * ── Kapitel 3 ODER 4: EIN Eintrag, zwei Quellen ───────────────────────────────────────────
@@ -497,6 +503,7 @@ export const REPORT_BAUKASTEN_IDS = [
   'monthly_peaks',
   'recommendation',
   'load_control',
+  'outlook',
   'pv_value_finding',
   'monthly_comparison',
   'hour_flow',

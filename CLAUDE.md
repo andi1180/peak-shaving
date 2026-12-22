@@ -248,6 +248,17 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Baustein „Ausblick" im PDF-Report — Standard aus (22.12.2026)
+
+Kennung `outlook` (`shared/report-sections.ts`, in `OFF_BY_DEFAULT`), Kapitel „Ausblick: Wenn sich die Preise ändern" direkt hinter
+der Empfehlung. Rechnung `pdf-report/outlook-model.ts` auf dem Eingang NACH `reportInputForDisplay`: Jahr 1 = Report-Zahlen, ab Jahr 2
+Energie × (1+e)^k, Netz × (1+n)^k, Abgaben fest, Einspeisung nur fallend; Speicher auf dem dynamischen Pfad mit positivem Energie-Teil
+ohne Preissteigerung; Alterung nur auf PV und Speicher. Basis wie `headlineStorageOf` (Jahresfall komplett aus `annualScenario`).
+`null` ohne `input.outlookAssumptions`, mit Bestandsspeicher, ohne `annualCosts`/Komponenten, bei geplanter PV unter 365 Tagen.
+Texte/Tabelle `outlook.ts`, Diagramm nativ (`outlook-chart.tsx`); die Begründungen stehen immer auf der Folgeseite. Beim eigenen Vertrag
+trägt „Ihre geplante PV-Anlage" zusätzlich den PV-Wert zum neuen Vertragspreis. Vor Steuern, kein Barwert, keine Engine-Änderung.
+**⚠** Der Snapshot-Test prüft in jedem Fall mit Modell: Spalte „Preise unverändert" = Speicher- und PV-Zahlen des Reports.
+
 ### Outlook-Annahmen: Tabelle, Formular, Transport — noch ohne Anzeige (22.12.2026)
 
 Tabelle `packages/shared/src/price-outlook.ts` (`PRICE_OUTLOOK_TABLE`): je Land und Zeitraum acht Werte (Energie und Netz je

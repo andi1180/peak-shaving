@@ -33,6 +33,8 @@ import {
   PLANNED_PV_SECTION,
   MONTHLY_PEAKS_INTRO,
   MONTHLY_PEAKS_SECTION,
+  OUTLOOK_INTRO,
+  OUTLOOK_SECTION,
   PV_VALUE_INTRO,
   PV_VALUE_SECTION,
   RECOMMENDATION_INTRO,
@@ -82,6 +84,8 @@ import {
   type SavingsDonut,
 } from './savings-donut'
 import { buildMonthlyPeaksChapter, MONTHLY_PEAKS_TABLE_ID } from './monthly-peaks'
+import { buildOutlookChapter, OUTLOOK_TABLE_ID } from './outlook'
+import { OutlookChart } from './outlook-chart'
 import { buildPlannedPvChapter } from './planned-pv'
 import { buildPvValueChapter } from './pv-value'
 import { breakEvenBandOf } from './break-even-band'
@@ -2370,6 +2374,32 @@ function MonthlyPeaksChapter({ input, layout }: { input: PdfReportInput; layout:
   )
 }
 
+/** Baustein „Ausblick" (`outlook.ts`): Satz, drei Felder, Szenario-Tabelle, Begründungen, Hinweise. */
+function OutlookChapter({ input, layout }: { input: PdfReportInput; layout: ReportLayout }) {
+  const chapter = buildOutlookChapter(input)
+  if (!chapter) return null
+
+  return (
+    <View style={styles.body}>
+      <Text style={styles.h2}>{OUTLOOK_SECTION.title}</Text>
+      <Text style={styles.lead}>{OUTLOOK_INTRO}</Text>
+      <Text style={[styles.statementBody, { marginBottom: 10 }]}>{chapter.summary}</Text>
+      <OutlookChart panels={chapter.panels} />
+      <Text style={styles.figureCaption}>{chapter.chartCaption}</Text>
+      <View style={{ marginTop: 10 }}>
+        <StatementTable table={chapter.table} from={OUTLOOK_TABLE_ID} layout={layout} />
+      </View>
+      <Text style={[styles.footnote, { marginTop: 8 }]}>{chapter.notes}</Text>
+      {/* Die Begründungen passen nicht mehr auf die erste Seite und beginnen geschlossen auf der zweiten. */}
+      <View break>
+        <Text style={[styles.statementTitle, { marginBottom: 2 }]}>Warum diese Werte</Text>
+        <StatementTable table={chapter.reasons} from={OUTLOOK_TABLE_ID} layout={layout} allowPageBreak />
+        {chapter.reasonsNote && <Text style={styles.footnote}>{chapter.reasonsNote}</Text>}
+      </View>
+    </View>
+  )
+}
+
 /**
  * B23c-2 — Empfehlung und Ladesteuerung.
  *
@@ -3040,6 +3070,7 @@ export function ReportDocument({
     hasMonthly,
     hasComparison,
     hasRecommendation,
+    hasOutlook,
     hasAdvice,
   } = context
 
@@ -3106,6 +3137,7 @@ export function ReportDocument({
               pvValue: hasPvValue,
               monthlyPeaks: hasMonthlyPeaks,
               recommendation: hasRecommendation,
+              outlook: hasOutlook,
               detail: hasDetail,
               monthly: hasMonthly,
               insight: hasInsight,
@@ -3192,6 +3224,14 @@ export function ReportDocument({
           <PageFurniture sink={sink} docLabel={docLabel} />
           <SectionAnchor id={RECOMMENDATION_SECTION.id} sink={sink} />
           <RecommendationChapter input={input} charts={charts} context={context} layout={layout} />
+        </Page>
+      )}
+
+      {hasOutlook && (
+        <Page size="A4" style={styles.page}>
+          <PageFurniture sink={sink} docLabel={docLabel} />
+          <SectionAnchor id={OUTLOOK_SECTION.id} sink={sink} />
+          <OutlookChapter input={input} layout={layout} />
         </Page>
       )}
 

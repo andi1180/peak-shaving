@@ -25,6 +25,7 @@ import {
   type BatteryCatalogMeta,
   type DisplayPriceBasis,
   type ReportOptionalSection,
+  resolveOutlookAssumptions,
   type TariffParams,
   type TariffPricingInputs,
 } from 'shared'
@@ -37,6 +38,8 @@ import {
 } from '@/lib/pdf-report/build-report-input'
 import type { ReportChartRasters } from '@/lib/pdf-report/charts'
 import { buildReportContext } from '@/lib/pdf-report/context'
+import { headlineStorageOf } from '@/lib/pdf-report/headline-storage'
+import { buildOutlookModel, type OutlookModel } from '@/lib/pdf-report/outlook-model'
 import {
   buildExecutiveSummary,
   type ExecutiveSummaryVariant,
@@ -91,6 +94,8 @@ type SnapshotCase = {
   inputs?: () => Promise<CaseInputs>
   /** Texte, die im PDF (Leerraum zusammengezogen) stehen müssen bzw. nicht stehen dürfen. */
   textChecks?: { contains: string[]; absent: string[] }
+  /** Stichtag der Outlook-Annahmen (AT-Tabelle) in der Übergabe; fehlt = keine Annahmen. */
+  outlookOn?: string
 }
 
 type CaseInputs = {
@@ -110,6 +115,9 @@ const ALL_SECTIONS_AS_OF_2026_12: readonly ReportOptionalSection[] = [
   'data_quality',
   'pv_outage',
 ]
+
+/** Stichtag der Outlook-Tabelle (AT, gültig ab 22.12.2026). */
+const OUTLOOK_ON = '2026-12-22'
 
 const APP = path.resolve(import.meta.dirname, '../..')
 const SNAPSHOTS = path.join(import.meta.dirname, '__snapshots__')
@@ -272,6 +280,26 @@ const CASES: SnapshotCase[] = [
       einspeiseverguetungCtPerKwh: 11.0352,
     },
   },
+  // Speicher ohne geplante PV, mit Ausblick (Standard aus, ausdrücklich gewählt).
+  {
+    ...GEWERBE,
+    name: 'gewerbe-bestand-pv-nur-bezug-wien.ausblick',
+    screenSnapshot: 'gewerbe-bestand-pv-nur-bezug-wien',
+    gridProfileContainsPv: true,
+    executiveSummary: 'speicher-lohnt-nicht',
+    draftPatch: {
+      hasPv: true,
+      pvStage: 'existing',
+      invoiceSkipped: false,
+      supplierPriceBasis: 'net',
+      energyPriceCtPerKwh: 13.339,
+      supplierBaseFeeEurPerMonth: 7.58,
+      einspeiseverguetungCtPerKwh: 11.0352,
+    },
+    optionalSections: [...ALL_SECTIONS_AS_OF_2026_12, 'outlook'],
+    outlookOn: OUTLOOK_ON,
+    textChecks: { contains: ['Ausblick: Wenn sich die Preise ändern'], absent: ['Alterung PV'] },
+  },
   // Eigener Tarif bekannt, Konditionen des dynamischen Tarifs fehlen: kein Tarifvergleich, sonst vollständig.
   {
     ...GEWERBE,
@@ -292,6 +320,16 @@ const CASES: SnapshotCase[] = [
     name: 'privat-bestand-pv-wien.steuerwerte-ignoriert',
     snapshot: PRIVAT.name,
     draftPatch: { taxRatePercent: 23, investitionsfreibetragPercent: 20, depreciationYears: 10 },
+  },
+  // Privatkunde brutto, ohne Bestandsspeicher: Ausblick mit Katalog-Speicher.
+  {
+    ...PRIVAT,
+    name: 'privat-bestand-pv-wien.ohne-speicher-ausblick',
+    executiveSummary: 'messzeitraum',
+    draftPatch: { hasBattery: false },
+    optionalSections: [...ALL_SECTIONS_AS_OF_2026_12, 'outlook'],
+    outlookOn: OUTLOOK_ON,
+    textChecks: { contains: ['Ausblick: Wenn sich die Preise ändern', 'mit dem Speicher (inkl. 20 % USt)'], absent: [] },
   },
   // Geplante PV, NE 6 mit Leistungspreis: einmal mit Spitzen aus dem gemessenen Lastgang, einmal ohne Kappung.
   {
@@ -376,6 +414,32 @@ const CASES: SnapshotCase[] = [
         'Ihr eigener Vertrag zum neuen Preis',
       ],
       absent: ['gefunden', 'Wechseln Sie', 'Ihr Vergleichstarif', 'Wechsel im Jahreslauf'],
+    },
+  },
+  // Baustein „Ausblick" (Standard aus) in den Fällen, die seine Bedingungen erfüllen.
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.measured-peaks-ausblick',
+    screenSnapshot: 'gewerbe-geplante-pv-kappung.measured-peaks',
+    draftPatch: { estimatedPvPeakMode: 'measured_peaks', pvInvestmentEurNet: 145_000 },
+    optionalSections: [...ALL_SECTIONS_AS_OF_2026_12, 'outlook'],
+    outlookOn: OUTLOOK_ON,
+    textChecks: {
+      contains: ['Ausblick: Wenn sich die Preise ändern', 'Warum diese Werte', 'Netto über 10 Jahre: zusammen'],
+      absent: [],
+    },
+  },
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.festpreis-speicher-eigener-vertrag-ausblick',
+    screenSnapshot: 'gewerbe-geplante-pv-kappung.festpreis-speicher-eigener-vertrag',
+    draftPatch: { ...FESTPREIS_SPEICHER_DRAFT, tariffComparisonRelation: 'own_contract' },
+    pricingPatch: { dynamicTariff: AWATTAR_HOURLY_AT_DYNAMIC },
+    optionalSections: [...ALL_SECTIONS_AS_OF_2026_12, 'outlook'],
+    outlookOn: OUTLOOK_ON,
+    textChecks: {
+      contains: ['Ausblick: Wenn sich die Preise ändern', 'auch der Wert der PV startet mit diesem Preis'],
+      absent: [],
     },
   },
   {
@@ -685,6 +749,9 @@ export async function renderSnapshots(
         batteryCatalogMeta: catalogMeta,
         priceDisplay: c.priceDisplay,
         ...(c.optionalSections ? { optionalSections: c.optionalSections } : {}),
+        ...(c.outlookOn
+          ? { outlookAssumptions: resolveOutlookAssumptions('AT', c.outlookOn, draft) }
+          : {}),
         ...(run.gridProfileContainsPv ? { gridProfileContainsPv: true } : {}),
         ...(run.measuredLoadProfile
           ? { measuredGridPowerKw: run.measuredLoadProfile.readings.map((r) => r.gridPowerKw) }
@@ -746,6 +813,31 @@ function checkSnapshot(file: string, actual: string): void {
   )
 }
 
+/** „Preise unverändert" trägt exakt die Zahlen des Reports (im Jahresfall auf den Euro wegen der Rundung dort). */
+function checkOutlookUnchanged(input: PdfReportInput, model: OutlookModel): void {
+  const s = model.scenarios.unchanged
+  const { analysis } = input
+  const entry = analysis.perBattery.find((e) => e.battery.id === analysis.recommendation?.batteryId)
+  if (entry && s.storage) {
+    const headline = headlineStorageOf(analysis, entry, input)
+    const tolerance = model.basis === 'annual' ? 1 : 0.01
+    expect(Math.abs(s.storage.netEur - headline.netSavingOverHorizonEur)).toBeLessThanOrEqual(tolerance)
+    if (Number.isFinite(headline.amortizationYears) && headline.amortizationYears <= 40) {
+      expect(Math.abs(s.storage.amortizationYears! - headline.amortizationYears)).toBeLessThanOrEqual(0.001)
+    } else {
+      expect(s.storage.amortizationYears).toBeNull()
+    }
+  }
+  const pv = analysis.plannedPvValue
+  if (pv && model.pvValuePerYearEur !== null) {
+    const value = model.ownContract ? pv.annualAtContractPrice!.valueEur : pv.annual!.valueEur
+    expect(Math.abs(model.pvValuePerYearEur - value)).toBeLessThanOrEqual(0.01)
+    if (pv.investmentEur !== undefined && s.pv) {
+      expect(Math.abs(s.pv.amortizationYears! - pv.investmentEur / value)).toBeLessThanOrEqual(0.001)
+    }
+  }
+}
+
 /**
  * Jeder Förderblock im PDF-Text: angezeigte Investition − angezeigte Förderzeilen (+ Kürzung auf die
  * Investition) = angezeigte Nettoinvestition, auf den Euro exakt. Liefert die Zahl geprüfter Blöcke.
@@ -804,6 +896,10 @@ describe('Report-Snapshots der Referenzfälle', () => {
         if (!pdfText.includes('Lohnt sich ein zusätzlicher Speicher?')) expect(blocks).toBeGreaterThan(0)
       }
       c.checkResult?.(result, input)
+      const shown = reportInputForDisplay(input)
+      const outlook = buildOutlookModel(shown)
+      if (c.outlookOn) expect(outlook, 'Ausblick rechenbar').not.toBeNull()
+      if (outlook) checkOutlookUnchanged(shown, outlook)
       const flat = pdfText.replace(/\s+/g, ' ')
       for (const text of c.textChecks?.contains ?? []) expect(flat, text).toContain(text)
       for (const text of c.textChecks?.absent ?? []) expect(flat, text).not.toContain(text)
