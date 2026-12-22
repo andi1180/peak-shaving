@@ -88,6 +88,8 @@ export * from './supplier-tariffs'
 // demselben Grund hier wie `supplier-tariffs`: Verordnungssätze ohne Kundendimension, im Code
 // versioniert. Aufgelöst wird an den Rändern, gerechnet im Kern.
 export * from './levies'
+// Outlook-Annahmen (Preissteigerung, Alterung) je Land, versioniert mit Begründung und Fundstelle.
+export * from './price-outlook'
 // Delta 5 (02.09.2026): die Auswahlregel der Netzentgelt-Zeitfenster — welches Fenster einer
 // Tarifzeile gilt zu einem Zeitpunkt. Hier und nicht in `engine`, weil sie ZWEI Konsumenten in
 // verschiedenen Paketen hat: den Rechenkern (Intervallpreis, Delta 4) und den Admin-Pflegeweg in

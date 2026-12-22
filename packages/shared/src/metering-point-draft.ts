@@ -167,6 +167,30 @@ export const ANALYSIS_ASSUMPTION_DRAFT_KEYS = {
   depreciationYears: 'depreciationYears',
 } as const
 
+/**
+ * Outlook-Preisszenarien je Zählpunkt (überschreiben die Tabelle in `price-outlook.ts`), Prozent
+ * pro Jahr. Eigenes Formular und eigene Speicheraktion; nur der Mensch setzt sie, nie der Assistent.
+ */
+export const OUTLOOK_DRAFT_KEYS = {
+  energyLow: 'outlookEnergyLowPercent',
+  energyMid: 'outlookEnergyMidPercent',
+  energyHigh: 'outlookEnergyHighPercent',
+  gridLow: 'outlookGridLowPercent',
+  gridMid: 'outlookGridMidPercent',
+  gridHigh: 'outlookGridHighPercent',
+  agingPv: 'outlookAgingPvPercent',
+  agingStorage: 'outlookAgingStoragePercent',
+} as const
+
+/** Begründung der Abweichung von der Tabelle — Pflicht, sobald ein Outlook-Wert gesetzt ist. */
+export const OUTLOOK_REASON_DRAFT_KEY = 'outlookReason'
+
+/** Alle Outlook-Schlüssel samt Begründung — zum Entfernen und als „bekannt" für Prüfungen. */
+export const OUTLOOK_ALL_DRAFT_KEYS: readonly string[] = [
+  ...Object.values(OUTLOOK_DRAFT_KEYS),
+  OUTLOOK_REASON_DRAFT_KEY,
+]
+
 /** Die Schlüssel des Förderprogramms `index` (0 bis `SUBSIDY_PROGRAMS_MAX − 1`) — flach, weil Entwurfswerte Skalare sind. */
 export function subsidyProgramDraftKeys(index: number) {
   const prefix = `subsidyProgram${index + 1}`
