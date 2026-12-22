@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { parseLoadProfile } from 'engine'
 import { buildLevySchedule, type GridTariffRowInput, type LevySchedule } from 'shared'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -8,7 +9,6 @@ import type {
 } from '../../src/analysis/run-from-draft'
 import { buildGeneratedPvSeriesFile } from '../../src/pv-reference/generated-series'
 import {
-  BASE_DRAFT,
   BATTERY_CATALOG,
   buildLoadProfileCsv,
   buildPvHourlySeries,
@@ -86,15 +86,17 @@ function withoutRatesAsOf(result: MeteringPointAnalysisRun['result']) {
 describe('Gewählter Tarifstand — Gewerbe, geplante PV mit Kappung', () => {
   let pvJson: string
 
-  beforeAll(async () => {
-    const withoutPv = await run(BASE_DRAFT, '', { gridTariffRows: GRID_TARIFF_ROWS, levies })
+  beforeAll(() => {
+    // Zeitstempel per Parser statt per vollem Lauf — dieselbe Reihe, ein Bruchteil der Rechenzeit.
+    const parsed = parseLoadProfile({ content: csv, fileName: 'lastgang.csv' })
+    if (!parsed.ok) throw new Error('Lastgang der Golden-Fixture nicht lesbar')
     pvJson = buildGeneratedPvSeriesFile({
       hourlySeries: buildPvHourlySeries(),
-      timestamps: withoutPv.loadProfile.readings.map((r) => r.ts),
+      timestamps: parsed.profile.readings.map((r) => r.ts),
       weatherYears: { from: 2014, to: 2023 },
       smoothingOptimismPercent: 4.9,
     }).text
-  }, TIMEOUT_MS)
+  })
 
   it(
     'V2: Stand im Fenster bei einem Abgabenzeitraum = Lauf ohne Stand, bis auf die Datumsangaben',

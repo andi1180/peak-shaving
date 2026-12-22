@@ -606,7 +606,7 @@ describe('runAnalysisFromMeteringPointDraft — tariffPricing', () => {
 
     expect((await scenarioFor({})).switchPlan).toMatchObject({ status: 'ok' })
     expect(await scenarioFor({ hasPv: true, pvStage: 'existing' })).not.toHaveProperty('switchPlan')
-  })
+  }, 90_000) // Drei volle Jahresläufe; in CI neben den Golden-Dateien deutlich über 30 s.
 
   it('füllt payload.tariffPricing und macht die Tarifoptimierung berechenbar', async () => {
     const fetchTariffPricing = vi.fn(async (request: { window: { startIso: string; endIso: string }; intervalMinutes: number }) => ({
