@@ -3,12 +3,16 @@ import {
   chronologicalMonths,
   coveredDaysOf,
   DAYS_PER_YEAR,
+  energySavingComponentsOf,
   feedInTariffCtPerKwh,
+  fixedTariffParams,
   intervalHours,
+  ownTariffIntervalPrices,
   PVGIS_SYSTEM_LOSS_PERCENT,
 } from 'engine'
 import {
   sumCovered,
+  type EnergySavingComponents,
   type LoadProfile,
   type PlannedPvPeriod,
   type PlannedPvValue,
@@ -74,7 +78,35 @@ export function buildPlannedPvValue(options: PlannedPvValueOptions): PlannedPvVa
   }
 
   const coveredDays = coveredDaysOf(measuredLoad)
-  const annual = coveredDays >= DAYS_PER_YEAR ? scaled(measured, DAYS_PER_YEAR / coveredDays) : null
+  const yearFactor = DAYS_PER_YEAR / coveredDays
+  const annual = coveredDays >= DAYS_PER_YEAR ? scaled(measured, yearFactor) : null
+
+  // Jahreswert in Teilen: dieselbe Preisreihe wie „Ihr Tarif heute", Differenz gemessen → mit PV.
+  const componentsAt = (t: TariffParams, valuePerYear: number): EnergySavingComponents | null => {
+    const prices = ownTariffIntervalPrices(measuredLoad, t, pricing)
+    if (prices === null || 'blocker' in prices) return null
+    const series = {
+      drawCtPerKwh: prices.prices,
+      feedInCtPerKwh: feedInTariffCtPerKwh(netLoad, t),
+      deltaHours: intervalHours(measuredLoad),
+    }
+    const raw = (load: LoadProfile) => load.readings.map((r) => r.gridPowerKw)
+    return energySavingComponentsOf(raw(measuredLoad), raw(netLoad), series, prices.parts, yearFactor, valuePerYear)
+  }
+  const annualValueComponents = annual ? componentsAt(tariff, annual.valueEur) : null
+
+  // Künftiger Preis des eigenen Vertrags: derselbe Lauf mit dem Vergleichstarif ohne heutigen Aufschlag.
+  const contract = tariff.comparisonSupplier
+  const contractTariff =
+    annual && contract?.relation === 'own_contract' && contract.priceBasis === 'net'
+      ? fixedTariffParams(tariff, 'comparison')
+      : null
+  const contractWithout = contractTariff ? ownTariffCostEur(measuredLoad, contractTariff, pricing) : null
+  const contractWith = contractTariff ? ownTariffCostEur(netLoad, contractTariff, pricing) : null
+  const contractValueEur =
+    contractWithout !== null && contractWith !== null ? (contractWithout - contractWith) * yearFactor : null
+  const contractComponents =
+    contractTariff && contractValueEur !== null ? componentsAt(contractTariff, contractValueEur) : null
 
   return {
     source: 'estimated',
@@ -84,6 +116,10 @@ export function buildPlannedPvValue(options: PlannedPvValueOptions): PlannedPvVa
       measured.generationKwh > 0 ? 1 - measured.feedInKwh / measured.generationKwh : null,
     measured,
     annual,
+    ...(annualValueComponents ? { annualValueComponents } : {}),
+    ...(contractValueEur !== null && contractComponents
+      ? { annualAtContractPrice: { valueEur: contractValueEur, valueComponents: contractComponents } }
+      : {}),
     months,
     ...(investmentEur === null
       ? {}

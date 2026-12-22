@@ -26,6 +26,7 @@ import { installationCoverageOf, recommendBattery } from './recommendation'
 import { eagDemandChargePerYear, eagDemandRatePartsOf, tariffSwitchPlanOf } from './tariff'
 import { calculateRoi, subsidyProgramAssumptionsOf, taxAssumptionsOf } from './roi'
 import {
+  annualCostsOf,
   computeBatterySavings,
   eagDemandSavingField,
   ownTariffContext,
@@ -37,7 +38,8 @@ import {
   alignPvGrossToLoad,
   buildDispatchTrace,
   buildMonthlyTariffComparison,
-  buildOwnTariffMonthlyComparison,
+  buildMonthlyTariffComparisonWithParts,
+  buildOwnTariffMonthlyComparisonWithParts,
   dispatchPlanningFor,
   evaluatePriceSeries,
   evaluateTariffOptimization,
@@ -548,17 +550,18 @@ export function computeAnalysis(
    */
   const noCandidates = perBattery.length === 0
   const supplierTariffUnknown = payload.tariff.supplierTariff === 'unknown'
-  const monthlyComparison =
+  const monthlyWithParts =
     baseTariffOptimization?.computable === true &&
     payload.tariffPricing &&
     (comparisonDispatchKw || noCandidates || supplierTariffUnknown)
-      ? buildMonthlyTariffComparison(
+      ? buildMonthlyTariffComparisonWithParts(
           loadProfile,
           payload.tariff,
           payload.tariffPricing,
           comparisonDispatchKw,
         )
       : undefined
+  const monthlyComparison = monthlyWithParts?.comparison
   /*
    * Weg 4 ist `spotWithBatteryEur` selbst — derselbe vorausschauende Fahrplan wie jede Ersparnis.
    * Die Obergrenze (Planung mit dem gemessenen Tag) entsteht nur für das gezeigte Gerät, in einem
@@ -604,13 +607,26 @@ export function computeAnalysis(
       : hindsightCandidate
 
   // Fehlen nur die Konditionen des dynamischen Tarifs: „Ihr Tarif heute" ohne Börsenseite am Blocker.
-  const ownTariffComparison =
+  const ownTariffWithParts =
     baseTariffOptimization?.computable === false &&
     baseTariffOptimization.side === 'dynamic_tariff' &&
     hasPriceSeries &&
     payload.tariffPricing
-      ? buildOwnTariffMonthlyComparison(loadProfile, payload.tariff, payload.tariffPricing)
+      ? buildOwnTariffMonthlyComparisonWithParts(loadProfile, payload.tariff, payload.tariffPricing)
       : undefined
+  const ownTariffComparison = ownTariffWithParts?.comparison
+
+  // Jahreskosten ohne Speicher je Tarifweg in Teilen — aus denselben Reihen wie die Pfadwahl.
+  const costsWithParts = monthlyWithParts ?? ownTariffWithParts
+  const annualCosts = costsWithParts
+    ? annualCostsOf(
+        loadProfile,
+        costsWithParts.comparison,
+        costsWithParts.parts,
+        { leistungspreisCostPerYear: current.leistungspreisCostPerYear, eagGrundpreisCostPerYear },
+        leviesOf(payload),
+      )
+    : undefined
 
   const tariffOptimization: TariffOptimizationStatus | undefined = monthlyComparison
     ? {
@@ -687,6 +703,7 @@ export function computeAnalysis(
     },
     tariffOptimization,
     ...(tariffSwitchPlan ? { tariffSwitchPlan } : {}),
+    ...(annualCosts ? { annualCosts } : {}),
     existingBatteryAnalysis: existing?.analysis,
     dataQuality: pvWarnings.length
       ? {

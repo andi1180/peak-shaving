@@ -543,6 +543,7 @@ function reduceAnalysis(
     annualScenario: result.annualScenario,
     pvValue: result.pvValue,
     tariffSwitchPlan: result.tariffSwitchPlan,
+    annualCosts: result.annualCosts,
     dataQuality: result.dataQuality,
   }
 }

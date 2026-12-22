@@ -2,6 +2,9 @@
 // Kostendifferenz der Netzreihen), inkl. controlType-Default.
 export { computeBatterySavings, eagDemandSavingField } from './attribute'
 export type { BatterySavings } from './attribute'
+// Teile der Energie-Ersparnis bzw. der Jahreskosten je Tarifweg (Energie, Netz, Abgaben, Einspeisung).
+export { energySavingComponentsOf } from './energy-components'
+export { annualCostsOf } from './annual-costs'
 // Speicherwert im eigenen Tarif („Ihr Tarif + Speicher"), zusätzlich zur aWATTar-Zahl.
 export {
   arbitrageImpossible,

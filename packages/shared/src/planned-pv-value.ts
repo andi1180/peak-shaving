@@ -1,3 +1,5 @@
+import type { EnergySavingComponents } from './analysis-result'
+
 /**
  * Der Wert einer GEPLANTEN PV-Anlage — PV allein, ohne Speicher.
  *
@@ -44,6 +46,13 @@ export type PlannedPvValue = {
   measured: PlannedPvPeriod
   /** Dieselben Grössen je Jahr; `null` unter 365 Messtagen — die fehlende Jahreszeit wird nicht geschätzt. */
   annual: PlannedPvPeriod | null
+  /** `annual.valueEur` in Teilen; gesetzt genau dann, wenn `annual` gesetzt ist. */
+  annualValueComponents?: EnergySavingComponents
+  /**
+   * Derselbe Jahreswert zum künftigen Preis des eigenen Vertrags (Vergleichstarif `own_contract`,
+   * netto, ohne heutigen Aufschlag). Nur mit `annual`.
+   */
+  annualAtContractPrice?: { valueEur: number; valueComponents: EnergySavingComponents }
   /** Chronologisch (Jahr + Monat), nur Monate mit Messwerten. */
   months: PlannedPvMonth[]
   /** Investition netto, nur wenn im Entwurf gesetzt. */

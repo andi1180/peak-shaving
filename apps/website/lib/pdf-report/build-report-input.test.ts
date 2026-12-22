@@ -170,6 +170,7 @@ describe('buildReportInputFromRenderRequest', () => {
 
     /* Verengt auf die gelesenen Felder — `peaks` reist NICHT mit. */
     expect(Object.keys(input.analysis).sort()).toEqual([
+      'annualCosts',
       'annualProjection',
       'annualScenario',
       'assumptions',
@@ -285,6 +286,41 @@ describe('buildReportInputFromRenderRequest', () => {
       golden.recommendedFixedPath?.energySavingComponents,
     )
     expect(analysis.annualScenario?.devices?.[0]?.energySavingComponents).toEqual(components)
+  })
+
+  it('reicht Jahreskosten je Weg und die Teile des PV-Werts bis in den Report-Input durch', () => {
+    const golden = JSON.parse(
+      readFileSync(
+        new URL(
+          '../../../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung/expected-measured-peaks.json',
+          import.meta.url,
+        ),
+        'utf8',
+      ),
+    ).result as AnalysisResult
+    const atContract = {
+      valueEur: 6,
+      valueComponents: { energyPartPerYear: 3, gridPartPerYear: 2, leviesPartPerYear: 1.5, feedInPartPerYear: -0.5 },
+    }
+    const plannedPvValue = { ...golden.plannedPvValue!, annualAtContractPrice: atContract }
+    const readout = readRenderRequest({
+      data: [
+        {
+          ...ROW,
+          analysis_result: { ...ANALYSIS, annualCosts: golden.annualCosts, plannedPvValue },
+        },
+      ],
+      error: null,
+    })
+    if (readout.status !== 'ok') throw new Error('Übergabe sollte lesbar sein')
+
+    const { analysis } = buildReportInputFromRenderRequest(readout.request, NOW)
+
+    expect(golden.annualCosts?.ways.own).toBeDefined()
+    expect(analysis.annualCosts).toEqual(golden.annualCosts)
+    expect(golden.plannedPvValue?.annualValueComponents).toBeDefined()
+    expect(analysis.plannedPvValue?.annualValueComponents).toEqual(golden.plannedPvValue?.annualValueComponents)
+    expect(analysis.plannedPvValue?.annualAtContractPrice).toEqual(atContract)
   })
 
   it('lässt die Grundgebühr ohne Angabe aus dem Preisstand-Satz weg', () => {

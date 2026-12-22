@@ -17,7 +17,7 @@ import type {
 import { utcMsToLocalFields } from '../parser/datetime'
 import { findGridTariffRow } from './grid-tariff-window'
 import { intervalHours } from './helpers'
-import { combinedIntervalPrices } from './tou'
+import { combinedIntervalPrices, type CombinedIntervalPrices, type IntervalPriceParts } from './tou'
 import { energyCostEur } from './energy-cost'
 import { feedInTariffCtPerKwh } from '../refusal'
 
@@ -165,10 +165,21 @@ export function buildMonthlyTariffComparison(
    */
   gridAfterKw: number[] | undefined,
 ): MonthlyTariffComparison | undefined {
+  return buildMonthlyTariffComparisonWithParts(loadProfile, tariffParams, pricing, gridAfterKw)
+    ?.comparison
+}
+
+/** Wie `buildMonthlyTariffComparison`, dazu die Kosten je Weg in Teilen (`annualCostsOf`). */
+export function buildMonthlyTariffComparisonWithParts(
+  loadProfile: LoadProfile,
+  tariffParams: TariffParams,
+  pricing: TariffPricingInputs,
+  gridAfterKw: number[] | undefined,
+): { comparison: MonthlyTariffComparison; parts: MonthlyComparisonParts } | undefined {
   const spotSide = combinedIntervalPrices(loadProfile, pricing)
   if ('blocker' in spotSide) return undefined
-  return monthlyComparisonOf(loadProfile, tariffParams, pricing, gridAfterKw, spotSide.prices) as
-    | MonthlyTariffComparison
+  return monthlyComparisonOf(loadProfile, tariffParams, pricing, gridAfterKw, spotSide) as
+    | { comparison: MonthlyTariffComparison; parts: MonthlyComparisonParts }
     | undefined
 }
 
@@ -182,8 +193,45 @@ export function buildOwnTariffMonthlyComparison(
   tariffParams: TariffParams,
   pricing: TariffPricingInputs,
 ): MonthlyCostComparison | undefined {
+  return buildOwnTariffMonthlyComparisonWithParts(loadProfile, tariffParams, pricing)?.comparison
+}
+
+/** Wie `buildOwnTariffMonthlyComparison`, dazu die Kosten von „Ihr Tarif heute" in Teilen. */
+export function buildOwnTariffMonthlyComparisonWithParts(
+  loadProfile: LoadProfile,
+  tariffParams: TariffParams,
+  pricing: TariffPricingInputs,
+): { comparison: MonthlyCostComparison; parts: MonthlyComparisonParts } | undefined {
   if (tariffParams.supplierTariff === 'unknown') return undefined
   return monthlyComparisonOf(loadProfile, tariffParams, pricing, undefined, null)
+}
+
+/**
+ * Der Intervallpreis von „Ihr Tarif heute": Arbeitspreis samt Aufschlag, flach (ohne HT/NT), mit Netz
+ * und Abgaben. `null` bei unbekanntem Liefertarif.
+ */
+export function ownTariffIntervalPrices(
+  loadProfile: LoadProfile,
+  tariffParams: TariffParams,
+  pricing: TariffPricingInputs,
+): CombinedIntervalPrices | null {
+  if (tariffParams.supplierTariff === 'unknown') return null
+  return combinedIntervalPrices(
+    loadProfile,
+    pricing,
+    withSupplierSurcharge(tariffParams, tariffParams.energyPriceCtPerKwh),
+  )
+}
+
+/**
+ * Kosten eines Wegs ohne Speicher über den Messzeitraum (€, nicht hochgerechnet), in den Teilen von
+ * `WayCostComponents`; die Abgaben bildet `annualCostsOf` als Rest der Monatsreihe.
+ */
+export type WayCostParts = { energyEur: number; gridEur: number; feedInEur: number }
+export type MonthlyComparisonParts = {
+  own?: WayCostParts
+  comparison?: WayCostParts
+  dynamic?: WayCostParts
 }
 
 function monthlyComparisonOf(
@@ -192,17 +240,11 @@ function monthlyComparisonOf(
   pricing: TariffPricingInputs,
   gridAfterKw: number[] | undefined,
   /** `null` = ohne Börsenseite. */
-  spotPrices: number[] | null,
-): MonthlyCostComparison | undefined {
+  spotSide: { prices: number[]; parts: IntervalPriceParts } | null,
+): { comparison: MonthlyCostComparison; parts: MonthlyComparisonParts } | undefined {
+  const spotPrices = spotSide ? spotSide.prices : null
   // Bei unbekanntem Liefertarif gibt es „Ihr Tarif heute" nicht — die Reihe wird `null`, nicht 0.
-  const currentSide =
-    tariffParams.supplierTariff === 'unknown'
-      ? null
-      : combinedIntervalPrices(
-          loadProfile,
-          pricing,
-          withSupplierSurcharge(tariffParams, tariffParams.energyPriceCtPerKwh),
-        )
+  const currentSide = ownTariffIntervalPrices(loadProfile, tariffParams, pricing)
   if (currentSide !== null && 'blocker' in currentSide) return undefined
 
   /*
@@ -217,8 +259,8 @@ function monthlyComparisonOf(
   const comparisonSide = comparisonTariff
     ? combinedIntervalPrices(loadProfile, pricing, comparisonTariff.energyPriceCtPerKwh)
     : null
-  const comparisonPrices =
-    comparisonSide && !('blocker' in comparisonSide) ? comparisonSide.prices : null
+  const comparisonOk = comparisonSide && !('blocker' in comparisonSide) ? comparisonSide : null
+  const comparisonPrices = comparisonOk ? comparisonOk.prices : null
 
   const deltaHours = intervalHours(loadProfile)
   const feedInCt = feedInTariffCtPerKwh(loadProfile, tariffParams)
@@ -263,6 +305,19 @@ function monthlyComparisonOf(
   const withoutControl = spotPrices ? costByMonth(rawKw, spotPrices) : zeros()
   const withBattery = afterKw && spotPrices ? costByMonth(afterKw, spotPrices) : zeros()
   const comparison = comparisonPrices ? costByMonth(rawKw, comparisonPrices) : zeros()
+
+  // Teile der Bezugskosten ohne Speicher (Preisteile aus `combinedIntervalPrices`), Einspeisung je Weg gleich.
+  const drawPartEur = (ctPerKwh: readonly number[]): number => {
+    let eur = 0
+    for (let i = 0; i < rawKw.length; i++) {
+      if (rawKw[i]! > 0) eur += (rawKw[i]! * ctPerKwh[i]! * deltaHours) / 100
+    }
+    return eur
+  }
+  let feedInEur = 0
+  for (let i = 0; i < rawKw.length; i++) {
+    if (rawKw[i]! < 0) feedInEur += (rawKw[i]! * feedInCt * deltaHours) / 100
+  }
 
   /*
    * ── DIE FIXKOSTEN, TAGWEISE AUFGETEILT (Delta 19) ────────────────────────────────────────────
@@ -373,7 +428,21 @@ function monthlyComparisonOf(
   const mask = (values: number[]): (number | null)[] =>
     values.map((v, i) => (covered[i] ? v : null))
 
-  return {
+  const gridFixEur = sum(networkFix) + sum(meteringFix) + sum(usageChargeFix)
+  const wayParts = (parts: IntervalPriceParts, supplierFixEur: number): WayCostParts => ({
+    energyEur: drawPartEur(parts.energyCtPerKwh) + supplierFixEur,
+    gridEur: drawPartEur(parts.gridCtPerKwh) + gridFixEur,
+    feedInEur,
+  })
+  const parts: MonthlyComparisonParts = {
+    ...(currentSide ? { own: wayParts(currentSide.parts, sum(supplierFix) + sum(supplierLevyFix)) } : {}),
+    ...(comparisonOk && comparisonTariff
+      ? { comparison: wayParts(comparisonOk.parts, sum(comparisonFix) + sum(comparisonLevyFix)) }
+      : {}),
+    ...(spotSide ? { dynamic: wayParts(spotSide.parts, sum(awattarFix) + sum(awattarLevyFix)) } : {}),
+  }
+
+  const comparisonResult: MonthlyCostComparison = {
     currentTariffEur: currentSide ? mask(current) : null,
     ...(spotPrices ? { spotWithoutControlEur: mask(withoutControl) } : {}),
     ...(gridAfterKw && spotPrices ? { spotWithBatteryEur: mask(withBattery) } : {}),
@@ -389,4 +458,5 @@ function monthlyComparisonOf(
     coveredMonths: covered.filter(Boolean).length,
     fixedCosts,
   }
+  return { comparison: comparisonResult, parts }
 }

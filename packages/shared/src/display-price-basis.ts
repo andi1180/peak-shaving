@@ -127,6 +127,13 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   gridPartPerYear: 'money',
   leviesPartPerYear: 'money',
   feedInPartPerYear: 'money',
+  // Jahreskosten je Tarifweg (`annualCosts`) in Teilen: alle 'money', auch die Einspeisung, damit die
+  // Summe brutto zu `totalCostPerYear` passt.
+  energyCostPerYear: 'money',
+  gridCostPerYear: 'money',
+  leviesCostPerYear: 'money',
+  feedInCostPerYear: 'money',
+  totalCostPerYear: 'money',
   eurPerKwYear: 'money',
   eurPerKwh: 'money',
   estimatedAnnualConsumptionKwh: 'other',

@@ -4,3 +4,4 @@
 // Verdrahtung — das ist ein eigener, hier NICHT enthaltener Baustein.
 export { installationCoverageOf, recommendBattery } from './rank'
 export type { RecommendationResult } from './rank'
+export { fixedTariffParams } from './storage-path'

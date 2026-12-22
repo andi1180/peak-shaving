@@ -163,6 +163,67 @@ describe('buildPlannedPvValue', () => {
     )
   })
 
+  describe('Jahreswert in Teilen', () => {
+    // Ein Jahr ab 01.03.2025: täglich 40 kWh selbst verbraucht, 24 kWh eingespeist.
+    const selfKwh = 365 * 40
+    const feedInKwh = 365 * 24
+    const eur = (kwh: number, ct: number) => (kwh * ct) / 100
+    const shared = {
+      gridPartPerYear: eur(selfKwh, 2.1 + 0.35) * 1.06,
+      leviesPartPerYear: eur(selfKwh, 0.82 + 0.209),
+      feedInPartPerYear: eur(feedInKwh, 5),
+    }
+    const sumOf = (c: Record<string, number>) => Object.values(c).reduce((a, b) => a + b, 0)
+    const contract = (energyPriceCtPerKwh: number, relation?: 'own_contract') => ({
+      ...tariff,
+      comparisonSupplier: {
+        supplier: 'Vertrag',
+        energyPriceCtPerKwh,
+        baseFeeEurPerMonth: 9,
+        priceBasis: 'net' as const,
+        ...(relation ? { relation } : {}),
+      },
+    })
+
+    it('von Hand: Energie samt Aufschlag, Netz, Abgaben, Einspeisung; Summe = Jahreswert', () => {
+      const value = build('2025-03-01', 365)
+      const parts = value.annualValueComponents!
+      expect(parts.energyPartPerYear).toBeCloseTo(eur(selfKwh, 11.5 + 2.48) * 1.06, 6)
+      expect(parts.gridPartPerYear).toBeCloseTo(shared.gridPartPerYear, 6)
+      expect(parts.leviesPartPerYear).toBeCloseTo(shared.leviesPartPerYear, 6)
+      expect(parts.feedInPartPerYear).toBeCloseTo(shared.feedInPartPerYear, 6)
+      expect(Math.abs(sumOf(parts) - value.annual!.valueEur)).toBeLessThan(1e-6)
+      expect(value).not.toHaveProperty('annualAtContractPrice')
+    })
+
+    it.each([20, 9])('künftiger Vertragspreis %s ct: nur der Energie-Teil ändert sich', (price) => {
+      const value = build('2025-03-01', 365, { tariff: contract(price, 'own_contract') })
+      const atContract = value.annualAtContractPrice!
+      expect(atContract.valueComponents.energyPartPerYear).toBeCloseTo(eur(selfKwh, price) * 1.06, 6)
+      expect(atContract.valueComponents.gridPartPerYear).toBeCloseTo(shared.gridPartPerYear, 6)
+      expect(atContract.valueComponents.leviesPartPerYear).toBeCloseTo(shared.leviesPartPerYear, 6)
+      expect(atContract.valueComponents.feedInPartPerYear).toBeCloseTo(shared.feedInPartPerYear, 6)
+      expect(Math.abs(sumOf(atContract.valueComponents) - atContract.valueEur)).toBeLessThan(1e-6)
+      // Der Wert zum heutigen Preis bleibt unverändert.
+      expect(value.annual).toEqual(build('2025-03-01', 365).annual)
+    })
+
+    it('ohne own_contract fehlt der Vertragswert, ohne dynamische Konditionen steht er da', () => {
+      expect(build('2025-03-01', 365, { tariff: contract(20) })).not.toHaveProperty('annualAtContractPrice')
+      const noDynamic = build('2025-03-01', 365, {
+        tariff: contract(20, 'own_contract'),
+        pricing: { ...pricing, dynamicTariff: null },
+      })
+      expect(noDynamic.annualAtContractPrice).toBeDefined()
+    })
+
+    it('Teiljahr: keine Teile und kein Vertragswert', () => {
+      const value = build('2025-03-01', 364, { tariff: contract(20, 'own_contract') })
+      expect(value).not.toHaveProperty('annualValueComponents')
+      expect(value).not.toHaveProperty('annualAtContractPrice')
+    })
+  })
+
   it('entsteht nicht ohne bekannten Ist-Tarif oder ohne Preisdaten', () => {
     const options = { ...loads('2026-01-01', 2), pricing, investmentEur: null }
     const { energyPriceCtPerKwh: _, ...rest } = tariff as Extract<
