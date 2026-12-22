@@ -8,9 +8,9 @@ import {
 } from './report-sections'
 
 describe('Auswahl der Report-Bausteine', () => {
-  it('fehlende Liste: alle ausser „Monatsspitzen" — dieselbe Vorgabe wie die Häkchen im Admin', () => {
+  it('fehlende Liste: alle ausser „Monatsspitzen" und „Ausblick" — dieselbe Vorgabe wie die Häkchen im Admin', () => {
     const off = REPORT_OPTIONAL_SECTIONS.filter((id) => !reportSectionEnabled(undefined, id))
-    expect(off).toEqual(['monthly_peaks'])
+    expect(off).toEqual(['monthly_peaks', 'outlook'])
     expect(REPORT_OPTIONAL_SECTIONS.filter((id) => !reportSectionOnByDefault(id))).toEqual(off)
   })
 

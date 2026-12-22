@@ -331,6 +331,8 @@ Was die geplante Anlage bringt
 
  Wert der PV pro Jahr                                                                                 € 18.206
 
+ Wert der PV pro Jahr zum neuen Vertragspreis                                                          € 14.159
+
 
 
   Das Monatsdiagramm konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon

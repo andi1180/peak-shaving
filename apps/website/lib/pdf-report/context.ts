@@ -12,6 +12,7 @@ import type { PdfReportInput } from './types'
 import { hasWaysChapter, waysCountOf } from './ways'
 import { hasAnnualScenarioChapter } from './annual-scenario'
 import { hasMonthlyPeaksChapter } from './monthly-peaks'
+import { hasOutlookChapter } from './outlook'
 import { hasPlannedPvChapter } from './planned-pv'
 import { hasPvValueChapter } from './pv-value'
 import { SHOW_ANNUAL_SCENARIO_CHAPTER, SHOW_EXECUTIVE_SUMMARY } from './report-flags'
@@ -98,6 +99,8 @@ export type ReportBuildContext = {
    * „Nein" sagt — s. `hasRecommendationChapter` (`recommendation.ts`).
    */
   hasRecommendation: boolean
+  /** Baustein „Ausblick": ausdrücklich gewählt und rechenbar — s. `outlook.ts`. */
+  hasOutlook: boolean
   /**
    * Kapitel „Unser Vorschlag", zwischen Methodik und Schlusskapitel. `false`, wenn weder ein
    * Vorschlag zutrifft noch eine Herkunftsangabe belegt ist — s. `hasAdviceChapter`.
@@ -141,6 +144,7 @@ export function buildReportContext(input: PdfReportInput): ReportBuildContext {
     hasInsight: insightPlan.hourFlow !== null || insightPlan.chargePrice !== null,
     hasComparison: hasComparisonChapter(analysis),
     hasRecommendation: hasRecommendationChapter(analysis),
+    hasOutlook: hasOutlookChapter(input),
     /* ⚠ Das einzige Kapitel-Prädikat, das die EINGABE liest und nicht nur das Ergebnis: die
        Herkunftsangaben der Tarifseite stehen dort (`tariffSource`/`tariffProvenance`). */
     hasAdvice: hasAdviceChapter(input),

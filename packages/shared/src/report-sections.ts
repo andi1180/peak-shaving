@@ -31,6 +31,7 @@
 export const REPORT_OPTIONAL_SECTIONS = [
   'addon',
   'monthly_peaks',
+  'outlook',
   'hour_flow',
   'charge_price',
   'table_candidates',
@@ -41,7 +42,7 @@ export const REPORT_OPTIONAL_SECTIONS = [
 export type ReportOptionalSection = (typeof REPORT_OPTIONAL_SECTIONS)[number]
 
 /** Bausteine, die nur bei AUSDRÜCKLICHER Wahl stehen — eine fehlende Auswahl schliesst sie aus. */
-const OFF_BY_DEFAULT: readonly ReportOptionalSection[] = ['monthly_peaks']
+const OFF_BY_DEFAULT: readonly ReportOptionalSection[] = ['monthly_peaks', 'outlook']
 
 /** Steht der Baustein ohne Auswahl im Report, und ist er im Admin vorab angehakt? */
 export const reportSectionOnByDefault = (id: ReportOptionalSection): boolean =>
