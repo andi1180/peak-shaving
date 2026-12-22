@@ -2,6 +2,7 @@ import {
   demandPriceFallsBackToZero,
   minBillableKwFallsBackToZero,
   OUTLOOK_ALL_DRAFT_KEYS,
+  RATES_AS_OF_DRAFT_KEY,
   tariffParamsSchema,
 } from 'shared'
 
@@ -272,8 +273,8 @@ export function checkDraftCompleteness(
             !defaulted(issue.field),
         )
 
-  // Outlook-Schlüssel sind bekannt (Formular der Tarif-Station), kein freies Zusatzfeld.
-  const knownNonContract = new Set(OUTLOOK_ALL_DRAFT_KEYS)
+  // Outlook-Schlüssel und Tarifstand sind bekannt (Formulare der Tarif-Station), kein freies Zusatzfeld.
+  const knownNonContract = new Set([...OUTLOOK_ALL_DRAFT_KEYS, RATES_AS_OF_DRAFT_KEY])
   const unknown = present.filter(
     (key) => !contractFields.has(key) && !catalogKeys.has(key) && !knownNonContract.has(key),
   )

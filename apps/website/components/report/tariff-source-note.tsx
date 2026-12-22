@@ -24,7 +24,22 @@ const FIELD_LABELS: Record<TariffSourceRef['overriddenFields'][number], string> 
  * BESSERE Grundlage, nicht die schlechtere (Prinzip 1). Deshalb steht auch dann etwas da, statt
  * dass der Abschnitt verschwindet.
  */
-export function TariffSourceNote({ source }: { source: TariffSourceRef | null }) {
+export function TariffSourceNote({
+  source,
+  ratesAsOfDate = null,
+}: {
+  source: TariffSourceRef | null
+  /** Gewählter Tarifstand (`TT.MM.JJJJ`): der Leistungspreis stammt dann aus dessen Preisblatt-Zeile. */
+  ratesAsOfDate?: string | null
+}) {
+  if (!source && ratesAsOfDate) {
+    return (
+      <p className="text-xs text-text-muted" data-testid="tarif-stand">
+        Tarifsätze: Leistungspreis aus der Preisblatt-Zeile ab {ratesAsOfDate}; Abrechnungsmodell
+        und Mindestleistung stammen unverändert aus Ihrer Eingabe.
+      </p>
+    )
+  }
   if (!source) {
     return (
       <p className="text-xs text-text-muted" data-testid="tarif-stand">

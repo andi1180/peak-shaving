@@ -1,4 +1,9 @@
-import type { BatteryCandidate, GridTariffRowInput, SpotPriceSeriesInput } from 'shared'
+import type {
+  BatteryCandidate,
+  GridTariffRowInput,
+  LevyPeriodInput,
+  SpotPriceSeriesInput,
+} from 'shared'
 import { netzNoeLastgangCsv, netzNoeLastgangRows } from 'shared/fixtures'
 
 /**
@@ -109,6 +114,35 @@ export const GRID_TARIFF_ROWS: GridTariffRowInput[] = [
     ],
   },
 ]
+
+/** Tarifstand 2027, synthetisch: 55 €/kW·a, 1,8 ct Arbeitspreis, 0,25 ct Netzverlust, kein Messpreis. */
+export const GRID_TARIFF_ROW_2027: GridTariffRowInput = {
+  validFrom: '2027-01-01',
+  validUntil: null,
+  netzverlustCtPerKwh: 0.25,
+  grundpreisAmount: 55,
+  grundpreisUnit: 'eur_per_kw_year',
+  priceBasis: 'net',
+  windows: [{ ...GRID_TARIFF_ROWS[0]!.windows[0]!, ctPerKwh: 1.8 }],
+}
+
+/** Die Zeile oben, bis Ende 2026 begrenzt, gefolgt von der Zeile 2027. */
+export const GRID_TARIFF_ROWS_WITH_2027: GridTariffRowInput[] = [
+  { ...GRID_TARIFF_ROWS[0]!, validUntil: '2026-12-31' },
+  GRID_TARIFF_ROW_2027,
+]
+
+/** Abgaben 2027, synthetisch: Elektrizitätsabgabe 1,5 ct, alles andere 0. */
+export const LEVY_PERIOD_2027: LevyPeriodInput = {
+  validFrom: '2027-01-01',
+  validUntil: '2027-12-31',
+  elektrizitaetsabgabeCtPerKwh: 1.5,
+  eagFoerderbeitragCtPerKwh: 0,
+  eagFoerderbeitragGrundpreisAmount: 0,
+  eagFoerderbeitragGrundpreisUnit: 'eur_per_kw_year',
+  eagPauschaleEurPerYear: 0,
+  gebrauchsabgabeRate: 0,
+}
 
 const device = (usableCapacityKwh: number, maxPowerKw: number, pricePerKwh: number) =>
   ({

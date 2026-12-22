@@ -1,10 +1,5 @@
 import { readFileSync } from 'node:fs'
-import {
-  buildLevySchedule,
-  type GridTariffRowInput,
-  type LevyPeriodInput,
-  type LevySchedule,
-} from 'shared'
+import { buildLevySchedule, type GridTariffRowInput, type LevySchedule } from 'shared'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type {
@@ -18,7 +13,10 @@ import {
   buildLoadProfileCsv,
   buildPvHourlySeries,
   buildSpotPrices,
+  GRID_TARIFF_ROW_2027,
   GRID_TARIFF_ROWS,
+  GRID_TARIFF_ROWS_WITH_2027,
+  LEVY_PERIOD_2027,
   PLANNED_PV_DRAFT,
 } from './gewerbe-geplante-pv-kappung/fixture'
 
@@ -42,31 +40,7 @@ const SINGLE_LEVY: LevySchedule = {
   periods: [{ ...levies.periods[1]!, validFrom: '2025-01-01', validUntil: null }],
 }
 
-/** Synthetische Netzentgelt-Zeile 2027: 55 €/kW·a, 1,8 ct Arbeitspreis, 0,25 ct Netzverlust, kein Messpreis. */
-const ROW_2027: GridTariffRowInput = {
-  validFrom: '2027-01-01',
-  validUntil: null,
-  netzverlustCtPerKwh: 0.25,
-  grundpreisAmount: 55,
-  grundpreisUnit: 'eur_per_kw_year',
-  priceBasis: 'net',
-  windows: [{ ...GRID_TARIFF_ROWS[0]!.windows[0]!, ctPerKwh: 1.8 }],
-}
-const ROWS_UNTIL_2026: GridTariffRowInput[] = [
-  { ...GRID_TARIFF_ROWS[0]!, validUntil: '2026-12-31' },
-]
-
-/** Synthetische Abgaben 2027: Elektrizitätsabgabe 1,5 ct, alles andere 0. */
-const LEVY_2027: LevyPeriodInput = {
-  validFrom: '2027-01-01',
-  validUntil: '2027-12-31',
-  elektrizitaetsabgabeCtPerKwh: 1.5,
-  eagFoerderbeitragCtPerKwh: 0,
-  eagFoerderbeitragGrundpreisAmount: 0,
-  eagFoerderbeitragGrundpreisUnit: 'eur_per_kw_year',
-  eagPauschaleEurPerYear: 0,
-  gebrauchsabgabeRate: 0,
-}
+const ROWS_UNTIL_2026: GridTariffRowInput[] = [GRID_TARIFF_ROWS_WITH_2027[0]!]
 
 type Pricing = { gridTariffRows: GridTariffRowInput[]; levies: LevySchedule }
 
@@ -153,8 +127,8 @@ describe('Gewählter Tarifstand — Gewerbe, geplante PV mit Kappung', () => {
         { ...DRAFT, ratesAsOfDate: '2027-01-01' },
         pvJson,
         {
-          gridTariffRows: [...ROWS_UNTIL_2026, ROW_2027],
-          levies: { periods: [...levies.periods, LEVY_2027] },
+          gridTariffRows: GRID_TARIFF_ROWS_WITH_2027,
+          levies: { periods: [...levies.periods, LEVY_PERIOD_2027] },
         },
         requests,
       )
@@ -205,7 +179,7 @@ describe('Gewählter Tarifstand — Gewerbe, geplante PV mit Kappung', () => {
       const error = await errorOf(
         run({ ...DRAFT, ratesAsOfDate: '2027-01-01' }, pvJson, {
           gridTariffRows: ROWS_UNTIL_2026,
-          levies: { periods: [...levies.periods, LEVY_2027] },
+          levies: { periods: [...levies.periods, LEVY_PERIOD_2027] },
         }),
       )
       expect(error).toEqual({
@@ -250,8 +224,8 @@ describe('Gewählter Tarifstand — Gewerbe, geplante PV mit Kappung', () => {
     it('Netzentgelt-Zeile nicht netto gepflegt', async () => {
       const error = await errorOf(
         run({ ...DRAFT, ratesAsOfDate: '2027-01-01' }, pvJson, {
-          gridTariffRows: [...ROWS_UNTIL_2026, { ...ROW_2027, priceBasis: 'gross' }],
-          levies: { periods: [...levies.periods, LEVY_2027] },
+          gridTariffRows: [...ROWS_UNTIL_2026, { ...GRID_TARIFF_ROW_2027, priceBasis: 'gross' }],
+          levies: { periods: [...levies.periods, LEVY_PERIOD_2027] },
         }),
       )
       expect(error?.reason).toBe('rates_as_of_price_basis')

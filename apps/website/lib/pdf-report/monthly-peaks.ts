@@ -7,6 +7,7 @@ import {
   reportSectionEnabled,
 } from 'shared'
 
+import { ratesAsOfShortSentence } from '@/lib/rates-as-of-copy'
 import { formatEur, formatEur2, formatKw } from '@/lib/format'
 import { localDateKey } from '@/lib/local-time'
 import { billedKwPerYear } from './basis'
@@ -186,6 +187,8 @@ export function buildMonthlyPeaksChapter(input: PdfReportInput): MonthlyPeaksCha
   if (peaksAreMeasured(analysis)) {
     notes.push('Alle Spitzen stammen aus dem gemessenen Lastgang, ohne die geplante PV.')
   }
+  const ratesAsOf = ratesAsOfShortSentence(analysis)
+  if (ratesAsOf) notes.push(ratesAsOf)
 
   return {
     table: {

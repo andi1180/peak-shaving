@@ -18,6 +18,7 @@ vi.mock('@/lib/admin/data-entry-actions', () => ({
   saveMeteringPointTariffComparisonAction: async () => ({}),
   saveMeteringPointAnalysisAssumptionsAction: async () => ({}),
   saveMeteringPointOutlookAssumptionsAction: async () => ({}),
+  saveMeteringPointRatesAsOfAction: async () => ({}),
 }))
 
 // Der Test-Transformer nutzt die klassische JSX-Laufzeit: `React` muss vor dem Import global stehen.
@@ -38,6 +39,7 @@ function render(draft: Record<string, unknown> = {}, country: 'AT' | 'DE' = 'AT'
       segment: 'betrieb',
       hasKnownTariff: false,
       awattarAverageCtPerKwh: null,
+      ratesAsOfChoice: null,
       country,
     }),
   )
@@ -139,5 +141,47 @@ describe('Tarif-Station — Outlook: Preisszenarien', () => {
     expect(html).toMatch(
       /name="outlookAgingStoragePercent"[^>]*value="0"|value="0"[^>]*name="outlookAgingStoragePercent"/,
     )
+  })
+})
+
+describe('Tarif-Station — Tarifstand für Netz und Abgaben', () => {
+  const html = (choice: unknown, draft: Record<string, unknown> = {}) =>
+    renderToStaticMarkup(
+      createElement(DataEntryTarif, {
+        projectId: '11111111-2222-4333-8444-555555555555',
+        meteringPoint: point(draft),
+        meteringPointNumber: 1,
+        nextHref: null,
+        segment: 'betrieb',
+        hasKnownTariff: false,
+        awattarAverageCtPerKwh: null,
+        country: 'AT',
+        ratesAsOfChoice: choice as never,
+      }),
+    )
+
+  it('bietet „wie bisher" und die Stände nach dem letzten Messtag, mit Abgaben-Hinweis', () => {
+    const out = html(
+      {
+        lastMeasuredDate: '2026-11-30',
+        options: [{ date: '2027-01-01', leviesMaintained: false }],
+        stored: { date: '2027-01-01', onList: true },
+      },
+      { ratesAsOfDate: '2027-01-01' },
+    )
+    expect(out).toContain('Tarifstand für Netz und Abgaben')
+    expect(out).toContain('Wie bisher (Zeitraum des Lastgangs)')
+    expect(out).toContain('ab 01.01.2027 (Abgaben nicht gepflegt)')
+    expect(out).toContain('Der Report lässt sich damit noch nicht erzeugen.')
+  })
+
+  it('sagt, wenn das gespeicherte Datum auf keine Zeile mehr zeigt', () => {
+    const out = html({
+      lastMeasuredDate: '2026-11-30',
+      options: [],
+      stored: { date: '2027-01-01', onList: false },
+    })
+    expect(out).toContain('zeigt auf keine gepflegte')
+    expect(out).toContain('ab 01.01.2027 (keine Zeile mehr)')
   })
 })

@@ -3,6 +3,7 @@ import { againstBestText, isPlainDynamic, tariffSideName } from '@/lib/storage-e
 import { NETZBETREIBER_LABELS, displayedPriceLabel, effectiveBillingModel } from 'shared'
 
 import { formatEur, formatPercent, formatYears } from '@/lib/format'
+import { ratesAsOfDateText } from '@/lib/rates-as-of-copy'
 import {
   ANNUALIZED_LABEL,
   catalogStorageEntry,
@@ -577,13 +578,15 @@ function provenanceSentences(input: PdfReportInput): string[] {
 
   if (leviesComputed) {
     const levyNames = levyNamesOf(analysis.assumptions)
+    // Mit gewähltem Tarifstand gelten die Sätze dieses Datums, nicht die des Zeitraums.
+    const asOf = ratesAsOfDateText(analysis)
+    const when = asOf ? `ab ${asOf} gelten` : 'im ausgewerteten Zeitraum galten'
     sentences.push(
       levyNames
-        ? `${levyNames.text} ${levyNames.plural ? 'sind' : 'ist'} mit den Sätzen gerechnet, die im ` +
-            'ausgewerteten Zeitraum galten.'
+        ? `${levyNames.text} ${levyNames.plural ? 'sind' : 'ist'} mit den Sätzen gerechnet, die ` +
+            `${when}.`
         : 'Elektrizitätsabgabe, EAG-Förderbeitrag, EAG-Pauschale und Gebrauchsabgabe sind mit den ' +
-            'Verordnungssätzen gerechnet, die für Ihren Netzbetreiber und Ihre Netzebene im ' +
-            'ausgewerteten Zeitraum galten.',
+            `Verordnungssätzen gerechnet, die für Ihren Netzbetreiber und Ihre Netzebene ${when}.`,
     )
   }
   if (computable) {

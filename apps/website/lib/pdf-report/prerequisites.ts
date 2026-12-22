@@ -2,6 +2,7 @@ import { DEFAULT_COUNTRY, displayedPriceLabel, netzebeneLabel } from 'shared'
 import type { Country, PvSource, PvStage } from 'shared'
 
 import { formatEur, formatKw, formatKwh1, formatKwp, formatPercent } from '@/lib/format'
+import { ratesAsOfDateText, ratesAsOfNoticeText } from '@/lib/rates-as-of-copy'
 import { dynamicTariffOf, hasDemandChargeComponent } from '@/lib/report-copy'
 import { peaksAreMeasured } from './peak-load'
 import type { ReportNotice, ReportRow, ReportStatement } from './statement'
@@ -285,7 +286,11 @@ export function buildConsumptionTodayStatement(
  * bereits als Fussnote unter der Tarifkomponenten-Tabelle steht (`document.tsx`). Zwei verschiedene
  * Sätze für dieselbe Bedingung liefen auseinander.
  */
-export function buildPriceBasisNotice(tariffVintage: string | null): ReportNotice | null {
+export function buildPriceBasisNotice(
+  tariffVintage: string | null,
+  /** Gewählter Tarifstand (`TT.MM.JJJJ`); dann nennt der Satz dieses Datum statt „aktuell". */
+  ratesAsOfDate: string | null = null,
+): ReportNotice | null {
   if (tariffVintage === null) return null
 
   return {
@@ -294,7 +299,9 @@ export function buildPriceBasisNotice(tariffVintage: string | null): ReportNotic
     title: 'Wichtig zur Preisgrundlage',
     body:
       `${tariffVintage} Ihre Netzkosten und die gesetzlichen Abgaben sind davon nicht betroffen: ` +
-      'sie sind in dieser Auswertung bereits auf dem aktuellen Jahresstand gerechnet.',
+      (ratesAsOfDate === null
+        ? 'sie sind in dieser Auswertung bereits auf dem aktuellen Jahresstand gerechnet.'
+        : `sie sind in dieser Auswertung auf dem Stand vom ${ratesAsOfDate} gerechnet.`),
     list: null,
     hints: [],
   }
@@ -310,6 +317,22 @@ export type PrerequisitesChapterData = {
   consumption: ReportStatement
   /** `null`, solange die Tarifwerte nicht aus einer älteren Rechnung stammen. */
   priceBasis: ReportNotice | null
+  /** Gewählter Tarifstand für Netz und Abgaben; `null` ohne Wahl. */
+  ratesAsOf: ReportNotice | null
+}
+
+/** Der Hinweis zum gewählten Tarifstand — `null` ohne Wahl. */
+export function buildRatesAsOfNotice(input: PdfReportInput): ReportNotice | null {
+  const body = ratesAsOfNoticeText(input.analysis, input.loadProfile)
+  if (body === null) return null
+  return {
+    id: 'prerequisites_rates_as_of',
+    tone: 'neutral',
+    title: 'Tarifstand dieser Auswertung',
+    body,
+    list: null,
+    hints: [],
+  }
 }
 
 export function buildPrerequisitesChapter(input: PdfReportInput): PrerequisitesChapterData {
@@ -331,6 +354,7 @@ export function buildPrerequisitesChapter(input: PdfReportInput): PrerequisitesC
       input.loadProfile.pvSource,
       input.gridProfileContainsPv === true,
     ),
-    priceBasis: buildPriceBasisNotice(input.tariffVintage),
+    priceBasis: buildPriceBasisNotice(input.tariffVintage, ratesAsOfDateText(input.analysis)),
+    ratesAsOf: buildRatesAsOfNotice(input),
   }
 }

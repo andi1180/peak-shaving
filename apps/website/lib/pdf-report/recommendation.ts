@@ -7,6 +7,7 @@ import type {
   LoadProfile,
 } from 'shared'
 
+import { ratesAsOfDateText, ratesAsOfShortSentence } from '@/lib/rates-as-of-copy'
 import {
   formatDateOnly,
   formatEur,
@@ -439,6 +440,7 @@ export function buildRecommendation(
       ...installationLimit,
       ...subsidyPoint,
       ...taxes,
+      ...ratesAsOfPoint(analysis),
     ],
     /*
      * Die §3.8-Warnungen des Kandidaten, unverändert. Sie stehen NEBEN der Investition und nicht
@@ -539,9 +541,12 @@ export function buildLoadControl(
       'Tagesplan in günstigen Stunden und entlädt in teuren; ausgewiesen ist, was Ihr Strom damit ' +
       'weniger kostet als ohne Steuerung, Ladeverluste eingeschlossen. Das ist genau der Abstand ' +
       `der Wege „${uncontrolledWayLabel(tariffName)}" und „${controlledWayLabel(tariffName)}" ${days}. Er ist der ` +
-      'Energie-Anteil der Gesamtersparnis dieses Speichers und steckt dort bereits mit drin. Die ' +
-      'Preise sind die tatsächlichen Ihres Zeitraums; ein Versprechen für die Zukunft ist die Zahl ' +
-      'nicht.' +
+      'Energie-Anteil der Gesamtersparnis dieses Speichers und steckt dort bereits mit drin. ' +
+      (ratesAsOfDateText(analysis)
+        ? `Die Börsenpreise sind die tatsächlichen Ihres Zeitraums, Netzentgelte und Abgaben die ` +
+          `Sätze ab ${ratesAsOfDateText(analysis)}; ein Versprechen für die Zukunft ist die Zahl nicht.`
+        : 'Die Preise sind die tatsächlichen Ihres Zeitraums; ein Versprechen für die Zukunft ist ' +
+          'die Zahl nicht.') +
       (value.annualizedEur === null
         ? ''
         : ` Ihr Lastgang deckt ${value.coveredDays} von 365 Tagen ab; die Zahl oben ist daraus ` +
@@ -567,6 +572,12 @@ export function buildLoadControl(
  * ⚠ Der Bestandsfall MIT positiver Zusatzspeicher-Antwort bleibt unberührt — das Kapitel steht
  * dort unverändert.
  */
+/** Der Tarifstand für Netz und Abgaben, wenn einer gewählt ist. */
+function ratesAsOfPoint(analysis: PdfReportAnalysis): ReportPoint[] {
+  const text = ratesAsOfShortSentence(analysis)
+  return text ? [{ title: 'Tarifstand', text }] : []
+}
+
 export function hasRecommendationChapter(analysis: PdfReportAnalysis): boolean {
   /*
    * ⚠ K3b-2: Ohne Kandidaten hat das Kapitel keine seiner beiden Aussagen — weder eine Empfehlung

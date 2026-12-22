@@ -5,6 +5,7 @@ import {
   hasSupplierPrices,
   mergeInvoiceExtractions,
   OUTLOOK_ALL_DRAFT_KEYS,
+  RATES_AS_OF_DRAFT_KEY,
   supplierPricesOnNetBasis,
 } from 'shared'
 
@@ -287,6 +288,13 @@ async function setDraft(
     return fail(
       `${field} gehört zu den Outlook-Preisszenarien und wird nur im Formular der Tarif-Station ` +
         'gesetzt. Halte einen Hinweis dazu als offene Frage fest.',
+    )
+  }
+  // Den Tarifstand für Netz und Abgaben wählt nur ein Mensch im Formular der Tarif-Station.
+  if (field === RATES_AS_OF_DRAFT_KEY) {
+    return fail(
+      `${field} ist der Tarifstand für Netz und Abgaben und wird nur im Formular der ` +
+        'Tarif-Station gewählt. Halte einen Hinweis dazu als offene Frage fest.',
     )
   }
 

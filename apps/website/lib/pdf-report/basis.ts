@@ -33,6 +33,7 @@ import {
   formatHours,
   formatPercent,
 } from '@/lib/format'
+import { ratesAsOfDateText } from '@/lib/rates-as-of-copy'
 import {
   hasDemandChargeComponent,
   dynamicTariffHintKind,
@@ -678,6 +679,8 @@ export function operatorLabelOf(
 function buildTariffSource(
   source: PdfReportTariffSource,
   operatorLabel: string | undefined,
+  /** Gewählter Tarifstand (`TT.MM.JJJJ`): der Leistungspreis stammt dann aus der Zeile dieses Tages. */
+  ratesAsOfDate: string | null = null,
 ): string {
   /*
    * ⚠ ZUERST UND ALS GLEICHHEIT GEPRÜFT, NICHT ÜBER `!source`. Der dritte Zustand ist eine
@@ -687,6 +690,13 @@ function buildTariffSource(
    */
   if (source === TARIFF_SOURCE_UNTRACKED) {
     const operator = operatorLabel ? `, laut hinterlegtem Tarif ${operatorLabel}` : ''
+    if (ratesAsOfDate !== null) {
+      return (
+        'Gerechnet mit den bei diesem Zählpunkt hinterlegten Abrechnungs- und ' +
+        `Mindestleistungswerten${operator}; der Leistungspreis stammt aus der Preisblatt-Zeile ab ` +
+        `${ratesAsOfDate}.`
+      )
+    }
     return (
       'Gerechnet mit den bei diesem Zählpunkt hinterlegten Leistungspreis-, Abrechnungs- und ' +
       `Mindestleistungswerten${operator}.`
@@ -1823,7 +1833,11 @@ export function buildBasisChapter(
     dataQuality,
     blocker: buildBlocker(input.analysis, timeZoneOf(input.loadProfile)),
     pvOutage,
-    tariffSource: buildTariffSource(input.tariffSource, operatorLabelOf(input)),
+    tariffSource: buildTariffSource(
+      input.tariffSource,
+      operatorLabelOf(input),
+      ratesAsOfDateText(input.analysis),
+    ),
     tariffVintage: input.tariffVintage,
     tariffComponents: buildTariffComponents(input),
     dataSources: buildDataSources(input),

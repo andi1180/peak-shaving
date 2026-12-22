@@ -17,7 +17,9 @@ import type { MeteringPointAnalysisPorts } from 'extractors'
 import {
   analysisForDisplay,
   AWATTAR_HOURLY_AT_DYNAMIC,
+  findGridTariffRow,
   type AnalysisResult,
+  type LevyPeriodInput,
   readDraftFinancialParams,
   readPvStage,
   type BatteryCandidate,
@@ -151,6 +153,10 @@ const PLANNED_PV_GOLDEN = path.resolve(
   '../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung',
 )
 
+const PLANNED_PV_LEVIES = JSON.parse(
+  readFileSync(path.join(PLANNED_PV_GOLDEN, 'levies.json'), 'utf8'),
+) as { periods: LevyPeriodInput[] }
+
 /** Die Eingaben des Golden-Falls `gewerbe-geplante-pv-kappung`, aus derselben Fixture. */
 async function plannedPvInputs(): Promise<CaseInputs> {
   const csv = plannedPv.buildLoadProfileCsv()
@@ -174,7 +180,7 @@ async function plannedPvInputs(): Promise<CaseInputs> {
     pricing: {
       gridTariffRows: plannedPv.GRID_TARIFF_ROWS,
       spotPrices: plannedPv.buildSpotPrices(),
-      levies: JSON.parse(readFileSync(path.join(PLANNED_PV_GOLDEN, 'levies.json'), 'utf8')),
+      levies: PLANNED_PV_LEVIES,
     },
   }
 }
@@ -442,6 +448,39 @@ const CASES: SnapshotCase[] = [
       absent: [],
     },
   },
+  // Tarifstand 01.01.2027 (synthetische Zeile und Abgaben 2027), mit Ausblick und Monatsspitzen.
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.measured-peaks-tarifstand',
+    draftPatch: {
+      estimatedPvPeakMode: 'measured_peaks',
+      pvInvestmentEurNet: 145_000,
+      ratesAsOfDate: '2027-01-01',
+    },
+    pricingPatch: {
+      gridTariffRows: plannedPv.GRID_TARIFF_ROWS_WITH_2027,
+      levies: { periods: [...PLANNED_PV_LEVIES.periods, plannedPv.LEVY_PERIOD_2027] },
+    },
+    optionalSections: [...ALL_SECTIONS_AS_OF_2026_12, 'outlook'],
+    outlookOn: OUTLOOK_ON,
+    checkResult: (result) => {
+      expect(result.ratesAsOf).toEqual({
+        date: '2027-01-01',
+        demandPriceEurPerKwYear: 55,
+        draftDemandPriceEurPerKwYear: 66,
+      })
+      expect(result.annualCosts!.ways.own!.totalCostPerYear).toBeCloseTo(32030.9, 2)
+    },
+    textChecks: {
+      contains: [
+        'Tarifstand dieser Auswertung',
+        'Ihre Monatsspitzen',
+        'Ausblick: Wenn sich die Preise ändern',
+        'gültig ab 01.01.2027',
+      ],
+      absent: ['ausgewerteten Zeitraum galten', 'aktuellen Jahresstand'],
+    },
+  },
   {
     ...PLANNED_PV,
     name: 'gewerbe-geplante-pv-kappung.blocked',
@@ -654,7 +693,14 @@ async function runCase(c: SnapshotCase) {
       const pricing = inputs?.pricing ?? pricingByWindow.get(windowKey(request))
       if (pricing === undefined)
         throw new Error(`Kein eingefrorener Preisstand für ${windowKey(request)}`)
-      lastPricing = { ...pricing, ...c.pricingPatch }
+      const patched = { ...pricing, ...c.pricingPatch }
+      // Wie `readTariffPricingForAnalysis`: mit Stichtag nur die Netzentgelt-Zeile dieses Tages.
+      const rowAtDate =
+        request.ratesAsOf && patched.gridTariffRows
+          ? findGridTariffRow(patched.gridTariffRows, request.ratesAsOf)
+          : undefined
+      lastPricing =
+        rowAtDate === undefined ? patched : { ...patched, gridTariffRows: rowAtDate ? [rowAtDate] : [] }
       return lastPricing
     },
   }, { category: c.category })
