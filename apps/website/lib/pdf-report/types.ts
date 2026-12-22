@@ -173,6 +173,8 @@ export type PdfReportAnalysis = PlannedPvCostMark & Pick<
   | 'pvValue'
   | 'plannedPvValue'
   | 'tariffSwitchPlan'
+  /* Jahreskosten je Tarifweg in Teilen; optional, also ebenfalls `Complete<…>`. Noch ohne Anzeige. */
+  | 'annualCosts'
   | 'dataQuality'
 >
 

@@ -248,6 +248,21 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Jahreskosten je Tarifweg und PV-Wert in Teilen — `annualCosts` (22.12.2026)
+
+Additiv, noch keine Anzeige; `ENGINE_VERSION` 1.9.20-mvp, kein Bündel-Sprung. **`AnalysisResult.annualCosts`** (und
+`AnnualScenario.annualCosts` aus dem Jahreslauf): `ways.{own,comparison,dynamic}` je mit `energyCostPerYear` (Energie samt
+Aufschlag + Lieferanten-Grundgebühr), `gridCostPerYear` (Netz-Arbeitspreis, Netzverlust, Netz-Jahrespauschale, Messpreis),
+`leviesCostPerYear` (Abgaben je kWh, EAG-Pauschale, EAG-Grundpreis €/Jahr; als REST), `feedInCostPerYear` (≤ 0) und
+`totalCostPerYear` = Monatsreihe × `annualizationFactor`, exakt die Zahl der Pfadwahl (`bestWithoutStorage`,
+`recommendedFixedPath.costWithoutStoragePerYearEur`); Energie und Netz je mit Gebrauchsabgabe, ohne Leistungspreis. Ein Weg fehlt
+mit seiner Monatsreihe; ohne Preisreihe fehlt das Feld. `demand.gridCostPerYear` = `leistungspreisCostPerYear` × Gebrauchsabgabe-Faktor
+(**anders als `current` MIT Gebrauchsabgabe**, wie die Speicher-Ersparnis), `demand.leviesCostPerYear` = EAG je kW. Die Teile entstehen in
+`monthlyComparisonOf` (`…WithParts`), bewertet in `savings/annual-costs.ts`. Bei DE-Stufen trägt `gridCostPerYear` AP Stufe 1, die
+Stufenkorrektur steht in `demand` — zusammen die Netzkosten der gewählten Stufe. **`plannedPvValue.annualValueComponents`** (Summe =
+`annual.valueEur`) und **`annualAtContractPrice`** (nur `own_contract`, netto, Preis ohne heutigen Aufschlag über `fixedTariffParams`),
+beide nur mit `annual`. `FIELD_KIND`: alle neuen Beträge `money`.
+
 ### Energie-Ersparnis in vier Teilen — `energySavingComponents` (22.12.2026)
 
 Optionales Feld auf `BatteryResultEntry`, `RecommendedFixedPath`, `AnnualScenarioDevice` (und damit am Bestandsspeicher):
