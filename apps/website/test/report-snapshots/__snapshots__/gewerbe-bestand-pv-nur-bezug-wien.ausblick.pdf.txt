@@ -338,8 +338,9 @@ Ausblick: Wenn sich die Preise ändern
 Was Ihre Stromkosten und die Maßnahmen über die Jahre bedeuten, wenn Energiepreis und Netzentgelt
 anders laufen als heute.
 Im mittleren Szenario (Energiepreis +2 %, Netzentgelt +2,5 % pro Jahr) liegen Ihre Stromkosten im Jahr 10
-bei rund € 3.558 ohne Maßnahmen und bei rund € 3.160 mit dem Speicher und der Tarifwahl (netto). Über
-10 Jahre rechnet sich das in diesem Szenario nicht: nach Abzug der Investition fehlen rund € 3.444.
+bei rund € 3.558 ohne Maßnahmen und bei rund € 3.160 mit dem Speicher und der Tarifwahl (netto). Der
+Speicher rechnet sich in diesem Szenario über 10 Jahre nicht: Es fehlen rund € 4.559. Die Tarifwahl allein
+bringt rund € 1.114. Zusammen fehlen nach Abzug der Investition rund € 3.444.
 
               Niedrig                               Mittel                                 Hoch
               Energie −2 %, Netz 0 %                Energie +2 %, Netz +2,5 %              Energie +4 %, Netz +5 %
@@ -362,29 +363,28 @@ bei rund € 3.558 ohne Maßnahmen und bei rund € 3.160 mit dem Speicher und d
 Jährliche Stromkosten über 10 Jahre in drei Szenarien, netto. Alle drei Felder haben dieselbe Skala.
 
 
-                                                        Preise            Niedrig                    Mittel              Hoch
+                                                        Preise              Niedrig                  Mittel              Hoch
                                                    unverändert
 
  Energiepreis pro Jahr                                        0%                −2 %                  +2 %               +4 %
 
  Netzentgelt pro Jahr                                         0%                0%                  +2,5 %               +5 %
 
- Stromkosten ohne Maßnahmen, Jahr 10                       € 2.976        € 2.699                  € 3.558             € 4.250
+ Stromkosten ohne Maßnahmen, Jahr 10                       € 2.976         € 2.699                 € 3.558             € 4.250
 
- Stromkosten mit Maßnahmen, Jahr 10                        € 2.523        € 2.384                   € 3.160            € 3.849
+ Stromkosten mit Maßnahmen, Jahr 10                        € 2.523         € 2.384                  € 3.160            € 3.849
 
- Amortisation Speicher                                21,9 Jahre      rechnet sich           33,2 Jahre           rechnet sich
-                                                                             nicht                                       nicht
+ Amortisation Speicher                            über 20 Jahre       über 20 Jahre       über 20 Jahre         über 20 Jahre
 
- Netto über 10 Jahre: Speicher                             -€ 4.174       -€ 4.815                 -€ 4.559           -€ 4.655
+ Netto über 10 Jahre: Speicher                             -€ 4.174        -€ 4.815                -€ 4.559           -€ 4.655
 
- Netto über 10 Jahre: Tarifwahl                            € 1.018          € 931                    € 1.114           € 1.222
+ Netto über 10 Jahre: Tarifwahl                            € 1.018           € 931                   € 1.114           € 1.222
 
- Netto über 10 Jahre: zusammen                          -€ 3.156         -€ 3.884              -€ 3.444              -€ 3.433
+ Netto über 10 Jahre: zusammen                          -€ 3.156          -€ 3.884             -€ 3.444              -€ 3.433
 
 
 Szenarien, keine Vorhersage. Jahr 1 entspricht den Zahlen dieses Reports, Änderungen gelten ab Jahr 2. „Preise
-unverändert" rechnet ohne Alterung von Speicher. Abgaben bleiben gleich. Die Einspeisevergütung steigt nicht; sie sinkt
+unverändert" rechnet ohne Alterung des Speichers. Abgaben bleiben gleich. Die Einspeisevergütung steigt nicht; sie sinkt
 mit, wenn der Energiepreis sinkt. Der Speicher fährt jedes Jahr wie im ersten. Beim dynamischen Tarif steigt der Vorteil
 der Ladesteuerung nicht mit dem Preisniveau.
 

@@ -606,8 +606,8 @@ Jährliche Stromkosten über 10 Jahre in drei Szenarien, netto. Alle drei Felder
 
 
 Szenarien, keine Vorhersage. Jahr 1 entspricht den Zahlen dieses Reports, Änderungen gelten ab Jahr 2. „Preise
-unverändert" rechnet ohne Alterung von PV und Speicher. Abgaben bleiben gleich. Die Einspeisevergütung steigt nicht;
-sie sinkt mit, wenn der Energiepreis sinkt. Der Speicher fährt jedes Jahr wie im ersten.
+unverändert" rechnet ohne Alterung der PV-Anlage und des Speichers. Abgaben bleiben gleich. Die Einspeisevergütung
+steigt nicht; sie sinkt mit, wenn der Energiepreis sinkt. Der Speicher fährt jedes Jahr wie im ersten.
 
 
 

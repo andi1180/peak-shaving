@@ -4,7 +4,13 @@ import { resolveOutlookAssumptions, type AnalysisResult } from 'shared'
 import { describe, expect, it } from 'vitest'
 
 import { buildReportInputFromRenderRequest, readRenderRequest } from './build-report-input'
-import { buildOutlookChapter, hasOutlookChapter, signedPercent } from './outlook'
+import {
+  amortizationText,
+  buildOutlookChapter,
+  hasOutlookChapter,
+  netSentences,
+  signedPercent,
+} from './outlook'
 import { reportInputForDisplay } from './price-display'
 
 const GOLDEN = path.resolve(import.meta.dirname, '../../../../packages/extractors/test/golden')
@@ -69,7 +75,7 @@ describe('Ausblick: Seite', () => {
     ])
   })
 
-  it('negatives Netto: der Satz sagt, dass es sich nicht rechnet', () => {
+  it('negatives Netto: jede verlierende Maßnahme mit Betrag, Amortisation „über 20 Jahre"', () => {
     const rec = MEASURED.recommendation!.batteryId
     const result: AnalysisResult = {
       ...MEASURED,
@@ -79,9 +85,21 @@ describe('Ausblick: Seite', () => {
       ),
     }
     const chapter = buildOutlookChapter(inputOf(result))!
-    expect(chapter.summary).toContain('rechnet sich das in diesem Szenario nicht')
+    expect(chapter.summary).toContain(
+      'Die PV-Anlage rechnet sich in diesem Szenario über 10 Jahre nicht',
+    )
+    expect(chapter.summary).toContain(
+      'Der Speicher rechnet sich in diesem Szenario über 10 Jahre nicht',
+    )
+    expect(chapter.summary).toContain('Die Tarifwahl allein bringt rund')
     expect(chapter.table.rows.find((r) => r.key === 'storage_amortization')!.cells[1]).toBe(
-      'rechnet sich nicht',
+      'über 20 Jahre',
+    )
+  })
+
+  it('Hinweis zur Alterung nennt die vorhandenen Anlagen', () => {
+    expect(buildOutlookChapter(inputOf(MEASURED))!.notes).toContain(
+      'rechnet ohne Alterung der PV-Anlage und des Speichers.',
     )
   })
 
@@ -97,6 +115,72 @@ describe('Ausblick: Seite', () => {
       '+2,5 %',
       '−2 %',
       '0 %',
+    ])
+  })
+})
+
+describe('Ausblick: Netto-Sätze der Einleitung', () => {
+  const plain = (lines: string[]) => lines.join(' ').replace(/\u00a0/g, ' ')
+  const parts = (pv: number | null, storage: number | null, tariff: number | null) => [
+    ...(pv === null ? [] : [{ kind: 'pv' as const, netEur: pv }]),
+    ...(storage === null ? [] : [{ kind: 'storage' as const, netEur: storage }]),
+    ...(tariff === null ? [] : [{ kind: 'tariff' as const, netEur: tariff }]),
+  ]
+
+  it('Summe positiv, alle Teile positiv: ein Satz', () => {
+    expect(plain(netSentences(parts(1000, 2000, 300), 3300, 10, 2))).toBe(
+      'Über 10 Jahre bleiben nach Abzug der Investitionen rund € 3.300.',
+    )
+  })
+
+  it('Summe positiv, Speicher negativ: der Speicher wird genannt', () => {
+    expect(plain(netSentences(parts(null, -1200.4, 5000), 3799.6, 10, 1))).toBe(
+      'Über 10 Jahre bleiben nach Abzug der Investition rund € 3.800. ' +
+        'Der Speicher für sich rechnet sich dabei nicht: Es fehlen rund € 1.200.',
+    )
+  })
+
+  it('Summe positiv, PV und Speicher negativ: beide genannt', () => {
+    expect(plain(netSentences(parts(-100, -200, 900), 600, 10, 2))).toBe(
+      'Über 10 Jahre bleiben nach Abzug der Investitionen rund € 600. ' +
+        'Die PV-Anlage für sich rechnet sich dabei nicht: Es fehlen rund € 100. ' +
+        'Der Speicher für sich rechnet sich dabei nicht: Es fehlen rund € 200.',
+    )
+  })
+
+  it('Summe negativ, ein Teil positiv: erst der verlierende Teil, dann der gewinnende', () => {
+    expect(plain(netSentences(parts(null, -4174, 1018), -3156, 10, 1))).toBe(
+      'Der Speicher rechnet sich in diesem Szenario über 10 Jahre nicht: Es fehlen rund € 4.174. ' +
+        'Die Tarifwahl allein bringt rund € 1.018. ' +
+        'Zusammen fehlen nach Abzug der Investition rund € 3.156.',
+    )
+    expect(plain(netSentences(parts(2000, -5000, null), -3000, 10, 2))).toContain(
+      'Die PV-Anlage allein bringt nach Abzug ihrer Investition rund € 2.000.',
+    )
+  })
+
+  it('Summe negativ, alle Teile negativ', () => {
+    expect(plain(netSentences(parts(-10, -20, null), -30, 10, 2))).toBe(
+      'Die PV-Anlage rechnet sich in diesem Szenario über 10 Jahre nicht: Es fehlen rund € 10. ' +
+        'Der Speicher rechnet sich in diesem Szenario über 10 Jahre nicht: Es fehlen rund € 20. ' +
+        'Zusammen fehlen nach Abzug der Investitionen rund € 30.',
+    )
+  })
+
+  it('nur eine Maßnahme: wie bisher', () => {
+    expect(plain(netSentences(parts(null, -1570, null), -1570, 10, 1))).toBe(
+      'Über 10 Jahre rechnet sich das in diesem Szenario nicht: nach Abzug der Investition fehlen rund € 1.570.',
+    )
+  })
+})
+
+describe('Ausblick: Amortisation in der Tabelle', () => {
+  it('bis einschliesslich 20 Jahre als Zahl, darüber und ohne Amortisation „über 20 Jahre"', () => {
+    expect([19.9, 20, 20.1, null].map(amortizationText)).toEqual([
+      '19,9 Jahre',
+      '20 Jahre',
+      'über 20 Jahre',
+      'über 20 Jahre',
     ])
   })
 })
