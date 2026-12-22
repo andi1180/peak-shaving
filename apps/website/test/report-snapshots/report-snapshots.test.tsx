@@ -20,7 +20,6 @@ import {
   type AnalysisResult,
   readDraftFinancialParams,
   readPvStage,
-  REPORT_OPTIONAL_SECTIONS,
   type BatteryCandidate,
   type BatteryCatalogCategory,
   type BatteryCatalogMeta,
@@ -100,6 +99,17 @@ type CaseInputs = {
   documents: Record<string, { filename: string; text: string }>
   pricing: TariffPricingInputs
 }
+
+// Ausdrücklich statt `REPORT_OPTIONAL_SECTIONS`: ein neuer Baustein soll hier nicht still mitlaufen.
+const ALL_SECTIONS_AS_OF_2026_12: readonly ReportOptionalSection[] = [
+  'addon',
+  'monthly_peaks',
+  'hour_flow',
+  'charge_price',
+  'table_candidates',
+  'data_quality',
+  'pv_outage',
+]
 
 const APP = path.resolve(import.meta.dirname, '../..')
 const SNAPSHOTS = path.join(import.meta.dirname, '__snapshots__')
@@ -313,7 +323,7 @@ const CASES: SnapshotCase[] = [
     name: 'gewerbe-geplante-pv-kappung.measured-peaks-monatsspitzen',
     screenSnapshot: 'gewerbe-geplante-pv-kappung.measured-peaks',
     draftPatch: { estimatedPvPeakMode: 'measured_peaks' },
-    optionalSections: REPORT_OPTIONAL_SECTIONS,
+    optionalSections: ALL_SECTIONS_AS_OF_2026_12,
     textChecks: { contains: ['Ihre Monatsspitzen', 'Leistungspreis pro Jahr € 9.021,51 € 5.721,51', 'Leistungspreis (netto) € 3.300'], absent: [] },
   },
   // Geplante PV im Fixvertrag, ohne dynamischen Tarif: „Unser Vorschlag" ohne Tarifvergleich.
@@ -323,7 +333,7 @@ const CASES: SnapshotCase[] = [
     executiveSummary: 'nur-speicher',
     draftPatch: { estimatedPvPeakMode: 'measured_peaks', pvInvestmentEurNet: 145_000 },
     pricingPatch: { dynamicTariff: null },
-    optionalSections: REPORT_OPTIONAL_SECTIONS,
+    optionalSections: ALL_SECTIONS_AS_OF_2026_12,
     textChecks: {
       contains: [
         '1 Geplante PV-Anlage Ihre geplante Anlage senkt Ihre Stromkosten um geschätzt € 22.591 pro Jahr (netto)',
