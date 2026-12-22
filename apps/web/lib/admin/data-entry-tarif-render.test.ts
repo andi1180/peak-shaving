@@ -17,6 +17,7 @@ vi.mock('@/lib/admin/data-entry-actions', () => ({
   saveMeteringPointDynamicTariffAction: async () => ({}),
   saveMeteringPointTariffComparisonAction: async () => ({}),
   saveMeteringPointAnalysisAssumptionsAction: async () => ({}),
+  saveMeteringPointOutlookAssumptionsAction: async () => ({}),
 }))
 
 // Der Test-Transformer nutzt die klassische JSX-Laufzeit: `React` muss vor dem Import global stehen.
@@ -27,7 +28,7 @@ const { DataEntryTarif } = await import('@/components/admin/data-entry-tarif')
 const point = (draft: Record<string, unknown> = {}) =>
   ({ id: '66666666-7777-4888-8999-aaaaaaaaaaaa', draft }) as unknown as MeteringPointSummary
 
-function render(draft: Record<string, unknown> = {}): string {
+function render(draft: Record<string, unknown> = {}, country: 'AT' | 'DE' = 'AT'): string {
   return renderToStaticMarkup(
     createElement(DataEntryTarif, {
       projectId: '11111111-2222-4333-8444-555555555555',
@@ -37,6 +38,7 @@ function render(draft: Record<string, unknown> = {}): string {
       segment: 'betrieb',
       hasKnownTariff: false,
       awattarAverageCtPerKwh: null,
+      country,
     }),
   )
 }
@@ -117,5 +119,25 @@ describe('Tarif-Station — Block „Dynamischer Tarif"', () => {
     expect(de).toContain('Beispiel Spot')
     expect(de).toContain('Löschen')
     expect(de).not.toContain('name="markupCtPerKwh"')
+  })
+})
+
+describe('Tarif-Station — Outlook: Preisszenarien', () => {
+  it('AT: Standardwerte als Platzhalter, Begründung je Wert, Stand-Datum', () => {
+    const html = render()
+    expect(html).toContain('Outlook: Preisszenarien')
+    expect(html).toContain('name="outlookGridMidPercent"')
+    expect(html).toContain('placeholder="2,5"')
+    expect(html).toContain('Fraunhofer ISE nennt im Mittel')
+    expect(html).toContain('22.12.2026')
+    expect(html).not.toContain('Für Deutschland sind keine Standardwerte hinterlegt')
+  })
+
+  it('DE: Hinweis statt Standardwerte; ein gespeicherter Projektwert 0 steht im Feld', () => {
+    const html = render({ outlookAgingStoragePercent: 0 }, 'DE')
+    expect(html).toContain('Für Deutschland sind keine Standardwerte hinterlegt')
+    expect(html).toMatch(
+      /name="outlookAgingStoragePercent"[^>]*value="0"|value="0"[^>]*name="outlookAgingStoragePercent"/,
+    )
   })
 })

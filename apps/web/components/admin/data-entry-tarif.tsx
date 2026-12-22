@@ -33,10 +33,12 @@ import {
   readDraftDynamicTariff,
   type ComparisonTariffRelation,
   type ComparisonTariffSource,
+  type Country,
 } from 'shared'
 import type { MeteringPointSummary } from '@/lib/admin/metering-points'
 import type { ProjectSegment } from '@/lib/admin/projects'
 import { DataEntryAssumptions } from './data-entry-assumptions'
+import { DataEntryOutlook } from './data-entry-outlook'
 import { AdminError, AdminField, AdminPanel, AdminSelect, AdminSuccess } from './ui'
 
 /**
@@ -199,6 +201,7 @@ export function DataEntryTarif({
   segment,
   hasKnownTariff,
   awattarAverageCtPerKwh,
+  country,
 }: {
   projectId: string
   meteringPoint: MeteringPointSummary
@@ -238,6 +241,8 @@ export function DataEntryTarif({
   hasKnownTariff: boolean
   /** Der aWATTar-Durchschnitt der letzten 30 Tage in ct/kWh, oder `null` ohne Preisdaten. */
   awattarAverageCtPerKwh: number | null
+  /** Projektland — wählt die Outlook-Standardwerte. */
+  country: Country
 }) {
   const [comparisonState, comparisonAction, isSavingComparison] = useActionState(
     saveMeteringPointTariffComparisonAction,
@@ -605,6 +610,8 @@ export function DataEntryTarif({
       <DynamicTariffBlock projectId={projectId} meteringPoint={meteringPoint} />
 
       <DataEntryAssumptions projectId={projectId} meteringPoint={meteringPoint} segment={segment} />
+
+      <DataEntryOutlook projectId={projectId} meteringPoint={meteringPoint} country={country} />
 
       {nextHref !== null && (
         <div>
