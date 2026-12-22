@@ -186,6 +186,7 @@ export async function buildAnnualScenario(
             devices: result.perBattery.map((e) => ({
               batteryId: e.battery.id,
               energySavingPerYear: e.energySavingPerYear,
+              ...(e.energySavingComponents ? { energySavingComponents: e.energySavingComponents } : {}),
               peakShavingSavingEur: peakShavingSavingPerYearOf(e),
               ...storagePathFieldsOf(e),
             })),

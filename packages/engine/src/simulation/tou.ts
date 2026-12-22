@@ -67,6 +67,19 @@ export type IntervalTariffRates = {
    * Tarifvergleich nur an fehlenden Konditionen des dynamischen Tarifs scheitert.
    */
   ownTariffPriceSeries?: true
+  /** Teile von `rateCtPerKwh` je Intervall — nur bei voller Preisreihe (`combinedIntervalPrices`). */
+  priceParts?: IntervalPriceParts
+}
+
+/**
+ * Der kombinierte Intervallpreis in drei Teilen (ct/kWh). Die Gebrauchsabgabe bleibt bei ihrer Basis
+ * (Energie bzw. Netz), weil sie ein Prozentsatz darauf ist; `levies` sind die Abgaben je kWh.
+ * Informativ: `rateCtPerKwh` wird nicht daraus summiert.
+ */
+export type IntervalPriceParts = {
+  energyCtPerKwh: number[]
+  gridCtPerKwh: number[]
+  leviesCtPerKwh: number[]
 }
 
 /** Planen und bewerten die Raten auf einer echten Preisreihe (Börse oder eigener Tarif)? */
@@ -160,7 +173,7 @@ const DYNAMIC_TARIFF_MISSING_TOU_MESSAGE =
  * eine Zahl bildet.
  */
 export type CombinedIntervalPrices =
-  | { prices: number[] }
+  | { prices: number[]; parts: IntervalPriceParts }
   | { blocker: TariffOptimizationStatus & { computable: false } }
 
 /**
@@ -317,6 +330,11 @@ export function combinedIntervalPrices(
   const startMs = spotPrices.prices.map((p) => Date.parse(p.tsStart))
   const intervalMs = loadProfile.intervalMinutes * 60 * 1000
   const prices: number[] = new Array(loadProfile.readings.length)
+  const parts: IntervalPriceParts = {
+    energyCtPerKwh: new Array(loadProfile.readings.length),
+    gridCtPerKwh: new Array(loadProfile.readings.length),
+    leviesCtPerKwh: new Array(loadProfile.readings.length),
+  }
   const gridGaps: TariffPriceRange[] = []
   const levyGaps: TariffPriceRange[] = []
   const spotGaps: TariffPriceRange[] = []
@@ -348,10 +366,15 @@ export function combinedIntervalPrices(
       energyPriceCtPerKwh ??
       (dynamicTariff && spot ? spot.ctPerKwh + dynamicTariff.markupCtPerKwh : spot?.ctPerKwh) ??
       null
-    prices[i] =
-      row && window && levy && energyCt != null
-        ? levyOnWorkPrice(energyCt, window.ctPerKwh + row.netzverlustCtPerKwh, levy)
-        : Number.NaN
+    if (row && window && levy && energyCt != null) {
+      const netzCt = window.ctPerKwh + row.netzverlustCtPerKwh
+      prices[i] = levyOnWorkPrice(energyCt, netzCt, levy)
+      parts.energyCtPerKwh[i] = energyCt * (1 + levy.gebrauchsabgabeRate)
+      parts.gridCtPerKwh[i] = netzCt * (1 + levy.gebrauchsabgabeRate)
+      parts.leviesCtPerKwh[i] = levyPerKwhCt(levy)
+    } else {
+      prices[i] = Number.NaN
+    }
   }
 
   // Die Netzentgelt-Seite wird zuerst gemeldet: fehlt sie, ist das ein Pflegestand, der von Hand
@@ -395,7 +418,7 @@ export function combinedIntervalPrices(
     }
   }
 
-  return { prices }
+  return { prices, parts }
 }
 
 /**
@@ -412,6 +435,12 @@ function levyOnWorkPrice(energyCtPerKwh: number, netzCtPerKwh: number, levy: Lev
     levy.eagFoerderbeitragCtPerKwh
   // Länderneutrale Posten je kWh (DE) neben den beiden Abgaben, ebenfalls ohne Gebrauchsabgabe.
   return levy.perKwhComponents ? price + perKwhComponentsCtPerKwh(levy.perKwhComponents) : price
+}
+
+/** Die Abgaben je kWh aus `levyOnWorkPrice` (ohne Gebrauchsabgabe), für `IntervalPriceParts`. */
+function levyPerKwhCt(levy: LevyPeriodInput): number {
+  const ct = levy.elektrizitaetsabgabeCtPerKwh + levy.eagFoerderbeitragCtPerKwh
+  return levy.perKwhComponents ? ct + perKwhComponentsCtPerKwh(levy.perKwhComponents) : ct
 }
 
 /** Eine Lückenmeldung, die den betroffenen Zeitraum NENNT statt ihn nur zu zählen. */
@@ -565,7 +594,7 @@ export function intervalTariffRates(
         blocker: combined?.blocker ?? null,
       })
     }
-    return ratesFromCombinedPrices(loadProfile, combined.prices)
+    return ratesFromCombinedPrices(loadProfile, combined.prices, combined.parts)
   }
 
   const std = withSupplierSurcharge(tariffParams, tariffParams.energyPriceCtPerKwh)
@@ -586,7 +615,7 @@ export function intervalTariffRates(
             blocker = own.blocker
           } else {
             return {
-              ...ratesFromCombinedPrices(loadProfile, own.prices),
+              ...ratesFromCombinedPrices(loadProfile, own.prices, own.parts),
               tariffOptimization: blocker,
               ownTariffPriceSeries: true,
             }
@@ -601,7 +630,7 @@ export function intervalTariffRates(
       }
     }
 
-    return ratesFromCombinedPrices(loadProfile, combined.prices)
+    return ratesFromCombinedPrices(loadProfile, combined.prices, combined.parts)
   }
 
   const windows = effectiveWindows(tariffParams).map((w) => ({
@@ -636,6 +665,7 @@ export function intervalTariffRates(
 function ratesFromCombinedPrices(
   loadProfile: LoadProfile,
   rateCtPerKwh: number[],
+  priceParts: IntervalPriceParts,
 ): IntervalTariffRates {
   const isCheapWindow = cheapAgainstDailyMean(loadProfile, rateCtPerKwh)
   let touActive = false
@@ -645,7 +675,7 @@ function ratesFromCombinedPrices(
       break
     }
   }
-  return { rateCtPerKwh, isCheapWindow, touActive, tariffOptimization: { computable: true } }
+  return { rateCtPerKwh, isCheapWindow, touActive, tariffOptimization: { computable: true }, priceParts }
 }
 
 /**

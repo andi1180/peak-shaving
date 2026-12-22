@@ -1,4 +1,8 @@
-import type { RecommendedFixedPath, StoragePathFields } from './analysis-result'
+import type {
+  EnergySavingComponents,
+  RecommendedFixedPath,
+  StoragePathFields,
+} from './analysis-result'
 import type { LoadProfile } from './load-profile'
 import type { MonthlyCostComparison } from './tariff-pricing'
 import type { AnnualSwitchPlan } from './tariff-switch-plan'
@@ -80,6 +84,8 @@ export type AnnualScenarioDevice = {
   batteryId: string
   /** Energie-Anteil im synthetischen Jahr (`energySavingPerYear` des Jahreslaufs). */
   energySavingPerYear: number
+  /** `energySavingPerYear` in Teilen; fehlt bei Ergebnissen vor `ENGINE_VERSION` 1.9.19-mvp. */
+  energySavingComponents?: EnergySavingComponents
   /** Leistungs-Anteil inkl. EAG (`peakShavingSavingPerYearOf`) — wie `ways.peakShavingSavingEur`. */
   peakShavingSavingEur: number
 } & Partial<StoragePathFields>

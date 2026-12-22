@@ -279,6 +279,12 @@ describe('buildAnnualScenario', () => {
     expect(out.value.device).toEqual({ batteryId: 'kat-30-plus', name: 'Test 30 plus' })
     expect(out.value.devices?.map((d) => d.batteryId)).toEqual(['kat-30-plus', 'kat-30'])
     expect(out.value.devices?.[0]?.peakShavingSavingEur).toBe(out.value.ways.peakShavingSavingEur)
+    // Die Teile der Energie-Ersparnis reisen je Gerät mit und ergeben deren Summe.
+    for (const d of out.value.devices!) {
+      const c = d.energySavingComponents!
+      const sum = c.energyPartPerYear + c.gridPartPerYear + c.leviesPartPerYear + c.feedInPartPerYear
+      expect(Math.abs(sum - d.energySavingPerYear)).toBeLessThan(1e-9)
+    }
   })
 
   it.each([
@@ -301,6 +307,7 @@ describe('buildAnnualScenario', () => {
     expect(device.bestWithoutStorage!.side).toBe(c.best)
     expect(device.savingVsBestWithoutStoragePerYear).toBeCloseTo(c.saving, 0)
     expect(recommendedFixedPath?.batteryId).toBe('kat-30')
+    expect(recommendedFixedPath?.energySavingComponents).toBeDefined()
     // Der gewählte Pfad: Kosten ohne Speicher minus seine zwei Anteile ergeben dieselbe Ersparnis.
     const without = c.path === 'fixed' ? ways.currentTariffEur! : ways.spotWithoutControlEur!
     const withStorage = without - device.energySavingPerYear - device.peakShavingSavingEur

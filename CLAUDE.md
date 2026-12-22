@@ -248,6 +248,16 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Energie-Ersparnis in vier Teilen — `energySavingComponents` (22.12.2026)
+
+Optionales Feld auf `BatteryResultEntry`, `RecommendedFixedPath`, `AnnualScenarioDevice` (und damit am Bestandsspeicher):
+`energyPartPerYear` (Energiepreis samt Aufschlag × (1 + GA)), `gridPartPerYear` ((Netz + Netzverlust) × (1 + GA)),
+`leviesPartPerYear` (Abgaben je kWh, als REST gebildet), `feedInPartPerYear` (Änderung des Einspeiseerlöses). Summe =
+`energySavingPerYear`; die Gebrauchsabgabe bleibt bei ihrer Basis. Die Preisteile entstehen im selben Loop wie der Gesamtpreis
+(`combinedIntervalPrices` → `IntervalTariffRates.priceParts`), bewertet in `savings/energy-components.ts`; `energySavingPerYear`
+wird unverändert gerechnet. Ohne volle Preisreihe (`energy_price_only`) sind Netz und Abgaben exakt 0. `FIELD_KIND`: alle vier
+`money`. Zusatzszenarien (`addonScenarios`) tragen das Feld nicht. Noch keine Anzeige. `ENGINE_VERSION` 1.9.19-mvp, kein Bündel-Sprung.
+
 ### Rechner-App nur mit Zugangstoken (03.11.2026)
 
 `apps/website/middleware.ts` weist jede Anfrage (Seiten, RSC, Server Actions; ausgenommen `_next/static`, `_next/image`, `brand/`, `report-fonts/`) ohne gültiges Token im Query-Parameter `zugang` mit 401 ab; coolin.at stellt es nur nach der Admin-Prüfung aus (`shared/calculator-access.ts`, HMAC-SHA256, 12 h). Fail-closed: ohne `CALCULATOR_ACCESS_SECRET` (beide Vercel-Projekte, gleicher Wert) 401 für alle. Alle Antworten tragen `X-Robots-Tag: noindex, nofollow` (`next.config.mjs`), bewusst keine robots.txt.
