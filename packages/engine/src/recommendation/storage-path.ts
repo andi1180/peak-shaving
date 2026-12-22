@@ -78,7 +78,7 @@ export function storagePathContext(
  * Der Tarif des Festpreis-Laufs. Ohne HT/NT-Fenster, weil auch die Kosten ohne Speicher („Ihr Tarif
  * heute") flach gerechnet sind; der Vergleichstarif trägt keinen Aufschlag des heutigen Lieferanten.
  */
-function fixedTariffParams(tariffParams: TariffParams, side: FixedTariffSide): TariffParams {
+export function fixedTariffParams(tariffParams: TariffParams, side: FixedTariffSide): TariffParams {
   const flat = { ...tariffParams, energyPriceNightCtPerKwh: undefined, timeOfUseWindows: undefined }
   if (side === 'own') return flat as TariffParams
   const { energyPriceCtPerKwh, baseFeeEurPerMonth } = tariffParams.comparisonSupplier!

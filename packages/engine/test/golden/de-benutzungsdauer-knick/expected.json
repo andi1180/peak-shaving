@@ -2591,6 +2591,28 @@
    ]
   }
  },
+ "annualCosts": {
+  "ways": {
+   "own": {
+    "energyCostPerYear": 23564.645999996043,
+    "gridCostPerYear": 9760.563972002114,
+    "leviesCostPerYear": 5840.789697302287,
+    "feedInCostPerYear": 0,
+    "totalCostPerYear": 39165.99966930044
+   },
+   "dynamic": {
+    "energyCostPerYear": 10274.940179599034,
+    "gridCostPerYear": 9760.563972002114,
+    "leviesCostPerYear": 5840.789697298944,
+    "feedInCostPerYear": 0,
+    "totalCostPerYear": 25876.29384890009
+   }
+  },
+  "demand": {
+   "gridCostPerYear": 1289.1416712328792,
+   "leviesCostPerYear": 0
+  }
+ },
  "dataQuality": {
   "coveredDays": 365,
   "coveredMonths": 12,

@@ -13514,6 +13514,35 @@
    "status": "insufficient_data",
    "reason": "short_period"
   },
+  "annualCosts": {
+   "ways": {
+    "own": {
+     "energyCostPerYear": 1024.1183538502899,
+     "gridCostPerYear": 654.3887823143825,
+     "leviesCostPerYear": 73.34926816763868,
+     "feedInCostPerYear": 0,
+     "totalCostPerYear": 1751.856404332311
+    },
+    "comparison": {
+     "energyCostPerYear": 1117.453351031096,
+     "gridCostPerYear": 654.3887823143825,
+     "leviesCostPerYear": 73.34926816771667,
+     "feedInCostPerYear": 0,
+     "totalCostPerYear": 1845.1914015131952
+    },
+    "dynamic": {
+     "energyCostPerYear": 1036.0623078629153,
+     "gridCostPerYear": 654.3887823143825,
+     "leviesCostPerYear": 73.3492681675475,
+     "feedInCostPerYear": 0,
+     "totalCostPerYear": 1763.8003583448453
+    }
+   },
+   "demand": {
+    "gridCostPerYear": 0,
+    "leviesCostPerYear": 0
+   }
+  },
   "existingBatteryAnalysis": {
    "entry": {
     "battery": {
@@ -15296,6 +15325,35 @@
    },
    "measuredDays": 209,
    "projectedDays": 156,
+   "annualCosts": {
+    "ways": {
+     "own": {
+      "energyCostPerYear": 880.8132318761275,
+      "gridCostPerYear": 568.448871638963,
+      "leviesCostPerYear": 65.81449180008963,
+      "feedInCostPerYear": 0,
+      "totalCostPerYear": 1515.0765953151802
+     },
+     "comparison": {
+      "energyCostPerYear": 958.6577781624148,
+      "gridCostPerYear": 568.448871638963,
+      "leviesCostPerYear": 65.81449180012532,
+      "feedInCostPerYear": 0,
+      "totalCostPerYear": 1592.9211416015032
+     },
+     "dynamic": {
+      "energyCostPerYear": 868.7327906865993,
+      "gridCostPerYear": 568.448871638963,
+      "leviesCostPerYear": 65.81449180003858,
+      "feedInCostPerYear": 0,
+      "totalCostPerYear": 1502.996154125601
+     }
+    },
+    "demand": {
+     "gridCostPerYear": 0,
+     "leviesCostPerYear": 0
+    }
+   },
    "fill": {
     "blockFromDate": "2026-02-02",
     "blockToDate": "2026-08-23",
