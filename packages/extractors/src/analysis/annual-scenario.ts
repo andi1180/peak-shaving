@@ -80,6 +80,8 @@ export type AnnualScenarioOptions = {
   /** Der freigegebene Katalog des gemessenen Laufs — im Bestandsfall unbenutzt. */
   catalog: BatteryCandidate[]
   fetchTariffPricing: AnnualScenarioPricingReader
+  /** Gewählter Tarifstand (`YYYY-MM-DD`); fehlt er, gilt der Stand am letzten Messtag. */
+  ratesAsOf?: string
 }
 
 /**
@@ -123,8 +125,8 @@ export async function buildAnnualScenario(
   const window = analysisWindow(year.profile)
   if (window === null) return { ok: false, blocker: 'no_data' }
 
-  // Netzentgelte und Abgaben im Stand des letzten Messtags über das ganze Fenster.
-  const ratesAsOf = year.windowToDate
+  // Netzentgelte und Abgaben im gewählten Stand, sonst im Stand des letzten Messtags, über das ganze Fenster.
+  const ratesAsOf = options.ratesAsOf ?? year.windowToDate
   const tariffPricing = pinRatesToDate(
     await options.fetchTariffPricing({ window, intervalMinutes: year.profile.intervalMinutes }),
     ratesAsOf,

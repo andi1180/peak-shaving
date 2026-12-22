@@ -140,6 +140,12 @@ const PROJECTION: NonNullable<AnalysisResult['annualProjection']> = {
   },
 }
 
+const RATES_AS_OF = {
+  date: '2027-01-01',
+  demandPriceEurPerKwYear: 55,
+  draftDemandPriceEurPerKwYear: 66,
+}
+
 describe('buildReportInputFromRenderRequest', () => {
   it('baut aus einer vollständigen Übergabe den Dokument-Eingang', () => {
     const readout = readRenderRequest({ data: [ROW], error: null })
@@ -181,6 +187,7 @@ describe('buildReportInputFromRenderRequest', () => {
       'noRecommendationReason',
       'perBattery',
       'pvValue',
+      'ratesAsOf',
       'recommendation',
       'recommendedFixedPath',
       'tariffOptimization',
@@ -250,6 +257,7 @@ describe('buildReportInputFromRenderRequest', () => {
             annualProjection: PROJECTION,
             pvValue: PV_VALUE,
             tariffSwitchPlan: SWITCH_PLAN,
+            ratesAsOf: RATES_AS_OF,
           },
         },
       ],
@@ -265,6 +273,7 @@ describe('buildReportInputFromRenderRequest', () => {
     expect(input.analysis.annualProjection).toBe(PROJECTION)
     /* ⚠ `pvValue` steht von Anfang an in dieser Prüfung — nicht erst, nachdem es gefehlt hat. */
     expect(input.analysis.pvValue).toBe(PV_VALUE)
+    expect(input.analysis.ratesAsOf).toBe(RATES_AS_OF)
     expect(input.analysis.tariffSwitchPlan).toBe(SWITCH_PLAN)
     /* Positivkontrolle: ein Feld, das schon immer durchgereicht wird, mit derselben Prüfung. */
     expect(input.analysis.tariffOptimization).toBe(ANALYSIS.tariffOptimization)

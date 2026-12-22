@@ -27,6 +27,7 @@ import { tariffPricingSubject } from 'extractors'
 import {
   DEFAULT_COUNTRY,
   buildLevySchedule,
+  findGridTariffRow,
   gridTariffTierFields,
   parseNetzebeneDraftValue,
   readDraftDynamicTariff,
@@ -339,11 +340,17 @@ export async function readTariffPricingForAnalysis(
     meteringVariant: string | null
     window: AnalysisPeriod
     intervalMinutes: number
+    /** Gewählter Tarifstand: dann nur die Netzentgelt-Zeile und die Abgaben dieses Tages. */
+    ratesAsOf?: string
   },
   levyContext: LevyContext,
   draft: Record<string, unknown>,
 ): Promise<TariffPricingInputs> {
-  const { operatorId, netzebene, meteringVariant, window, intervalMinutes } = request
+  const { operatorId, netzebene, meteringVariant, window, intervalMinutes, ratesAsOf } = request
+  // Netzentgelte und Abgaben am Stichtag statt im Zeitraum des Lastgangs; Börse bleibt beim Zeitraum.
+  const ratesWindow: AnalysisPeriod = ratesAsOf
+    ? { startIso: ratesAsOf, endIso: ratesAsOf }
+    : window
   // Fehlt das Land im Kontext, gilt wie vor der DE-Erweiterung Österreich.
   const country = levyContext.country ?? DEFAULT_COUNTRY
 
@@ -354,7 +361,7 @@ export async function readTariffPricingForAnalysis(
           netzebene,
           meteringVariant,
           country,
-          window,
+          window: ratesWindow,
         })
       : Promise.resolve(null),
     // Das Projektland steht im Abgaben-Kontext (der Port selbst trägt es nicht); ohne Angabe gilt AT.
@@ -369,7 +376,7 @@ export async function readTariffPricingForAnalysis(
   }
 
   return {
-    gridTariffRows: grid.status === 'fulfilled' ? grid.value : null,
+    gridTariffRows: grid.status === 'fulfilled' ? rowsAtDate(grid.value, ratesAsOf) : null,
     spotPrices: spot.status === 'fulfilled' ? spot.value : null,
     /*
      * Die Abgaben stammen aus der versionierten Code-Schicht (`shared/levies.ts`), nicht aus der
@@ -379,12 +386,22 @@ export async function readTariffPricingForAnalysis(
     levies: buildLevySchedule(
       operatorId,
       netzebene,
-      toDateOnly(window.startIso),
-      toDateOnly(window.endIso),
+      toDateOnly(ratesWindow.startIso),
+      toDateOnly(ratesWindow.endIso),
       meteringVariant,
       levyContext,
     ),
     // Konditionen des dynamischen Tarifs aus dem Entwurf, für jedes Land gleich (leer ⇒ `null` ⇒ kein Vergleich).
     dynamicTariff: readDraftDynamicTariff(draft),
   }
+}
+
+/** Mit Stichtag genau die Zeile, die an ihm gilt (leer, wenn keine); ohne Stichtag alle Zeilen. */
+function rowsAtDate(
+  rows: GridTariffRowInput[] | null,
+  ratesAsOf: string | undefined,
+): GridTariffRowInput[] | null {
+  if (rows === null || ratesAsOf === undefined) return rows
+  const row = findGridTariffRow(rows, ratesAsOf)
+  return row ? [row] : []
 }

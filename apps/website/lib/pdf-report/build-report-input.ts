@@ -548,6 +548,7 @@ function reduceAnalysis(
     annualProjection: result.annualProjection,
     annualScenario: result.annualScenario,
     pvValue: result.pvValue,
+    ratesAsOf: result.ratesAsOf,
     tariffSwitchPlan: result.tariffSwitchPlan,
     annualCosts: result.annualCosts,
     dataQuality: result.dataQuality,

@@ -1966,6 +1966,7 @@ function PrerequisitesChapter({ input, layout }: { input: PdfReportInput; layout
       <Text style={styles.lead}>{PREREQUISITES_INTRO}</Text>
 
       <Statement statement={chapter.overview} layout={layout} />
+      {chapter.ratesAsOf && <Notice notice={chapter.ratesAsOf} />}
       <Notice notice={chapter.framing} />
       <Statement statement={chapter.consumption} layout={layout} />
       {chapter.priceBasis && <Notice notice={chapter.priceBasis} />}

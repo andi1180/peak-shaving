@@ -1,5 +1,6 @@
 import { displayedPriceLabel, reportSectionEnabled, type OutlookValueKey } from 'shared'
 
+import { ratesAsOfShortSentence } from '@/lib/rates-as-of-copy'
 import { formatDateOnly, formatEur, formatYears } from '@/lib/format'
 import { OWN_CONTRACT_NEW_PRICE_DATIVE } from '@/lib/own-contract'
 import {
@@ -283,6 +284,7 @@ function notesOf(model: OutlookModel, input: PdfReportInput): string {
   return [
     'Szenarien, keine Vorhersage.',
     'Jahr 1 entspricht den Zahlen dieses Reports, Änderungen gelten ab Jahr 2.',
+    ratesAsOfShortSentence(analysis),
     `„${OUTLOOK_SCENARIO_LABELS.unchanged}" rechnet ohne Alterung ${listOf(aging)}.`,
     'Abgaben bleiben gleich.',
     'Die Einspeisevergütung steigt nicht; sie sinkt mit, wenn der Energiepreis sinkt.',
@@ -291,7 +293,9 @@ function notesOf(model: OutlookModel, input: PdfReportInput): string {
       ? ['Beim dynamischen Tarif steigt der Vorteil der Ladesteuerung nicht mit dem Preisniveau.']
       : []),
     ...(entry?.taxEffect !== undefined ? ['Alle Beträge vor Steuern.'] : []),
-  ].join(' ')
+  ]
+    .filter((sentence): sentence is string => sentence !== null)
+    .join(' ')
 }
 
 /** Das Kapitel unabhängig von der Auswahl; `null`, wenn das Modell nicht rechenbar ist. */

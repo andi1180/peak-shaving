@@ -1,6 +1,6 @@
 import { findGridTariffRow } from './grid-tariff-row'
 import { findLevyPeriod } from './levies'
-import type { TariffPricingInputs } from './tariff-pricing'
+import type { GridTariffRowInput, TariffPricingInputs } from './tariff-pricing'
 
 /**
  * Satzstand zum Stichtag für die Jahres-Hochrechnung: die Netzentgelt-Zeile und der Abgabenzeitraum,
@@ -28,4 +28,24 @@ export function pinRatesToDate(
       periods: period ? [{ ...period, ...span }] : [],
     },
   }
+}
+
+/** Was am gewählten Tarifstand fehlt — leer heisst: beide Seiten gepflegt. */
+export type RatesAsOfGap = 'grid_tariff_row' | 'levies'
+
+/** Prüft, ob am Stichtag eine Netzentgelt-Zeile und ein Abgabenzeitraum gelten. */
+export function ratesAsOfGaps(pricing: TariffPricingInputs, ratesAsOf: string): RatesAsOfGap[] {
+  const gaps: RatesAsOfGap[] = []
+  if (!pricing.gridTariffRows || !findGridTariffRow(pricing.gridTariffRows, ratesAsOf)) {
+    gaps.push('grid_tariff_row')
+  }
+  if (!pricing.levies || !findLevyPeriod(pricing.levies.periods, ratesAsOf)) gaps.push('levies')
+  return gaps
+}
+
+/** Leistungspreis einer Netzentgelt-Zeile in €/kW·a: nur `eur_per_kw_year` ist einer, sonst 0. */
+export function demandPriceOfGridTariffRow(
+  row: Pick<GridTariffRowInput, 'grundpreisAmount' | 'grundpreisUnit'>,
+): number {
+  return row.grundpreisUnit === 'eur_per_kw_year' ? (row.grundpreisAmount ?? 0) : 0
 }

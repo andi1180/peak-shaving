@@ -248,6 +248,19 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Wählbarer Tarifstand für Netz und Abgaben — `ratesAsOfDate` (22.12.2026)
+
+Entwurfsschlüssel `ratesAsOfDate` (`RATES_AS_OF_DRAFT_KEY`, ISO-Datum, `readDraftRatesAsOf` in `shared/metering-point-draft.ts`); fehlt er,
+ist alles bitgleich. Gesetzt gilt die Netzentgelt-Zeile und der Abgabenzeitraum DIESES Tages über den ganzen Lauf — gemessen,
+Jahres-Hochrechnung, PV-Wert, geplante PV —, immer über `pinRatesToDate`; Börsenpreise bleiben beim gemessenen Zeitraum. Der Port
+bekommt `TariffPricingRequest.ratesAsOf` und liefert nur die Zeile und die Abgaben des Tages (`readTariffPricingForAnalysis`).
+**Leistungspreis** kommt dann aus der Zeile (`eur_per_kw_year` = Betrag, sonst 0; Stufenzeilen wie bisher), alles andere aus dem Entwurf.
+**Abbruch vor der Rechnung** (`MeteringPointAnalysisError`): `rates_as_of_invalid`, `rates_as_of_unavailable` (Zeile, Abgaben oder
+Preis-Port fehlen, Meldung nennt Datum und Lücke), `rates_as_of_price_basis` (Zeile nicht netto). Ergebnis: `AnalysisResult.ratesAsOf`
+(Datum, Leistungspreis gerechnet/Entwurf), Report-Sätze an EINER Stelle (`apps/website/lib/rates-as-of-copy.ts`). Gewählt wird nur im
+Formular der Tarif-Station (`data-entry-rates-as-of.tsx`, Optionen = `valid_from` nach dem letzten Messtag, serverseitig geprüft);
+`set_draft_field` weist den Schlüssel ab. **⚠** Abgabensätze 2027 sind nicht gepflegt — ein Stand 2027 bricht bis zur Jahrespflege ab.
+
 ### Baustein „Ausblick" im PDF-Report — Standard aus (22.12.2026)
 
 Kennung `outlook` (`shared/report-sections.ts`, in `OFF_BY_DEFAULT`), Kapitel „Ausblick: Wenn sich die Preise ändern" direkt hinter

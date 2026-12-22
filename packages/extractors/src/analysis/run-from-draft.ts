@@ -30,6 +30,12 @@ import {
   NETZBETREIBER_DRAFT_KEY,
   parseErrorMessage,
   parseNetzebeneDraftValue,
+  pinRatesToDate,
+  RATES_AS_OF_DRAFT_KEY,
+  ratesAsOfGaps,
+  readDraftRatesAsOf,
+  demandPriceOfGridTariffRow,
+  findGridTariffRow,
   PV_GENERATED_DRAFT_KEYS,
   PV_GENERATED_PROFILE_SOURCE,
   PV_UPLOAD_DRAFT_KEYS,
@@ -49,6 +55,8 @@ import {
   type IntervalFileKind,
   type LoadProfile,
   type MonthlyCostComparison,
+  type RatesAsOfGap,
+  type RatesAsOfInfo,
   type TariffPricingInputs,
 } from 'shared'
 
@@ -170,6 +178,11 @@ export type TariffPricingRequest = {
   window: AnalysisWindow
   /** Für den Aufschlag auf das Abfrage-Ende der Marktpreise — s. `readSpotPricesForAnalysis`. */
   intervalMinutes: number
+  /**
+   * Gewählter Tarifstand (`YYYY-MM-DD`): gesetzt, liefert der Port die Netzentgelt-Zeile und die
+   * Abgaben DIESES Tages; Marktpreise weiter für `window`.
+   */
+  ratesAsOf?: string
 }
 
 /**
@@ -258,7 +271,11 @@ export class MeteringPointAnalysisError extends Error {
       | 'feed_in_tariff_missing'
       // Netzentgelt-Zeilen mit Benutzungsdauer-Stufen nicht rechenbar (Schritt 8b).
       | 'network_tier_invalid'
-      | 'network_tier_requires_annual_max',
+      | 'network_tier_requires_annual_max'
+      // Gewählter Tarifstand (`ratesAsOfDate`): kein Datum, nicht gepflegt oder nicht netto.
+      | 'rates_as_of_invalid'
+      | 'rates_as_of_unavailable'
+      | 'rates_as_of_price_basis',
     message: string,
   ) {
     super(message)
@@ -327,6 +344,8 @@ export async function runAnalysisFromMeteringPointDraft(
       )
     }
   }
+
+  const ratesAsOf = requireRatesAsOf(point.draft, ports.fetchTariffPricing !== undefined)
 
   if (point.sourceDocumentId === null) {
     throw new MeteringPointAnalysisError(
@@ -491,14 +510,24 @@ export async function runAnalysisFromMeteringPointDraft(
   const loadProfile = estimatedPv?.profile ?? parsed.profile
 
   const financial = readDraftFinancialParams(point.draft, options.category)
-  const pricing = await readTariffPricing(ports.fetchTariffPricing, point.draft, loadProfile)
+  const pricing = await readTariffPricing(ports.fetchTariffPricing, point.draft, loadProfile, ratesAsOf)
   // Dieselben Zeilen und Tage, an denen die Engine Stufen erkennt — ohne Zeilen heisst das „keine Stufen".
   const hasDemandTiers = gridTariffRowsHaveTiers(
     pricing.tariffPricing?.gridTariffRows,
     localDatesOf(loadProfile),
   )
+  // Mit gewähltem Tarifstand kommt der Leistungspreis aus dessen Netzentgelt-Zeile (ohne Stufen wie heute).
+  const ratesAsOfDemand =
+    ratesAsOf === null || hasDemandTiers
+      ? null
+      : // Nach `pinRatesToDate` trägt die Preisseite genau die Zeile des Stichtags.
+        demandPriceOfGridTariffRow(pricing.tariffPricing!.gridTariffRows![0]!)
+  const tariffDraft =
+    ratesAsOfDemand === null
+      ? point.draft
+      : { ...point.draft, leistungspreisEurPerKwYear: ratesAsOfDemand }
   const payload: CalculatorPayload = {
-    tariff: mapDraftToTariffParams(point.draft, { ...options, hasDemandTiers }),
+    tariff: mapDraftToTariffParams(tariffDraft, { ...options, hasDemandTiers }),
     load: {
       fileName: document.fileName,
       // ⚠ Die `dataQuality` bleibt die des URSPRUNGSLASTGANGS: die Kopplung legt Werte auf
@@ -550,6 +579,7 @@ export async function runAnalysisFromMeteringPointDraft(
    * ohne dass es irgendwo stünde.
    */
   const fetchPricingOnce = fetchPricing === undefined ? undefined : memoizeByWindow(fetchPricing)
+  const ratesAsOfRequest = ratesAsOf === null ? {} : { ratesAsOf }
   const annualScenario =
     fetchPricingOnce === undefined
       ? undefined
@@ -558,7 +588,8 @@ export async function runAnalysisFromMeteringPointDraft(
           horizonYears,
           catalog: ports.batteryCatalog,
           fetchTariffPricing: ({ window, intervalMinutes }) =>
-            fetchPricingOnce({ ...subject, window, intervalMinutes }),
+            fetchPricingOnce({ ...subject, window, intervalMinutes, ...ratesAsOfRequest }),
+          ...ratesAsOfRequest,
         })
 
   /*
@@ -653,7 +684,8 @@ export async function runAnalysisFromMeteringPointDraft(
                 }
               : null,
           fetchTariffPricing: ({ window, intervalMinutes }) =>
-            fetchPricingOnce({ ...subject, window, intervalMinutes }),
+            fetchPricingOnce({ ...subject, window, intervalMinutes, ...ratesAsOfRequest }),
+          ...ratesAsOfRequest,
         })
 
   // Wert der geplanten PV: gemessener Lastgang gegen denselben nach dem PV-Abzug, ohne Speicher.
@@ -674,6 +706,15 @@ export async function runAnalysisFromMeteringPointDraft(
       ...(annualScenarioOut ? { annualScenario: annualScenarioOut } : {}),
       ...(pvValue ? { pvValue } : {}),
       ...(plannedPvValue ? { plannedPvValue } : {}),
+      ...(ratesAsOf === null
+        ? {}
+        : {
+            ratesAsOf: ratesAsOfInfo(
+              ratesAsOf,
+              payload.tariff.leistungspreisEurPerKwYear,
+              point.draft,
+            ),
+          }),
     },
     loadProfile: payload.load.profile,
     pvOutageMonths,
@@ -700,7 +741,7 @@ function memoizeByWindow(
 ): (request: TariffPricingRequest) => Promise<TariffPricingInputs> {
   const cache = new Map<string, Promise<TariffPricingInputs>>()
   return (request) => {
-    const key = `${request.window.startIso}|${request.window.endIso}|${request.intervalMinutes}`
+    const key = `${request.window.startIso}|${request.window.endIso}|${request.intervalMinutes}|${request.ratesAsOf ?? ''}`
     const hit = cache.get(key)
     if (hit) return hit
     const pending = fetch(request)
@@ -756,21 +797,98 @@ async function readTariffPricing(
   fetchTariffPricing: MeteringPointAnalysisPorts['fetchTariffPricing'],
   draft: Record<string, unknown>,
   loadProfile: LoadProfile,
+  ratesAsOf: string | null,
 ): Promise<{ tariffPricing?: TariffPricingInputs }> {
   if (fetchTariffPricing === undefined) return {}
 
-  // Ohne Messwerte gibt es kein Fenster (Delta 15 Regel A) — und ein erfundenes wäre schlimmer als
-  // keins. Der Lauf rechnet dann wie ohne Port; `computeAnalysis` scheitert ohnehin an anderem.
   const window = analysisWindow(loadProfile)
-  if (window === null) return {}
+  if (window === null) {
+    if (ratesAsOf !== null) throw ratesAsOfUnavailable(ratesAsOf, ['grid_tariff_row', 'levies'])
+    return {}
+  }
 
+  const pricing = await fetchTariffPricing({
+    ...tariffPricingSubject(draft, netzebeneOf(draft)),
+    window,
+    intervalMinutes: loadProfile.intervalMinutes,
+    ...(ratesAsOf === null ? {} : { ratesAsOf }),
+  })
+  if (ratesAsOf === null) return { tariffPricing: pricing }
+
+  const gaps = ratesAsOfGaps(pricing, ratesAsOf)
+  if (gaps.length > 0) throw ratesAsOfUnavailable(ratesAsOf, gaps)
+  const row = findGridTariffRow(pricing.gridTariffRows!, ratesAsOf)!
+  if (row.priceBasis !== 'net') {
+    throw new MeteringPointAnalysisError(
+      'rates_as_of_price_basis',
+      `Tarifstand ${germanDate(ratesAsOf)}: Die Netzentgelt-Zeile ist nicht netto gepflegt ` +
+        `(${String(row.priceBasis)}).`,
+    )
+  }
+  // Der Stand des Stichtags gilt über alle lokalen Kalendertage des Lastgangs.
+  const dates = localDatesOf(loadProfile).sort()
   return {
-    tariffPricing: await fetchTariffPricing({
-      ...tariffPricingSubject(draft, netzebeneOf(draft)),
-      window,
-      intervalMinutes: loadProfile.intervalMinutes,
+    tariffPricing: pinRatesToDate(pricing, ratesAsOf, {
+      fromDate: dates[0]!,
+      toDate: dates[dates.length - 1]!,
     }),
   }
+}
+
+/** Der gewählte Tarifstand — `null` ohne Wahl; ungültig oder ohne Preis-Port ein benannter Abbruch. */
+function requireRatesAsOf(draft: Record<string, unknown>, hasPricingPort: boolean): string | null {
+  const choice = readDraftRatesAsOf(draft)
+  if (choice.kind === 'absent') return null
+  if (choice.kind === 'invalid') {
+    throw new MeteringPointAnalysisError(
+      'rates_as_of_invalid',
+      `Der gewählte Tarifstand (${RATES_AS_OF_DRAFT_KEY}: ${JSON.stringify(choice.raw)}) ist kein ` +
+        'gültiges Datum. Bitte in der Tarif-Station neu wählen.',
+    )
+  }
+  if (!hasPricingPort) {
+    throw new MeteringPointAnalysisError(
+      'rates_as_of_unavailable',
+      `Tarifstand ${germanDate(choice.date)}: Netzentgelte und Abgaben werden in diesem Lauf nicht ` +
+        'gelesen, mit einem gewählten Tarifstand lässt sich so nicht rechnen.',
+    )
+  }
+  return choice.date
+}
+
+function ratesAsOfUnavailable(
+  date: string,
+  gaps: readonly RatesAsOfGap[],
+): MeteringPointAnalysisError {
+  const missing =
+    gaps.length === 2
+      ? 'Netzentgelt-Zeile und Abgabensätze sind noch nicht gepflegt.'
+      : gaps[0] === 'grid_tariff_row'
+        ? 'Die Netzentgelt-Zeile ist noch nicht gepflegt.'
+        : 'Abgabensätze sind noch nicht gepflegt.'
+  return new MeteringPointAnalysisError(
+    'rates_as_of_unavailable',
+    `Tarifstand ${germanDate(date)}: ${missing}`,
+  )
+}
+
+function ratesAsOfInfo(
+  date: string,
+  demandPriceEurPerKwYear: number,
+  draft: Record<string, unknown>,
+): RatesAsOfInfo {
+  const fromDraft = draft.leistungspreisEurPerKwYear
+  return {
+    date,
+    demandPriceEurPerKwYear,
+    draftDemandPriceEurPerKwYear: typeof fromDraft === 'number' ? fromDraft : null,
+  }
+}
+
+/** `2027-01-01` → `01.01.2027`. */
+function germanDate(iso: string): string {
+  const [y, m, d] = iso.split('-')
+  return `${d}.${m}.${y}`
 }
 
 /** Die lokalen Kalendertage des Lastgangs, wie die Engine sie den Netzentgelt-Zeilen zuordnet. */

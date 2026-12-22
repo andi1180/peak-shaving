@@ -76,6 +76,7 @@ import { PrintMethodology } from './print-methodology'
 import { RecommendationCard } from './recommendation-card'
 import { ReportRequestPanel } from './report-request-panel'
 import { TariffOptimizationCard } from './tariff-optimization-card'
+import { ratesAsOfDateText, ratesAsOfNoticeText } from '@/lib/rates-as-of-copy'
 import { TariffSourceNote } from './tariff-source-note'
 import { TariffVintageNote } from './tariff-vintage-note'
 
@@ -223,6 +224,10 @@ export function Report({
     ? []
     : result.perBattery.filter((p) => p !== recommended).slice(0, 3)
   const a = result.assumptions
+  const ratesAsOfNotice = ratesAsOfNoticeText(result, loadProfile)
+  const noRecommendation = result.noRecommendationReason && (
+    <KeinSpeichervorschlag reason={result.noRecommendationReason} />
+  )
 
   /*
    * ── DIE BESTANDSANLAGE DES KUNDEN ──────────────────────────────────────────────────────────────
@@ -845,9 +850,21 @@ export function Report({
       </div>
 
       {/* K3b-2: Ganz oben, weil er erklärt, warum unten ganze Kästen fehlen — weiter unten gelesen
-          hätte der Leser die Lücke schon für einen Fehler gehalten. */}
-      {result.noRecommendationReason && (
-        <KeinSpeichervorschlag reason={result.noRecommendationReason} />
+          hätte der Leser die Lücke schon für einen Fehler gehalten. Der Tarifstand-Hinweis teilt
+          sich diesen Slot: ein eigener verschöbe die useId-Kennungen aller Kästen darunter. */}
+      {ratesAsOfNotice ? (
+        <>
+          <Alert className="print:break-inside-avoid" data-testid="tarifstand-hinweis">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Tarifstand dieser Auswertung</AlertTitle>
+            <AlertDescription>
+              <p className="text-text">{ratesAsOfNotice}</p>
+            </AlertDescription>
+          </Alert>
+          {noRecommendation}
+        </>
+      ) : (
+        noRecommendation
       )}
 
       {isStandardProfile && (
@@ -1182,7 +1199,7 @@ export function Report({
 
       {/* B11: dauerhaft sichtbar, auch im Druck — ohne diese Angabe ist die Baseline später nicht
           einzuordnen (s. Kommentar in der Komponente). */}
-      <TariffSourceNote source={tariffSource} />
+      <TariffSourceNote source={tariffSource} ratesAsOfDate={ratesAsOfDateText(result)} />
 
       {/* Auf welchem Preisstand Arbeitspreis und Grundgebühr beruhen — erscheint nur, wenn der
           ausgewertete Zeitraum in ein noch laufendes Kalenderjahr reicht (s. Komponente). */}

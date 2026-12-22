@@ -12,6 +12,7 @@ import { readStoredExportReports } from '@/lib/admin/export-reports'
 import { DataEntryPv } from '@/components/admin/data-entry-pv'
 import { DataEntrySegmentForm } from '@/components/admin/data-entry-segment-form'
 import { DataEntryTarif } from '@/components/admin/data-entry-tarif'
+import { readRatesAsOfChoice } from '@/lib/admin/rates-as-of-options'
 import { Button } from '@/components/ui/button'
 import { Container } from '@/components/ui/layout'
 import { isCurrentUserAdmin } from '@/lib/admin/guard'
@@ -366,6 +367,15 @@ export default async function AdminProjectDataEntryPage({
         })()
       : null
 
+  // Wählbare Tarifstände (Netz und Abgaben) — nur auf der Tarif-Station; ein Lesefehler sperrt nichts.
+  const ratesAsOfChoice =
+    tarif !== null
+      ? await readRatesAsOfChoice(supabase, tarif.point, project).catch((error: unknown) => {
+          console.error('[admin/dateneingabe] Tarifstand-Optionen:', error)
+          return null
+        })
+      : null
+
   return (
     <Container className="py-10 sm:py-14">
       <header className="border-b border-line pb-6">
@@ -536,6 +546,7 @@ export default async function AdminProjectDataEntryPage({
               hasKnownTariff={hasKnownTariff}
               awattarAverageCtPerKwh={awattarAverageCtPerKwh}
               country={project.country}
+              ratesAsOfChoice={ratesAsOfChoice}
             />
           )}
 

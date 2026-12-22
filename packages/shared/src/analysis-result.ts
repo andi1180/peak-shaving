@@ -716,6 +716,11 @@ export type AnalysisResult = {
    */
   plannedPvValue?: PlannedPvValue
   /**
+   * Gewählter Tarifstand für Netzentgelte und Abgaben (Entwurf `ratesAsOfDate`). Fehlt ohne Wahl.
+   * Additiv: kein `bundleVersion`-Sprung.
+   */
+  ratesAsOf?: RatesAsOfInfo
+  /**
    * Jahreskosten ohne Speicher je Tarifweg in Teilen, auf dem gerechneten Lastgang (bei geplanter PV
    * nach Abzug). Fehlt ohne rechenbare Preisreihe. Additiv: kein `bundleVersion`-Sprung.
    */
@@ -744,4 +749,17 @@ export type AnalysisResult = {
     largestGapSlots: number
     warnings: string[]
   }
+}
+
+/**
+ * Der gewählte Tarifstand: Netzentgelt-Zeile und Abgaben dieses Tages gelten über den ganzen Lauf,
+ * Verbrauch und Börsenpreise bleiben aus dem gemessenen Zeitraum.
+ */
+export type RatesAsOfInfo = {
+  /** Stichtag `YYYY-MM-DD`. */
+  date: string
+  /** Gerechneter Leistungspreis netto in €/kW·a (aus der Netzentgelt-Zeile des Stichtags). */
+  demandPriceEurPerKwYear: number
+  /** Der Leistungspreis aus dem Entwurf (€/kW·a netto) — `null`, wenn dort keiner steht. */
+  draftDemandPriceEurPerKwYear: number | null
 }

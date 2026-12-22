@@ -443,6 +443,53 @@ describe('readTariffPricingForAnalysis', () => {
   })
 })
 
+describe('readTariffPricingForAnalysis — gewählter Tarifstand', () => {
+  it('Netzentgelt-Zeile und Abgaben am Stichtag, Börsenpreise für den Lastgang-Zeitraum', async () => {
+    const dbRow = (validFrom: string, validUntil: string | null, netzverlust: string) => ({
+      netzverlust_ct_per_kwh: netzverlust,
+      grundpreis_amount: '40.00',
+      grundpreis_unit: 'eur_per_kw_year',
+      price_basis: 'net',
+      valid_from: validFrom,
+      valid_until: validUntil,
+      grid_tariff_rate_windows: [],
+    })
+    const { supabase, calls } = stubClient([
+      // Zwei Zeilen, die sich am Stichtag überlappen (Eingriff von Hand): die spätere gilt.
+      { data: [dbRow('2025-01-01', null, '0.91'), dbRow('2026-01-01', null, '0.95')], error: null },
+      { data: hourlyRows('2025-06-01T00:00:00.000Z', 24), error: null },
+    ])
+
+    const pricing = await readTariffPricingForAnalysis(
+      supabase,
+      {
+        operatorId: 'wiener_netze',
+        netzebene: 7,
+        meteringVariant: 'mit_leistungsmessung',
+        window: { startIso: '2025-06-01T00:00:00.000Z', endIso: '2025-06-01T23:45:00.000Z' },
+        intervalMinutes: 15,
+        ratesAsOf: '2026-03-01',
+      },
+      { category: 'gewerbe', postalCode: '1100' },
+      {},
+    )
+
+    expect(calls).toContainEqual({ method: 'lte', args: ['valid_from', '2026-03-01'] })
+    expect(calls).toContainEqual({
+      method: 'or',
+      args: ['valid_until.is.null,valid_until.gte.2026-03-01'],
+    })
+    expect(calls).toContainEqual({ method: 'gt', args: ['ts_end', '2025-06-01T00:00:00.000Z'] })
+    expect(pricing.gridTariffRows?.map((row) => row.validFrom)).toEqual(['2026-01-01'])
+    expect(pricing.levies).toEqual(
+      buildLevySchedule('wiener_netze', 7, '2026-03-01', '2026-03-01', 'mit_leistungsmessung', {
+        category: 'gewerbe',
+        postalCode: '1100',
+      }),
+    )
+  })
+})
+
 describe('readTariffPricingForAnalysis — Abgabenplan nach Land', () => {
   const window = { startIso: '2026-01-01T00:00:00.000Z', endIso: '2026-01-01T01:45:00.000Z' }
   const withoutGrid = { operatorId: null, netzebene: null, meteringVariant: null, window, intervalMinutes: 15 }

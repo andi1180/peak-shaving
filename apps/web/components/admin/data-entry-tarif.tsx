@@ -36,9 +36,11 @@ import {
   type Country,
 } from 'shared'
 import type { MeteringPointSummary } from '@/lib/admin/metering-points'
+import type { RatesAsOfChoice } from '@/lib/admin/rates-as-of-draft'
 import type { ProjectSegment } from '@/lib/admin/projects'
 import { DataEntryAssumptions } from './data-entry-assumptions'
 import { DataEntryOutlook } from './data-entry-outlook'
+import { DataEntryRatesAsOf } from './data-entry-rates-as-of'
 import { AdminError, AdminField, AdminPanel, AdminSelect, AdminSuccess } from './ui'
 
 /**
@@ -202,6 +204,7 @@ export function DataEntryTarif({
   hasKnownTariff,
   awattarAverageCtPerKwh,
   country,
+  ratesAsOfChoice,
 }: {
   projectId: string
   meteringPoint: MeteringPointSummary
@@ -243,6 +246,8 @@ export function DataEntryTarif({
   awattarAverageCtPerKwh: number | null
   /** Projektland — wählt die Outlook-Standardwerte. */
   country: Country
+  /** Wählbare Tarifstände für Netz und Abgaben, serverseitig gebildet; `null` = nicht lesbar. */
+  ratesAsOfChoice: RatesAsOfChoice | null
 }) {
   const [comparisonState, comparisonAction, isSavingComparison] = useActionState(
     saveMeteringPointTariffComparisonAction,
@@ -612,6 +617,12 @@ export function DataEntryTarif({
       <DataEntryAssumptions projectId={projectId} meteringPoint={meteringPoint} segment={segment} />
 
       <DataEntryOutlook projectId={projectId} meteringPoint={meteringPoint} country={country} />
+
+      <DataEntryRatesAsOf
+        projectId={projectId}
+        meteringPoint={meteringPoint}
+        choice={ratesAsOfChoice}
+      />
 
       {nextHref !== null && (
         <div>
