@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
-import type { AnalysisResult, LoadProfile } from 'shared'
+import { resolveOutlookAssumptions, type AnalysisResult, type LoadProfile } from 'shared'
 
 import { buildBasisChapter } from './basis'
 import {
@@ -219,6 +219,24 @@ describe('buildReportInputFromRenderRequest', () => {
     expect(inputWith({ source: 'quatsch', offerDate: '2026-02-31' })).not.toHaveProperty(
       'comparisonTariffOrigin',
     )
+  })
+
+  it('Outlook-Annahmen kommen als Werte an; fehlend oder kaputt ergibt null', () => {
+    const outlookFor = (outlookAssumptions: unknown) => {
+      const readout = readRenderRequest({
+        data: [{ ...ROW, report_input_meta: { ...ROW.report_input_meta, outlookAssumptions } }],
+        error: null,
+      })
+      if (readout.status !== 'ok') throw new Error('Übergabe sollte lesbar sein')
+      return buildReportInputFromRenderRequest(readout.request, NOW).outlookAssumptions
+    }
+    const resolved = resolveOutlookAssumptions('AT', '2026-12-22', {})
+    expect(outlookFor(JSON.parse(JSON.stringify(resolved)))).toEqual(resolved)
+    expect(outlookFor(undefined)).toBeNull()
+
+    const broken = JSON.parse(JSON.stringify(resolved))
+    broken.values.energyLow.percentPerYear = 'zwei'
+    expect(outlookFor(broken)).toBeNull()
   })
 
   it('reicht die optionalen Felder unverändert durch', () => {

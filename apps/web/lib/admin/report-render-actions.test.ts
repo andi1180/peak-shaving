@@ -14,6 +14,7 @@ import {
   REPORT_OPTIONAL_SECTIONS_FIELD,
   REPORT_OPTIONAL_SECTIONS_MARKER,
   emptyInvoiceExtraction,
+  resolveOutlookAssumptions,
   type InvoiceExtraction,
 } from 'shared'
 
@@ -48,6 +49,11 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('./battery-catalog-source', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./battery-catalog-source')>()),
   fetchBatteryCatalogForAnalysis: (_client: unknown, category: string) => fetchCatalog(category),
+}))
+// Stichtag der Übergabe fest: die AT-Outlook-Tabelle beginnt am 22.12.2026.
+vi.mock('./tariff-draft', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./tariff-draft')>()),
+  offerDateToday: () => '2026-12-22',
 }))
 vi.mock('@/lib/project-documents/documents', () => ({
   readProjectDocument: (id: string) => readProjectDocument(id),
@@ -199,9 +205,12 @@ describe('createReportRenderRequestAction', () => {
       batteryCatalogMeta: CATALOG_META,
       // H3: Segment betrieb → Anzeige netto.
       priceDisplay: 'net',
+      // Outlook ohne Projektwerte: die AT-Tabelle, als Werte.
+      outlookAssumptions: resolveOutlookAssumptions('AT', '2026-12-22', {}),
       meteringPointId: POINT_ID,
       projectId: PROJECT_ID,
     })
+    expect(JSON.stringify(args.p_report_input_meta)).not.toContain('sourceNote')
     expect(args.p_ttl_hours).toBe(24)
     expect(fetchCatalog).toHaveBeenCalledWith('gewerbe')
   })
@@ -301,6 +310,29 @@ describe('createReportRenderRequestAction', () => {
       offerDate: '2026-10-12',
       enteredPriceBasis: 'gross',
     })
+  })
+
+  it('Outlook reist als Wertkopie: ein später geänderter Entwurf ändert die Übergabe nicht', async () => {
+    const draft: Record<string, unknown> = {
+      ...DRAFT,
+      outlookEnergyHighPercent: 6,
+      outlookReason: 'Kunde rechnet mit stärker steigenden Preisen.',
+    }
+    withWrappers(draft)
+    await createReportRenderRequestAction({}, form())
+    draft.outlookEnergyHighPercent = 8
+    await createReportRenderRequestAction({}, form())
+
+    const metas = rpc.mock.calls
+      .filter(([fn]) => fn === 'create_report_render_request')
+      .map(([, args]) => args.p_report_input_meta.outlookAssumptions)
+    expect(metas[0].values.energyHigh).toEqual({
+      percentPerYear: 6,
+      basis: 'assumed',
+      reason: 'Kunde rechnet mit stärker steigenden Preisen.',
+      origin: 'project',
+    })
+    expect(metas[1].values.energyHigh.percentPerYear).toBe(8)
   })
 
   it('ohne Grundgebühr im Entwurf steht `null` — nicht 0', async () => {

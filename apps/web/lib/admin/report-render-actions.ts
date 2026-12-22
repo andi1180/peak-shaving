@@ -15,6 +15,7 @@ import {
   isIsoCalendarDate,
   levyGapYearBeyondCoverage,
   parseNetzebeneDraftValue,
+  resolveOutlookAssumptions,
   type GridTariffRowInput,
   type ReportOptionalSection,
 } from 'shared'
@@ -36,6 +37,7 @@ import {
   TARIFF_COMPARISON_OFFER_DATE_KEY,
   TARIFF_COMPARISON_PRICE_BASIS_KEY,
   TARIFF_COMPARISON_SOURCE_KEY,
+  offerDateToday,
 } from './tariff-draft'
 import { readAdminProject } from './projects'
 import {
@@ -244,6 +246,12 @@ export async function createReportRenderRequestAction(
       ? await readOperatorDisplayName(supabase, netzbetreiber, project.country)
       : null
   const supplierBaseFee = point.draft.supplierBaseFeeEurPerMonth
+  // Outlook: aufgelöst am Tag der Übergabe, als Werte ohne interne Fundstellen; fehlt es, kein Feld.
+  const outlookAssumptions = resolveOutlookAssumptions(
+    project.country,
+    offerDateToday(),
+    point.draft,
+  )
   const reportInputMeta = {
     customerLabel: project.customer_label,
     netzbetreiber: typeof netzbetreiber === 'string' ? netzbetreiber : null,
@@ -350,6 +358,7 @@ export async function createReportRenderRequestAction(
     ...(catalog.kind === 'available' ? { batteryCatalogMeta: catalog.meta } : {}),
     // H3: Privatkunden sehen Beträge inkl. USt — als Wert, damit die Übergabe es selbst trägt.
     priceDisplay: displayPriceBasisFor(category),
+    ...(outlookAssumptions ? { outlookAssumptions } : {}),
     meteringPointId,
     projectId,
   }

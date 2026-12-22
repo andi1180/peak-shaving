@@ -4,6 +4,7 @@ import {
   type InvoiceMergeFieldKey,
   hasSupplierPrices,
   mergeInvoiceExtractions,
+  OUTLOOK_ALL_DRAFT_KEYS,
   supplierPricesOnNetBasis,
 } from 'shared'
 
@@ -281,6 +282,13 @@ async function setDraft(
 ): Promise<ToolExecution> {
   const field = readString(args, 'field')
   if (field === null) return fail('field fehlt.')
+  // Outlook-Annahmen setzt nur ein Mensch im Formular, mit Begründung — nie der Assistent.
+  if (OUTLOOK_ALL_DRAFT_KEYS.includes(field)) {
+    return fail(
+      `${field} gehört zu den Outlook-Preisszenarien und wird nur im Formular der Tarif-Station ` +
+        'gesetzt. Halte einen Hinweis dazu als offene Frage fest.',
+    )
+  }
 
   /*
    * ⚠ DER WERT WIRD GEGEN DEN TATSÄCHLICHEN FELDTYP GEPRÜFT, nicht bloss auf „irgendein Skalar".

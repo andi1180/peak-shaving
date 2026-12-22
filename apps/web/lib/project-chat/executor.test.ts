@@ -86,6 +86,19 @@ describe('set_draft_field', () => {
     expect(payload(result.content).still_missing).toContainEqual({ field: 'billingModel' })
   })
 
+  it('Outlook-Schlüssel setzt der Assistent nicht — nichts wird geschrieben', async () => {
+    const ports = draftPorts()
+    const result = await executeChatTool(
+      ports,
+      PROJECT,
+      'set_draft_field',
+      { metering_point_id: MP_A, field: 'outlookEnergyHighPercent', value: 6, source: 'assumed' },
+      NOW,
+    )
+    expect(result.isError).toBe(true)
+    expect('outlookEnergyHighPercent' in drafts(ports).a).toBe(false)
+  })
+
   /*
    * ══════════════════════════════════════════════════════════════════════════════════════════════
    * ⚠ DER TEST, FÜR DEN DIESER GANZE UMBAU GEMACHT IST

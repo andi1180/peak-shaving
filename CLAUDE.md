@@ -248,6 +248,19 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Outlook-Annahmen: Tabelle, Formular, Transport — noch ohne Anzeige (22.12.2026)
+
+Tabelle `packages/shared/src/price-outlook.ts` (`PRICE_OUTLOOK_TABLE`): je Land und Zeitraum acht Werte (Energie und Netz je
+Niedrig/Mittel/Hoch, Alterung PV und Speicher) in %/Jahr, jeder mit `basis`, Kundentext `reason` und interner Fundstelle `sourceNote`.
+AT ab 22.12.2026; **DE bewusst ohne Eintrag** (keine belegte Netz-Herleitung) — dort nur mit vollständigen Projektwerten.
+**Keine Zahl ohne Begründung:** ein neuer Wert braucht beides, der Test prüft es. **Pflege mit der Jahrespflege**: alten Eintrag
+mit `validUntil` beenden, neuen anlegen, nicht editieren; das Formular warnt, wenn `statedOn` älter als 12 Monate ist.
+Projektwerte: Entwurfsschlüssel `OUTLOOK_DRAFT_KEYS` + `outlookReason` (`metering-point-draft.ts`), eigenes Formular „Outlook:
+Preisszenarien" in der Tarif-Station mit eigener Aktion (`data-entry-actions-outlook.ts`); `set_draft_field` weist sie ab.
+Transport: `resolveOutlookAssumptions` am Tag der Übergabe → `report_input_meta.outlookAssumptions` (Werte, ohne `sourceNote`),
+gelesen streng über `parseResolvedOutlookAssumptions` → `PdfReportInput.outlookAssumptions` (ungültig = `null`, kein Rückfall).
+**⚠** `report_input_meta` wird nicht archiviert (Übergabe 24 h, `platform.analyses` trägt es nicht).
+
 ### Jahreskosten je Tarifweg und PV-Wert in Teilen — `annualCosts` (22.12.2026)
 
 Additiv, noch keine Anzeige; `ENGINE_VERSION` 1.9.20-mvp, kein Bündel-Sprung. **`AnalysisResult.annualCosts`** (und
