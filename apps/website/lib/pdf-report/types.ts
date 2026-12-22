@@ -10,6 +10,7 @@ import type {
   NetzbetreiberId,
   PvStage,
   ReportSectionSelection,
+  ResolvedOutlookAssumptions,
   TariffSourceRef,
 } from 'shared'
 
@@ -543,4 +544,6 @@ export type PdfReportInput = {
    * Fehlt die Angabe (ältere Übergabe), gilt netto — so stand es in jedem bisherigen Report.
    */
   priceDisplay?: DisplayPriceBasis
+  /** Outlook-Annahmen (Preissteigerung, Alterung) als Werte aus der Übergabe; noch ohne Anzeige. */
+  outlookAssumptions?: ResolvedOutlookAssumptions | null
 }

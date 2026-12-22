@@ -6,6 +6,7 @@ import {
   isIsoCalendarDate,
   PV_STAGES,
   parseNetzebeneDraftValue,
+  parseResolvedOutlookAssumptions,
   readReportSectionSelection,
   type AnalysisResult,
   type BatteryCatalogMeta,
@@ -15,6 +16,7 @@ import {
   type NetzbetreiberId,
   type PvStage,
   type ReportSectionSelection,
+  type ResolvedOutlookAssumptions,
 } from 'shared'
 
 import {
@@ -133,6 +135,8 @@ export type ReportRenderMeta = {
   batteryCatalogMeta: Record<string, BatteryCatalogMeta> | undefined
   /** H3 — fehlt bei älteren Übergaben; dann netto, wie jeder Report davor. */
   priceDisplay: DisplayPriceBasis | undefined
+  /** Outlook-Annahmen als eingefrorene Werte; `null` bei fehlender oder ungültiger Angabe (kein Rückfall auf die Tabelle). */
+  outlookAssumptions: ResolvedOutlookAssumptions | null
   /** Die Mindestleistung fehlte und wurde mit 0 gerechnet (Annahme). Fehlt bei allen übrigen Übergaben. */
   minBillableKwAssumed: boolean
   /** Der Arbeitspreis des Entwurfs trägt den Rechnungs-Vermerk. Fehlt bei älteren Übergaben. */
@@ -266,6 +270,7 @@ function readMeta(value: unknown): ReportRenderMeta {
     batteryCatalogMeta: readBatteryCatalogMeta(meta.batteryCatalogMeta),
     priceDisplay:
       meta.priceDisplay === 'gross' || meta.priceDisplay === 'net' ? meta.priceDisplay : undefined,
+    outlookAssumptions: parseResolvedOutlookAssumptions(meta.outlookAssumptions),
     minBillableKwAssumed: meta.minBillableKwAssumed === true,
     priceFromInvoice: meta.priceFromInvoice === true,
     baseFeeFromInvoice: meta.baseFeeFromInvoice === true,
@@ -493,6 +498,7 @@ export function buildReportInputFromRenderRequest(
     optionalSections: meta.optionalSections,
     batteryCatalogMeta: meta.batteryCatalogMeta,
     priceDisplay: meta.priceDisplay,
+    outlookAssumptions: meta.outlookAssumptions,
   }
 }
 
