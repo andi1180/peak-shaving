@@ -1,4 +1,4 @@
-import type { AnalysisResult, LoadProfile } from 'shared'
+import { DEFAULT_COUNTRY, levyRatesAsOfNote, type AnalysisResult, type Country, type LoadProfile } from 'shared'
 
 import { formatDateOnly, formatEur2 } from './format'
 
@@ -28,10 +28,14 @@ const localDate = (ms: number, timeZone: string) =>
     year: 'numeric',
   }).format(ms)
 
-/** Der Hinweis in „Voraussetzungen": Stand, gemessener Zeitraum, Bedeutung von „heute", Leistungspreis. */
+/**
+ * Der Hinweis in „Voraussetzungen": Stand, gemessener Zeitraum, Bedeutung von „heute",
+ * Leistungspreis und ein Satz zu ausgesetzten Abgaben (`levyRatesAsOfNote`).
+ */
 export function ratesAsOfNoticeText(
   analysis: WithRatesAsOf,
   loadProfile: Pick<LoadProfile, 'readings' | 'timezoneMeta'>,
+  country: Country = DEFAULT_COUNTRY,
 ): string | null {
   const info = analysis.ratesAsOf
   const date = ratesAsOfDateText(analysis)
@@ -48,12 +52,14 @@ export function ratesAsOfNoticeText(
       ? ` Der Leistungspreis beträgt damit ${formatEur2(demand)} je kW und Jahr statt bisher ` +
         `${formatEur2(before)}.`
       : ''
+  const levyNote = levyRatesAsOfNote(country, info.date)
 
   return (
     `Netzentgelte und Abgaben sind in diesem Report mit den Sätzen ab ${date} gerechnet. ` +
     `Verbrauch und Börsenpreise stammen aus dem gemessenen Zeitraum vom ${from} bis ${to}. ` +
     '„Heute" bedeutet deshalb: Ihr bisheriger Energiepreis mit diesen Netzentgelten und Abgaben.' +
-    demandSentence
+    demandSentence +
+    (levyNote ? ` ${levyNote}` : '')
   )
 }
 

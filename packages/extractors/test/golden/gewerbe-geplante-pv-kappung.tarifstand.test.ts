@@ -24,8 +24,18 @@ vi.mock('server-only', () => ({}))
 
 /**
  * Gewählter Tarifstand (`ratesAsOfDate`) auf dem Golden-Fall „Gewerbe, geplante PV mit Kappung".
- * Alle Sätze für 2027 sind synthetisch und gelten nur hier.
+ * Die Netzentgelt-Zeile 2027 ist synthetisch und gilt nur hier.
  */
+
+describe('LEVY_PERIOD_2027 gleicht dem echten Abgabenplan', () => {
+  it('Netz NÖ, NE 6, Gewerbe, 01.01.2027: genau ein Zeitraum', () => {
+    const plan = buildLevySchedule('netz_noe', 6, '2027-01-01', '2027-01-01', null, {
+      category: 'gewerbe',
+      postalCode: null,
+    })
+    expect(plan.periods).toEqual([LEVY_PERIOD_2027])
+  })
+})
 
 const DIR = new URL('./gewerbe-geplante-pv-kappung/', import.meta.url)
 const TIMEOUT_MS = 180_000
@@ -190,20 +200,20 @@ describe('Gewählter Tarifstand — Gewerbe, geplante PV mit Kappung', () => {
       })
     })
 
-    it('Abgabenzeitraum fehlt am Stichtag', async () => {
-      const farAway = buildLevySchedule('netz_noe', 6, '2099-01-01', '2099-01-01', null, {
+    it('Abgabenzeitraum fehlt am Stichtag (Österreich 2028)', async () => {
+      const plan2028 = buildLevySchedule('netz_noe', 6, '2028-01-01', '2028-01-01', null, {
         category: 'gewerbe',
         postalCode: null,
       })
       const error = await errorOf(
-        run({ ...DRAFT, ratesAsOfDate: '2099-01-01' }, pvJson, {
+        run({ ...DRAFT, ratesAsOfDate: '2028-01-01' }, pvJson, {
           gridTariffRows: GRID_TARIFF_ROWS,
-          levies: farAway,
+          levies: plan2028,
         }),
       )
       expect(error).toEqual({
         reason: 'rates_as_of_unavailable',
-        message: 'Tarifstand 01.01.2099: Abgabensätze sind noch nicht gepflegt.',
+        message: 'Tarifstand 01.01.2028: Abgabensätze sind noch nicht gepflegt.',
       })
     })
 

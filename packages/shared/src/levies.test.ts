@@ -10,6 +10,7 @@ import {
   levyComponentLabels,
   levyCoverageStatus,
   levyGapYearBeyondCoverage,
+  levyRatesAsOfNote,
   perKwhComponentsCtPerKwh,
 } from './levies'
 
@@ -53,17 +54,16 @@ describe('buildLevySchedule — was belegt ist, wird geschnitten; was fehlt, ble
 
     expect(findLevyPeriod(periods, '2026-01-01')).not.toBeNull()
     expect(findLevyPeriod(periods, '2026-12-31')).not.toBeNull()
-    // 2027 ist nicht belegt (die Absenkung der Elektrizitätsabgabe ist auf 2026 befristet).
+    // Das Folgejahr gehört nicht zum abgefragten Kalenderjahr.
     expect(findLevyPeriod(periods, '2027-01-01')).toBeNull()
   })
 
   it('liefert GAR NICHTS, wo eine der vier Quellen fehlt — statt den Posten still auf 0 zu setzen', () => {
     // Salzburg Netz: Gebrauchsabgabe noch nicht erfasst (Phase 2b).
     expect(buildLevySchedule('salzburg_netz', 7, '2026-01-01', '2026-12-31', 'ohne_leistungsmessung', HEIM).periods).toEqual([])
-    // 2027: die Absenkung der Elektrizitätsabgabe ist auf 2026 befristet, danach ist nichts
-    // belegt — die EAG-Sätze und die offene Gebrauchsabgabe allein genügen nicht.
+    // 2028: weder Elektrizitätsabgabe noch EAG-Sätze belegt — die offene Gebrauchsabgabe allein genügt nicht.
     expect(
-      buildLevySchedule('wiener_netze', 7, '2027-01-01', '2027-12-31', 'ohne_leistungsmessung', HEIM)
+      buildLevySchedule('wiener_netze', 7, '2028-01-01', '2028-12-31', 'ohne_leistungsmessung', HEIM)
         .periods,
     ).toEqual([])
     /*
@@ -180,6 +180,60 @@ describe('buildLevySchedule — was belegt ist, wird geschnitten; was fehlt, ble
       eagFoerderbeitragGrundpreisUnit: 'eur_per_kw_year',
     })
   })
+
+  it('2027, Wiener Netze mit Wiener PLZ: 1,5 ct, Förderbeitrag und Pauschale 0, Gebrauchsabgabe 7 %', () => {
+    const cases = [
+      [6, null, 'eur_per_kw_year'],
+      [7, 'mit_leistungsmessung', 'eur_per_kw_year'],
+      [7, 'ohne_leistungsmessung', 'eur_per_year'],
+      [7, 'unterbrechbar', 'eur_per_kw_year'],
+    ] as const
+    for (const [ne, variant, unit] of cases) {
+      for (const category of ['heim', 'gewerbe'] as const) {
+        const { periods } = buildLevySchedule('wiener_netze', ne, '2027-06-01', '2027-06-01', variant, {
+          category,
+          postalCode: '1100',
+        })
+        expect(periods).toHaveLength(1)
+        expect(periods[0]).toEqual({
+          validFrom: '2027-01-01',
+          validUntil: '2027-12-31',
+          elektrizitaetsabgabeCtPerKwh: 1.5,
+          eagFoerderbeitragCtPerKwh: 0,
+          eagFoerderbeitragGrundpreisAmount: 0,
+          eagFoerderbeitragGrundpreisUnit: unit,
+          eagPauschaleEurPerYear: 0,
+          gebrauchsabgabeRate: 0.07,
+        })
+      }
+    }
+  })
+
+  it('Jahreswechsel 2026/2027: die Pauschale endet am 31.12.2026, ab 01.01.2027 gilt 0', () => {
+    const { periods } = buildLevySchedule('wiener_netze', 6, '2026-02-01', '2027-01-31', null, GEWERBE)
+    expect(findLevyPeriod(periods, '2026-12-31')).toMatchObject({ eagPauschaleEurPerYear: 553.36 })
+    expect(findLevyPeriod(periods, '2027-01-01')).toMatchObject({ eagPauschaleEurPerYear: 0 })
+  })
+
+  it('Satz zum Tarifstand: nur Österreich und nur 2027', () => {
+    expect(levyRatesAsOfNote('AT', '2027-01-01')).toBe(
+      'Erneuerbaren-Förderbeitrag und Erneuerbaren-Förderpauschale sind für 2027 ausgesetzt und deshalb mit 0 gerechnet.',
+    )
+    expect(levyRatesAsOfNote('AT', '2026-12-31')).toBeNull()
+    expect(levyRatesAsOfNote('DE', '2027-01-01')).toBeNull()
+  })
+})
+
+/**
+ * ⚠ Gewollt rot, solange die Kundmachung der EAG-Novelle nicht bestätigt ist — verhindert einen
+ * Merge mit Platzhaltern in den Quellen.
+ */
+describe('levies.ts trägt keine offenen Platzhalter', () => {
+  it('KUNDMACHUNG_OFFEN und PRUEFDATUM_OFFEN sind ersetzt', () => {
+    const source = readFileSync(fileURLToPath(new URL('./levies.ts', import.meta.url)), 'utf8')
+    expect(source).not.toContain('KUNDMACHUNG_OFFEN')
+    expect(source).not.toContain('PRUEFDATUM_OFFEN')
+  })
 })
 
 /**
@@ -282,7 +336,7 @@ describe('buildLevySchedule — Abgabenposten je kWh nach Land', () => {
   })
 
   it('nach dem letzten belegten Satz entsteht wie bei AT kein Zeitraum (Verweigerung)', () => {
-    const at = buildLevySchedule('wiener_netze', 7, '2027-01-01', '2027-06-30', 'ohne_leistungsmessung', HEIM)
+    const at = buildLevySchedule('wiener_netze', 7, '2028-01-01', '2028-06-30', 'ohne_leistungsmessung', HEIM)
     const de = buildLevySchedule('wiener_netze', 7, '2027-01-01', '2027-06-30', 'ohne_leistungsmessung', DE)
     expect(at.periods).toEqual([])
     expect(de.periods).toEqual([])
@@ -311,8 +365,8 @@ describe('levyComponentLabels — Namen der verwendeten Posten je kWh', () => {
 })
 
 describe('levyCoverageEnd / levyCoverageStatus — Abdeckung der Abgabensätze je Land', () => {
-  it('AT und DE reichen heute bis 2026-12-31, ein unbekanntes Land hat keine Abdeckung', () => {
-    expect(levyCoverageEnd('AT')).toBe('2026-12-31')
+  it('AT reicht bis 2027-12-31, DE bis 2026-12-31, ein unbekanntes Land hat keine Abdeckung', () => {
+    expect(levyCoverageEnd('AT')).toBe('2027-12-31')
     expect(levyCoverageEnd('DE')).toBe('2026-12-31')
     expect(levyCoverageEnd('CH')).toBeNull()
   })
@@ -328,16 +382,18 @@ describe('levyCoverageEnd / levyCoverageStatus — Abdeckung der Abgabensätze j
   it('Status: ok bis 30.11., warn ab 01.12., expired ab 01.01.; Land ohne Tabelle sofort expired', () => {
     const at = (today: string) => levyCoverageStatus(['AT', 'DE'], today).map((s) => s.status)
     expect(at('2026-11-30')).toEqual(['ok', 'ok'])
-    expect(at('2026-12-01')).toEqual(['warn', 'warn'])
-    expect(at('2027-01-01')).toEqual(['expired', 'expired'])
+    expect(at('2026-12-01')).toEqual(['ok', 'warn'])
+    expect(at('2027-01-01')).toEqual(['ok', 'expired'])
+    expect(at('2027-12-01')).toEqual(['warn', 'expired'])
+    expect(at('2028-01-01')).toEqual(['expired', 'expired'])
     expect(levyCoverageStatus(['CH'], '2026-06-01')).toEqual([
       { country: 'CH', coverageEnd: null, status: 'expired' },
     ])
   })
 
   it('erkennt eine Lücke hinter der Abdeckung am Ortsdatum, nicht an UTC', () => {
-    // 31.12.2026 23:00 UTC ist in Wien bereits der 01.01.2027.
-    expect(levyGapYearBeyondCoverage([{ fromIso: '2026-12-31T23:00:00Z' }], 'AT')).toBe(2027)
-    expect(levyGapYearBeyondCoverage([{ fromIso: '2026-12-31T22:45:00Z' }], 'AT')).toBeNull()
+    // 31.12.2027 23:00 UTC ist in Wien bereits der 01.01.2028.
+    expect(levyGapYearBeyondCoverage([{ fromIso: '2027-12-31T23:00:00Z' }], 'AT')).toBe(2028)
+    expect(levyGapYearBeyondCoverage([{ fromIso: '2027-12-31T22:45:00Z' }], 'AT')).toBeNull()
   })
 })

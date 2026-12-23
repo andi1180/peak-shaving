@@ -224,7 +224,7 @@ export function Report({
     ? []
     : result.perBattery.filter((p) => p !== recommended).slice(0, 3)
   const a = result.assumptions
-  const ratesAsOfNotice = ratesAsOfNoticeText(result, loadProfile)
+  const ratesAsOfNotice = ratesAsOfNoticeText(result, loadProfile, country)
   const noRecommendation = result.noRecommendationReason && (
     <KeinSpeichervorschlag reason={result.noRecommendationReason} />
   )

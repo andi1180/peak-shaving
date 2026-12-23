@@ -24,8 +24,15 @@ describe('Sätze zum gewählten Tarifstand', () => {
       'Netzentgelte und Abgaben sind in diesem Report mit den Sätzen ab 01.01.2027 gerechnet. ' +
         'Verbrauch und Börsenpreise stammen aus dem gemessenen Zeitraum vom 01.12.2025 bis 30.11.2026. ' +
         '„Heute" bedeutet deshalb: Ihr bisheriger Energiepreis mit diesen Netzentgelten und Abgaben. ' +
-        'Der Leistungspreis beträgt damit € 55,00 je kW und Jahr statt bisher € 66,00.',
+        'Der Leistungspreis beträgt damit € 55,00 je kW und Jahr statt bisher € 66,00. ' +
+        'Erneuerbaren-Förderbeitrag und Erneuerbaren-Förderpauschale sind für 2027 ausgesetzt und deshalb mit 0 gerechnet.',
     )
+  })
+
+  it('der Satz zu ausgesetzten Abgaben steht nur für Österreich und nur bei einem Datum in 2027', () => {
+    expect(ratesAsOfNoticeText(info(55, 66), loadProfile, 'DE')).not.toContain('ausgesetzt')
+    const dated2026 = { ratesAsOf: { ...info(55, 66).ratesAsOf, date: '2026-12-01' } }
+    expect(ratesAsOfNoticeText(dated2026, loadProfile, 'AT')).not.toContain('ausgesetzt')
   })
 
   it('ohne Änderung oder ohne Leistungspreis entfällt der Leistungspreis-Satz; ohne Wahl gar nichts', () => {

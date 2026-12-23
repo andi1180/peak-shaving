@@ -259,7 +259,7 @@ bekommt `TariffPricingRequest.ratesAsOf` und liefert nur die Zeile und die Abgab
 Preis-Port fehlen, Meldung nennt Datum und Lücke), `rates_as_of_price_basis` (Zeile nicht netto). Ergebnis: `AnalysisResult.ratesAsOf`
 (Datum, Leistungspreis gerechnet/Entwurf), Report-Sätze an EINER Stelle (`apps/website/lib/rates-as-of-copy.ts`). Gewählt wird nur im
 Formular der Tarif-Station (`data-entry-rates-as-of.tsx`, Optionen = `valid_from` nach dem letzten Messtag, serverseitig geprüft);
-`set_draft_field` weist den Schlüssel ab. **⚠** Abgabensätze 2027 sind nicht gepflegt — ein Stand 2027 bricht bis zur Jahrespflege ab.
+`set_draft_field` weist den Schlüssel ab. **⚠** Abgabensätze 2027 sind für Österreich gepflegt (Förderbeitrag und Pauschale ausgesetzt = 0, der Hinweis nennt das über `levyRatesAsOfNote`, `shared/levies.ts`), für Deutschland nicht — dort und für AT ab 2028 bricht ein Stand bis zur Jahrespflege ab.
 
 ### Baustein „Ausblick" im PDF-Report — Standard aus (22.12.2026)
 
@@ -1178,7 +1178,7 @@ Pflichtfeld `TariffPricingInputs.levies` in den Rechenkern gereicht. Anleitung u
 **⚠ Was daraus für jeden Umbau folgt:** (a) **Was nicht belegt ist, wird nicht gerechnet, sondern
 verweigert** — fehlt für eine Kombination aus Netzbetreiber/Netzebene/Zeitraum ein Satz, entsteht
 kein Abgabenzeitraum und der ganze Börsenpreis-Vergleich fällt mit benannter Lücke aus (neue
-Blocker-Seite `side: 'levy'`). Konkret (Stand 21.09.; NE 3–6 und Netz NÖ rechnen inzwischen): **NE 3–6, Netz NÖ, Salzburg Netz und ab 01.01.2027 ALLE**
+Blocker-Seite `side: 'levy'`). Konkret (Stand 21.09.; NE 3–6 und Netz NÖ rechnen inzwischen): **NE 3–6, Netz NÖ, Salzburg Netz und ab 01.01.2027 ALLE** (⚠ überholt seit 23.12.2026: Österreich ist bis 31.12.2027 belegt, Deutschland bis 31.12.2026)
 rechnen den Vergleich heute nicht. (b) Die Posten dürfen **nie** an `currentTariffEur` hängen —
 sonst stünde die spätere „Drei Wege"-Gegenüberstellung auf zwei Massstäben. (c) `LEVIES_NONE` ist
 ein Test-Hilfsmittel; ein Wächter in `packages/shared/src/levies.test.ts` hält es aus jedem

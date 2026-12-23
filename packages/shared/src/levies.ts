@@ -206,8 +206,7 @@ export type LevyContext = {
  * (Haushalts-Standardlastprofil H0/HA/HF), Z 2 0,82 ct/kWh für alle sonstigen Lieferungen.
  * `heim` steht für Z 1, `gewerbe` für Z 2. Bis 24.09.2026 stand hier 0,1 ct für JEDEN Kunden.
  *
- * ⚠ Ab 2027 steht hier nichts: die Befristung endet „vor dem 1. Jänner 2027“, der Satz danach ist
- * Phase 2b (`Abgaben_Bestandsaufnahme_NOE_SBG_2027.md`).
+ * Ab 2027 gilt wieder der Regelsatz nach § 4 Abs. 2 für jede Kategorie.
  */
 const ELEKTRIZITAETSABGABE: (DatedEntry & { ctPerKwh: Record<LevyCustomerCategory, number> })[] = [
   {
@@ -230,6 +229,15 @@ const ELEKTRIZITAETSABGABE: (DatedEntry & { ctPerKwh: Record<LevyCustomerCategor
       'Lieferungen. Gegenprobe: Netz NÖ Preisblatt B410 (Ausgabe 01.01.2026) „Alle Ebenen 0,82 / ' +
       'Für Haushaltskunden 0,1". Abgerufen 24.09.2026.',
   },
+  {
+    validFrom: '2027-01-01',
+    validUntil: '2027-12-31',
+    ctPerKwh: { heim: 1.5, gewerbe: 1.5 },
+    sourceNote:
+      'Elektrizitätsabgabe 1,50 ct/kWh netto für das Kalenderjahr 2027 (ElAbgG § 4 Abs. 2, ' +
+      '„0,015 Euro je kWh"); die Senkung nach § 7 Abs. 16 galt nur bis 31.12.2026. Im Repo ' +
+      'festgehalten am 23.12.2026.',
+  },
 ]
 
 /**
@@ -244,6 +252,14 @@ const ELEKTRIZITAETSABGABE: (DatedEntry & { ctPerKwh: Record<LevyCustomerCategor
 const EAG_SOURCE_DOC =
   'Quelle: Wiener Netze, Preisblatt EX104 „Erneuerbaren-Förderpauschale und ' +
   'Erneuerbaren-Förderbeitrag", Vers. 1/2026. Im Repo festgehalten am 21.09.2026.'
+
+/** Die EAG-Novelle, die Pauschale und Förderbeitrag für 2027 aussetzt — Kundmachung noch offen. */
+const EAG_NOVELLE_2027 =
+  'EAG-Novelle, Beschluss des Nationalrats vom 11.12.2026, kundgemacht BGBl. I KUNDMACHUNG_OFFEN'
+
+const EAG_PAUSCHALE_2027_SOURCE =
+  'Erneuerbaren-Förderpauschale 2027: 0 €. Nach EAG § 73 Abs. 1 in der Fassung der ' +
+  `${EAG_NOVELLE_2027} ist für 2027 keine Pauschale zu entrichten. Im Repo festgehalten am 23.12.2026.`
 
 const EAG_PAUSCHALE_SOURCE =
   'Erneuerbaren-Förderpauschale je Zählpunkt und Kalenderjahr, netto, festgesetzt für die ' +
@@ -273,13 +289,21 @@ function eagKey(netzebene: number, meteringVariant: string | null): string {
  *
  * ⚠ Die Beträge der oberen Netzebenen sind KEIN Tippfehler: NE 3/4 stehen bei 60.524,03 € im Jahr.
  * Es sind Industrieanschlüsse, und die Pauschale ist dort nach Anschlussgrösse gestaffelt.
+ *
+ * ⚠ Die Einträge enden am 31.12.2026, obwohl die Verordnung BGBl. II 416/2024 bis 2027 galt: die
+ * EAG-Novelle setzt die Pauschale für 2027 aus, und das Gesetz geht der Verordnung vor.
  */
+const pauschale = (eurPerYear: number): (DatedEntry & { eurPerYear: number })[] => [
+  { validFrom: '2025-01-01', validUntil: '2026-12-31', eurPerYear, sourceNote: EAG_PAUSCHALE_SOURCE },
+  { validFrom: '2027-01-01', validUntil: '2027-12-31', eurPerYear: 0, sourceNote: EAG_PAUSCHALE_2027_SOURCE },
+]
+
 const EAG_PAUSCHALE_BY_NETZEBENE: Record<number, (DatedEntry & { eurPerYear: number })[]> = {
-  3: [{ validFrom: '2025-01-01', validUntil: '2027-12-31', eurPerYear: 60524.03, sourceNote: EAG_PAUSCHALE_SOURCE }],
-  4: [{ validFrom: '2025-01-01', validUntil: '2027-12-31', eurPerYear: 60524.03, sourceNote: EAG_PAUSCHALE_SOURCE }],
-  5: [{ validFrom: '2025-01-01', validUntil: '2027-12-31', eurPerYear: 8992.14, sourceNote: EAG_PAUSCHALE_SOURCE }],
-  6: [{ validFrom: '2025-01-01', validUntil: '2027-12-31', eurPerYear: 553.36, sourceNote: EAG_PAUSCHALE_SOURCE }],
-  7: [{ validFrom: '2025-01-01', validUntil: '2027-12-31', eurPerYear: 19.02, sourceNote: EAG_PAUSCHALE_SOURCE }],
+  3: pauschale(60524.03),
+  4: pauschale(60524.03),
+  5: pauschale(8992.14),
+  6: pauschale(553.36),
+  7: pauschale(19.02),
 }
 
 /**
@@ -291,7 +315,8 @@ const EAG_PAUSCHALE_BY_NETZEBENE: Record<number, (DatedEntry & { eurPerYear: num
  * addiert (s. `eagFoerderbeitragCtPerKwh`); der Grundpreis reist mit seiner Einheit weiter.
  *
  * Die Höhe wird jährlich neu festgesetzt — jeder Eintrag ist deshalb auf SEIN Kalenderjahr
- * befristet, und für 2027 steht hier nichts. Ein fortgeschriebener Satz sähe aus wie eine Angabe.
+ * befristet. Ein fortgeschriebener Satz sähe aus wie eine Angabe. 2027 ist ausgesetzt (alle drei
+ * Bestandteile 0, `foerderbeitragAusgesetzt2027`).
  */
 type FoerderbeitragEntry = DatedEntry & {
   grundpreisAmount: number
@@ -323,34 +348,61 @@ function foerderbeitrag(
   }
 }
 
+/** Förderbeitrag 2027: ausgesetzt, eigene Quelle statt EX104 (dort gibt es für 2027 nichts). */
+function foerderbeitragAusgesetzt2027(
+  grundpreisUnit: 'eur_per_kw_year' | 'eur_per_year',
+  label: string,
+): FoerderbeitragEntry {
+  return {
+    validFrom: '2027-01-01',
+    validUntil: '2027-12-31',
+    grundpreisAmount: 0,
+    grundpreisUnit,
+    verbrauchspreisCtPerKwh: 0,
+    netzverlustCtPerKwh: 0,
+    sourceNote:
+      `Erneuerbaren-Förderbeitrag ${label}, Tarifjahr 2027: alle drei Bestandteile 0. Der Beitrag ` +
+      'wird nach EAG § 75 Abs. 2 je Kalenderjahr per Verordnung festgelegt; BGBl. II 301/2025 gilt ' +
+      'nur für 2026, für 2027 besteht keine Verordnung (geprüft am PRUEFDATUM_OFFEN). Ausgesetzt ' +
+      `durch die ${EAG_NOVELLE_2027}.`,
+  }
+}
+
 const EAG_FOERDERBEITRAG: Record<string, FoerderbeitragEntry[]> = {
   [eagKey(3, null)]: [
     foerderbeitrag(2025, 5.774, 'eur_per_kw_year', 0.114, 0.02, 'Netzebene 3'),
     foerderbeitrag(2026, 3.87, 'eur_per_kw_year', 0.073, 0.01, 'Netzebene 3'),
+    foerderbeitragAusgesetzt2027('eur_per_kw_year', 'Netzebene 3'),
   ],
   [eagKey(4, null)]: [
     foerderbeitrag(2025, 7.54, 'eur_per_kw_year', 0.15, 0.02, 'Netzebene 4'),
     foerderbeitrag(2026, 5.564, 'eur_per_kw_year', 0.108, 0.011, 'Netzebene 4'),
+    foerderbeitragAusgesetzt2027('eur_per_kw_year', 'Netzebene 4'),
   ],
   [eagKey(5, null)]: [
     foerderbeitrag(2025, 6.796, 'eur_per_kw_year', 0.179, 0.02, 'Netzebene 5'),
     foerderbeitrag(2026, 4.918, 'eur_per_kw_year', 0.127, 0.013, 'Netzebene 5'),
+    foerderbeitragAusgesetzt2027('eur_per_kw_year', 'Netzebene 5'),
   ],
   [eagKey(6, null)]: [
     foerderbeitrag(2025, 7.358, 'eur_per_kw_year', 0.271, 0.018, 'Netzebene 6'),
     foerderbeitrag(2026, 5.252, 'eur_per_kw_year', 0.198, 0.011, 'Netzebene 6'),
+    foerderbeitragAusgesetzt2027('eur_per_kw_year', 'Netzebene 6'),
   ],
   [eagKey(7, 'mit_leistungsmessung')]: [
     foerderbeitrag(2025, 7.102, 'eur_per_kw_year', 0.457, 0.059, 'Netzebene 7 mit Leistungsmessung'),
     foerderbeitrag(2026, 5.619, 'eur_per_kw_year', 0.364, 0.037, 'Netzebene 7 mit Leistungsmessung'),
+    foerderbeitragAusgesetzt2027('eur_per_kw_year', 'Netzebene 7 mit Leistungsmessung'),
   ],
   [eagKey(7, 'ohne_leistungsmessung')]: [
     foerderbeitrag(2025, 4.695, 'eur_per_year', 0.737, 0.059, 'Netzebene 7 ohne Leistungsmessung'),
     foerderbeitrag(2026, 3.796, 'eur_per_year', 0.583, 0.037, 'Netzebene 7 ohne Leistungsmessung'),
+    foerderbeitragAusgesetzt2027('eur_per_year', 'Netzebene 7 ohne Leistungsmessung'),
   ],
   [eagKey(7, 'unterbrechbar')]: [
     foerderbeitrag(2025, 0, 'eur_per_kw_year', 0.435, 0.059, 'Netzebene 7 unterbrechbare Nutzung'),
     foerderbeitrag(2026, 0, 'eur_per_kw_year', 0.347, 0.037, 'Netzebene 7 unterbrechbare Nutzung'),
+    foerderbeitragAusgesetzt2027('eur_per_kw_year', 'Netzebene 7 unterbrechbare Nutzung'),
   ],
 }
 
@@ -505,6 +557,21 @@ const DE_PER_KWH_LEVIES: (DatedEntry & GermanLevyTableEntry)[] = [
       '(Sondervertragskunden). Stand 15.10.2026.',
   },
 ]
+
+/**
+ * Kundensatz zum gewählten Tarifstand, wenn in dessen Jahr Abgaben ausgesetzt sind — je Land und
+ * Jahr, damit der Report keine Jahreszahl kennt.
+ */
+const LEVY_RATES_AS_OF_NOTES: Partial<Record<Country, Record<number, string>>> = {
+  AT: {
+    2027: 'Erneuerbaren-Förderbeitrag und Erneuerbaren-Förderpauschale sind für 2027 ausgesetzt und deshalb mit 0 gerechnet.',
+  },
+}
+
+/** Der Satz zu einem gewählten Tarifstand (ISO-Datum), sonst `null`. */
+export function levyRatesAsOfNote(country: Country, ratesAsOfDate: string): string | null {
+  return LEVY_RATES_AS_OF_NOTES[country]?.[Number(ratesAsOfDate.slice(0, 4))] ?? null
+}
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 // Zusammensetzen
