@@ -187,6 +187,26 @@ export const OUTLOOK_DRAFT_KEYS = {
 /** Begründung der Abweichung von der Tabelle — Pflicht, sobald ein Outlook-Wert gesetzt ist. */
 export const OUTLOOK_REASON_DRAFT_KEY = 'outlookReason'
 
+/**
+ * Freier Förderhinweis für die Kurzfassung (höchstens `SUBSIDY_NOTE_MAX_LENGTH` Zeichen, einzeilig).
+ * Nur der Mensch setzt ihn im Formular, nie der Assistent; er geht in keine Rechnung ein.
+ */
+export const SUBSIDY_NOTE_DRAFT_KEY = 'subsidyNote'
+export const SUBSIDY_NOTE_MAX_LENGTH = 120
+
+/** Der Hinweis, wenn er ein nicht leerer, einzeiliger Text von höchstens 120 Zeichen ist — sonst `null`. */
+export function parseSubsidyNote(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const note = value.trim()
+  // eslint-disable-next-line no-control-regex
+  if (note === '' || note.length > SUBSIDY_NOTE_MAX_LENGTH || /[\u0000-\u001f\u007f]/.test(note)) return null
+  return note
+}
+
+export function readDraftSubsidyNote(draft: Record<string, unknown>): string | null {
+  return parseSubsidyNote(draft[SUBSIDY_NOTE_DRAFT_KEY])
+}
+
 /** Alle Outlook-Schlüssel samt Begründung — zum Entfernen und als „bekannt" für Prüfungen. */
 export const OUTLOOK_ALL_DRAFT_KEYS: readonly string[] = [
   ...Object.values(OUTLOOK_DRAFT_KEYS),

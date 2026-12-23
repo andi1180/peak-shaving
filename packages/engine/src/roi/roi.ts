@@ -96,9 +96,8 @@ export function taxAssumptionsOf(financialParams?: FinancialParams): AnalysisTax
   const taxRatePercent = financialParams?.taxRatePercent
   const ifb = financialParams?.investitionsfreibetragPercent
   const depreciationYears = financialParams?.depreciationYears
-  if (taxRatePercent === undefined || (ifb === undefined && depreciationYears === undefined)) {
-    return null
-  }
+  // Ohne Abschreibungsdauer würde die Ersparnis versteuert, die Abschreibung aber nicht gegengerechnet.
+  if (taxRatePercent === undefined || depreciationYears === undefined) return null
   return {
     taxRatePercent,
     investitionsfreibetragPercent: ifb ?? null,

@@ -330,19 +330,19 @@ Welches Gerät — und was es kostet.
 
 Unsere Empfehlung: Testspeicher mittel
 5,9 Jahre bis sich die Investition von € 5.000 bezahlt gemacht hat
-    Speicher (5 kW / 10 kWh)                                                                          € 5.000
+    Speicher (5 kW / 10 kWh)                                                                           € 5.000
 
-    Gesamtinvestition                                                                                 € 5.000
+    Gesamtinvestition                                                                                  € 5.000
 
-    Ersparnis pro Jahr                                                                                   € 843
+    Ersparnis pro Jahr                                                                                    € 843
 
-    Netto über 10 Jahre                                                                               € 3.429
+    Netto über 10 Jahre                                                                                € 3.429
 
-    Kapp-Schwelle                                                                                       44 kW
+    Kapp-Schwelle                                                                                        44 kW
 
-    Abgerechneter Leistungswert heute                                                                   49 kW
+    Abgerechneter Leistungswert heute                                                                    49 kW
 
-    Mit dem Speicher                                                                                    44 kW
+    Mit dem Speicher                                                                                     44 kW
 
 1       Die wirtschaftlichste Option
         Aus dem Katalog schneidet dieses Gerät über 10 Jahre am besten ab — gereiht wird nach der
@@ -350,8 +350,8 @@ Unsere Empfehlung: Testspeicher mittel
         Speicher spart fast immer mehr und kostet auch mehr.
 
 2       Ohne Steuervorteil gerechnet
-        Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen enthalten — mit
-        einer Förderung fiele die Investition niedriger aus.
+        Förderung und Steuervorteil sind in keiner dieser Zahlen enthalten — mit einer Förderung fiele die
+        Investition niedriger aus.
 
 
      Hinweis zu diesem Gerät
@@ -372,7 +372,7 @@ für die Zukunft ist die Zahl nicht.
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                       www.coolin.at · Seite 8 von 18
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 8 von 18
     COOLiN ENERGY          Referenzfall DE Gewerbe
 
 

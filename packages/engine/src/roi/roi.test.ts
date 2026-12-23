@@ -167,11 +167,12 @@ describe('calculateRoi — Steuerwirkung (§3.9, Revision 27.09.2026)', () => {
     expect(taxed.taxEffect?.ifbEffect).toBeCloseTo(230, 9) // 20 % × 5.000 × 23 %
   })
 
-  it('nur gerechnet mit Steuersatz UND (IFB oder AfA-Dauer)', () => {
+  it('nur gerechnet mit Steuersatz UND AfA-Dauer; der IFB ist optional', () => {
     for (const params of [
       undefined,
       {},
       { taxRatePercent: 23 },
+      { taxRatePercent: 23, investitionsfreibetragPercent: 20 },
       { investitionsfreibetragPercent: 20, depreciationYears: 10 },
     ]) {
       const roi = calculateRoi(b, 1000, 10, params)
@@ -182,6 +183,17 @@ describe('calculateRoi — Steuerwirkung (§3.9, Revision 27.09.2026)', () => {
     expect(
       calculateRoi(b, 1000, 10, { taxRatePercent: 23, depreciationYears: 10 }).taxEffectsIncluded,
     ).toBe(true)
+  })
+
+  it('Handrechnung 26.590 / 3.118 pro Jahr, 23 %, IFB 15 %: ohne Dauer nichts, mit 10 Jahren voll', () => {
+    const big = battery({ usableCapacityKwh: 2659, pricePerKwh: 10 })
+    const params = { taxRatePercent: 23, investitionsfreibetragPercent: 15 }
+    expect(calculateRoi(big, 3118, 10, params)).not.toHaveProperty('taxEffect')
+    const effect = calculateRoi(big, 3118, 10, { ...params, depreciationYears: 10 }).taxEffect!
+    expect(effect.ifbEffect).toBeCloseTo(917.36, 2)
+    expect(effect.annualDepreciationEffect).toBeCloseTo(611.57, 2)
+    expect(effect.amortizationYearsAfterTax).toBeCloseTo(8.5, 1)
+    expect(Math.abs(effect.netSavingOverHorizonAfterTax - 4452)).toBeLessThanOrEqual(5)
   })
 })
 

@@ -6,6 +6,7 @@ import {
   mergeInvoiceExtractions,
   OUTLOOK_ALL_DRAFT_KEYS,
   RATES_AS_OF_DRAFT_KEY,
+  SUBSIDY_NOTE_DRAFT_KEY,
   supplierPricesOnNetBasis,
 } from 'shared'
 
@@ -291,6 +292,13 @@ async function setDraft(
     )
   }
   // Den Tarifstand für Netz und Abgaben wählt nur ein Mensch im Formular der Tarif-Station.
+  // Den Förderhinweis für die Kurzfassung schreibt nur ein Mensch — er steht wörtlich beim Kunden.
+  if (field === SUBSIDY_NOTE_DRAFT_KEY) {
+    return fail(
+      `${field} ist der Förderhinweis für den Kunden und wird nur im Formular der Tarif-Station ` +
+        'eingetragen. Halte einen Hinweis dazu als offene Frage fest.',
+    )
+  }
   if (field === RATES_AS_OF_DRAFT_KEY) {
     return fail(
       `${field} ist der Tarifstand für Netz und Abgaben und wird nur im Formular der ` +

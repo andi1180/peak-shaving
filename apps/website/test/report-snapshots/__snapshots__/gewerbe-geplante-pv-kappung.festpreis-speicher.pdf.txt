@@ -486,8 +486,8 @@ Unsere Empfehlung: Synthetik 100 kWh / 50 kW
         Leistungspreis angegeben.
 
 3       Ohne Steuervorteil gerechnet
-        Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen enthalten — mit
-        einer Förderung fiele die Investition niedriger aus.
+        Förderung und Steuervorteil sind in keiner dieser Zahlen enthalten — mit einer Förderung fiele die
+        Investition niedriger aus.
 
 
      Hinweis zu diesem Gerät

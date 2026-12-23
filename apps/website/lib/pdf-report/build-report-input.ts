@@ -7,6 +7,7 @@ import {
   PV_STAGES,
   parseNetzebeneDraftValue,
   parseResolvedOutlookAssumptions,
+  parseSubsidyNote,
   readReportSectionSelection,
   type AnalysisResult,
   type BatteryCatalogMeta,
@@ -137,6 +138,8 @@ export type ReportRenderMeta = {
   priceDisplay: DisplayPriceBasis | undefined
   /** Outlook-Annahmen als eingefrorene Werte; `null` bei fehlender oder ungültiger Angabe (kein Rückfall auf die Tabelle). */
   outlookAssumptions: ResolvedOutlookAssumptions | null
+  /** Förderhinweis für die Kurzfassung; `null` bei fehlender oder ungültiger Angabe. */
+  subsidyNote: string | null
   /** Die Mindestleistung fehlte und wurde mit 0 gerechnet (Annahme). Fehlt bei allen übrigen Übergaben. */
   minBillableKwAssumed: boolean
   /** Der Arbeitspreis des Entwurfs trägt den Rechnungs-Vermerk. Fehlt bei älteren Übergaben. */
@@ -271,6 +274,7 @@ function readMeta(value: unknown): ReportRenderMeta {
     priceDisplay:
       meta.priceDisplay === 'gross' || meta.priceDisplay === 'net' ? meta.priceDisplay : undefined,
     outlookAssumptions: parseResolvedOutlookAssumptions(meta.outlookAssumptions),
+    subsidyNote: parseSubsidyNote(meta.subsidyNote),
     minBillableKwAssumed: meta.minBillableKwAssumed === true,
     priceFromInvoice: meta.priceFromInvoice === true,
     baseFeeFromInvoice: meta.baseFeeFromInvoice === true,
@@ -499,6 +503,7 @@ export function buildReportInputFromRenderRequest(
     batteryCatalogMeta: meta.batteryCatalogMeta,
     priceDisplay: meta.priceDisplay,
     outlookAssumptions: meta.outlookAssumptions,
+    subsidyNote: meta.subsidyNote,
   }
 }
 

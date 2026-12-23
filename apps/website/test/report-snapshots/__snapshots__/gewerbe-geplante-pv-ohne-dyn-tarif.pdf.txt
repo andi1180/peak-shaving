@@ -404,8 +404,8 @@ Unsere Empfehlung: Synthetik 200 kWh / 100 kW
         Speicher spart fast immer mehr und kostet auch mehr.
 
 2       Ohne Steuervorteil gerechnet
-        Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen enthalten — mit
-        einer Förderung fiele die Investition niedriger aus.
+        Förderung und Steuervorteil sind in keiner dieser Zahlen enthalten — mit einer Förderung fiele die
+        Investition niedriger aus.
 
 
      Hinweis zu diesem Gerät

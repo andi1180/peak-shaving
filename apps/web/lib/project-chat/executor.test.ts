@@ -99,6 +99,19 @@ describe('set_draft_field', () => {
     expect('outlookEnergyHighPercent' in drafts(ports).a).toBe(false)
   })
 
+  it('den Förderhinweis setzt der Assistent nicht — nichts wird geschrieben', async () => {
+    const ports = draftPorts()
+    const result = await executeChatTool(
+      ports,
+      PROJECT,
+      'set_draft_field',
+      { metering_point_id: MP_A, field: 'subsidyNote', value: 'Zuschuss möglich', source: 'assumed' },
+      NOW,
+    )
+    expect(result.isError).toBe(true)
+    expect('subsidyNote' in drafts(ports).a).toBe(false)
+  })
+
   it('den Tarifstand setzt der Assistent nicht — nichts wird geschrieben', async () => {
     const ports = draftPorts()
     const result = await executeChatTool(

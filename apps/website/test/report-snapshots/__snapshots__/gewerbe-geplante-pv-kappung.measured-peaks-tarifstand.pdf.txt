@@ -506,8 +506,8 @@ Unsere Empfehlung: Synthetik 100 kWh / 50 kW
         Speicher spart fast immer mehr und kostet auch mehr.
 
 2       Ohne Steuervorteil gerechnet
-        Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen enthalten — mit
-        einer Förderung fiele die Investition niedriger aus.
+        Förderung und Steuervorteil sind in keiner dieser Zahlen enthalten — mit einer Förderung fiele die
+        Investition niedriger aus.
 
 3       Tarifstand
         Netzentgelte und Abgaben sind mit den Sätzen ab 01.01.2027 gerechnet.

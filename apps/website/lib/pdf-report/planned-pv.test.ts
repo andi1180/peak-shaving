@@ -149,6 +149,13 @@ describe('Kapitel „Ihre geplante PV-Anlage"', () => {
       }
       expect(titlesOf(caseOf({ tax: TAX }))).toContain('Speicher ohne Steuervorteil gerechnet')
       expect(titlesOf(caseOf({}))).toContain('Ohne Steuervorteil gerechnet')
+      // Die PV-Steuer belegt einen Steuersatz: dem Speicher fehlt die Abschreibungsdauer, und das steht da.
+      const input = inputOf(caseOf({ tax: TAX }))
+      const entry = input.analysis.perBattery.find((e) => e.battery.id === input.analysis.recommendation!.batteryId)!
+      const point = buildRecommendation(input.analysis, entry, input.loadProfile).points!.find(
+        (p) => p.title === 'Speicher ohne Steuervorteil gerechnet',
+      )!
+      expect(JSON.stringify(point)).toContain('keine Abschreibungsdauer angegeben')
     })
 
     it('Steuersatz und Freibetrag des Reports gelten auch für die PV', () => {

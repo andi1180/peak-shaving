@@ -482,31 +482,21 @@ Welches Gerät — und was es kostet.
 
 Unsere Empfehlung: Synthetik 100 kWh / 50 kW
 7,9 Jahre bis sich die Investition von € 32.000 bezahlt gemacht hat
-    Speicher (50 kW / 100 kWh)                                                                         € 32.000
+    Speicher (50 kW / 100 kWh)                                                                        € 32.000
 
-    Gesamtinvestition                                                                                  € 32.000
+    Gesamtinvestition                                                                                 € 32.000
 
-    Ersparnis pro Jahr                                                                                   € 4.069
+    Ersparnis pro Jahr                                                                                  € 4.069
 
-    Netto über 10 Jahre                                                                                  € 8.688
+    Netto über 10 Jahre                                                                                 € 8.688
 
     Kapp-Schwelle                                     zwischen 69,7 kW und 138,7 kW (je Abrechnungsperiode)
 
-    Ø Monatsspitze heute                                                                                136,7 kW
+    Ø Monatsspitze heute                                                                               136,7 kW
 
-    Ø Monatsspitze mit dem Speicher                                                                      86,7 kW
+    Ø Monatsspitze mit dem Speicher                                                                     86,7 kW
 
     EAG-Förderbeitrag Leistung heute                                           € 742 pro Jahr (€ 5,43 / kW·a)
-
-Steuerliche Wirkung (Richtwert)
-    Investitionsfreibetrag, einmalig                                   € 1.104 · Amortisation 0,4 Jahre kürzer
-
-    Amortisation nach Steuern                                                                          9,9 Jahre
-
-    Netto nach Steuern über 10 Jahre                                                                       € 434
-
-Richtwert, keine Steuerberatung. Die Ersparnis ist steuerpflichtig und berücksichtigt, deshalb dauert die
-Amortisation nach Steuern länger; der Investitionsfreibetrag verkürzt sie um 0,4 Jahre.
 
 1       Die wirtschaftlichste Option
         Aus dem Katalog schneidet dieses Gerät über 10 Jahre am besten ab — gereiht wird nach der
@@ -518,6 +508,11 @@ Amortisation nach Steuern länger; der Investitionsfreibetrag verkürzt sie um 0
         Ersparnis, Amortisation und Netto messen den Speicher daran. Er läuft dafür im Festpreis (Synthetik
         Energie, Ihr eigener Vertrag) und bringt dort € 497 bei den Energiekosten und € 3.572 durch weniger
         Spitzen. Die Tarifkosten sind ohne Leistungspreis angegeben.
+
+3       Speicher ohne Steuervorteil gerechnet
+        Für den Speicher ist keine Abschreibungsdauer angegeben; die Zahlen dieses Kapitels enthalten
+        deshalb keinen Steuervorteil, und eine Förderung ist ebenfalls nicht angegeben. Die steuerliche
+        Wirkung der geplanten PV steht in deren Kapitel.
 
 
      Hinweis zu diesem Gerät
@@ -531,7 +526,7 @@ Im Festpreis lohnt Laden nach Börsenpreis nicht; der Speicher arbeitet für die
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                         www.coolin.at · Seite 11 von 21
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 11 von 21
     COOLiN ENERGY          Referenzfall geplante PV
 
 
@@ -639,9 +634,7 @@ deshalb hier nicht noch einmal: es ist dort vollständig aufgeschlüsselt. Diese
 Alternativen — und um welchen Betrag die Empfehlung besser ist; alle übrigen Geräte stehen als Punkte
 in der Kurve. Die Hinweise zu einem Gerät (Betonsockel, separater Wechselrichter, zu geringe Leistung für
 alle Spitzen) sind in der Investition bereits enthalten, werden hier aber nicht je Gerät wiederholt — sie stehen
-beim empfohlenen Gerät. Amortisation nach Steuern: Synthetik 200 kWh / 100 kW: 11,3 Jahre; Synthetik 60
-kWh / 30 kW: 10,6 Jahre; Synthetik 30 kWh / 15 kW: 11,9 Jahre. Richtwert auf Basis Ihrer Angaben — keine
-Steuerberatung. Die Einsparungen erhöhen den steuerpflichtigen Gewinn und sind berücksichtigt.
+beim empfohlenen Gerät.
 
 4 Geräte geprüft, davon 4 im Betrachtungszeitraum wirtschaftlich.
 

@@ -1,4 +1,4 @@
-import { displayedPriceLabel, effectiveBillingModel } from 'shared'
+import { displayedPriceBasis, displayedPriceLabel, effectiveBillingModel } from 'shared'
 import type {
   BatteryCatalogMeta,
   BatteryResultEntry,
@@ -399,8 +399,10 @@ export function buildRecommendation(
         },
       ]
     : []
-  // Ist nur für die geplante PV eine Steuerwirkung gerechnet, sagt der Punkt ausdrücklich, dass er den Speicher meint.
+  // Ist nur für die geplante PV eine Steuerwirkung gerechnet, gibt es einen Steuersatz: dem Speicher fehlt dann die Abschreibungsdauer.
   const pvTaxOnly = plannedPvYearOf(analysis)?.taxEffect != null
+  // Ohne PV-Steuer verrät das Ergebnis nicht, ob gar nichts oder nur die Dauer fehlt — im Gewerbe steht ein Satz, der in beiden Fällen stimmt.
+  const business = displayedPriceBasis(analysis) !== 'gross'
   const taxes: ReportPoint[] = entry.taxEffectsIncluded
     ? []
     : [
@@ -408,16 +410,21 @@ export function buildRecommendation(
           ? {
               title: 'Speicher ohne Steuervorteil gerechnet',
               text:
-                `Für den Speicher ist ${subsidy ? 'kein Steuervorteil' : 'weder Förderung noch Steuervorteil'} ` +
-                'angegeben; die Zahlen dieses Kapitels enthalten deshalb keinen. Die steuerliche Wirkung der ' +
-                'geplanten PV steht in deren Kapitel.',
+                'Für den Speicher ist keine Abschreibungsdauer angegeben; die Zahlen dieses Kapitels enthalten ' +
+                `deshalb keinen Steuervorteil${subsidy ? '' : ', und eine Förderung ist ebenfalls nicht angegeben'}. ` +
+                'Die steuerliche Wirkung der geplanten PV steht in deren Kapitel.',
             }
           : {
               title: 'Ohne Steuervorteil gerechnet',
-              text: subsidy
-                ? 'Ein Steuervorteil ist nicht angegeben und deshalb in keiner dieser Zahlen enthalten.'
-                : 'Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen ' +
-                  'enthalten — mit einer Förderung fiele die Investition niedriger aus.',
+              text: !business
+                ? subsidy
+                  ? 'Ein Steuervorteil ist nicht angegeben und deshalb in keiner dieser Zahlen enthalten.'
+                  : 'Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen ' +
+                    'enthalten — mit einer Förderung fiele die Investition niedriger aus.'
+                : subsidy
+                  ? 'Ein Steuervorteil ist in keiner dieser Zahlen enthalten.'
+                  : 'Förderung und Steuervorteil sind in keiner dieser Zahlen enthalten — mit einer ' +
+                    'Förderung fiele die Investition niedriger aus.',
             },
       ]
 

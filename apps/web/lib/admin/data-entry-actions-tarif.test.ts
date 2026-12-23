@@ -408,6 +408,24 @@ describe('Tarif-Station — Annahmen für die Wirtschaftlichkeit', () => {
     )
     expect(state.fieldErrors?.depreciationYears).toBeDefined()
   })
+
+  it('Förderhinweis: genau 120 Zeichen gespeichert, 121 abgewiesen, leer entfernt, ohne Feld unberührt', async () => {
+    draft = { ...EXISTING }
+    const note = 'x'.repeat(120)
+    expect((await saveMeteringPointAnalysisAssumptionsAction({}, assumptionsForm({ subsidyNote: note }))).success).toBeDefined()
+    expect(draft.subsidyNote).toBe(note)
+
+    const tooLong = await saveMeteringPointAnalysisAssumptionsAction({}, assumptionsForm({ subsidyNote: `${note}y` }))
+    expect(tooLong.fieldErrors?.subsidyNote).toBeDefined()
+    expect(tooLong.values?.subsidyNote).toBe(`${note}y`)
+    expect(draft.subsidyNote).toBe(note)
+
+    await saveMeteringPointAnalysisAssumptionsAction({}, assumptionsForm({ horizonYears: '12' }))
+    expect(draft.subsidyNote).toBe(note)
+
+    await saveMeteringPointAnalysisAssumptionsAction({}, assumptionsForm({ subsidyNote: '  ' }))
+    expect(draft).not.toHaveProperty('subsidyNote')
+  })
 })
 
 describe('Tarif-Station — dynamischer Tarif (alle Länder)', () => {

@@ -292,19 +292,19 @@ Welches Gerät — und was es kostet.
 
 Unsere Empfehlung: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
 10,9 Jahre bis sich die Nettoinvestition nach Förderung von € 3.845 bezahlt gemacht hat
-    Speicher (15 kW / 29,2 kWh)                                                                         € 5.791
+    Speicher (15 kW / 29,2 kWh)                                                                        € 5.791
 
-    Installationspauschale (Richtwert)                                                                  € 1.900
+    Installationspauschale (Richtwert)                                                                 € 1.900
 
-    Gesamtinvestition                                                                                   € 7.691
+    Gesamtinvestition                                                                                  € 7.691
 
-    Förderung (von Ihnen eingetragen)                                                                 -€ 3.846
+    Förderung (von Ihnen eingetragen)                                                                -€ 3.846
 
-    Nettoinvestition nach Förderung                                                                    € 3.845
+    Nettoinvestition nach Förderung                                                                   € 3.845
 
-    Ersparnis pro Jahr                                                                                    € 352
+    Ersparnis pro Jahr                                                                                   € 352
 
-    Netto über 15 Jahre                                                                                 € 1.431
+    Netto über 15 Jahre                                                                                € 1.431
 
 1       Die wirtschaftlichste Option
         Aus dem Katalog schneidet dieses Gerät über 15 Jahre am besten ab — gereiht wird nach der
@@ -321,7 +321,7 @@ Unsere Empfehlung: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
         und Netto rechnen mit diesem Betrag.
 
 4       Ohne Steuervorteil gerechnet
-        Ein Steuervorteil ist nicht angegeben und deshalb in keiner dieser Zahlen enthalten.
+        Ein Steuervorteil ist in keiner dieser Zahlen enthalten.
 
 
      Hinweis zu diesem Gerät
@@ -344,7 +344,7 @@ Versprechen für die Zukunft ist die Zahl nicht.
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 8 von 18
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                       www.coolin.at · Seite 8 von 18
     COOLiN ENERGY          Referenzfall Gewerbe
 
 

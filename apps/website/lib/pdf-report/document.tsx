@@ -1560,6 +1560,7 @@ function Statement({
   layout,
   breakBetweenParts = false,
   figure,
+  tail,
 }: {
   statement: ReportStatement
   layout: ReportLayout
@@ -1571,6 +1572,8 @@ function Statement({
   breakBetweenParts?: boolean
   /** Ein Bild direkt unter den Zeilen — nur zusammen mit `breakBetweenParts`. */
   figure?: ReactNode
+  /** Ein Absatz vor dem Hinweiskasten, der mit ihm zusammen umbricht — nur mit `breakBetweenParts`. */
+  tail?: ReactNode
 }) {
   /*
    * B3-2a — das VERDIKT ist die einzige Aussage, deren Kopfzahl ein Wort ist: die Antwort auf
@@ -1697,7 +1700,12 @@ function Statement({
         <View wrap={false}>{headPart}</View>
         {figure}
         {hasDetail && <View wrap={false}>{detailPart}</View>}
-        {noticePart && <View wrap={false}>{noticePart}</View>}
+        {(tail || noticePart) && (
+          <View wrap={false}>
+            {tail}
+            {noticePart}
+          </View>
+        )}
       </View>
     )
   }
@@ -2399,13 +2407,16 @@ function PlannedPvChapter({
       <Text style={styles.h2}>{PLANNED_PV_SECTION.title}</Text>
       <Text style={styles.lead}>{PLANNED_PV_INTRO}</Text>
       <Statement statement={chapter.figures} layout={layout} />
-      <ChartFigure
-        raster={charts.plannedPv}
-        caption={chapter.figure.caption}
-        note={chapter.figure.note}
-        missing={figureMissingText('Das Monatsdiagramm')}
-      />
-      <Statement statement={chapter.basis} layout={layout} />
+      {/* Mit Steuerblock stehen Diagramm und „Einordnung" zusammen — sonst bliebe der Kasten allein auf der Folgeseite. */}
+      <View wrap={!chapter.figures.subBlock}>
+        <ChartFigure
+          raster={charts.plannedPv}
+          caption={chapter.figure.caption}
+          note={chapter.figure.note}
+          missing={figureMissingText('Das Monatsdiagramm')}
+        />
+        <Statement statement={chapter.basis} layout={layout} />
+      </View>
     </View>
   )
 }
@@ -2492,6 +2503,11 @@ function RecommendationChapter({
   const showsPeakFigure =
     peakShavingChartPlacement(input.analysis, buildWaysChapter(input.analysis, input)) ===
     'recommendation'
+  // Mit Steuerblock rückt ein Festpreis-Satz in den Fliesstext der Empfehlung, sonst stünde er allein auf einer Seite.
+  const inlineLoadControl =
+    chapter.recommendation?.subBlock && chapter.loadControl && isTitleAndSentence(chapter.loadControl)
+      ? chapter.loadControl
+      : null
 
   return (
     <View style={styles.body}>
@@ -2504,10 +2520,41 @@ function RecommendationChapter({
           layout={layout}
           breakBetweenParts
           figure={showsPeakFigure ? <PeakShavingFigure input={input} charts={charts} /> : undefined}
+          tail={
+            inlineLoadControl ? (
+              <InlineStatement statement={inlineLoadControl} layout={layout} />
+            ) : undefined
+          }
         />
       )}
-      {chapter.loadControl && <Statement statement={chapter.loadControl} layout={layout} />}
+      {chapter.loadControl && !inlineLoadControl && (
+        <Statement statement={chapter.loadControl} layout={layout} />
+      )}
     </View>
+  )
+}
+
+/** Eine Aussage aus Titel und Satz, als Absatz im Fliesstext statt als eigener Block. */
+function InlineStatement({ statement, layout }: { statement: ReportStatement; layout: ReportLayout }) {
+  const body = resolveReportSegments(statement.body, layout, statement.id)
+  return (
+    <View style={styles.pointGap}>
+      <Text style={styles.pointTitle}>{statement.title}</Text>
+      <Text style={styles.pointText}>{body.map((segment) => segment.text).join('')}</Text>
+    </View>
+  )
+}
+
+/** Titel plus Satz, nichts sonst — der Festpreis-Fall der Ladesteuerung. */
+function isTitleAndSentence(statement: ReportStatement): boolean {
+  return (
+    statement.amount === null &&
+    statement.rows.length === 0 &&
+    !statement.subBlock &&
+    !statement.notice &&
+    !statement.points?.length &&
+    typeof statement.body === 'string' &&
+    statement.body !== ''
   )
 }
 

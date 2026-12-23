@@ -4,6 +4,7 @@ import {
   gridProfileContainsPv,
   minBillableKwFallsBackToZero,
   parseNetzebeneDraftValue,
+  parseSubsidyNote,
   readDraftEstimatedPvPeakMode,
   readDraftPlannedPvTax,
   readDraftPvInvestmentEurNet,
@@ -200,5 +201,18 @@ describe('readDraftPlannedPvTax', () => {
     expect(readDraftPlannedPvTax({ ...draft, pvDepreciationYears: 20 }, 'heim')).toBeNull()
     expect(readDraftPlannedPvTax({ ...draft, taxRatePercent: undefined, pvDepreciationYears: 20 }, 'gewerbe')).toBeNull()
     expect(readDraftPlannedPvTax({ ...draft, pvStage: 'existing', pvDepreciationYears: 20 }, 'gewerbe')).toBeNull()
+  })
+})
+
+describe('parseSubsidyNote — Förderhinweis aus Entwurf und Übergabe', () => {
+  it('nimmt einen kurzen Text und genau 120 Zeichen, unverändert bis auf Randleerzeichen', () => {
+    expect(parseSubsidyNote(' Zuschuss für Speicher möglich ')).toBe('Zuschuss für Speicher möglich')
+    expect(parseSubsidyNote('x'.repeat(120))).toBe('x'.repeat(120))
+  })
+
+  it('leer, zu lang, mehrzeilig oder kein Text: kein Hinweis', () => {
+    for (const value of ['', '   ', 'x'.repeat(121), 'a\nb', 42, null, undefined]) {
+      expect(parseSubsidyNote(value)).toBeNull()
+    }
   })
 })
