@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { levyCoverageNotices } from './levy-coverage'
 
 describe('levyCoverageNotices — Warnbalken Abgabensätze', () => {
-  it('warn ab 01.12. nennt Folgejahr und alle betroffenen Länder in einem Hinweis', () => {
-    const notices = levyCoverageNotices(levyCoverageStatus(['AT', 'DE'], '2026-12-01'), '2026-12-01')
+  it('warn ab 01.12. nennt Folgejahr und nur die betroffenen Länder', () => {
+    const notices = levyCoverageNotices(levyCoverageStatus(['AT', 'DE'], '2026-12-23'), '2026-12-23')
     expect(notices).toEqual([
       {
         tone: 'warn',
         text:
-          'Abgabensätze für 2027 fehlen für Österreich, Deutschland. Ab 01.01.2027 werden ' +
+          'Abgabensätze für 2027 fehlen für Deutschland. Ab 01.01.2027 werden ' +
           'Tarifvergleiche verweigert. Jahrespflege nötig (Projektdoc Jahrespflege_Tarifsaetze.md).',
       },
     ])

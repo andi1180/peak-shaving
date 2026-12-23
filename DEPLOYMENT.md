@@ -1422,22 +1422,25 @@ Vorgabewert ist schlimmer als ein fehlender — er sieht aus wie eine Aussage.
 
 ---
 
-## 3a-bis. Gesetzliche Abgaben nachtragen — Code, KEINE Datenbank ⚠️ STICHTAG 31.12.2026
+## 3a-bis. Gesetzliche Abgaben nachtragen — Code, KEINE Datenbank ⚠️ STICHTAG AT 31.12.2027, DE 31.12.2026
 
 **Datei: `packages/shared/src/levies.ts`.** Sie hält Elektrizitätsabgabe, EAG-Förderbeitrag,
 EAG-Pauschale und Gebrauchsabgabe — Verordnungssätze, versioniert wie die B11-Tarifsätze in §3a und
 aus demselben Grund im Code: eine Satzänderung ist ein PR mit einer Datei, samt Fundstelle und
 Gegenlesen. Hinterlegt sind **ausschliesslich** belegte Sätze.
 
-**⚠️ Was heute belegt ist — und was daraus folgt** (Stand 24.09.2026; Primärquellen und Fundstellen:
-`Abgaben_Bestandsaufnahme_NOE_SBG_2027.md`):
+**⚠️ Was heute belegt ist — und was daraus folgt** (Stand 23.12.2026; Primärquellen und Fundstellen:
+`Abgaben_Bestandsaufnahme_NOE_SBG_2027.md`, für 2027 die `sourceNote` in `levies.ts`):
 
 | Abgabe | belegt für | Gültig bis |
 |---|---|---|
 | Elektrizitätsabgabe 1,50 ct/kWh | ganz Österreich, jede Kategorie | 31.12.2025 (ElAbgG § 4 Abs. 2) |
 | Elektrizitätsabgabe 2026: **0,10 ct/kWh `heim`, 0,82 ct/kWh `gewerbe`** | ganz Österreich | **31.12.2026** (ElAbgG § 7 Abs. 16, BGBl. I 95/2025, befristet) |
+| Elektrizitätsabgabe 2027: **1,50 ct/kWh**, jede Kategorie | ganz Österreich | **31.12.2027** (ElAbgG § 4 Abs. 2) |
 | EAG-Förderbeitrag, dreiteilig je Netzebene UND Messvariante | **NE 3–7**, bundesweit einheitlich (BGBl. II 419/2024, 301/2025) | 31.12.2026 |
-| EAG-Förderpauschale 19,02 … 60.524,03 €/Jahr je Netzebene | **NE 3–7** (BGBl. II 416/2024) | **31.12.2027** |
+| EAG-Förderbeitrag 2027: **alle drei Bestandteile 0** (ausgesetzt, keine Verordnung nach EAG § 75 Abs. 2) | NE 3–7 | **31.12.2027** |
+| EAG-Förderpauschale 19,02 … 60.524,03 €/Jahr je Netzebene | **NE 3–7** (BGBl. II 416/2024) | **31.12.2026** — die EAG-Novelle (NR-Beschluss 11.12.2026) setzt sie für 2027 aus, das Gesetz geht der bis 2027 geltenden Verordnung vor |
+| EAG-Förderpauschale 2027: **0** (EAG § 73 Abs. 1 i. d. F. der Novelle) | NE 3–7 | **31.12.2027** |
 | Gebrauchsabgabe Wien 6 % → 7 % ab 01.03.2026, auf **Netz UND Energie** samt Grundgebühren und Leistungspreis | `wiener_netze` mit Wiener PLZ (1010–1239) oder **ohne PLZ (angenommen, im Report ausgewiesen)** | offen |
 | Gebrauchsabgabe **0** (belegt: fällt nicht an) | `netz_noe`; `wiener_netze` mit NÖ-PLZ (2000–3999) | offen, ab 01.01.2025 |
 
@@ -1462,10 +1465,14 @@ Für jede Kombination, die hier fehlt, entsteht **kein Abgabenzeitraum** — und
 **verweigert dann den ganzen Börsenpreis-Vergleich** mit einer benannten Lücke, statt eine zu
 niedrige Summe auszuweisen. Konkret heisst das:
 
-- **Ab 01.01.2027 fällt der Tarifvergleich für JEDEN Kunden aus**, solange Elektrizitätsabgabe und
-  EAG-Förderbeitrag für 2027 nicht nachgetragen sind (Phase 2b). Der Förderbeitrag 2027 wird
-  üblicherweise in der zweiten Dezemberhälfte verordnet; die Netzentgelte 2027 (ElWG § 135) fehlen
-  ohnehin und blockieren zuerst.
+- **Österreich ist bis 31.12.2027 belegt** (Elektrizitätsabgabe 1,5 ct, Förderbeitrag und Pauschale
+  0, Gebrauchsabgabe unverändert). ⚠ Die BGBl.-Nummer der EAG-Novelle steht in `levies.ts` noch als
+  Platzhalter `KUNDMACHUNG_OFFEN` (dazu `PRUEFDATUM_OFFEN` beim Förderbeitrag); ein Test in
+  `levies.test.ts` bleibt rot, bis beide ersetzt sind. Ein Tarifstand 2027 im Report trägt den Satz
+  aus `levyRatesAsOfNote` (Förderbeitrag und Pauschale ausgesetzt). **Ab 01.01.2028 fällt der
+  Vergleich in Österreich wieder aus**, solange 2028 nicht nachgetragen ist.
+- **Deutschland ist nur bis 31.12.2026 belegt** — ab 01.01.2027 fällt dort der Tarifvergleich aus,
+  bis die Sätze 2027 nachgetragen sind.
 - **Das Kalenderjahr 2025 rechnet seit #312** (Elektrizitätsabgabe und Gebrauchsabgabe Wien 2025
   nachgetragen) und für Netz NÖ seit dem 24.09.2026.
 - **Salzburg Netz rechnet noch nicht** — seine Gebrauchsabgabe ist ein ct/kWh-Satz je Netzebene

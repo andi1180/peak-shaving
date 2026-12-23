@@ -132,7 +132,7 @@ export const GRID_TARIFF_ROWS_WITH_2027: GridTariffRowInput[] = [
   GRID_TARIFF_ROW_2027,
 ]
 
-/** Abgaben 2027, synthetisch: Elektrizitätsabgabe 1,5 ct, alles andere 0. */
+/** Abgaben 2027 (Elektrizitätsabgabe 1,5 ct, alles andere 0) — gleich dem Plan aus `levies.ts` für Netz NÖ, NE 6. */
 export const LEVY_PERIOD_2027: LevyPeriodInput = {
   validFrom: '2027-01-01',
   validUntil: '2027-12-31',

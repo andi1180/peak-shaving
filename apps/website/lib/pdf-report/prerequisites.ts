@@ -329,7 +329,7 @@ export type PrerequisitesChapterData = {
 
 /** Der Hinweis zum gewählten Tarifstand — `null` ohne Wahl. */
 export function buildRatesAsOfNotice(input: PdfReportInput): ReportNotice | null {
-  const body = ratesAsOfNoticeText(input.analysis, input.loadProfile)
+  const body = ratesAsOfNoticeText(input.analysis, input.loadProfile, input.country)
   if (body === null) return null
   return {
     id: 'prerequisites_rates_as_of',

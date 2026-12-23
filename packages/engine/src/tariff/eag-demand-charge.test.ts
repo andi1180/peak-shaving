@@ -92,6 +92,17 @@ describe('eagDemandChargePerYear', () => {
     expect(eagDemandRatePartsOf(span, p.levies)).toBeUndefined()
   })
 
+  it('Fenster Februar 2026 bis Jänner 2027 an NE 6: 2027 zählt mit 0, 5,252 × 334 / 365', () => {
+    const span = profile('2026-01-31T23:00:00Z', '2027-01-31T22:45:00Z')
+    const p = pricing(6, null, '2026-02-01', '2027-01-31')
+    expect(eagDemandRatePartsOf(span, p.levies)).toEqual([
+      { year: 2026, eurPerKwYear: NE6_RATE_EUR_PER_KW_YEAR, days: 334 },
+      { year: 2027, eurPerKwYear: 0, days: 31 },
+    ])
+    const charge = eagDemandChargePerYear(span, p, BILLED_KW, 'annual_max')!
+    expect(charge / BILLED_KW).toBeCloseTo(4.806, 3)
+  })
+
   it('wechselt im Fenster die EINHEIT des Satzes, entsteht keine Zahl', () => {
     const span = profile('2025-11-30T23:00:00Z', '2026-11-30T22:45:00Z')
     const p = pricing(6, null, '2025-12-01', '2026-11-30')
