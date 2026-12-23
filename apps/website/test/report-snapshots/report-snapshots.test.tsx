@@ -48,6 +48,9 @@ import {
 } from '@/lib/pdf-report/executive-summary'
 import { EXECUTIVE_SUMMARY_CASES } from '@/test/executive-summary-cases'
 import { renderCustomerBrief } from '@/test/customer-brief-render'
+import { buildCustomerBrief } from '@/lib/pdf-report/customer-brief'
+import { customerBriefCopy } from '@/lib/pdf-report/customer-brief-copy'
+import { customerBriefLayout, customerBriefPageFill } from '@/lib/pdf-report/customer-brief-document'
 import { buildGeneratedPvSeriesFile } from '../../../../packages/extractors/src/pv-reference/generated-series'
 import * as plannedPv from '../../../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung/fixture'
 import { ReportDocument } from '@/lib/pdf-report/document'
@@ -789,9 +792,8 @@ async function renderPdfText(input: PdfReportInput, file: string): Promise<strin
   return execFileSync('pdftotext', ['-layout', '-enc', 'UTF-8', file, '-'], { encoding: 'utf8' })
 }
 
-export async function renderSnapshots(
-  c: SnapshotCase,
-): Promise<{ pdfText: string; screenHtml: string; result: AnalysisResult; input: PdfReportInput }> {
+/** Der Wizard-Lauf eines Falls als Report-Eingang, über die Übergabe wie in Produktion. */
+async function buildCaseInput(c: SnapshotCase) {
   const { run, draft, catalog, lastPricing } = await runCase(c)
   await yieldToEventLoop()
   const catalogMeta: Record<string, BatteryCatalogMeta> = c.catalogMetaFile
@@ -849,7 +851,13 @@ export async function renderSnapshots(
   const readout = readRenderRequest({ data: row, error: null })
   if (readout.status !== 'ok') throw new Error('Übergabe nicht lesbar')
   const input = buildReportInputFromRenderRequest(readout.request, new Date(c.runAt))
+  return { input, run, draft, catalog, catalogMeta }
+}
 
+export async function renderSnapshots(
+  c: SnapshotCase,
+): Promise<{ pdfText: string; screenHtml: string; result: AnalysisResult; input: PdfReportInput }> {
+  const { input, run, draft, catalog, catalogMeta } = await buildCaseInput(c)
   const tmp = mkdtempSync(path.join(tmpdir(), 'report-snapshot-'))
   const pdfText = await renderPdfText(input, path.join(tmp, `${c.name}.pdf`))
 
@@ -914,6 +922,52 @@ const BRIEF_SNAPSHOTS = new Set([
   'de-gewerbe-benutzungsdauer-stufe1',
 ])
 
+/**
+ * Fälle NUR für die Kurzfassung (kein PDF-Text des vollen Reports): Solaranlage und Speicher mit und
+ * ohne Förderung und Steuer, und die Solaranlage allein (Speicher rechnet sich nicht).
+ */
+const PV_BOTH_TAX = { pvDepreciationYears: 20, taxRatePercent: 23, investitionsfreibetragPercent: 15, depreciationYears: 10 }
+const BRIEF_ONLY_CASES: SnapshotCase[] = [
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.beide-ausblick-foerderung-steuer',
+    draftPatch: {
+      estimatedPvPeakMode: 'measured_peaks',
+      pvInvestmentEurNet: 145_000,
+      pvSubsidyEurNet: 20_000,
+      fixedSubsidyEur: 2_000,
+      ...PV_BOTH_TAX,
+    },
+    optionalSections: [...ALL_SECTIONS_AS_OF_2026_12, 'outlook'],
+    outlookOn: OUTLOOK_ON,
+  },
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.beide-steuer-ohne-foerderung',
+    draftPatch: { estimatedPvPeakMode: 'measured_peaks', pvInvestmentEurNet: 145_000, ...PV_BOTH_TAX },
+  },
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.beide-ohne-steuer',
+    draftPatch: { estimatedPvPeakMode: 'measured_peaks', pvInvestmentEurNet: 145_000 },
+  },
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.nur-solaranlage',
+    // Derselbe Katalog zum zehnfachen Preis: der Speicher rechnet sich nicht.
+    inputs: async () => {
+      const inputs = await plannedPvInputs()
+      return {
+        ...inputs,
+        catalog: inputs.catalog.map((b) => ({ ...b, pricePerKwh: b.pricePerKwh * 10 })),
+      }
+    },
+    draftPatch: { estimatedPvPeakMode: 'measured_peaks', pvInvestmentEurNet: 145_000, ...PV_BOTH_TAX },
+    optionalSections: [...ALL_SECTIONS_AS_OF_2026_12, 'outlook'],
+    outlookOn: OUTLOOK_ON,
+  },
+]
+
 /** Synthetische Fälle der Vorderseite, die es als Wizard-Lauf nicht gibt. */
 const BRIEF_SYNTHETIC: Record<string, string> = {
   'nur-tarif (Katalog leer)': 'synthetisch-nur-tarif',
@@ -923,6 +977,14 @@ const BRIEF_SYNTHETIC: Record<string, string> = {
 async function checkBriefSnapshot(name: string, input: PdfReportInput): Promise<void> {
   const { pdf, pages, layoutPages } = await renderCustomerBrief(reportInputForDisplay(input), name)
   expect(pages, `${name}: Seiten der Kurzfassung`).toBe(layoutPages)
+  // Mit Rechnung endet bei mehreren Seiten keine unter zwei Dritteln.
+  const brief = buildCustomerBrief(reportInputForDisplay(input))
+  if (brief.steps && layoutPages > 1) {
+    const copy = customerBriefCopy(brief)
+    for (const fill of customerBriefPageFill(brief, copy, customerBriefLayout(brief, copy))) {
+      expect(fill, `${name}: Seite gefüllt`).toBeGreaterThanOrEqual(2 / 3)
+    }
+  }
   const file = path.join(mkdtempSync(path.join(tmpdir(), 'brief-snapshot-')), `${name}.pdf`)
   writeFileSync(file, pdf)
   checkSnapshot(
@@ -1101,6 +1163,14 @@ describe('Report-Snapshots der Referenzfälle', () => {
         checkSnapshot(`${c.name}.screen.html`, screenHtml)
         for (const text of c.textChecks?.absent ?? []) expect(screenHtml, text).not.toContain(text)
       }
+    })
+  }
+
+  for (const c of BRIEF_ONLY_CASES) {
+    it(`Kurzfassung ${c.name}: PDF-Text unverändert`, async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(c.runAt) })
+      const { input } = await buildCaseInput(c)
+      await checkBriefSnapshot(c.name, input)
     })
   }
 

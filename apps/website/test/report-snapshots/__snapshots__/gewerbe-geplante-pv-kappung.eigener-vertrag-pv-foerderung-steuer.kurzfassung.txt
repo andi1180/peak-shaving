@@ -1,56 +1,74 @@
-COOLiN ENERGY                                                         Kurzfassung für Referenzfall geplante PV
+COOLiN ENERGY                                                             Kurzfassung für Referenzfall geplante PV
+
+
+
+Zwei Wege, wie Sie Stromkosten sparen
+
+      Ihre Solaranlage                                        Ihr Batteriespeicher
+      ist bezahlt nach                                        ist bezahlt nach frühestens
 
 
 
 
-     Ihre Solaranlage hat sich bezahlt nach
+      10,2                           Jahren                   7,9                     Jahren
+
+      Zusammen: bis zu 18.200 € pro Jahr, bezahlt nach frühestens 9,7 Jahren.
 
 
 
 
-     8,8 Jahren
-     Danach bleibt die Ersparnis Ihnen, Jahr für Jahr.
+  1
+         Ihre Solaranlage
+         Sie kaufen weniger Strom, weil Sie ihn selbst erzeugen.
+
+
+  Sie investieren einmalig                                     Sie sparen jedes Jahr rund
+
+  145.000 €                                                    14.200 €
+  Solaranlage mit 145 kWp                                      weniger Strom vom Netz
+
+
+
+So kommt das Geld für die Solaranlage zurück
+                                                                                    bezahlt            +39.100 €
+ Start     1        2       3        4       5       6        7       8        9      10
+                                                                                              11        12 13 Jahre
 
 
 
 
-   Sie investieren einmalig                                   Sie sparen jedes Jahr rund
-
-
-   125.000 €                                                  14.200 €
-   nach Förderung                                             weil Sie weniger Strom kaufen
-   Solaranlage mit 145 kWp
-
-
-
-So kommt Ihr Geld zurück
-                                                                                     bezahlt         +16.600 €
-  Start       1          2         3         4          5         6          7         8
-                                                                                                 9      10 Jahre
-
-
-
-
-−125.000 €
-
+−145.000 €
 
 Ihre Stromkosten pro Jahr
-Heute                                                                                          44.600 €
+Heute                                                                                              44.600 €
+Neuer Strompreis                                                                     34.200 €
+Mit Solaranlage                                                    20.000 €
 
-Neuer Strompreis                                                                  34.200 €
 
-Mit Solaranlage                                                  20.000 €
-
-Alle Beträge netto und gerundet, vor Steuern, bei gleichbleibenden Preisen. Stromkosten ohne           Seite 1 von 2
-Leistungspreis. Erzeugung der Solaranlage geschätzt. Gerechnet mit Ihren Messwerten von 365 Tagen.
-Schätzung, keine Zusage.
+Alle Beträge netto und gerundet, vor Förderung und Steuer, bei gleichbleibenden Preisen. Stromkosten     Seite 1 von 3
+ohne Leistungspreis. Erzeugung der Solaranlage geschätzt. Gerechnet mit Ihren Messwerten von 365
+Tagen. Schätzung, keine Zusage.
 COOLiN ENERGY                                                              Kurzfassung für Referenzfall geplante PV
+
+
+
+ 2
+          Ihr Batteriespeicher
+          Er senkt nicht Ihren Verbrauch, sondern Ihre teuren Stromspitzen.
+
+
+   Sie investieren einmalig                                      Sie sparen jedes Jahr bis zu
+
+   32.000 €                                                      4.100 €
+   Speicher mit 100 kWh                                          weniger Netzgebühr für Stromspitzen
+   Synthetik 100 kWh / 50 kW
+
 
 
 Ihre Stromspitzen im letzten Jahr
 Jeder Balken ist ein Tag. Je höher die höchste Spitze im Monat, desto mehr Netzgebühr
-zahlen Sie. Ein Speicher kann die roten Spitzen abfangen.
-   Höchste Leistung pro Tag           Das kann ein Speicher abfangen
+zahlen Sie. Der Speicher kann die roten Spitzen abfangen.
+   Höchste Leistung pro Tag              Das kann der Speicher abfangen
   200
    kW
 
@@ -58,38 +76,77 @@ zahlen Sie. Ein Speicher kann die roten Spitzen abfangen.
 
 
      0
-          Dez      Jän      Feb      Mär       Apr      Mai      Jun        Jul     Aug      Sep        Okt     Nov
+           Dez       Jän       Feb    Mär       Apr      Mai       Jun      Jul       Aug       Sep     Okt       Nov
+
+
+So kommt das Geld für den Speicher zurück
+                                                                                      bezahlt              +8.700 €
+  Start          1         2         3          4          5          6           7
+                                                                                            8          9      10 Jahre
 
 
 
 
-                                                                                     Wer spart wie viel?
-   Und ein Batteriespeicher?                                      bis zu                Solaranlage
-                                                               18.200 €                 14.200 €
-   Er kostet 32.000 € und ist frühestens                         pro Jahr
-   nach 7,9 Jahren bezahlt.                                                             Speicher
-                                                                                        bis zu 4.100 €
+−32.000 €
+
+
+
+   Unser Rat
+   Er rechnet sich nur, wenn er die Spitzen wirklich rechtzeitig abfängt.
 
 
 
 
-Was Förderung und Steuer ausmachen
-
-  Förderung                                Steuerbonus im 1. Jahr                  Abschreibung pro Jahr
-
-  20.000 €                                 rund 4.300 €                            rund 1.400 €
-  Ist schon eingerechnet.                  Der Staat belohnt die                   So viel weniger Steuer
-                                           Investition mit einem                   zahlen Sie 20 Jahre lang,
-                                           Freibetrag von 15 %                     weil die Anlage an Wert
-                                           (Investitionsfreibetrag).               verliert.
+Rote Spitzen: der bestmögliche Fall im Rückblick, deshalb „bis zu“ und „frühestens“. Alle Beträge netto und Seite 2 von 3
+gerundet, vor Förderung und Steuer. Schätzung, keine Zusage.
+COOLiN ENERGY                                                       Kurzfassung für Referenzfall geplante PV
 
 
-Weniger Stromkosten bedeuten auch mehr Gewinn, und den versteuern Sie. Alles
-zusammengerechnet ist die Anlage nach Steuern in rund 9,8 Jahren bezahlt.
+
+ 3
+       Die Gesamtrechnung
+       Solaranlage und Speicher zusammen, Schritt für Schritt.
 
 
 
 
-Rote Spitzen: der bestmögliche Fall im Rückblick. Steuer: Richtwert mit 23 % Steuersatz und 20 Jahren     Seite 2 von 2
-Abschreibung, keine Steuerberatung. Rechenweg und Annahmen stehen im ausführlichen Bericht.
+         bis zu
+                               Solaranlage                      Speicher
+     18.200 €                  14.200 €                         bis zu 4.100 €
+       pro Jahr
+
+
+
+
+                                                     Solaranlage                Speicher    Gesamtanlage
+ Schritt 1: Was die Anlage selbst verdient
+
+ Investition                                          145.000 €                 32.000 €            177.000 €
+
+ Ersparnis pro Jahr                                      14.159 €      bis zu 4.069 €      bis zu 18.228 €
+
+ Bezahlt nach                                      10,2 Jahren            7,9 Jahren           9,7 Jahren
+ Schritt 2: Danach kommt die Förderung
+
+ Förderung                                            −20.000 €            noch offen           −20.000 €
+
+ Bezahlt nach, mit Förderung                        8,8 Jahren            7,9 Jahren          8,6 Jahren
+
+Die Steuer ist hier nicht eingerechnet.
+
+
+
+
+   Ihr Endergebnis für die Gesamtanlage
+   bezahlt nach frühestens                                das bleibt Ihnen nach 10 Jahren, bis zu
+
+
+
+   8,6 Jahren                                             25.300 €
+   nach Förderung, Steuer nicht eingerechnet. Danach sparen Sie Jahr für Jahr weiter.
+
+
+
+
+Speicher: Höchstwert. Rechenweg und Annahmen stehen im ausführlichen Bericht.                       Seite 3 von 3
 

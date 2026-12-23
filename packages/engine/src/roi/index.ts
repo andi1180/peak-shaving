@@ -2,7 +2,8 @@
 export {
   calculateRoi,
   calculateTaxEffectForBasis,
+  combinedPayback,
   subsidyProgramAssumptionsOf,
   taxAssumptionsOf,
 } from './roi'
-export type { RoiFields } from './roi'
+export type { CombinedPlant, RoiFields } from './roi'

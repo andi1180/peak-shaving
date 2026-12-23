@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { calculateTaxEffectForBasis } from 'engine'
+import { calculateTaxEffectForBasis, combinedPayback } from 'engine'
 
-import { EXECUTIVE_SUMMARY_CASES, PLANNED_PV_SUMMARY_CASES } from '@/test/executive-summary-cases'
+import {
+  editRecommended,
+  EXECUTIVE_SUMMARY_CASES,
+  PLANNED_PV_SUMMARY_CASES,
+} from '@/test/executive-summary-cases'
 import { renderCustomerBrief } from '@/test/customer-brief-render'
 import { buildCustomerBrief, splitHeroApplies, type CustomerBrief } from './customer-brief'
-import { briefEur, customerBriefCopy, customerBriefTexts, yearsDative } from './customer-brief-copy'
+import {
+  briefEur,
+  customerBriefCopy,
+  customerBriefTexts,
+  factorPhrase,
+  yearsDative,
+  yearsNumber,
+} from './customer-brief-copy'
 import { paybackChartOf } from './customer-brief-charts'
 import { customerBriefLayout, customerBriefPageFill } from './customer-brief-document'
 import { buildExecutiveSummary } from './executive-summary'
@@ -26,54 +37,64 @@ function mismatches(input: PdfReportInput, brief: CustomerBrief): string[] {
   }
   const a = input.analysis
   const summary = buildExecutiveSummary(input)
-  const m = brief.measure
-  if (brief.case === 'pv') {
+  const st = brief.steps
+  /** Schritt 2 (ohne Förderung Schritt 1) und Schritt 3 je Anlage = die Rückzahlzeiten des vollen Reports. */
+  const sameSteps = (
+    kind: 'pv' | 'storage',
+    payback: number,
+    afterTax: number | null,
+  ) => {
+    const i = st?.plants.indexOf(kind) ?? -1
+    if (!st || i < 0) return
+    same(`Schritt 2 ${kind}`, (st.subsidy.payback ?? st.grossPayback).plants[i], payback)
+    same(`Schritt 3 ${kind}`, st.tax?.payback.plants[i] ?? null, brief.privat ? null : st.tax ? afterTax : null)
+  }
+  const pvMeasure = brief.measure?.kind === 'pv' ? brief.measure : null
+  const storageMeasure = brief.measure?.kind === 'storage' ? brief.measure : brief.second
+  if (brief.case === 'pv' || brief.case === 'both') {
     const pv = plannedPvFirstOf(a)!
     same(
       'Jahreswert PV',
       brief.tiles?.savingEur ?? (brief.hero.kind === 'saving' ? brief.hero.eur : null),
       pv.valueEur,
     )
-    if (m) {
-      same('Rückzahlzeit PV', m.paybackYears, pv.amortizationYears)
-      same('Investition PV', m.netInvestmentEur, pv.netInvestmentEur)
-      same(
-        'Steuer PV',
-        brief.incentives?.afterTaxYears ?? null,
-        brief.privat ? null : (pv.taxEffect?.amortizationYearsAfterTax ?? null),
-      )
-      same(
-        'Steuerbonus PV',
-        brief.incentives?.ifb?.eur ?? null,
-        !brief.privat && pv.taxEffect?.ifbEffect ? pv.taxEffect.ifbEffect : null,
-      )
+    if (pvMeasure) {
+      same('Rückzahlzeit PV', pvMeasure.paybackYears, pv.amortizationYears)
+      same('Investition PV', pvMeasure.netInvestmentEur, pv.netInvestmentEur)
+      sameSteps('pv', pv.amortizationYears!, pv.taxEffect?.amortizationYearsAfterTax ?? null)
     }
   }
   const entry = recommendedEntryOf(a)
-  if (brief.case === 'storage' && m && entry) {
+  if (storageMeasure && entry) {
     const headline = headlineStorageOf(a, entry, input)
-    same('Rückzahlzeit Speicher', m.paybackYears, headline.amortizationYears)
-    same('Jahreswert Speicher', m.savingPerYearEur, headline.savingPerYearEur)
-    same('Investition Speicher', m.netInvestmentEur, entry.netInvestment)
+    same('Rückzahlzeit Speicher', storageMeasure.paybackYears, headline.amortizationYears)
+    same('Jahreswert Speicher', storageMeasure.savingPerYearEur, headline.savingPerYearEur)
+    same('Investition Speicher', storageMeasure.netInvestmentEur, entry.netInvestment)
     const tax = taxEffectOf(a, entry, headline)
-    same(
-      'Steuer Speicher',
-      brief.incentives?.afterTaxYears ?? null,
-      brief.privat || !tax ? null : tax.amortizationYearsAfterTax,
-    )
-    for (const part of brief.ring?.parts ?? []) {
-      if (part.key === 'control') same('Ring günstig laden', part.eur, headline.ladesteuerungEur)
-      if (part.key === 'peak') same('Ring Spitzen', part.eur, headline.spitzenEur)
+    sameSteps('storage', headline.amortizationYears, tax?.amortizationYearsAfterTax ?? null)
+    if (brief.case === 'storage') {
+      for (const part of brief.ring?.parts ?? []) {
+        if (part.key === 'control') same('Ring günstig laden', part.eur, headline.ladesteuerungEur)
+        if (part.key === 'peak') same('Ring Spitzen', part.eur, headline.spitzenEur)
+      }
     }
   }
-  if (m && brief.payback && brief.payback.years === m.horizonYears) {
-    same('Endwert', brief.payback.points.at(-1)!.eur, m.netOverHorizonEur)
+  // Seite 1 und 2: Rückfluss vor Förderung und Steuer (Schritt 1).
+  for (const [m, chart] of [
+    [brief.measure, brief.payback],
+    [brief.second, brief.secondPayback],
+  ] as const) {
+    if (m && chart && chart.years === m.horizonYears) {
+      same('Endwert', chart.points.at(-1)!.eur, m.savingPerYearEur * m.horizonYears - m.investmentEur)
+    }
   }
   if (brief.ring?.title === 'who') {
+    const pv = plannedPvFirstOf(a)!
     same(
       'Ring Solaranlage',
       brief.ring.parts.find((p) => p.key === 'pv')!.eur,
-      plannedPvFirstOf(a)!.valueEur,
+      // Fall beide: der ungerundete Jahreswert, mit dem auch die Gesamtanlage rechnet.
+      brief.case === 'both' ? pv.rawValueEur : pv.valueEur,
     )
     same(
       'Ring Speicher',
@@ -100,6 +121,7 @@ describe('Kurzfassung für den Kunden', () => {
       const input = CASES[name]!
       const brief = buildCustomerBrief(input)
       const kinds = {
+        both: ['dual'],
         pv: ['payback', 'saving'],
         storage: ['payback', 'split'],
         tariff: ['saving'],
@@ -110,12 +132,14 @@ describe('Kurzfassung für den Kunden', () => {
       if (brief.ring) expect(brief.ring.parts.length).toBeGreaterThanOrEqual(2)
       expect(mismatches(input, brief)).toEqual([])
       const { pages, layoutPages } = await renderCustomerBrief(input, name)
-      expect([1, 2]).toContain(layoutPages)
       expect(pages, 'gerenderte Seiten = geplante Seiten').toBe(layoutPages)
+      // Beide: genau drei Seiten; Solaranlage mit Rechnung: zwei; Speicher: höchstens drei.
+      const expected = { both: [3], pv: brief.measure ? [2] : [1, 2], storage: [2, 3], tariff: [1, 2], none: [1, 2] }
+      expect(expected[brief.case], name).toContain(layoutPages)
       // Keine Seite endet unter zwei Dritteln, ausser die Kurzfassung hat nur eine.
       const copy = customerBriefCopy(brief)
       const fill = customerBriefPageFill(brief, copy, customerBriefLayout(brief, copy))
-      if (fill.length === 2 && brief.case !== 'pv') {
+      if (fill.length >= 2 && (brief.case !== 'pv' || brief.measure)) {
         for (const f of fill) expect(f, `${name}: Seite gefüllt`).toBeGreaterThanOrEqual(2 / 3)
       }
     },
@@ -126,71 +150,77 @@ describe('Kurzfassung für den Kunden', () => {
   const NOTE_120 =
     'Für den Speicher ist ein Zuschuss aus der Landesförderung möglich, der Antrag muss vor der ' +
     'Bestellung beim Land eingehen'
-  const withNote = Object.entries(CASES).filter(([, i]) => buildCustomerBrief(i).incentives !== null)
+  const withNote = Object.entries(CASES).filter(([, i]) => buildCustomerBrief(i).steps !== null)
 
   it.each(withNote.map(([name]) => name))(
-    '%s mit Förderhinweis (120 Zeichen): wörtlich mit Punkt, weiter 1–2 Seiten',
+    '%s mit Förderhinweis (120 Zeichen): wörtlich mit Punkt unter der Förderung, Seiten wie geplant',
     async (name) => {
       expect(NOTE_120).toHaveLength(120)
       const input = { ...CASES[name]!, subsidyNote: NOTE_120 }
-      const brief = buildCustomerBrief(input)
-      const i = customerBriefCopy(brief).incentives!
-      const texts = i.slim ? [i.slim.text] : i.cards.filter((c) => c.label === 'Förderung').map((c) => c.text)
-      expect(texts).toHaveLength(1)
-      const expected = i.slim
-        ? `${NOTE_120}. ${customerBriefCopy(buildCustomerBrief(CASES[name]!)).incentives!.slim!.text}`
-        : brief.incentives!.subsidyEur !== null
-          ? `Ist schon eingerechnet. ${NOTE_120}.`
-          : `${NOTE_120}. Noch nicht eingerechnet.`
-      expect(texts[0]).toBe(expected)
+      const steps = customerBriefCopy(buildCustomerBrief(input)).steps!
+      expect(steps.sections[1]!.title).toBe('Schritt 2: Danach kommt die Förderung')
+      expect(steps.sections[1]!.note).toBe(`${NOTE_120}.`)
+      expect(steps.sections.filter((section) => section.note !== null)).toHaveLength(1)
       const { pages, layoutPages } = await renderCustomerBrief(input, `note120-${name}`)
-      expect([1, 2]).toContain(layoutPages)
       expect(pages).toBe(layoutPages)
     },
     30_000,
   )
 
-  /** Ein Gewerbe-Speicherfall mit Steuerwirkung — drei Karten, die Förderkarte so schmal wie möglich. */
-  function withStorageTax(input: PdfReportInput, subsidyEur: number): PdfReportInput {
-    const tax = { taxRatePercent: 23, investitionsfreibetragPercent: 15, depreciationYears: 10 }
-    const a = input.analysis
-    const perBattery = a.perBattery.map((e) => {
-      const subsidyAmount = Math.min(subsidyEur, e.totalInvestment)
+  /** Steuer (und wahlweise Förderung) für jede gezeigte Anlage — wie die Engine sie rechnet. */
+  function withTax(
+    input: PdfReportInput,
+    options: { pvYears?: number | null; storageYears?: number | null; storageSubsidyEur?: number; pvSubsidyEur?: number },
+  ): PdfReportInput {
+    const out = structuredClone(input)
+    const a = out.analysis
+    const base = { taxRatePercent: 23, investitionsfreibetragPercent: 15 }
+    const storageTax = options.storageYears ? { ...base, depreciationYears: options.storageYears } : null
+    a.perBattery = a.perBattery.map((e) => {
+      const subsidyAmount = Math.min(options.storageSubsidyEur ?? e.subsidyAmount, e.totalInvestment)
       const netInvestment = e.totalInvestment - subsidyAmount
+      const { taxEffect: _drop, ...rest } = e
+      void _drop
       return {
-        ...e,
+        ...rest,
         subsidyAmount,
         netInvestment,
-        taxEffectsIncluded: true,
-        taxEffect: calculateTaxEffectForBasis(netInvestment, e.totalSavingPerYear, a.assumptions.horizonYears, tax),
+        amortizationYears: netInvestment / e.totalSavingPerYear,
+        taxEffectsIncluded: storageTax !== null,
+        ...(storageTax
+          ? {
+              taxEffect: calculateTaxEffectForBasis(
+                netInvestment,
+                e.totalSavingPerYear,
+                a.assumptions.horizonYears,
+                storageTax,
+              ),
+            }
+          : {}),
       }
     })
-    return { ...input, analysis: { ...a, perBattery, assumptions: { ...a.assumptions, tax } } }
+    if (storageTax) a.assumptions = { ...a.assumptions, tax: storageTax }
+    else {
+      const { tax: _t, ...assumptions } = a.assumptions
+      void _t
+      a.assumptions = assumptions
+    }
+    const pv = a.plannedPvValue
+    if (pv) {
+      if (options.pvYears) pv.tax = { ...base, depreciationYears: options.pvYears }
+      else delete pv.tax
+      if (options.pvSubsidyEur !== undefined) pv.subsidyEur = options.pvSubsidyEur
+    }
+    return out
   }
 
-  it.each([
-    ['noch offen', 0],
-    ['mit Förderung', 2000],
-  ] as const)('drei Karten (%s) mit 120 Zeichen: gleiche Zeile, weiter 1–2 Seiten', async (label, subsidy) => {
-    const input = { ...withStorageTax(CASES['messzeitraum']!, subsidy), subsidyNote: NOTE_120 }
-    const brief = buildCustomerBrief(input)
-    const i = customerBriefCopy(brief).incentives!
-    expect(i.cards.map((c) => c.label)).toEqual(['Förderung', 'Steuerbonus im 1. Jahr', 'Abschreibung pro Jahr'])
-    expect(i.cards[0]!.text).toContain(NOTE_120)
-    const { pages, layoutPages } = await renderCustomerBrief(input, `note120-drei-karten-${label}`)
-    expect([1, 2]).toContain(layoutPages)
-    expect(pages).toBe(layoutPages)
-  }, 30_000)
+  const BOTH = CASES['geplante PV mit Speicher und Tarifwechsel']!
 
-  it('Förderhinweis: ohne Hinweis bleibt der Standardtext, ein Schlusspunkt wird nicht verdoppelt', () => {
+  it('Förderhinweis: ohne Hinweis keine Zeile, ein Schlusspunkt wird nicht verdoppelt', () => {
     const [name, input] = withNote[0]!
-    const plain = customerBriefCopy(buildCustomerBrief(input)).incentives!
-    const dotted = customerBriefCopy(buildCustomerBrief({ ...input, subsidyNote: 'Zuschuss möglich.' }))
-      .incentives!
-    const text = (c: typeof plain) => c.slim?.text ?? c.cards.find((x) => x.label === 'Förderung')!.text
-    expect(text(plain), name).not.toContain('Zuschuss')
-    expect(text(dotted)).toContain('Zuschuss möglich.')
-    expect(text(dotted)).not.toContain('möglich..')
+    const note = (i: PdfReportInput) => customerBriefCopy(buildCustomerBrief(i)).steps!.sections[1]!.note
+    expect(note(input), name).toBeNull()
+    expect(note({ ...input, subsidyNote: 'Zuschuss möglich.' })).toBe('Zuschuss möglich.')
   })
 
   it('Gleichheit: ein verfälschter Wert fällt auf (Positivkontrolle)', () => {
@@ -258,13 +288,19 @@ describe('Kurzfassung für den Kunden', () => {
   const pageOneCount = (copy: ReturnType<typeof customerBriefCopy>, amount: string) =>
     customerBriefTexts({
       ...copy,
+      chapters: { pv: copy.chapters.pv, storage: null, total: null },
+      secondTiles: null,
+      secondPayback: null,
       peaks: null,
       ring: null,
       ringSentence: null,
       storageAside: null,
       outlook: null,
-      incentives: null,
-      footnotes: { page1: [], page2: [] },
+      advice: null,
+      priceTable: null,
+      steps: null,
+      result: null,
+      footnotes: { page1: [], page2: [], page3: [] },
     }).body.split(amount).length - 1
 
   it('der Tarifbetrag steht auf Seite 1 nie doppelt', () => {
@@ -274,7 +310,7 @@ describe('Kurzfassung für den Kunden', () => {
     ).toBeGreaterThanOrEqual(2)
     for (const [name, input] of Object.entries(CASES)) {
       const brief = buildCustomerBrief(input)
-      if (brief.case !== 'storage' && brief.case !== 'pv') continue
+      if (brief.case !== 'storage' && brief.case !== 'pv' && brief.case !== 'both') continue
       const s = buildExecutiveSummary(input)
       const tariff = s.simple
         ? (s.simple.switchSavingEur ?? 0)
@@ -369,5 +405,189 @@ describe('Kurzfassung für den Kunden', () => {
         expect(apart, `${a.text} / ${b.text}`).toBe(true)
       }
     }
+  })
+
+  /** Werte einer Tabellenzeile als Zahlen („+5.986 €", „−2.000 €", „bis zu 3.118 €"); `null` für „noch offen". */
+  const amountsOf = (values: string[]) =>
+    values.map((v) => {
+      const m = /([+−-]?)([\d.]+) €/.exec(v)
+      return m ? (m[1] === '−' || m[1] === '-' ? -1 : 1) * Number(m[2]!.replace(/\./g, '')) : null
+    })
+
+  /** Fehler je Betragszeile, deren Gesamtspalte nicht die Summe der Anlagen ist. */
+  function columnSumErrors(copy: ReturnType<typeof customerBriefCopy>): string[] {
+    const steps = copy.steps
+    if (!steps || steps.columns.length < 3) return []
+    return steps.sections.flatMap((section) =>
+      section.rows.flatMap((row) => {
+        const values = amountsOf(row.values)
+        if (values.some((v) => v === null) || row.values.some((v) => v.includes('Jahr'))) return []
+        const plants = values.slice(0, -1) as number[]
+        const sum = plants.reduce((a, v) => a + v, 0)
+        return sum === values.at(-1) ? [] : [`${row.label}: ${sum} ≠ ${values.at(-1)}`]
+      }),
+    )
+  }
+
+  const stressCases: Record<string, PdfReportInput> = {
+    'beide, Förderung und Steuer': withTax(BOTH, { pvYears: 20, storageYears: 10, storageSubsidyEur: 2_000, pvSubsidyEur: 20_000 }),
+    'beide, Steuer ohne Förderung': withTax(BOTH, { pvYears: 20, storageYears: 10, storageSubsidyEur: 0 }),
+    'beide, kurze Abschreibung': withTax(BOTH, { pvYears: 3, storageYears: 2, storageSubsidyEur: 0 }),
+    'beide, nur Solaranlage mit Steuer': withTax(BOTH, { pvYears: 20, storageYears: null, storageSubsidyEur: 0 }),
+    // 15 Jahre Betrachtung: sonst rechnet sich ein Speicher mit 12,4 Jahren nicht und der Fall wäre „nur Solaranlage".
+    'beide, langer Gerätename, 12,4 Jahre': (() => {
+      const input = structuredClone(BOTH)
+      input.analysis.assumptions.horizonYears = 15
+      editRecommended(input, (e) => {
+        e.battery = {
+          ...e.battery,
+          name: 'Kostal & Dyness Retrofit Gewerbespeicher Hochvolt mit Solinteg MHT-50K-100 und Zusatzmodul',
+        }
+      })
+      const s = buildCustomerBrief(input).second!
+      editRecommended(input, (e) => {
+        e.totalInvestment = s.savingPerYearEur * 12.4
+        e.netInvestment = e.totalInvestment
+        e.amortizationYears = 12.4
+        e.netSavingOverHorizon = s.savingPerYearEur * 15 - e.totalInvestment
+      })
+      return withTax(input, { pvYears: 20, storageYears: 10, storageSubsidyEur: 0 })
+    })(),
+    'beide, siebenstellig, negatives Ergebnis': withTax(
+      (() => {
+        const input = structuredClone(BOTH)
+        input.analysis.plannedPvValue!.investmentEur = 1_250_000
+        return input
+      })(),
+      { pvYears: 20, storageYears: 10, storageSubsidyEur: 0 },
+    ),
+  }
+
+  it.each(Object.keys(stressCases))('%s: Zahlen wie im Report, drei Seiten', async (name) => {
+    const input = stressCases[name]!
+    const brief = buildCustomerBrief(input)
+    expect(brief.case).toBe('both')
+    expect(mismatches(input, brief)).toEqual([])
+    expect(columnSumErrors(customerBriefCopy(brief))).toEqual([])
+    const { pages, layoutPages } = await renderCustomerBrief(input, `stress-${name}`)
+    expect(layoutPages).toBe(3)
+    expect(pages).toBe(layoutPages)
+  }, 30_000)
+
+  it('Grenzfälle: „frühestens 12,4 Jahren", negatives Endergebnis ohne Schönreden', () => {
+    const long = customerBriefCopy(buildCustomerBrief(stressCases['beide, langer Gerätename, 12,4 Jahre']!))
+    expect(long.hero.dual!.right).toMatchObject({ label: 'ist bezahlt nach frühestens', number: '12,4' })
+    const negative = customerBriefCopy(buildCustomerBrief(stressCases['beide, siebenstellig, negatives Ergebnis']!))
+    expect(negative.result!.right.label).toBe('nach 10 Jahren fehlen noch')
+    expect(negative.result!.right.amount).not.toContain('−')
+    expect(negative.result!.sub).not.toContain('Danach sparen Sie')
+  })
+
+  it('Spaltensummen gehen in jedem Fall auf (Positivkontrolle: eine verfälschte Zelle fällt auf)', () => {
+    const all = { ...CASES, ...stressCases }
+    for (const [name, input] of Object.entries(all)) {
+      expect(columnSumErrors(customerBriefCopy(buildCustomerBrief(input))), name).toEqual([])
+    }
+    const copy = customerBriefCopy(buildCustomerBrief(stressCases['beide, Förderung und Steuer']!))
+    const tampered = structuredClone(copy)
+    tampered.steps!.sections[0]!.rows[0]!.values[2] = '1 €'
+    expect(columnSumErrors(tampered)).toHaveLength(1)
+  })
+
+  it('Endergebnis = letzter gerechneter Schritt der Tabelle, Gesamtanlage aus combinedPayback', () => {
+    const all = { ...CASES, ...stressCases }
+    for (const [name, input] of Object.entries(all)) {
+      const brief = buildCustomerBrief(input)
+      const copy = customerBriefCopy(brief)
+      const st = brief.steps
+      if (!st) continue
+      const last = st.tax?.payback ?? st.subsidy.payback ?? st.grossPayback
+      expect(st.result.years, name).toBe(last.total)
+      // Die letzte Ergebniszeile der Tabelle („Bezahlt nach …").
+      const lastRow = copy.steps!.sections.flatMap((section) => section.rows).filter((r) => r.emphasis).at(-1)!
+      if (Number.isFinite(last.total)) {
+        expect(lastRow.values.at(-1), name).toBe(`${yearsNumber(last.total)} ${yearsNumber(last.total) === '1' ? 'Jahr' : 'Jahren'}`)
+        expect(copy.result!.left.number, name).toBe(yearsNumber(last.total))
+      }
+      const measures = [brief.measure, brief.second].filter((m) => m !== null)
+      const engine = combinedPayback(
+        measures.map((m) => ({
+          basis: st.subsidy.payback || st.tax ? m.netInvestmentEur : m.investmentEur,
+          savingPerYear: m.savingPerYearEur,
+          tax: st.tax ? m.tax : null,
+        })),
+        st.result.horizonYears,
+      )
+      expect(st.result.netEur, name).toBe(engine.netSavingOverHorizon)
+      expect(st.result.years, name).toBe(engine.amortizationYears)
+    }
+  })
+
+  it('Fall beide: Tarifersparnis nie in Gesamtanlage oder Ring (Positivkontrolle: mit Tarif fiele es auf)', () => {
+    const both = Object.entries({ ...CASES, ...stressCases }).filter(
+      ([, i]) => buildCustomerBrief(i).case === 'both',
+    )
+    expect(both.length).toBeGreaterThan(0)
+    const check = (brief: CustomerBrief) => {
+      const allowed = brief.ring!.parts.every((p) => p.key === 'pv' || p.key === 'storage')
+      const sum = brief.measure!.savingPerYearEur + brief.second!.savingPerYearEur
+      return allowed && Math.abs(brief.ring!.totalEur - sum) < 1e-6 &&
+        brief.steps!.saving.reduce((a, v) => a + v, 0) ===
+          Math.round(brief.measure!.savingPerYearEur) + Math.round(brief.second!.savingPerYearEur)
+    }
+    for (const [name, input] of both) {
+      const brief = buildCustomerBrief(input)
+      expect(brief.tariffLine !== null || brief.hero.kind === 'dual', name).toBe(true)
+      expect(check(brief), name).toBe(true)
+    }
+    const brief = buildCustomerBrief(both[0]![1])
+    const tampered = structuredClone(brief)
+    tampered.ring!.parts.push({ key: 'switch', eur: 1000 })
+    tampered.ring!.totalEur += 1000
+    expect(check(tampered)).toBe(false)
+  })
+
+  it('Schritt 3 nur, wenn die Steuer für ALLE Anlagen gerechnet ist; Gewerbe sagt sonst einen Satz', () => {
+    const both = customerBriefCopy(buildCustomerBrief(stressCases['beide, Steuer ohne Förderung']!))
+    expect(both.steps!.sections.map((s) => s.title)).toContain('Schritt 3: Danach kommt die Steuer')
+    expect(both.steps!.after).toMatch(/^Stromkosten sind eine Betriebsausgabe\./)
+    const onlyPv = customerBriefCopy(buildCustomerBrief(stressCases['beide, nur Solaranlage mit Steuer']!))
+    expect(onlyPv.steps!.sections.map((s) => s.title)).not.toContain('Schritt 3: Danach kommt die Steuer')
+    expect(onlyPv.steps!.after).toBe('Die Steuer ist hier nicht eingerechnet.')
+    expect(onlyPv.result!.sub).toMatch(/^vor Förderung und Steuer\./)
+    expect(both.result!.sub).toMatch(/^nach Steuer, noch ohne Förderung\./)
+    const all = customerBriefCopy(buildCustomerBrief(stressCases['beide, Förderung und Steuer']!))
+    expect(all.result!.sub).toMatch(/^nach Förderung und Steuer\./)
+    expect(all.footnotes.page3.join(' ')).toContain('Gilt, wenn der Betrieb Gewinn macht.')
+    expect(all.footnotes.page3.join(' ')).toContain('Abschreibung 20 Jahre (Solaranlage) und 10 Jahre (Speicher)')
+  })
+
+  it('Steuerzeilen: Bonus, Abschreibung und Mehrsteuer wie im Report, „pro Jahr" in den Beschriftungen', () => {
+    const input = stressCases['beide, Förderung und Steuer']!
+    const brief = buildCustomerBrief(input)
+    const st = brief.steps!.tax!
+    const pv = plannedPvFirstOf(input.analysis)!.taxEffect!
+    expect(st.ifb[0]).toBe(Math.round(pv.ifbEffect))
+    expect(st.depreciation[0]).toBe(Math.round(pv.annualDepreciationEffect))
+    expect(st.profitTax[0]).toBe(-Math.round(brief.measure!.savingPerYearEur * 0.23))
+    const rows = customerBriefCopy(brief).steps!.sections[2]!.rows
+    expect(rows.map((r) => [r.label, r.perYear])).toEqual([
+      ['Steuerbonus im 1. Jahr', false],
+      ['Weniger Steuer durch Abschreibung', true],
+      ['Mehr Steuer durch höheren Gewinn', true],
+      ['Bezahlt nach, mit Steuer', false],
+    ])
+  })
+
+  it('Unser Rat: Zahlwort von zwei bis zwölf, darüber ein Vielfaches', () => {
+    expect(factorPhrase(1.5)).toBe('rund zweimal so viel')
+    expect(factorPhrase(8.7)).toBe('rund neunmal so viel')
+    expect(factorPhrase(12.4)).toBe('rund zwölfmal so viel')
+    expect(factorPhrase(12.6)).toBe('ein Vielfaches')
+    const brief = buildCustomerBrief(stressCases['beide, langer Gerätename, 12,4 Jahre']!)
+    const advice = customerBriefCopy(brief).advice!
+    const factor = brief.measure!.savingPerYearEur / brief.second!.savingPerYearEur
+    expect(advice.text).toContain(`Zuerst die Solaranlage bauen, sie bringt ${factorPhrase(factor)}.`)
+    expect(advice.text).toContain('Den Speicher danach mit echten Messwerten neu prüfen.')
   })
 })
