@@ -9,6 +9,7 @@ import {
   NETZBETREIBER_LABELS,
   TARIFF_SETS,
   type AnalysisSubsidyProgram,
+  type AnalysisTaxAssumptions,
   type BatteryCatalogMeta,
   type BatteryRoiEntry,
   type BillingModel,
@@ -64,6 +65,7 @@ import {
 import type { ReportBuildContext } from './context'
 import { distinctInvoicePeriods, formatInvoiceRanges, mergeInvoiceRanges } from './invoice-periods'
 import { peaksAreMeasured } from './peak-load'
+import { plannedPvYearOf, shownPvInvestmentOf } from './planned-pv'
 import { hasPvValueChapter } from './pv-value'
 import { comparisonTariffHintsOf, type ComparisonTariffHintsInput } from './seasonal-switch'
 import { block, ref, t, REF_PLACE, type ReportText } from './report-text'
@@ -199,9 +201,7 @@ export function buildAssumptions(
           recommended ? catalogMeta?.[recommended.battery.id] : undefined,
           a.subsidyPrograms,
         )),
-    ...(a.tax && !negativeAddon
-      ? taxAssumptionLines(a.tax).map((line) => neutralRow(line.label, line.value))
-      : []),
+    ...taxAndPvRows(analysis, a.tax && !negativeAddon ? a.tax : undefined),
   ]
 
   return {
@@ -226,6 +226,29 @@ export function buildAssumptions(
       'in der Tabelle „Tarifkomponenten"',
     )}, mit ihrer Herkunft daneben.`,
   }
+}
+
+/**
+ * Steuerzeilen des Speichers und die Angaben der geplanten PV (Förderung, Abschreibungsdauer). Steuersatz
+ * und Freibetrag stehen einmal; ohne Speicher-Steuerzeilen kommen sie aus den Angaben der PV.
+ */
+function taxAndPvRows(analysis: PdfReportAnalysis, storageTax: AnalysisTaxAssumptions | undefined): ReportRow[] {
+  const pv = analysis.plannedPvValue
+  const pvTax = plannedPvYearOf(analysis)?.tax ?? null
+  const storageLines = storageTax
+    ? taxAssumptionLines(storageTax).map((line) =>
+        pvTax && line.label === 'Abschreibungsdauer' ? { ...line, label: 'Abschreibungsdauer Speicher' } : line,
+      )
+    : pvTax
+      ? taxAssumptionLines({ ...pvTax, depreciationYears: null })
+      : []
+  const subsidy =
+    pv?.investmentEur !== undefined ? shownPvInvestmentOf(pv.investmentEur, pv.subsidyEur).subsidyEur : null
+  return [
+    ...storageLines.map((line) => neutralRow(line.label, line.value)),
+    ...(subsidy === null ? [] : [neutralRow('Förderung PV-Anlage', formatEur(subsidy))]),
+    ...(pvTax ? [neutralRow('Abschreibungsdauer PV-Anlage', `${pvTax.depreciationYears} Jahre`)] : []),
+  ]
 }
 
 /**

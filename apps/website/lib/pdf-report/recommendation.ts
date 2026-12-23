@@ -57,6 +57,7 @@ import type { ReportNotice, ReportPoint, ReportRow, ReportStatement } from './st
 import { primaryEntryOf, recommendedEntryOf } from './summary'
 import type { AnnualScenarioPvInput } from './annual-scenario'
 import { headlineLoadControlEur, headlineStorageOf, ifbEffectForHeadline, taxEffectOf } from './headline-storage'
+import { plannedPvYearOf } from './planned-pv'
 import type { PdfReportAnalysis } from './types'
 
 /**
@@ -398,16 +399,26 @@ export function buildRecommendation(
         },
       ]
     : []
+  // Ist nur für die geplante PV eine Steuerwirkung gerechnet, sagt der Punkt ausdrücklich, dass er den Speicher meint.
+  const pvTaxOnly = plannedPvYearOf(analysis)?.taxEffect != null
   const taxes: ReportPoint[] = entry.taxEffectsIncluded
     ? []
     : [
-        {
-          title: 'Ohne Steuervorteil gerechnet',
-          text: subsidy
-            ? 'Ein Steuervorteil ist nicht angegeben und deshalb in keiner dieser Zahlen enthalten.'
-            : 'Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen ' +
-              'enthalten — mit einer Förderung fiele die Investition niedriger aus.',
-        },
+        pvTaxOnly
+          ? {
+              title: 'Speicher ohne Steuervorteil gerechnet',
+              text:
+                `Für den Speicher ist ${subsidy ? 'kein Steuervorteil' : 'weder Förderung noch Steuervorteil'} ` +
+                'angegeben; die Zahlen dieses Kapitels enthalten deshalb keinen. Die steuerliche Wirkung der ' +
+                'geplanten PV steht in deren Kapitel.',
+            }
+          : {
+              title: 'Ohne Steuervorteil gerechnet',
+              text: subsidy
+                ? 'Ein Steuervorteil ist nicht angegeben und deshalb in keiner dieser Zahlen enthalten.'
+                : 'Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen ' +
+                  'enthalten — mit einer Förderung fiele die Investition niedriger aus.',
+            },
       ]
 
   return {

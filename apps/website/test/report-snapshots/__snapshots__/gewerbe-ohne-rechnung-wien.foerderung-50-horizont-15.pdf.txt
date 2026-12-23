@@ -258,7 +258,7 @@ jede Umstellung an Speicher oder Verbrauch. Über die 365 gemessenen Tage hätte
 Netz und Abgaben gekostet. Ob das weniger ist als heute, zeigt erst der Vergleich mit Ihrer Stromrechnung.
 
 aWATTar HOURLY mit Ladesteuerung
- Gesamtinvestition                                                                                        € 7.691
+ Gesamtinvestition                                                                                       € 7.691
 
  Förderung (von Ihnen eingetragen)                                                                     -€ 3.846
 
@@ -296,7 +296,7 @@ Unsere Empfehlung: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
 
     Installationspauschale (Richtwert)                                                                  € 1.900
 
-    Gesamtinvestition                                                                                    € 7.691
+    Gesamtinvestition                                                                                   € 7.691
 
     Förderung (von Ihnen eingetragen)                                                                 -€ 3.846
 
@@ -578,7 +578,7 @@ Annahmen & Rechenweise — Stand dieser Berechnung
 
  Batteriepreis (Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40)                                  € 198,43 / kWh
 
- Gesamtinvestition                                                                                              € 7.691
+ Gesamtinvestition                                                                                             € 7.691
 
  Förderung (von Ihnen eingetragen)                                                                           -€ 3.846
 

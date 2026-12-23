@@ -12,6 +12,7 @@ import {
 } from 'engine'
 import {
   sumCovered,
+  type AnalysisTaxAssumptions,
   type EnergySavingComponents,
   type LoadProfile,
   type PlannedPvPeriod,
@@ -28,6 +29,10 @@ export type PlannedPvValueOptions = {
   tariff: TariffParams
   pricing: TariffPricingInputs | undefined
   investmentEur: number | null
+  /** Eingetragene Förderung netto; nur mit Investition wirksam. */
+  subsidyEur?: number | null
+  /** Steuerangaben der PV (`readDraftPlannedPvTax`); nur mit Investition übernommen. */
+  tax?: AnalysisTaxAssumptions | null
 }
 
 /**
@@ -36,6 +41,8 @@ export type PlannedPvValueOptions = {
  */
 export function buildPlannedPvValue(options: PlannedPvValueOptions): PlannedPvValue | null {
   const { measuredLoad, netLoad, tariff, pricing, investmentEur } = options
+  const subsidyEur = investmentEur === null ? null : (options.subsidyEur ?? null)
+  const tax = investmentEur === null ? null : (options.tax ?? null)
   if (pricing === undefined || measuredLoad.readings.length === 0) return null
 
   const periodOf = (without: LoadProfile, withPv: LoadProfile): PlannedPvPeriod | null => {
@@ -125,7 +132,12 @@ export function buildPlannedPvValue(options: PlannedPvValueOptions): PlannedPvVa
       ? {}
       : {
           investmentEur,
-          amortizationYears: annual && annual.valueEur > 0 ? investmentEur / annual.valueEur : null,
+          amortizationYears:
+            annual && annual.valueEur > 0
+              ? Math.max(0, investmentEur - Math.min(subsidyEur ?? 0, investmentEur)) / annual.valueEur
+              : null,
+          ...(subsidyEur === null ? {} : { subsidyEur }),
+          ...(tax === null ? {} : { tax }),
         }),
   }
 }

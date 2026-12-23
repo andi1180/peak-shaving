@@ -255,7 +255,7 @@ Ihr Verbrauch in Zahlen
 
  Ø Tagesverbrauch                                                                               402 kWh / Tag
 
- Lastfaktor                                                                                               37,2 %
+ Lastfaktor                                                                                              37,2 %
  Ø Leistung im Verhältnis zur Spitze von 45 kW
 
 Der Lastfaktor setzt Ihre durchschnittliche Leistung ins Verhältnis zu Ihrer höchsten. Ein niedriger Wert steht
@@ -341,23 +341,23 @@ Welches Gerät — und was es kostet.
 
 Unsere Empfehlung: Kostal & Dyness Retrofit S
 3,4 Jahre bis sich die Investition von € 8.550 bezahlt gemacht hat
-    Speicher (12,3 kW / 29,2 kWh)                                                                        € 6.650
+    Speicher (12,3 kW / 29,2 kWh)                                                                       € 6.650
 
-    Installationspauschale (Richtwert)                                                                    € 1.900
+    Installationspauschale (Richtwert)                                                                   € 1.900
 
-    Gesamtinvestition                                                                                    € 8.550
+    Gesamtinvestition                                                                                   € 8.550
 
-    Ersparnis pro Jahr (auf ein Jahr hochgerechnet)                                                      € 2.495
+    Ersparnis pro Jahr (auf ein Jahr hochgerechnet)                                                     € 2.495
 
-    Netto über 10 Jahre                                                                                 € 16.398
+    Netto über 10 Jahre                                                                                € 16.398
 
-    Kapp-Schwelle                                       zwischen 27,5 kW und 32,7 kW (je Abrechnungsperiode)
+    Kapp-Schwelle                                      zwischen 27,5 kW und 32,7 kW (je Abrechnungsperiode)
 
-    Ø Monatsspitze heute                                                                                 42,6 kW
+    Ø Monatsspitze heute                                                                                42,6 kW
 
-    Ø Monatsspitze mit dem Speicher                                                                      30,3 kW
+    Ø Monatsspitze mit dem Speicher                                                                     30,3 kW
 
-    EAG-Förderbeitrag Leistung heute                                            € 240 pro Jahr (€ 5,62 / kW·a)
+    EAG-Förderbeitrag Leistung heute                                           € 240 pro Jahr (€ 5,62 / kW·a)
 
 1       Die wirtschaftlichste Option
         Aus dem Katalog schneidet dieses Gerät über 10 Jahre am besten ab — gereiht wird nach der
@@ -386,7 +386,7 @@ Unsere Empfehlung: Kostal & Dyness Retrofit S
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 8 von 19
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                         www.coolin.at · Seite 8 von 19
     COOLiN ENERGY          Muster Gastro GmbH
 
 
@@ -552,7 +552,7 @@ beim empfohlenen Gerät.
  40,96 kWh mit Solinteg kW                                                                                 weniger über
  MHT-20K-40                                                                                                    10 Jahre
 
- GoodWe Lynx D 30           30 kWh / 18 kW      € 12.038           € 1.945      6,2 Jahre       € 7.415         € 8.983
+ GoodWe Lynx D 30           30 kWh / 18 kW      € 12.038           € 1.945      6,2 Jahre      € 7.415          € 8.983
  kWh mit GoodWe ET -                                                                                       weniger über
  GW29.9K-ET                                                                                                    10 Jahre
 

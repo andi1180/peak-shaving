@@ -5,6 +5,7 @@ import {
   minBillableKwFallsBackToZero,
   parseNetzebeneDraftValue,
   readDraftEstimatedPvPeakMode,
+  readDraftPlannedPvTax,
   readDraftPvInvestmentEurNet,
   readDraftFinancialParams,
 } from './metering-point-draft'
@@ -183,5 +184,21 @@ describe('readDraftPvInvestmentEurNet', () => {
     }
     expect(readDraftPvInvestmentEurNet({ hasPv: true, pvInvestmentEurNet: 120_000 })).toBeNull()
     expect(readDraftPvInvestmentEurNet({ pvInvestmentEurNet: 120_000 })).toBeNull()
+  })
+})
+
+describe('readDraftPlannedPvTax', () => {
+  const draft = { hasPv: true, pvStage: 'planned', taxRatePercent: 23, investitionsfreibetragPercent: 15 }
+
+  it('nur Gewerbe, mit Steuersatz UND PV-Abschreibungsdauer; die Dauer ist die der PV', () => {
+    expect(readDraftPlannedPvTax({ ...draft, depreciationYears: 10, pvDepreciationYears: 20 }, 'gewerbe')).toEqual({
+      taxRatePercent: 23,
+      investitionsfreibetragPercent: 15,
+      depreciationYears: 20,
+    })
+    expect(readDraftPlannedPvTax({ ...draft, depreciationYears: 10 }, 'gewerbe')).toBeNull()
+    expect(readDraftPlannedPvTax({ ...draft, pvDepreciationYears: 20 }, 'heim')).toBeNull()
+    expect(readDraftPlannedPvTax({ ...draft, taxRatePercent: undefined, pvDepreciationYears: 20 }, 'gewerbe')).toBeNull()
+    expect(readDraftPlannedPvTax({ ...draft, pvStage: 'existing', pvDepreciationYears: 20 }, 'gewerbe')).toBeNull()
   })
 })

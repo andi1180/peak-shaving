@@ -28,7 +28,7 @@ const { DataEntryPv } = await import('@/components/admin/data-entry-pv')
 const LABEL =
   'Lastspitzen vorsichtig rechnen: geplante PV bei den Spitzen nicht anrechnen (empfohlen)'
 
-function render(draft: Record<string, unknown>): string {
+function render(draft: Record<string, unknown>, segment: 'privat' | 'betrieb' | null = null): string {
   return renderToStaticMarkup(
     createElement(DataEntryPv, {
       projectId: '11111111-2222-4333-8444-555555555555',
@@ -45,6 +45,7 @@ function render(draft: Record<string, unknown>): string {
       postalCode: null,
       country: 'AT',
       nextHref: null,
+      segment,
     }),
   )
 }
@@ -87,5 +88,23 @@ describe('PV-Station — Investition der geplanten PV', () => {
     for (const draft of [{}, { hasPv: false }, { hasPv: true, pvStage: 'existing' }]) {
       expect(investment(render(draft))).toBeUndefined()
     }
+  })
+})
+
+describe('PV-Station — Förderung und Abschreibungsdauer der geplanten PV', () => {
+  const planned = { hasPv: true, pvStage: 'planned', pvInvestmentEurNet: 100_000 }
+  const field = (html: string, name: string) => new RegExp(`<input[^>]*name="${name}"[^>]*>`).exec(html)?.[0]
+
+  it('Förderung immer, Abschreibungsdauer nur im Gewerbepfad, jeweils mit gespeichertem Stand', () => {
+    const betrieb = render({ ...planned, pvSubsidyEurNet: 20_000, pvDepreciationYears: 20 }, 'betrieb')
+    expect(field(betrieb, 'pvSubsidy')).toContain('value="20000"')
+    expect(field(betrieb, 'pvDepreciationYears')).toContain('value="20"')
+    expect(betrieb).toContain('name="taxFields"')
+    expect(betrieb).toContain('Angaben speichern')
+
+    const privat = render({ ...planned, pvSubsidyEurNet: 20_000, pvDepreciationYears: 20 }, 'privat')
+    expect(field(privat, 'pvSubsidy')).toContain('value="20000"')
+    expect(field(privat, 'pvDepreciationYears')).toBeUndefined()
+    expect(privat).not.toContain('name="taxFields"')
   })
 })

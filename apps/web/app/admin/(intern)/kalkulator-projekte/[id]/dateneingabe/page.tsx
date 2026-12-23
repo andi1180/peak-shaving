@@ -521,6 +521,7 @@ export default async function AdminProjectDataEntryPage({
               postalCode={project.postal_code}
               country={project.country}
               nextHref={next ? stationHref(project.id, next.id) : null}
+              segment={currentSegment}
             />
           )}
 

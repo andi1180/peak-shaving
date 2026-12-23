@@ -1953,6 +1953,36 @@ describe('PV-Station', () => {
       },
     )
 
+    it('Förderung und Abschreibungsdauer: gespeichert, geprüft, ohne Investition abgewiesen', async () => {
+      draft = { ...EXISTING, hasPv: true, pvStage: 'planned' }
+      const form = (inv: string, sub: string, years: string | null) => {
+        const fd = investForm(inv)
+        fd.set('pvSubsidy', sub)
+        if (years !== null) {
+          fd.set('taxFields', '1')
+          fd.set('pvDepreciationYears', years)
+        }
+        return fd
+      }
+      expect((await saveMeteringPointPvInvestmentAction({}, form('173.500', '20.000', '20'))).success).toBeDefined()
+      expect(draft).toMatchObject({ pvInvestmentEurNet: 173_500, pvSubsidyEurNet: 20_000, pvDepreciationYears: 20 })
+
+      expect((await saveMeteringPointPvInvestmentAction({}, form('173.500', '200.000', '20'))).fieldErrors?.pvSubsidy).toBeDefined()
+      expect((await saveMeteringPointPvInvestmentAction({}, form('173.500', '', '31'))).fieldErrors?.pvDepreciationYears).toBeDefined()
+      // Investition geleert, Förderung steht noch im Formular: Feldfehler, nichts gespeichert.
+      expect((await saveMeteringPointPvInvestmentAction({}, form('', '20.000', '20'))).fieldErrors?.pvInvestment).toBeDefined()
+      expect(draft).toMatchObject({ pvInvestmentEurNet: 173_500, pvSubsidyEurNet: 20_000, pvDepreciationYears: 20 })
+
+      // Privat (ohne Steuerfelder): die Dauer bleibt unberührt; alles leer entfernt alle drei.
+      expect((await saveMeteringPointPvInvestmentAction({}, form('150.000', '', null))).success).toBeDefined()
+      expect(draft).toMatchObject({ pvInvestmentEurNet: 150_000, pvDepreciationYears: 20 })
+      expect(draft).not.toHaveProperty('pvSubsidyEurNet')
+      await saveMeteringPointPvInvestmentAction({}, form('', '', null))
+      for (const key of ['pvInvestmentEurNet', 'pvSubsidyEurNet', 'pvDepreciationYears']) {
+        expect(draft).not.toHaveProperty(key)
+      }
+    })
+
     it('ein erneutes „geplant" behält die Investition', async () => {
       draft = { ...EXISTING, hasPv: true, pvStage: 'planned', pvInvestmentEurNet: 1000 }
       await saveMeteringPointPvChoiceAction({}, pvForm('geplant'))
@@ -2775,8 +2805,10 @@ describe('deleteMeteringPointPvAction', () => {
     }
     expect(PV_DRAFT_KEYS).toContain('estimatedPvPeakMode')
     expect(PV_DRAFT_KEYS).toContain('pvInvestmentEurNet')
-    // Die Antwort, die Stufe, der Spitzen-Modus, die Investition, die Flächen und die Profil-Schlüssel — und sonst nichts.
-    expect(PV_DRAFT_KEYS).toHaveLength(PV_PROFILE_DRAFT_KEYS.length + 5)
+    expect(PV_DRAFT_KEYS).toContain('pvSubsidyEurNet')
+    expect(PV_DRAFT_KEYS).toContain('pvDepreciationYears')
+    // Antwort, Stufe, Spitzen-Modus, Investition, Förderung, Abschreibungsdauer, Flächen und Profil-Schlüssel — sonst nichts.
+    expect(PV_DRAFT_KEYS).toHaveLength(PV_PROFILE_DRAFT_KEYS.length + 7)
   })
 
   it('⚠ löscht ALLE PV-Schlüssel samt Vermerken — nicht nur `hasPv`', async () => {

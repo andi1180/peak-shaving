@@ -248,6 +248,15 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Geplante PV: Förderung und Steuerwirkung (23.12.2026)
+
+Entwurfsschlüssel `pvSubsidyEurNet` und `pvDepreciationYears` (nur Gewerbe), gepflegt im Investitionsformular der PV-Station, beide in
+`PLANNED_PV_ONLY_DRAFT_KEYS`. `plannedPvValue.subsidyEur`/`.tax` (`readDraftPlannedPvTax`); Amortisation auf Investition − Förderung.
+Report: `plannedPvYearOf` liefert Netto-Investition und Steuerwirkung (Engine `calculateTaxEffectForBasis`, keine zweite Formel), Steuersatz/IFB
+aus `assumptions.tax`, wenn vorhanden. Eigener Vertrag: Kopfzahl des PV-Kapitels zum neuen Vertragspreis. Weg-Name „Ihr eigener Vertrag zum neuen
+Preis, mit Speicher" (`comparisonStorageWayLabel`). Report-Schriften: Unterschneidung „7." auf 0 (`apps/website/scripts/fix-seven-kerning.py`).
+**⚠** `apps/web/assets/schnellreport-fonts` trägt noch die alte Unterschneidung.
+
 ### Geplante PV als Hauptmaßnahme im PDF-Report (23.12.2026)
 
 Nur mit geplanter PV in den Kosten UND Jahreswert > 0 (`plannedPvFirstOf`, `pdf-report/planned-pv.ts`), sonst bitgleich. PV-Wert und

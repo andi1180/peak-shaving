@@ -440,7 +440,7 @@ Börsenpreis-Tarif gewesen wäre.
 Das zahlten Sie mit der geplanten PV — heutiger Tarif und aWATTar
  Ihr Tarif mit der geplanten PV                                                                         € 33.275
 
- aWATTar ohne Steuerung                                                                                 € 27.284
+ aWATTar ohne Steuerung                                                                                € 27.284
 
  aWATTar mit Ladesteuerung                                                                              € 26.287
 

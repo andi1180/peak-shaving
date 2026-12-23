@@ -423,6 +423,36 @@ const CASES: SnapshotCase[] = [
       absent: ['gefunden', 'Wechseln Sie', 'Ihr Vergleichstarif', 'Wechsel im Jahreslauf'],
     },
   },
+  // Fall G, eigener Vertrag, dazu PV-Investition mit zugesagter Förderung und Steuerwirkung (Gewerbe).
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.eigener-vertrag-pv-foerderung-steuer',
+    draftPatch: {
+      ...FESTPREIS_SPEICHER_DRAFT,
+      tariffComparisonRelation: 'own_contract',
+      pvInvestmentEurNet: 145_000,
+      pvSubsidyEurNet: 20_000,
+      pvDepreciationYears: 20,
+      taxRatePercent: 23,
+      investitionsfreibetragPercent: 15,
+    },
+    pricingPatch: { dynamicTariff: AWATTAR_HOURLY_AT_DYNAMIC },
+    textChecks: {
+      contains: [
+        'Förderung PV-Anlage',
+        'Investition nach Förderung € 125.000',
+        'Steuerliche Wirkung der PV-Anlage (Richtwert)',
+        'Abschreibungsdauer PV-Anlage',
+        'zum neuen Vertragspreis',
+        'Ihr eigener Vertrag zum neuen Preis, mit Speicher',
+        // Eine Kopfzahl: PV-Kapitel, Vorderseite und Vorschlag nennen denselben Wert zum neuen Vertragspreis.
+        '€ 14.159 weniger Stromkosten pro Jahr zum neuen Vertragspreis',
+        'pro Jahr · € 125.000 Investition nach Förderung,',
+        'senkt Ihre Stromkosten um geschätzt € 14.159 pro Jahr',
+      ],
+      absent: ['Ihr eigener Vertrag mit Speicher'],
+    },
+  },
   // Baustein „Ausblick" (Standard aus) in den Fällen, die seine Bedingungen erfüllen.
   {
     ...PLANNED_PV,
@@ -948,8 +978,16 @@ describe('Report-Snapshots der Referenzfälle', () => {
       }
       // Mit Förderung trägt das PDF mindestens einen Förderblock — ausser kein Zusatzspeicher rechnet sich.
       const blocks = checkSubsidyArithmetic(pdfText)
-      if (/subsidy/i.test(Object.keys(c.draftPatch ?? {}).join(' '))) {
+      if (Object.keys(c.draftPatch ?? {}).some((key) => /^(subsidy|fixedSubsidy)/.test(key))) {
         if (!pdfText.includes('Lohnt sich ein zusätzlicher Speicher?')) expect(blocks).toBeGreaterThan(0)
+      }
+      // PV-Förderung: gezeigte Investition − gezeigte Förderung = gezeigte Investition nach Förderung.
+      if (c.draftPatch?.pvSubsidyEurNet !== undefined) {
+        const line = (label: string) => pdfText.split('\n').find((l) => l.trim().startsWith(label))!
+        const eur = (l: string) => Number(/(-?)€\s?([\d.]+)/.exec(l)![2]!.replace(/\./g, ''))
+        expect(eur(line('Investition PV-Anlage')) - eur(line('Förderung PV-Anlage'))).toBe(
+          eur(line('Investition nach Förderung')),
+        )
       }
       c.checkResult?.(result, input)
       const shown = reportInputForDisplay(input)

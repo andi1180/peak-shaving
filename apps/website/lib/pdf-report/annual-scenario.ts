@@ -3,6 +3,7 @@ import type { AnnualScenario, AnnualScenarioWays } from 'shared'
 
 import { formatEur } from '@/lib/format'
 import {
+  comparisonStorageWayLabel,
   contractPriceNote,
   isOwnContract,
   OWN_CONTRACT_NEW_PRICE_DATIVE,
@@ -236,7 +237,7 @@ export function buildAnnualScenarioChapter(input: PdfReportInput): AnnualScenari
             ...(path && fixed
               ? [
                   {
-                    label: `${switchTarget} mit Speicher`,
+                    label: comparisonStorageWayLabel(switchTarget, ownContract && path.side === 'comparison'),
                     value: formatEur(path.costWithoutStorageEur - savings.controlEur),
                     tone: 'neutral' as const,
                   },

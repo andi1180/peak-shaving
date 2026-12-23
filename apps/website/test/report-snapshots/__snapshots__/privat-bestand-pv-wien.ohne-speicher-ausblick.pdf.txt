@@ -587,7 +587,7 @@ Unterschiede, die aus der Last stammen und nicht aus der Steuerung.
 
 
 Zu welchem Preis wird geladen?
- Geladen zu                                                               17,84 ct/kWh · 1 767,8 kWh bezogen
+ Geladen zu                                                              17,84 ct/kWh · 1 767,8 kWh bezogen
 
  Entladen zu                                                         30,75 ct/kWh · 1 550,8 kWh abgegeben
 

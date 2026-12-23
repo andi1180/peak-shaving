@@ -13,11 +13,12 @@ import { buildReportContext } from './context'
 import { PLANNED_PV_SECTION, buildReportAgenda } from './content'
 import { buildExecutiveSummary } from './executive-summary'
 import { peakShavingChartData, peakShavingChartPlacement } from './peak-shaving-chart'
-import { buildPlannedPvChapter } from './planned-pv'
+import { PLANNED_PV_TAX_TITLE, buildPlannedPvChapter, plannedPvYearOf } from './planned-pv'
 import { reportInputForDisplay } from './price-display'
 import { buildReportLayout } from './layout'
 import { buildReportRegistry } from './registry'
 import { statementPoints } from './statement'
+import { buildRecommendation } from './recommendation'
 import { buildReportSummary } from './summary'
 import { buildWaysChapter } from './ways'
 
@@ -96,6 +97,64 @@ describe('Kapitel „Ihre geplante PV-Anlage"', () => {
     expect(rowsOf(withPv({ investmentEur: 145_000, amortizationYears: 6.42 }))).toMatchObject({
       'Investition PV-Anlage': '€ 145.000 (netto)',
       'Amortisation der PV-Anlage': '6,4 Jahre',
+    })
+  })
+
+  describe('Förderung und Steuerwirkung (Kontrollwerte: 10 Jahre, 23 %, IFB 15 %, 20 Jahre, 27.137,50 €/Jahr)', () => {
+    const TAX = { taxRatePercent: 23, investitionsfreibetragPercent: 15, depreciationYears: 20 }
+    const caseOf = (patch: Partial<PlannedPvValue>): AnalysisResult => {
+      const base = withPv({ investmentEur: 173_500, ...patch })
+      return {
+        ...base,
+        assumptions: { ...base.assumptions, horizonYears: 10, tax: undefined },
+        plannedPvValue: {
+          ...base.plannedPvValue!,
+          annual: { ...base.plannedPvValue!.annual!, valueEur: 27_137.5 },
+        },
+      }
+    }
+
+    it.each([
+      [undefined, 5_985.75, 1_995.25, 6.393, 7.318, 61_397],
+      [20_000, 5_295.75, 1_765.25, 5.656, 6.54, 78_407],
+    ])('Förderung %s', (subsidyEur, ifb, afa, before, after, net) => {
+      const year = plannedPvYearOf(caseOf({ tax: TAX, ...(subsidyEur ? { subsidyEur } : {}) }))!
+      expect(year.netInvestmentEur).toBe(173_500 - (subsidyEur ?? 0))
+      expect(year.amortizationYears).toBeCloseTo(before, 3)
+      expect(year.taxEffect!.ifbEffect).toBeCloseTo(ifb, 6)
+      expect(year.taxEffect!.annualDepreciationEffect).toBeCloseTo(afa, 6)
+      expect(year.taxEffect!.amortizationYearsAfterTax).toBeCloseTo(after, 3)
+      expect(year.taxEffect!.netSavingOverHorizonAfterTax).toBeCloseTo(net, 6)
+    })
+
+    it('Kapitel: Förderzeilen gehen gerundet auf, Steuerblock nur mit PV-Steuerangaben', () => {
+      const rows = rowsOf(caseOf({ subsidyEur: 20_000.4, tax: TAX }))
+      expect(rows).toMatchObject({
+        'Investition PV-Anlage': '€ 173.500 (netto)',
+        'Förderung PV-Anlage': '-€ 20.000',
+        'Investition nach Förderung': '€ 153.500',
+      })
+      const withTax = buildPlannedPvChapter(inputOf(caseOf({ tax: TAX })))!.figures.subBlock!
+      expect(withTax.title).toBe(PLANNED_PV_TAX_TITLE)
+      expect(withTax.rows.map((r) => r.label)).toContain('Steuerersparnis durch Abschreibung, über 20 Jahre')
+      // Ohne PV-Abschreibungsdauer entsteht im Ergebnis kein `tax` — und dann kein Block.
+      expect(buildPlannedPvChapter(inputOf(caseOf({})))!.figures.subBlock).toBeUndefined()
+    })
+
+    it('nur die PV mit Steuerwirkung: der Steuer-Punkt der Empfehlung sagt, dass er den Speicher meint', () => {
+      const titlesOf = (result: AnalysisResult) => {
+        const input = inputOf(result)
+        const entry = input.analysis.perBattery.find((e) => e.battery.id === input.analysis.recommendation!.batteryId)!
+        return (buildRecommendation(input.analysis, entry, input.loadProfile).points ?? []).map((p) => p.title)
+      }
+      expect(titlesOf(caseOf({ tax: TAX }))).toContain('Speicher ohne Steuervorteil gerechnet')
+      expect(titlesOf(caseOf({}))).toContain('Ohne Steuervorteil gerechnet')
+    })
+
+    it('Steuersatz und Freibetrag des Reports gelten auch für die PV', () => {
+      const base = caseOf({ tax: TAX })
+      const shared = { ...base, assumptions: { ...base.assumptions, tax: { ...TAX, taxRatePercent: 25, depreciationYears: 10 } } }
+      expect(plannedPvYearOf(shared)!.tax).toEqual({ ...TAX, taxRatePercent: 25 })
     })
   })
 

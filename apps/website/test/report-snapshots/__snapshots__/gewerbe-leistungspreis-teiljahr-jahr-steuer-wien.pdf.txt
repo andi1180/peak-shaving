@@ -44,14 +44,14 @@ Ihr Lastgang
 
 
        0
-           Mär       Apr                     Mai                    Jun                    Jul                        Aug
+           Mär       Apr                     Mai                    Jun                   Jul                      Aug
 
 Die Balken zeigen Ihre höchste Leistung pro Tag. Der höchste Balken im Monat bestimmt die
 Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert).
 
 Ihre Stromkosten pro Jahr
 Ihr Tarif heute
-                                                                                                                        € 34.794
+                                                                                                                      € 34.794
 
 aWATTar (Börsenpreis)
                                                                                           € 26.769
@@ -178,7 +178,7 @@ hinten im Detail erklärt. Die Gesamtzahl entspricht der Seite „Auf einen Blic
 Werte im gemessenen Zeitraum zusammensetzen, steht in der Methodik.
 
 Was der empfohlene Speicher zusätzlich bringt
- Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40                                                                 € 7.691
+ Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40                                                                € 7.691
  Gesamtinvestition
 
  Ladesteuerung (aWATTar)                                                                                             € 684
@@ -261,7 +261,7 @@ Ihr Verbrauch in Zahlen
 
  Ø Tagesverbrauch                                                                               402 kWh / Tag
 
- Lastfaktor                                                                                               37,2 %
+ Lastfaktor                                                                                              37,2 %
  Ø Leistung im Verhältnis zur Spitze von 45 kW
 
 Der Lastfaktor setzt Ihre durchschnittliche Leistung ins Verhältnis zu Ihrer höchsten. Ein niedriger Wert steht
@@ -297,7 +297,7 @@ zu Ihrem festen Arbeitspreis — ohne jede Umstellung an Speicher oder Verbrauch
 Tage hätte das € 4.183 weniger gekostet.
 
 aWATTar mit Ladesteuerung
- Gesamtinvestition                                                                                        € 7.691
+ Gesamtinvestition                                                                                       € 7.691
 
  Netto über 10 Jahre                                                                                   € 13.299
 
@@ -414,7 +414,7 @@ Unsere Empfehlung: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
 
     Installationspauschale (Richtwert)                                                                   € 1.900
 
-    Gesamtinvestition                                                                                     € 7.691
+    Gesamtinvestition                                                                                    € 7.691
 
     Ersparnis pro Jahr (auf ein Jahr hochgerechnet)                                                     € 2.099
 
@@ -424,7 +424,7 @@ Unsere Empfehlung: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
 
     Ø Monatsspitze heute                                                                                42,6 kW
 
-    Ø Monatsspitze mit dem Speicher                                                                      27,6 kW
+    Ø Monatsspitze mit dem Speicher                                                                     27,6 kW
 
     EAG-Förderbeitrag Leistung heute                                            € 240 pro Jahr (€ 5,62 / kW·a)
 
@@ -633,7 +633,7 @@ keine Steuerberatung. Die Einsparungen erhöhen den steuerpflichtigen Gewinn und
  MHT-20K-40
  Leistung begrenzt
 
- GoodWe Lynx D 30           30 kWh / 18 kW      € 12.038           € 1.929      6,2 Jahre      € 7.252          € 6.047
+ GoodWe Lynx D 30           30 kWh / 18 kW      € 12.038           € 1.929      6,2 Jahre     € 7.252           € 6.047
  kWh mit GoodWe ET -                                                                                       weniger über
  GW29.9K-ET                                                                                                    10 Jahre
  Leistung begrenzt
@@ -732,11 +732,11 @@ Annahmen & Rechenweise — Stand dieser Berechnung
 
  Batteriepreis (Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40)                                € 198,43 / kWh
 
- Gesamtinvestition                                                                                             € 7.691
+ Gesamtinvestition                                                                                           € 7.691
 
  Nettoinvestition nach Förderung                                                keine Angabe (nicht einbezogen)
 
- Steuersatz                                                                                                     40 %
+ Steuersatz                                                                                                    40 %
 
  Investitionsfreibetrag                                                                                         22 %
 

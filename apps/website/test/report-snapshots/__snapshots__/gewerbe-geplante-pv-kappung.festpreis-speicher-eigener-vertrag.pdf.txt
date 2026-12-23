@@ -55,7 +55,7 @@ Synthetik Energie, Ihr eigener Vertrag
                                                                                   € 19.996
 aWATTar HOURLY (Börsenpreis)
                                                                                                                         € 30.138
-Synthetik Energie, Ihr eigener Vertrag mit Speicher
+Ihr eigener Vertrag zum neuen Preis, mit Speicher
                                                                                  € 19.499
 
 Heute, ohne PV, zahlen Sie rund € 44.575 (gemessen). Zum neuen Preis Ihres eigenen Vertrags
@@ -220,7 +220,7 @@ Was der empfohlene Speicher zusätzlich bringt
  Zusammen pro Jahr                                                                                          € 4.069
  Beträge gerundet
 
- Amortisation                                                                                              7,9 Jahre
+ Amortisation                                                                                             7,9 Jahre
 
 Gerechnet gegen den günstigsten Weg ohne Speicher (Synthetik Energie, Ihr eigener Vertrag).
 Vorausberechnung, keine Zusage: Der Kappungs-Anteil ist eine Obergrenze, weil er voraussetzt, dass der
@@ -318,7 +318,7 @@ Was die geplante Anlage für Ihre Stromkosten bedeutet — Ihr gemessener Lastga
 denselben Lastgang mit der geschätzten Erzeugung.
 
 Was die geplante Anlage bringt
-€ 18.206 weniger Stromkosten pro Jahr, geschätzt, netto
+€ 14.159 weniger Stromkosten pro Jahr zum neuen Vertragspreis, geschätzt, netto
  Geschätzte Erzeugung                                                                            150 055 kWh
  über 365 gemessene Tage
 
@@ -326,13 +326,13 @@ Was die geplante Anlage bringt
 
  Einspeisung ins Netz                                                      29 246 kWh, Vergütung € 1.462
 
- Stromkosten heute, ohne PV (gemessen)                                                                € 44.575
+ Stromkosten zum heutigen Preis, ohne PV (gemessen)                                                   € 44.575
  über 365 gemessene Tage
 
- Stromkosten mit der geplanten PV (geschätzt)                                                         € 26.369
+ Stromkosten mit der geplanten PV, zum heutigen Preis (geschätzt)                                     € 26.369
  derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen
 
- Wert der PV pro Jahr                                                                                 € 18.206
+ Wert der PV pro Jahr zum heutigen Preis                                                              € 18.206
 
  Wert der PV pro Jahr zum neuen Vertragspreis                                                          € 14.159
 
@@ -379,10 +379,10 @@ und denselben gesetzlichen Abgaben. Tatsächlich gezahlt, ohne PV, haben Sie in 
 Ihr eigener Vertrag zum neuen Preis
 Kein Wechsel, sondern Ihr laufender Vertrag zum künftigen Preis: Synthetik Energie, Ihr eigener Vertrag. Die
 Änderung kommt ohne Ihr Zutun und zählt deshalb nicht als Maßnahme. Gerechnet wird er mit demselben
-Lastgang wie Ihr heutiger Vertrag; getauscht sind ausschliesslich der Arbeitspreis und die Grundgebühr
-des Lieferanten — Netzentgelt, Messpreis und Abgaben bleiben, was sie sind. Über die 365 gemessenen
-Tage hätte das € 6.373 weniger gekostet. Was ein Speicher in diesem Tarif zusätzlich bringt, steht unten bei
-„Synthetik Energie, Ihr eigener Vertrag mit Speicher".
+Lastgang wie Ihr heutiger Vertrag; getauscht sind ausschliesslich der Arbeitspreis und die Grundgebühr des
+Lieferanten — Netzentgelt, Messpreis und Abgaben bleiben, was sie sind. Über die 365 gemessenen Tage
+hätte das € 6.373 weniger gekostet. Was ein Speicher in diesem Tarif zusätzlich bringt, steht unten bei „Ihr
+eigener Vertrag zum neuen Preis, mit Speicher".
 
 aWATTar HOURLY ohne Steuerung
 Der einfachste Weg mit Börsenpreis: derselbe Lastgang mit der geplanten PV, aber zum Börsenpreis von
@@ -395,7 +395,7 @@ Viertelstunden lädt der Speicher aus dem Netz, während er Kapazität für die 
 Tages zurückhält — der Schutz Ihrer Lastspitzen hat dabei weiterhin Vorrang. Über denselben Zeitraum hätte
 das, Tarifwechsel und Ladesteuerung zusammen, € 1.309 mehr gekostet als Ihr heutiger Tarif. Der Wert der
 Ladesteuerung allein, der Abstand zu „aWATTar HOURLY ohne Steuerung", beträgt € 2.460. Mit demselben
-Speicher ist dieser Weg teurer als der empfohlene „Synthetik Energie, Ihr eigener Vertrag mit Speicher".
+Speicher ist dieser Weg teurer als der empfohlene „Ihr eigener Vertrag zum neuen Preis, mit Speicher".
 Diese Zahl ist eine Vorausberechnung, keine Zusage: der Speicher plant seinen Tag am Vorabend mit den
 dann bekannten Börsenpreisen und einer Verbrauchserwartung aus Ihren eigenen Messwerten — nicht mit
 dem Wissen, was der Tag tatsächlich bringen wird. Weicht Ihr Verbrauch von dieser Erwartung ab, fällt das
@@ -410,7 +410,7 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 
 
 
-Synthetik Energie, Ihr eigener Vertrag mit Speicher
+Ihr eigener Vertrag zum neuen Preis, mit Speicher
  Kosten ohne Speicher pro Jahr                                                                         € 19.996
 
  Weniger Energiekosten durch den Speicher                                                                 -€ 497
@@ -547,7 +547,7 @@ Das zahlten Sie mit der geplanten PV — heutiger Tarif und aWATTar HOURLY
 
  aWATTar HOURLY ohne Steuerung                                                                           € 30.138
 
- aWATTar HOURLY mit Ladesteuerung                                                                        € 27.678
+ aWATTar HOURLY mit Ladesteuerung                                                                       € 27.678
 
 Summen über die 12 gemessenen Monate. Enthalten sind Arbeitspreis, Netz-Arbeitspreis, die Abgaben auf
 den Bezug (Elektrizitätsabgabe, EAG, Gebrauchsabgabe auf Netz- und Energiepreis) und die anteiligen
@@ -627,8 +627,9 @@ beim empfohlenen Gerät.
  kW                         kW                                                                             weniger über
                                                                                                                10 Jahre
 
- Synthetik 30 kWh / 15      30 kWh / 15 kW      € 12.600           € 1.333      9,5 Jahre        € 726 € 7.962 weniger
- kW                                                                                                      über 10 Jahre
+ Synthetik 30 kWh / 15      30 kWh / 15 kW      € 12.600           € 1.333      9,5 Jahre        € 726          € 7.962
+ kW                                                                                                        weniger über
+                                                                                                               10 Jahre
 
 
 
@@ -872,7 +873,7 @@ je Viertelstunde, keine Zusicherung für den einzelnen Tag. Die Tages-Rangfolge 
 gemessenen Verbrauch, sondern eine Erwartung aus Ihren eigenen früheren Messwerten; ausgeführt wird
 der Fahrplan trotzdem auf dem echten Lastgang, und die Schranken des Spitzenschutzes kommen weiterhin
 aus einem Rückblick.
-Synthetik Energie, Ihr eigener Vertrag mit Speicher — derselbe Speicher auf demselben Lastgang, aber zum
+Ihr eigener Vertrag zum neuen Preis, mit Speicher — derselbe Speicher auf demselben Lastgang, aber zum
 Arbeitspreis und zur Grundgebühr des Festpreises. Verglichen wird er mit dem Börsentarif samt Kappung;
 empfohlen ist der günstigere der beiden Wege.
 Kappung Ihrer Lastspitzen

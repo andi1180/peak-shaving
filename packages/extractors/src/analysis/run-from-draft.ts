@@ -42,7 +42,9 @@ import {
   pvIsInLoadProfile,
   readDraftFinancialParams,
   readDraftEstimatedPvPeakMode,
+  readDraftPlannedPvTax,
   readDraftPvInvestmentEurNet,
+  readDraftPvSubsidyEurNet,
   readDraftHorizonYears,
   readPvStage,
   tariffWayCosts,
@@ -698,6 +700,8 @@ export async function runAnalysisFromMeteringPointDraft(
           tariff: payload.tariff,
           pricing: payload.tariffPricing,
           investmentEur: readDraftPvInvestmentEurNet(point.draft),
+          subsidyEur: readDraftPvSubsidyEurNet(point.draft),
+          tax: readDraftPlannedPvTax(point.draft, options.category),
         })
 
   return {

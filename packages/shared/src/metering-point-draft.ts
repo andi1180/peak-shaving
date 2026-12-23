@@ -15,6 +15,7 @@
  * Sperre unten fände ihren Schlüssel nicht mehr, und die Analyse liefe OHNE sie durch und sähe
  * vollständig aus.
  */
+import type { AnalysisTaxAssumptions } from './analysis-result'
 import type { BatteryCatalogCategory } from './battery-catalog-loader'
 import { resolveDynamicTariff, type DynamicSupplierTariff } from './tariff-pricing'
 import {
@@ -483,6 +484,44 @@ export function readDraftPvInvestmentEurNet(draft: Record<string, unknown>): num
   if (readPvStage(draft) !== 'planned') return null
   const raw = draft[PV_INVESTMENT_DRAFT_KEY]
   return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 ? raw : null
+}
+
+/** Optionale Entwurfsschlüssel der geplanten PV: zugesagte Förderung (netto, €) und Abschreibungsdauer (Jahre). */
+export const PV_SUBSIDY_DRAFT_KEY = 'pvSubsidyEurNet'
+export const PV_DEPRECIATION_YEARS_DRAFT_KEY = 'pvDepreciationYears'
+
+/** Die PV-Förderung (netto) — nur bei geplanter Anlage und Betrag > 0, sonst `null`. */
+export function readDraftPvSubsidyEurNet(draft: Record<string, unknown>): number | null {
+  if (readPvStage(draft) !== 'planned') return null
+  const raw = draft[PV_SUBSIDY_DRAFT_KEY]
+  return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? raw : null
+}
+
+/** Die Abschreibungsdauer der PV — nur bei geplanter Anlage und ganzer Zahl im Bereich, sonst `null`. */
+export function readDraftPvDepreciationYears(draft: Record<string, unknown>): number | null {
+  if (readPvStage(draft) !== 'planned') return null
+  const raw = draft[PV_DEPRECIATION_YEARS_DRAFT_KEY]
+  return typeof raw === 'number' &&
+    Number.isInteger(raw) &&
+    raw >= DEPRECIATION_YEARS_MIN &&
+    raw <= DEPRECIATION_YEARS_MAX
+    ? raw
+    : null
+}
+
+/**
+ * Die Steuerangaben der geplanten PV: nur Gewerbe, mit Steuersatz UND PV-Abschreibungsdauer, sonst
+ * `null`. Steuersatz und Freibetrag sind die der Tarif-Station, die Dauer ist die der PV.
+ */
+export function readDraftPlannedPvTax(
+  draft: Record<string, unknown>,
+  category?: BatteryCatalogCategory,
+): AnalysisTaxAssumptions | null {
+  if (category !== 'gewerbe') return null
+  const depreciationYears = readDraftPvDepreciationYears(draft)
+  const { taxRatePercent, investitionsfreibetragPercent } = readDraftTaxFields(draft)
+  if (depreciationYears === null || taxRatePercent === undefined) return null
+  return { taxRatePercent, investitionsfreibetragPercent: investitionsfreibetragPercent ?? null, depreciationYears }
 }
 
 /** Was der Rechenlauf über Lastgang und PV-Reihen beobachtet hat (`shared` kennt `engine` nicht). */

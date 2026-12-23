@@ -57,7 +57,12 @@ import Link from 'next/link'
 import { Loader2 } from 'lucide-react'
 
 import { COUNTRY_LABELS, type Country } from 'shared/country'
-import { readDraftEstimatedPvPeakMode, readDraftPvInvestmentEurNet } from 'shared'
+import {
+  readDraftEstimatedPvPeakMode,
+  readDraftPvDepreciationYears,
+  readDraftPvInvestmentEurNet,
+  readDraftPvSubsidyEurNet,
+} from 'shared'
 
 import { Button } from '@/components/ui/button'
 import { FieldHint, Label } from '@/components/ui/input'
@@ -83,6 +88,7 @@ import { COMPANY } from '@/lib/nav'
 import { AdminError, AdminSuccess } from './ui'
 import { DataEntryPvArray } from './data-entry-pv-array'
 import { DataEntryPvInvestment } from './data-entry-pv-investment'
+import type { ProjectSegment } from '@/lib/admin/projects'
 import { DataEntryPvPeakMode } from './data-entry-pv-peak-mode'
 
 const FIELD_ID = 'dateneingabe-pv-erzeugung-datei'
@@ -128,7 +134,10 @@ export function DataEntryPv({
   postalCode,
   country,
   nextHref,
+  segment,
 }: {
+  /** Segment des Projekts — die Abschreibungsdauer der PV gibt es nur bei `betrieb`. */
+  segment: ProjectSegment | null
   projectId: string
   meteringPoint: MeteringPointSummary
   /** 1-basiert, wie in der Station — die Nummer ist eine Position, keine Kennung. */
@@ -390,6 +399,9 @@ export function DataEntryPv({
                 projectId={projectId}
                 meteringPointId={meteringPoint.id}
                 investmentEurNet={readDraftPvInvestmentEurNet(meteringPoint.draft)}
+                subsidyEurNet={readDraftPvSubsidyEurNet(meteringPoint.draft)}
+                depreciationYears={readDraftPvDepreciationYears(meteringPoint.draft)}
+                segment={segment}
               />
             </>
           )}

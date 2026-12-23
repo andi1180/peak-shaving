@@ -1,4 +1,5 @@
 import {
+  comparisonStorageWayLabel,
   isOwnContract,
   OWN_CONTRACT_NEW_PRICE,
   OWN_CONTRACT_NEW_PRICE_DATIVE,
@@ -413,7 +414,7 @@ function controlledDeviceOf(
 
 /** Name des Wegs „Speicher im Festpreis" — Balken, Überschrift und Verweis aus Weg 4. */
 const fixedStorageLabel = (way: FixedStorageWay): string =>
-  `${way.side === 'own' ? 'Ihr heutiger Tarif' : way.tariffName} mit Speicher`
+  way.side === 'own' ? 'Ihr heutiger Tarif mit Speicher' : comparisonStorageWayLabel(way.tariffName, way.ownContract)
 
 /** Der Satz bei „Börsentarif mit Ladesteuerung", wenn derselbe Speicher im Festpreis günstiger ist. */
 const costlierThanFixedText = (way: FixedStorageWay): string =>

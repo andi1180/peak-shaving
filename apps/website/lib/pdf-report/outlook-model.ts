@@ -8,6 +8,7 @@ import type {
 
 import { isOwnContract } from '@/lib/own-contract'
 import { headlineStorageOf } from './headline-storage'
+import { plannedPvYearOf } from './planned-pv'
 import type { PdfReportInput } from './types'
 
 /**
@@ -157,7 +158,8 @@ function buildBase(input: PdfReportInput): Base | null {
       ? planned.annualAtContractPrice?.valueComponents
       : planned.annualValueComponents
     if (!components) return null
-    pv = { vector: savingVector(components), investmentEur: planned.investmentEur ?? null }
+    // Investition nach Förderung, dieselbe Zahl wie im PV-Kapitel.
+    pv = { vector: savingVector(components), investmentEur: plannedPvYearOf(analysis)?.netInvestmentEur ?? null }
   }
 
   // Die Pfadwahl gilt für alle Geräte gleich; ohne Gerät gibt es keinen Pfad und keine Tarifwahl.
