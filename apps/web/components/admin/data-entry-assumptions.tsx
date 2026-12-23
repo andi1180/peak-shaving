@@ -259,7 +259,7 @@ export function DataEntryAssumptions({
               label="Investitionsfreibetrag (%)"
               inputMode="numeric"
               placeholder="leer = keine Angabe"
-              hint="Öko-IFB: 22 % bei Anschaffung bis 31.12.2026, danach 15 % (Stand WKO 01.2026)."
+              hint="Öko-IFB: 22 % bei Anschaffung bis 31.12.2026, danach 15 % (Stand WKO 01.2026). Gilt für Speicher und geplante PV."
               defaultValue={
                 state.values?.investitionsfreibetragPercent ??
                 storedNumber(stored.investitionsfreibetragPercent)
@@ -274,8 +274,8 @@ export function DataEntryAssumptions({
               placeholder="leer = keine Angabe"
               hint={
                 taxRateMissing(stored)
-                  ? 'Steuersatz nötig für die steuerliche Wirkung.'
-                  : 'GmbH: 23 % Körperschaftsteuer. Sonst der persönliche Grenzsteuersatz der Eigentümer.'
+                  ? 'Steuersatz nötig für die steuerliche Wirkung. Gilt für Speicher und geplante PV.'
+                  : 'GmbH: 23 % Körperschaftsteuer. Sonst der persönliche Grenzsteuersatz der Eigentümer. Gilt für Speicher und geplante PV.'
               }
               defaultValue={state.values?.taxRatePercent ?? storedNumber(stored.taxRatePercent)}
               error={state.fieldErrors?.taxRatePercent}
@@ -283,10 +283,10 @@ export function DataEntryAssumptions({
             <AdminField
               id={`${formId}-depreciationYears`}
               name="depreciationYears"
-              label="Abschreibungsdauer (Jahre)"
+              label="Abschreibungsdauer Speicher (Jahre)"
               inputMode="numeric"
               placeholder="leer = keine Angabe"
-              hint={`Ganze Zahl von ${DEPRECIATION_YEARS_MIN} bis ${DEPRECIATION_YEARS_MAX}.`}
+              hint={`Ganze Zahl von ${DEPRECIATION_YEARS_MIN} bis ${DEPRECIATION_YEARS_MAX}. Gilt für den Speicher; die der geplanten PV steht in der PV-Station.`}
               defaultValue={
                 state.values?.depreciationYears ?? storedNumber(stored.depreciationYears)
               }

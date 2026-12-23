@@ -1,5 +1,5 @@
-import { calculateRoi } from 'engine'
-import type { AnalysisTaxAssumptions, BatteryRoiEntry } from 'shared'
+import { calculateRoi, calculateTaxEffectForBasis } from 'engine'
+import type { AnalysisTaxAssumptions, BatteryRoiEntry, BatteryTaxEffect } from 'shared'
 
 /** Die Wirkung des Investitionsfreibetrags auf Amortisation und Netto nach Steuern. */
 export type IfbEffect = {
@@ -34,15 +34,38 @@ export function ifbEffectOf(
   const withIfb = run(ifb)
   const without = run(0)
   if (withIfb.taxEffect === undefined || without.taxEffect === undefined) return null
+  return compareIfb(withIfb.taxEffect, without.taxEffect, withIfb.amortizationYears)
+}
 
-  const deltaNetEur =
-    withIfb.taxEffect.netSavingOverHorizonAfterTax - without.taxEffect.netSavingOverHorizonAfterTax
+/** Dieselbe Wirkung für eine Investition ohne Batterie-Kandidat (geplante PV); `basis` nach Förderung. */
+export function ifbEffectForBasis(
+  basis: number,
+  tax: AnalysisTaxAssumptions,
+  horizonYears: number,
+  savingPerYearEur: number,
+): IfbEffect | null {
+  const ifb = tax.investitionsfreibetragPercent
+  if (ifb == null || !(ifb > 0)) return null
+  const run = (ifbPercent: number) =>
+    calculateTaxEffectForBasis(basis, savingPerYearEur, horizonYears, {
+      ...tax,
+      investitionsfreibetragPercent: ifbPercent,
+    })
+  const beforeTax = basis <= 0 ? 0 : savingPerYearEur > 0 ? basis / savingPerYearEur : Infinity
+  return compareIfb(run(ifb), run(0), beforeTax)
+}
+
+function compareIfb(
+  withIfb: BatteryTaxEffect,
+  without: BatteryTaxEffect,
+  amortizationYearsBeforeTax: number,
+): IfbEffect | null {
+  const deltaNetEur = withIfb.netSavingOverHorizonAfterTax - without.netSavingOverHorizonAfterTax
   if (!(deltaNetEur > 0)) return null
 
-  const deltaYears =
-    without.taxEffect.amortizationYearsAfterTax - withIfb.taxEffect.amortizationYearsAfterTax
+  const deltaYears = without.amortizationYearsAfterTax - withIfb.amortizationYearsAfterTax
   return {
     deltaYears: Number.isFinite(deltaYears) && deltaYears >= MIN_DELTA_YEARS ? deltaYears : null,
-    taxedLonger: withIfb.taxEffect.amortizationYearsAfterTax > withIfb.amortizationYears,
+    taxedLonger: withIfb.amortizationYearsAfterTax > amortizationYearsBeforeTax,
   }
 }

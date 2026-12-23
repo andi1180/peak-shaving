@@ -21,7 +21,13 @@ import { formatIsoDate, operatorLabelOf } from './basis'
 import { distinctInvoicePeriods, formatInvoiceRanges, mergeInvoiceRanges } from './invoice-periods'
 import { catalogVerdictIsNo, comparisonSelection, hasComparisonChapter } from './comparison'
 import { BASIS_SECTION, PLANNED_PV_SECTION, PV_VALUE_SECTION } from './content'
-import { plannedPvFirstOf, plannedPvYearOf, selfConsumptionSite, shownValueEur } from './planned-pv'
+import {
+  plannedPvFirstOf,
+  plannedPvYearOf,
+  selfConsumptionSite,
+  shownPvInvestmentOf,
+  shownValueEur,
+} from './planned-pv'
 import { hasPvValueChapter } from './pv-value'
 import { block, ref, t, REF_PLACE } from './report-text'
 import type { ReportPoint, ReportStatement } from './statement'
@@ -403,9 +409,12 @@ function plannedPvPoint(input: PdfReportInput): { eur: number; point: ReportPoin
     pv.selfConsumptionShare === null
       ? ''
       : ` ${formatPercent(pv.selfConsumptionShare * 100)} der Erzeugung verbrauchen Sie direkt ${selfConsumptionSite(analysis)}.`
+  const shown = year?.investmentEur != null ? shownPvInvestmentOf(year.investmentEur, year.subsidyEur) : null
   const payback =
-    year?.investmentEur != null && year.amortizationYears !== null
-      ? ` Bei einer Investition von ${formatEur(year.investmentEur)} amortisiert sie sich nach ${formatYears(year.amortizationYears)}n.`
+    shown && year?.amortizationYears != null
+      ? shown.subsidyEur === null
+        ? ` Bei einer Investition von ${formatEur(shown.investmentEur)} amortisiert sie sich nach ${formatYears(year.amortizationYears)}n.`
+        : ` Bei einer Investition von ${formatEur(shown.investmentEur)} und ${formatEur(shown.subsidyEur)} Förderung amortisiert sie sich, nach Förderung gerechnet, nach ${formatYears(year.amortizationYears)}n.`
       : ''
   return {
     eur,

@@ -171,6 +171,19 @@ function calculateTaxEffect(
 }
 
 /**
+ * Die Steuerwirkung einer Investition `basis` (nach Förderung) bei `savingPerYear` — dieselbe Rechnung
+ * wie in `calculateRoi`, für Gegenstände ohne Batterie-Kandidat (geplante PV).
+ */
+export function calculateTaxEffectForBasis(
+  basis: number,
+  savingPerYear: number,
+  horizonYears: number,
+  tax: AnalysisTaxAssumptions,
+): BatteryTaxEffect {
+  return calculateTaxEffect(basis, savingPerYear, horizonYears, tax).effect
+}
+
+/**
  * `amortizationYears` = `netInvestment ÷ totalSavingPerYear` (§3.9).
  * [ANNAHME, Pflichtenheft schweigt dazu] Zwei Grenzfälle, die sonst NaN/±Infinity aus einer
  * Division durch/mit Null oder negativen Werten erzeugen würden:

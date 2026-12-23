@@ -151,6 +151,19 @@ describe('buildPlannedPvValue', () => {
     })
   })
 
+  it('Förderung senkt die Amortisation, ohne sie bitgleich; Steuerangaben nur mit Investition', () => {
+    const tax = { taxRatePercent: 23, investitionsfreibetragPercent: null, depreciationYears: 20 }
+    const year = build('2025-03-01', 365, { investmentEur: 30_000, subsidyEur: 5_000, tax })
+    expect(year.amortizationYears).toBeCloseTo(25_000 / year.measured.valueEur, 10)
+    expect(year).toMatchObject({ subsidyEur: 5_000, tax })
+    expect(build('2025-03-01', 365, { investmentEur: 30_000, subsidyEur: null })).toEqual(
+      build('2025-03-01', 365, { investmentEur: 30_000 }),
+    )
+    const noInvestment = build('2025-03-01', 365, { subsidyEur: 5_000, tax })
+    expect(noInvestment).not.toHaveProperty('subsidyEur')
+    expect(noInvestment).not.toHaveProperty('tax')
+  })
+
   it('Monate zählen chronologisch, auch bei doppeltem Jänner, und ergeben den Gesamtwert', () => {
     const value = build('2025-01-05', 365)
     expect(value.months.map((m) => `${m.year}-${m.month}`)).toEqual([

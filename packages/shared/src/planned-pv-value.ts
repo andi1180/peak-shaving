@@ -1,4 +1,4 @@
-import type { EnergySavingComponents } from './analysis-result'
+import type { AnalysisTaxAssumptions, EnergySavingComponents } from './analysis-result'
 
 /**
  * Der Wert einer GEPLANTEN PV-Anlage — PV allein, ohne Speicher.
@@ -57,6 +57,10 @@ export type PlannedPvValue = {
   months: PlannedPvMonth[]
   /** Investition netto, nur wenn im Entwurf gesetzt. */
   investmentEur?: number
-  /** Investition ÷ Wert je Jahr, gemeinsam mit `investmentEur`; `null` ohne Jahreswert oder bei Wert ≤ 0. */
+  /** (Investition − Förderung) ÷ Wert je Jahr, gemeinsam mit `investmentEur`; `null` ohne Jahreswert oder bei Wert ≤ 0. */
   amortizationYears?: number | null
+  /** Eingetragene Förderung netto, wie im Entwurf; gerechnet wird höchstens die Investition. */
+  subsidyEur?: number
+  /** Steuerangaben der PV (nur Gewerbe, mit Steuersatz und PV-Abschreibungsdauer); `depreciationYears` ist die der PV. */
+  tax?: AnalysisTaxAssumptions
 }

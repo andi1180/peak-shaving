@@ -197,6 +197,7 @@ const FIELD_KIND: Record<AnalysisNumericKey, 'money' | 'price' | 'other'> = {
   spotWithBatteryHindsightEur: 'money',
   spotWithoutControlEur: 'money',
   subsidyAmount: 'money',
+  subsidyEur: 'money',
   subsidyProgramAmounts: 'money',
   supplierBaseFeeEur: 'money',
   supplierFeeEurPerMonth: 'money',

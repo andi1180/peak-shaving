@@ -70,10 +70,11 @@ export function taxEffectBlock(
   tax: AnalysisTaxAssumptions | undefined,
   horizonYears: number,
   ifb?: IfbEffect | null,
+  title: string = TAX_EFFECT_TITLE,
 ): ReportSubBlock | null {
   if (taxEffect === undefined || tax === undefined) return null
   return {
-    title: TAX_EFFECT_TITLE,
+    title,
     rows: taxEffectLines(taxEffect, tax, horizonYears, ifb).map((line) => ({
       label: line.label,
       value: line.value,

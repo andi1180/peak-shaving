@@ -9,6 +9,7 @@ import {
 } from '@/lib/report-copy'
 import { ratesAsOfLabel, ratesAsOfWithoutPvSentence } from '@/lib/rates-as-of-copy'
 import { aboutYears, aboutYearsDative } from './break-even-band'
+import { shownPvInvestmentOf } from './planned-pv'
 import type { ExecutiveSummary, ExecutiveSummaryWay } from './executive-summary'
 
 /**
@@ -349,8 +350,8 @@ function storageRuns(s: ExecutiveSummary): CopyRun[] | null {
 const PV_ESTIMATED_NOTE = '; PV-Erzeugung geschätzt'
 
 /** Unterzeile mit Investition und Rückzahlzeit, zweizeilig (`\n`): einzeilig passte sie nur in 5 pt. */
-const paybackSub = (investmentEur: number, years: number, earliest: boolean): string =>
-  `pro Jahr · ${formatEur(investmentEur)} Investition,\nbezahlt nach ${earliest ? 'frühestens ' : ''}${aboutYearsDative(years)}`
+const paybackSub = (investmentEur: number, years: number, earliest: boolean, afterSubsidy = false): string =>
+  `pro Jahr · ${formatEur(investmentEur)} Investition${afterSubsidy ? ' nach Förderung' : ''},\nbezahlt nach ${earliest ? 'frühestens ' : ''}${aboutYearsDative(years)}`
 
 /**
  * Die zwei Boxen mit geplanter PV als Hauptmaßnahme: links die PV, rechts der Speicher — ohne Speicher
@@ -370,7 +371,12 @@ function plannedPvHero(
       amount: formatEur(pv.valueEur),
       sub:
         pv.investmentEur !== null && pv.amortizationYears !== null
-          ? paybackSub(pv.investmentEur, pv.amortizationYears, false)
+          ? paybackSub(
+              shownPvInvestmentOf(pv.investmentEur, pv.subsidyEur).netEur,
+              pv.amortizationYears,
+              false,
+              pv.subsidyEur !== null,
+            )
           : 'pro Jahr',
     },
     paybackBox: st
