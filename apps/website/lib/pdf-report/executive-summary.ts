@@ -21,6 +21,7 @@ import {
   dynamicTariffOf,
 } from '@/lib/report-copy'
 import { isOwnContract } from '@/lib/own-contract'
+import { ratesAsOfDateText } from '@/lib/rates-as-of-copy'
 import { isPlainDynamic, tariffSideName, type StoragePath, type TariffSide } from '@/lib/storage-economics'
 import { annualScenarioSavingsOf } from './annual-scenario'
 import { dailyPeaksOf } from './daily-peaks'
@@ -155,6 +156,8 @@ export type ExecutiveSummary = {
    * (`null` ohne bekannten heutigen Tarif) — eine Information, nie Teil der Ersparnis.
    */
   ownContract?: { changeEur: number | null }
+  /** Gewählter Tarifstand als `TT.MM.JJJJ` (`ratesAsOfDateText`): die Kosten „heute" sind dann gerechnet, nicht gezahlt. */
+  ratesAsOfDate?: string
   /** Nur in Stufe 1 — steht unter den Wegen und ist keine Empfehlung (`seasonalSwitchReviewOf`). */
   switchReview?: string
   /** Anzeigebasis der Beträge; fehlt = netto. */
@@ -517,6 +520,7 @@ function fullSummaryOf(input: PdfReportInput): ExecutiveSummary | SimpleReason {
   return {
     variant,
     ...plannedPvOf(analysis, yearly.basis, yearly.measuredDays),
+    ...ratesAsOfOf(analysis),
     ...ownContractOf(analysis, yearly),
     ...(switchReview ? { switchReview } : {}),
     // Abgelesen an den Zahlen selbst; nur bei Brutto gesetzt, damit die Netto-Seite bitgleich bleibt.
@@ -610,6 +614,11 @@ function plannedPvOf(
       todayWithoutPvEur: measured === undefined || basis === 'projected' ? null : measured * factor,
     },
   }
+}
+
+function ratesAsOfOf(analysis: PdfReportInput['analysis']): Pick<ExecutiveSummary, 'ratesAsOfDate'> {
+  const date = ratesAsOfDateText(analysis)
+  return date ? { ratesAsOfDate: date } : {}
 }
 
 /** Lastgang-Block: Tagesspitzen, mit Kappung die Linie des Speichers. */
@@ -790,6 +799,7 @@ function simpleSummaryOf(input: PdfReportInput, reason: SimpleReason): Executive
   return {
     variant,
     ...plannedPvOf(analysis, basis, yearly?.measuredDays ?? analysis.dataQuality.coveredDays),
+    ...ratesAsOfOf(analysis),
     ...ownContractOf(analysis, yearly),
     ...(displayedPriceBasis(analysis) === 'gross' ? { priceBasis: 'gross' as const } : {}),
     simple: {

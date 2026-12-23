@@ -181,6 +181,8 @@ type RecommendationCardProps = (
   tariffName?: string
   /** Die Kosten enthalten die geplante PV (`costsIncludePlannedPv`). */
   plannedPv?: boolean
+  /** Gewählter Tarifstand (`ratesAsOfDateText`), sonst leer. */
+  ratesAsOfDate?: string | null
 }
 
 export function RecommendationCard(props: RecommendationCardProps) {
@@ -383,7 +385,7 @@ export function RecommendationCard(props: RecommendationCardProps) {
             )}
             <div className="mt-2 rounded-md bg-surface-alt p-3 text-xs text-text-muted print:break-inside-avoid">
               <p>
-                {`Beide Beträge stammen aus dem Monatsvergleich „${monthlyComparisonTitle(tariffName, plannedPv)}" — dieselben Summen über dieselben`}{' '}
+                {`Beide Beträge stammen aus dem Monatsvergleich „${monthlyComparisonTitle(tariffName, plannedPv, props.ratesAsOfDate ?? null)}" — dieselben Summen über dieselben`}{' '}
                 <Num>{comparison.coveredMonths}</Num> gemessenen Monate.{' '}
                 <strong className="text-ink">Nicht auf ein Jahr hochgerechnet:</strong> die
                 fehlenden Monate liegen nicht gleichmässig über das Jahr verteilt, und eine daraus

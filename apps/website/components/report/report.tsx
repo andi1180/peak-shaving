@@ -492,6 +492,7 @@ export function Report({
      blieben sonst Überschrift und Unterzeile stehen — „Kostenvergleich mit/ohne Batterie" über
      einer leeren Fläche, im echten Report gemessen. */
   const plannedPv = costsIncludePlannedPv({ loadProfile })
+  const ratesAsOfDate = ratesAsOfDateText(result)
   const costed = { ...result, costsIncludePlannedPv: plannedPv }
   /** Läuft der empfohlene Speicher im Festpreis, entfallen Wert der Ladesteuerung und Ladepreis. */
   const fixedTariffName = fixedStorageTariffName(costed)
@@ -581,6 +582,7 @@ export function Report({
         levyComponents={result.assumptions.levyComponents}
         tariffName={tariffName}
         plannedPv={plannedPv}
+        ratesAsOfDate={ratesAsOfDate}
       />
       {contractNote && <p className="mt-2 text-sm text-text">{contractNote}</p>}
     </div>
@@ -707,6 +709,7 @@ export function Report({
                 <RecommendationCard
                   tariffName={tariffName}
                   plannedPv={plannedPv}
+                  ratesAsOfDate={ratesAsOfDate}
                   key={entry.battery.id}
                   entry={entry}
                   catalogMeta={batteryCatalogMeta[entry.battery.id]}
@@ -804,6 +807,7 @@ export function Report({
                   <RecommendationCard
                     tariffName={tariffName}
                     plannedPv={plannedPv}
+                    ratesAsOfDate={ratesAsOfDate}
                     key={scenario.battery.id}
                     entry={scenario}
                     variant="addon"
@@ -956,6 +960,7 @@ export function Report({
             <RecommendationCard
               tariffName={tariffName}
               plannedPv={plannedPv}
+              ratesAsOfDate={ratesAsOfDate}
               entry={existingAnalysis.entry}
               primary
               variant="existing"
@@ -982,6 +987,7 @@ export function Report({
               <RecommendationCard
                 tariffName={tariffName}
                 plannedPv={plannedPv}
+                ratesAsOfDate={ratesAsOfDate}
                 entry={recommended}
                 primary
                 dispatchNote={dispatchNote}
@@ -1012,6 +1018,7 @@ export function Report({
             levyComponents={result.assumptions.levyComponents}
             tariffName={tariffName}
             plannedPv={plannedPv}
+            ratesAsOfDate={ratesAsOfDate}
             fixedTariffName={fixedTariffName}
           />
         </div>

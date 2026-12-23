@@ -2,6 +2,7 @@ import { displayedPriceLabel } from 'shared'
 import type { PvValueMonth } from 'shared'
 
 import { formatEur, formatKwh } from '@/lib/format'
+import { ratesAsOfDateText, ratesAsOfPhrase } from '@/lib/rates-as-of-copy'
 import { SHOW_PV_VALUE_AMOUNTS } from './report-flags'
 import type { ReportFigure, ReportRow, ReportStatement } from './statement'
 import type { PdfReportAnalysis } from './types'
@@ -81,6 +82,7 @@ export function buildPvValueChapter(analysis: PdfReportAnalysis): PvValueChapter
   if (!scenario) return null
 
   const days = String(scenario.coveredDays)
+  const ratesAsOfDate = ratesAsOfDateText(analysis)
   const outage = scenario.months.filter((month) => month.outage)
   const statements: ReportStatement[] = []
 
@@ -112,8 +114,11 @@ export function buildPvValueChapter(analysis: PdfReportAnalysis): PvValueChapter
         'Wir rechnen für diese Monate deshalb gar keine Erzeugung an — nicht eine geschätzte und ' +
         'auch keine null. Woran es lag, sagt der Lastgang nicht, und ob es inzwischen behoben ' +
         'ist, ebenso wenig. ' +
-        `Ihre Kosten weiter vorne sind davon unberührt: sie sind Ihre tatsächlichen Kosten über ` +
-        `diese ${days} Tage, mit der Anlage genau so, wie sie in diesem Zeitraum lief.`,
+        (ratesAsOfDate
+          ? `Ihre Kosten weiter vorne sind davon unberührt: sie sind Ihre Kosten über diese ${days} ` +
+            `Tage ${ratesAsOfPhrase(ratesAsOfDate)}, mit der Anlage genau so, wie sie in diesem Zeitraum lief.`
+          : `Ihre Kosten weiter vorne sind davon unberührt: sie sind Ihre tatsächlichen Kosten über ` +
+            `diese ${days} Tage, mit der Anlage genau so, wie sie in diesem Zeitraum lief.`),
     })
   }
 
@@ -127,7 +132,9 @@ export function buildPvValueChapter(analysis: PdfReportAnalysis): PvValueChapter
   const measuredRows: ReportRow[] = [
     {
       label: `Mit Ihrer PV-Anlage — ${days} gemessene Tage`,
-      hint: 'Ihre tatsächlichen Kosten, wie weiter vorne ausgewiesen',
+      hint: ratesAsOfDate
+        ? `Ihre Kosten ${ratesAsOfPhrase(ratesAsOfDate)}, wie weiter vorne ausgewiesen`
+        : 'Ihre tatsächlichen Kosten, wie weiter vorne ausgewiesen',
       value: formatEur(scenario.measured.withPvEur),
       tone: 'neutral',
     },

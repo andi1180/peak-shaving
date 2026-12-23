@@ -1,5 +1,6 @@
 import type { ReportOptionalSection } from 'shared'
 
+import { ratesAsOfDateText } from '@/lib/rates-as-of-copy'
 import { dynamicTariffHintKind, dynamicTariffOf, levyNamesOf } from '@/lib/report-copy'
 
 import {
@@ -373,6 +374,7 @@ export function buildReportRegistry(
                 levyNamesOf(analysis.assumptions),
                 dynamicTariffOf(analysis).name,
                 analysis.costsIncludePlannedPv,
+                ratesAsOfDateText(analysis),
               ).statement
             : null
         }
