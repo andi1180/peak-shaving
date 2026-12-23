@@ -156,8 +156,8 @@ Die Zahlen, um die es geht — und was sie für Sie bedeuten.
 Ihre Stromkosten heute                                          Mögliche Ersparnis
 über 365 gemessene Tage, netto, ohne Netzentgelt aus            alle Maßnahmen zusammen, pro Jahr
 Leistung und Stufe                                              Tarifwechsel                          € 17.053
-                                                                Ladesteuerung                           € 209
-                                                                Netzentgelt (Leistung/Stufe)            € 634
+                                                                Ladesteuerung                            € 209
+                                                                Netzentgelt (Leistung/Stufe)             € 634
 
 
 
@@ -462,7 +462,7 @@ Unterschiede, die aus der Last stammen und nicht aus der Steuerung.
 Zu welchem Preis wird geladen?
  Geladen zu                                                             19,52 ct/kWh · 4 058,3 kWh bezogen
 
- Entladen zu                                                          27,37 ct/kWh · 3 657,5 kWh abgegeben
+ Entladen zu                                                         27,37 ct/kWh · 3 657,5 kWh abgegeben
 
  Unter dem Monatsdurchschnitt                                              in 12 von 12 gemessenen Monaten
 

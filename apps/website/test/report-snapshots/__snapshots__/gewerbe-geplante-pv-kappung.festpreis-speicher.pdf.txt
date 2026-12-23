@@ -214,7 +214,7 @@ Was der empfohlene Speicher zusätzlich bringt
  Zusammen pro Jahr                                                                                          € 4.069
  Beträge gerundet
 
- Amortisation                                                                                              7,9 Jahre
+ Amortisation                                                                                             7,9 Jahre
 
 Gerechnet gegen den günstigsten Weg ohne Speicher (Synthetik Energie). Vorausberechnung, keine
 Zusage: Der Kappungs-Anteil ist eine Obergrenze, weil er voraussetzt, dass der Speicher jede Monatsspitze
@@ -544,7 +544,7 @@ Das zahlten Sie mit der geplanten PV — heutiger Tarif und aWATTar HOURLY
 
  aWATTar HOURLY ohne Steuerung                                                                           € 30.138
 
- aWATTar HOURLY mit Ladesteuerung                                                                        € 27.678
+ aWATTar HOURLY mit Ladesteuerung                                                                       € 27.678
 
 Summen über die 12 gemessenen Monate. Enthalten sind Arbeitspreis, Netz-Arbeitspreis, die Abgaben auf
 den Bezug (Elektrizitätsabgabe, EAG, Gebrauchsabgabe auf Netz- und Energiepreis) und die anteiligen
@@ -623,8 +623,9 @@ beim empfohlenen Gerät.
  kW                         kW                                                                             weniger über
                                                                                                                10 Jahre
 
- Synthetik 30 kWh / 15      30 kWh / 15 kW      € 12.600           € 1.333      9,5 Jahre        € 726 € 7.962 weniger
- kW                                                                                                      über 10 Jahre
+ Synthetik 30 kWh / 15      30 kWh / 15 kW      € 12.600           € 1.333      9,5 Jahre        € 726          € 7.962
+ kW                                                                                                        weniger über
+                                                                                                               10 Jahre
 
 
 
@@ -661,7 +662,7 @@ die PV-Rekonstruktion sind ausführlich im Kapitel „Annahmen und Datengrundlag
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                     www.coolin.at · Seite 16 von 21
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                    www.coolin.at · Seite 16 von 21
     COOLiN ENERGY          Referenzfall geplante PV
 
 

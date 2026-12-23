@@ -224,11 +224,11 @@ Bestes Gerät im Katalog: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
 
     Installationspauschale (Richtwert)                                                                 € 1.900
 
-    Gesamtinvestition                                                                                   € 7.691
+    Gesamtinvestition                                                                                  € 7.691
 
     Ersparnis pro Jahr                                                                                      €4
 
-    Netto über 10 Jahre                                                                               -€ 7.654
+    Netto über 10 Jahre                                                                              -€ 7.654
 
 1       Die wirtschaftlichste Option
         Aus dem Katalog schneidet dieses Gerät über 10 Jahre am besten ab — gereiht wird nach der
@@ -444,7 +444,7 @@ Annahmen & Rechenweise — Stand dieser Berechnung
 
  Batteriepreis (Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40)                                € 198,43 / kWh
 
- Gesamtinvestition                                                                                            € 7.691
+ Gesamtinvestition                                                                                           € 7.691
 
  Nettoinvestition nach Förderung                                               keine Angabe (nicht einbezogen)
 

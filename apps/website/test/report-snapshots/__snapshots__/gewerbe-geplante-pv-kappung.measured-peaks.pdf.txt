@@ -558,7 +558,7 @@ Unterschiede, die aus der Last stammen und nicht aus der Steuerung.
 Zu welchem Preis wird geladen?
  Geladen zu                                                           12,56 ct/kWh · 39 982,3 kWh bezogen
 
- Entladen zu                                                         17,86 ct/kWh · 35 984,1 kWh abgegeben
+ Entladen zu                                                        17,86 ct/kWh · 35 984,1 kWh abgegeben
 
  Unter dem Monatsdurchschnitt                                              in 12 von 12 gemessenen Monaten
 
@@ -608,7 +608,7 @@ beim empfohlenen Gerät.
  kW                         kW                                                                             weniger über
                                                                                                                10 Jahre
 
- Synthetik 30 kWh / 15      30 kWh / 15 kW      € 12.600          € 2.040       6,2 Jahre      € 7.802         € 19.240
+ Synthetik 30 kWh / 15      30 kWh / 15 kW      € 12.600          € 2.040       6,2 Jahre     € 7.802          € 19.240
  kW                                                                                                        weniger über
                                                                                                                10 Jahre
 

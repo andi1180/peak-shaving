@@ -1,0 +1,977 @@
+                    COOLiN ENERGY
+                    Peak Shaving & Speicher-Wirtschaftlichkeit
+
+
+
+
+Wirtschaftlichkeitsanalyse
+Batteriespeicher &
+Ladeoptimierung
+Auf Basis Ihres Viertelstunden-Lastgangs
+
+
+   E R S T E L LT F Ü R
+
+   Referenzfall geplante PV
+
+
+
+Ausgewerteter Zeitraum             01.12.2025 – 30.11.2026
+Erstellt am                        18.12.2026
+    COOLiN ENERGY           Referenzfall geplante PV
+
+
+
+
+Referenzfall geplante PV · Zeitraum 01.12.2025 – 30.11.2026 · Erstellt am 18.12.2026
+
+Auf einen Blick
+   Geplante PV-Anlage                                                  Speicher
+   rund                                                                bis zu
+
+   € 14.159                                                            € 4.069
+   pro Jahr · € 125.000 Investition nach Förderung,                    pro Jahr · € 32.000 Investition,
+   bezahlt nach ca. 8,8 Jahren                                         bezahlt nach frühestens ca. 7,9 Jahren
+
+gerechnet mit Ihren Messwerten von 365 Tagen; PV-Erzeugung geschätzt
+Ihr neuer Vertragspreis: rund € 6.373 pro Jahr weniger, ohne Ihr Zutun.
+
+
+Ihr Lastgang
+  Höchste Leistung pro Tag             Spitzen, die der Speicher abfängt             Begrenzung mit Speicher (Höchstwert)
+  200
+   kW
+
+       0
+            Dez      Jän         Feb       Mär        Apr        Mai       Jun       Jul      Aug      Sep       Okt        Nov
+
+Die Balken zeigen Ihre höchste Leistung pro Tag. Der höchste Balken im Monat bestimmt die
+Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert).
+
+Ihre Stromkosten pro Jahr
+Ihr Tarif mit der geplanten PV
+                                                                                                         € 26.369
+Synthetik Energie, Ihr eigener Vertrag
+                                                                                  € 19.996
+aWATTar HOURLY (Börsenpreis)
+                                                                                                                        € 30.138
+Ihr eigener Vertrag zum neuen Preis, mit Speicher
+                                                                                 € 19.499
+
+Heute, ohne PV, zahlen Sie rund € 44.575 (gemessen). Zum neuen Preis Ihres eigenen Vertrags
+kostet Ihr Strom mit der geplanten PV rund € 19.996; mit einem Speicher dazu sind es rund € 19.499
+— ohne Spitzengebühr; deren Einsparung (bis zu € 3.572) kommt hinzu.
+
+
+   Ihr Speicher                                                        Woher die Ersparnis kommt (ohne PV)
+   Ersparnis durch den Speicher: bis zu € 4.069
+   pro Jahr gegenüber dem besten Tarif allein.                                                      Speicher im Festpreis
+                                                                                                    € 497
+       Mit Stromspitzen (Höchstwert)                                              bis zu
+       Ohne Stromspitzen
+                                                                             € 4.069                Weniger Spitzen
+                                                                                                    (Höchstwert)
+   Investition € 32.000          ca. 7,9 Jahre
+                                                                                                    € 3.572
+
+
+
+
+   0                             5                    10 Jahre
+
+
+Synthetik 100 kWh / 50 kW, 100 kWh nutzbar, Investition rund € 32.000 netto. Nach 10 Jahren
+bleiben unterm Strich bis zu € 8.688. Ohne die Stromspitzen rechnet sich der Speicher innerhalb
+von 10 Jahren nicht.
+Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weiteren Bericht.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                        www.coolin.at · Seite 2 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Inhalt
+Was in diesem Dokument steht — und auf welcher Seite es beginnt.
+
+
+
+Zusammenfassung                                                                                4
+
+Voraussetzungen                                                                                6
+
+Ihr Lastgang                                                                                   7
+
+Ihre geplante PV-Anlage                                                                        8
+
+Sechs Wege zu weniger Stromkosten                                                              9
+
+Empfehlung und Wirtschaftlichkeit                                                             11
+
+Kostenverlauf und ein Tag im Detail                                                           12
+
+Ihr Stromtarif im Monatsvergleich                                                             13
+
+Das Ladeverhalten Ihres Speichers                                                             14
+
+Speichergrösse und Gerätewahl                                                                 15
+
+Unser Vorschlag                                                                               16
+
+Methodik & Vorbehalte                                                                         17
+
+   Grundlage ist Ihr echter Lastgang
+   Ein Fahrplan, keine addierten Einzelrechnungen
+   Physikalische Simulation, kein Hochrechnen von Spitzen
+   Wie der Fahrplan entsteht
+   Welcher Tarif zum Speicher gerechnet ist
+   Konstante Batterieeigenschaften über den Betrachtungszeitraum
+
+Annahmen und Datengrundlage                                                                   18
+
+   Annahmen & Rechenweise — Stand dieser Berechnung
+   Datenqualität
+   Tarifsätze
+   Tarifkomponenten
+   Datenquellen
+   Berechnungsmethodik je Kennzahl
+   Bekannte Einschränkungen
+
+
+Unterpunkte sind eingerückt und beginnen im Kapitel darüber.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich      www.coolin.at · Seite 3 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Zusammenfassung
+Die Zahlen, um die es geht — und was sie für Sie bedeuten.
+
+
+
+€ 26.369                                                        bis zu € 4.069
+Ihre Stromkosten mit der geplanten PV                           Mögliche Ersparnis
+über 365 gemessene Tage, netto, ohne Leistungspreis,            Speicher, zusätzlich zur geplanten PV, gegenüber Ihrem
+nach Abzug Ihrer Einspeisevergütung (ca. € 1.462 pro            eigenen Vertrag zum neuen Preis, pro Jahr
+Jahr)                                                           Speicher im Festpreis                    € 497
+Heute, ohne PV (gemessen)            € 44.575                   Netzentgelt (Leistung/Stufe)           € 3.572
+                                                                Ihr neuer Vertragspreis: rund € 6.373 pro Jahr weniger,
+                                                                ohne Ihr Zutun. Dazu die geplante PV-Anlage: rund
+                                                                € 14.159 pro Jahr.
+
+
+
+
+   PV-Erzeugung geschätzt — nicht gemessen
+   Was der Speicher aus Ihrem PV-Überschuss einspart, beruht in diesem Report auf einer geschätzten
+   Erzeugungskurve. Sie stammt nicht aus Ihrer Anlage, sondern aus dem Mittel der Wetterjahre 2014–2023
+   des EU-Dienstes PVGIS für 145 kWp, aufgeteilt auf 2 Modulflächen — und wurde von Ihrem Verbrauch
+   abgezogen.
+   Wie genau das ist: Die Streuung zwischen den Wetterjahren liegt in der Grössenordnung einiger Prozent.
+   Dazu kommt ein systematischer Aufschlag: ein Mehrjahres-Mittel ist glatter als jedes einzelne Jahr, und
+   eine glattere Erzeugung wird seltener eingespeist. Gemessen fällt die Ersparnis aus dem PV-Überschuss
+   dadurch rund 4,9 % höher aus als beim Mittel der einzeln gerechneten Jahre — die Schätzung ist also
+   eher etwas zu optimistisch als zu vorsichtig.
+   Die Lastspitzen stammen aus dem gemessenen Lastgang; die geplante PV ist dort vorsichtshalber nicht
+   angerechnet. Für eine gemessene Aussage: Lastgang mit Einspeisung beim Netzbetreiber anfordern
+   (Viertelstundenwerte, Bezug und Einspeisung).
+
+
+Sie haben bislang keinen Batteriespeicher. Eine PV-Anlage (145 kWp) ist geplant. Ihr laufender Vertrag
+bekommt einen neuen Preis: Synthetik Energie, Ihr eigener Vertrag. Das kommt ohne Ihr Zutun; alle
+Ersparnisse sind deshalb gegenüber diesem neuen Preis gerechnet. Es gibt genau einen Weg, Ihre
+Stromkosten zu senken: ein Speicher zum neuen Preis Ihres eigenen Vertrags — weiter hinten im Detail
+erklärt. Die zusätzliche Ladesteuerung bringt in Ihrem Fall nichts darüber hinaus. Die Gesamtzahl entspricht
+der Seite „Auf einen Blick“ (Jahreswerte). Wie sich die Werte im gemessenen Zeitraum zusammensetzen,
+steht in der Methodik.
+
+Ihre geplante PV-Anlage ist bei den Energiekosten bereits berücksichtigt: ihre Erzeugung ist aus Standort und
+Anlagendaten geschätzt und vom gemessenen Netzbezug abgezogen — sie senkt Ihre Energiekosten in allen
+Wegen, aber nicht gleich stark: Eine selbst erzeugte Kilowattstunde spart im Fixtarif den vollen Arbeitspreis,
+bei einem Börsenpreis-Tarif nur den Börsenpreis der jeweiligen Stunde. Der Abstand zwischen den Tarifen
+verändert sich dadurch. Bei den Lastspitzen ist sie vorsichtshalber nicht angerechnet: dort gilt der gemessene
+Lastgang.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                  www.coolin.at · Seite 4 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Was der empfohlene Speicher zusätzlich bringt
+ Synthetik 100 kWh / 50 kW                                                                                € 32.000
+ Gesamtinvestition
+
+ Speicher im Festpreis (Synthetik Energie, Ihr eigener Vertrag)                                                € 497
+
+ Kappung der Lastspitzen                                                                                     € 3.572
+
+ Zusammen pro Jahr                                                                                          € 4.069
+ Beträge gerundet
+
+ Amortisation                                                                                             7,9 Jahre
+
+Gerechnet gegen den günstigsten Weg ohne Speicher (Synthetik Energie, Ihr eigener Vertrag).
+Vorausberechnung, keine Zusage: Der Kappungs-Anteil ist eine Obergrenze, weil er voraussetzt, dass der
+Speicher jede Monatsspitze rechtzeitig kennt.
+
+
+Wie diese Zahlen entstanden sind und wo ihre Grenzen liegen, steht im Kapitel „Methodik & Vorbehalte".
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 5 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Voraussetzungen
+Womit gerechnet wird — Ihre Anlage, Ihr Netzanschluss, und der Rahmen, in dem sich Ihre Ersparnis bewegt.
+
+Voraussetzungen für diese Auswertung
+ Ihre PV-Anlage                                                                          145 kWp, geplant
+
+ Ihr Netzanschluss                                                   Netzebene 6, mit Leistungsmessung
+
+
+
+   Ein wichtiger Rahmen vorweg
+   Ihr Anschluss hat einen Leistungspreis-Bestandteil. Ein Batteriespeicher kann hier zusätzlich Kosten
+   senken, indem er Verbrauchsspitzen kappt — ein Hebel unabhängig vom gewählten Tarif.
+
+
+Ihr Verbrauch mit der geplanten PV
+ Kosten heute, ohne PV (gemessen)                                                         € 44.575 (netto)
+
+ Kosten mit der geplanten PV (geschätzt)                                                  € 26.369 (netto)
+
+ Zeitraum                                                                           365 gemessene Tage
+
+ Höchste gemessene Verbrauchsspitze                                                                188,7 kW
+
+Lastspitzen aus dem gemessenen Lastgang; die geplante PV ist bei den Spitzen vorsichtshalber nicht
+angerechnet.
+
+
+   Wichtig zur Preisgrundlage
+   Arbeitspreis und Grundgebühr basieren auf einer 2025er-Vorjahresrechnung — für 2026 gibt es
+   noch keine Jahresabrechnung. Für eine aktuelle Zahl wird Ihre 2026er-Jahresrechnung benötigt. Ihre
+   Netzkosten und die gesetzlichen Abgaben sind davon nicht betroffen: sie sind in dieser Auswertung
+   bereits auf dem aktuellen Jahresstand gerechnet.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                     www.coolin.at · Seite 6 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Ihr Lastgang
+Ihr Netzbezug über den ausgewerteten Zeitraum nach Abzug der geschätzten PV-Erzeugung, in
+Viertelstundenwerten — die Grundlage der Energiekosten. Die Lastspitzen kommen aus dem gemessenen
+Lastgang, ohne die geplante PV.
+
+
+  Das Lastgang-Diagramm konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon
+  nicht betroffen — sie stammen aus der Berechnung, nicht aus der Abbildung.
+
+
+
+Ihr Netzbezug in Zahlen
+ Netzbezug nach geplanter PV über den Zeitraum                                                    190 241 kWh
+
+ Ø Netzbezug pro Tag                                                                            521 kWh / Tag
+
+ Lastfaktor                                                                                               18,8 %
+ Gemessen, ohne geplante PV: Ø Leistung im Verhältnis zur Spitze von 188,7 kW
+
+Der Lastfaktor setzt Ihre durchschnittliche Leistung ins Verhältnis zu Ihrer höchsten. Ein niedriger Wert steht
+für einen spitzigen Verlauf — kurze, hohe Ausschläge über einem ruhigen Grundverbrauch. Ein hoher Wert
+steht für einen gleichmässigen Verlauf, bei dem die Spitze nicht weit über dem Durchschnitt liegt.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                         www.coolin.at · Seite 7 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Ihre geplante PV-Anlage
+Was die geplante Anlage für Ihre Stromkosten bedeutet — Ihr gemessener Lastgang ohne PV gegen
+denselben Lastgang mit der geschätzten Erzeugung.
+
+Was die geplante Anlage bringt
+€ 14.159 weniger Stromkosten pro Jahr zum neuen Vertragspreis, geschätzt, netto
+ Geschätzte Erzeugung                                                                            150 055 kWh
+ über 365 gemessene Tage
+
+ Davon direkt im Betrieb verbraucht                                                  120 809 kWh (80,5 %)
+
+ Einspeisung ins Netz                                                      29 246 kWh, Vergütung € 1.462
+
+ Stromkosten zum heutigen Preis, ohne PV (gemessen)                                                   € 44.575
+ über 365 gemessene Tage
+
+ Stromkosten mit der geplanten PV, zum heutigen Preis (geschätzt)                                     € 26.369
+ derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen
+
+ Wert der PV pro Jahr zum heutigen Preis                                                              € 18.206
+
+ Wert der PV pro Jahr zum neuen Vertragspreis                                                          € 14.159
+
+ Investition PV-Anlage                                                                      € 145.000 (netto)
+
+ Förderung PV-Anlage                                                                                -€ 20.000
+
+ Investition nach Förderung                                                                          € 125.000
+
+ Amortisation nach Förderung, zum heutigen Preis                                                     6,9 Jahre
+
+ Amortisation nach Förderung, zum neuen Vertragspreis                                                8,8 Jahre
+
+Steuerliche Wirkung der PV-Anlage (Richtwert)
+ Investitionsfreibetrag, einmalig                                   € 4.313 · Amortisation 0,3 Jahre kürzer
+
+ Steuerersparnis durch Abschreibung, über 20 Jahre                                              € 1.438 / Jahr
+
+ Amortisation nach Steuern                                                                           9,8 Jahre
+
+ Netto nach Steuern über 10 Jahre                                                                      € 2.709
+
+Richtwert, keine Steuerberatung. Die Ersparnis ist steuerpflichtig und berücksichtigt, deshalb dauert die
+Amortisation nach Steuern länger; der Investitionsfreibetrag verkürzt sie um 0,3 Jahre.
+
+
+  Das Monatsdiagramm konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon
+  nicht betroffen — sie stammen aus der Berechnung, nicht aus der Abbildung.
+
+
+
+
+   Einordnung
+   Die Erzeugung ist geschätzt, nicht gemessen: Sie stammt vom EU-Dienst PVGIS, als Mittel der
+   Wetterjahre 2014–2023 mit 14 % Systemverlust. Einzelne Jahre weichen davon ab. Der Wert gilt für die
+   PV-Anlage allein, ohne Speicher. Was ein Speicher zusätzlich bringt, steht in den folgenden Kapiteln.
+   Der Leistungspreis ist darin nicht enthalten, weil die PV eine Lastspitze nicht verlässlich senkt — eine
+   vorsichtige Annahme.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 8 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Sechs Wege zu weniger Stromkosten
+Was Ihr Strom mit der geplanten PV kostet — und was jeder der geprüften Wege daran ändern würde.
+
+
+  Das Balkendiagramm konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon
+  nicht betroffen — sie stammen aus der Berechnung, nicht aus der Abbildung.
+
+
+
+Ihr Tarif mit der geplanten PV
+Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag und der geplanten PV hätten Sie über die
+365 gemessenen Tage geschätzt € 26.369 für Energie, Netz und Abgaben gezahlt. Jeder der folgenden
+Wege wird gegen genau diesen Betrag gerechnet — mit demselben Lastgang, denselben Netzentgelten
+und denselben gesetzlichen Abgaben. Tatsächlich gezahlt, ohne PV, haben Sie in diesem Zeitraum € 44.575
+(gemessen).
+
+Ihr eigener Vertrag zum neuen Preis
+Kein Wechsel, sondern Ihr laufender Vertrag zum künftigen Preis: Synthetik Energie, Ihr eigener Vertrag. Die
+Änderung kommt ohne Ihr Zutun und zählt deshalb nicht als Maßnahme. Gerechnet wird er mit demselben
+Lastgang wie Ihr heutiger Vertrag; getauscht sind ausschliesslich der Arbeitspreis und die Grundgebühr des
+Lieferanten — Netzentgelt, Messpreis und Abgaben bleiben, was sie sind. Über die 365 gemessenen Tage
+hätte das € 6.373 weniger gekostet. Was ein Speicher in diesem Tarif zusätzlich bringt, steht unten bei „Ihr
+eigener Vertrag zum neuen Preis, mit Speicher".
+
+aWATTar HOURLY ohne Steuerung
+Der einfachste Weg mit Börsenpreis: derselbe Lastgang mit der geplanten PV, aber zum Börsenpreis von
+aWATTar HOURLY statt zu Ihrem festen Arbeitspreis — ohne jede Umstellung an Speicher oder Verbrauch.
+Über die 365 gemessenen Tage hätte das € 3.768 mehr gekostet als Ihr heutiger Tarif, nicht weniger.
+
+aWATTar HOURLY mit Ladesteuerung
+Zusätzlich zum Tarifwechsel wird mit der empfohlenen Batterie gezielt geladen: in den günstigen
+Viertelstunden lädt der Speicher aus dem Netz, während er Kapazität für die teureren Stunden desselben
+Tages zurückhält — der Schutz Ihrer Lastspitzen hat dabei weiterhin Vorrang. Über denselben Zeitraum hätte
+das, Tarifwechsel und Ladesteuerung zusammen, € 1.309 mehr gekostet als Ihr heutiger Tarif. Der Wert der
+Ladesteuerung allein, der Abstand zu „aWATTar HOURLY ohne Steuerung", beträgt € 2.460. Mit demselben
+Speicher ist dieser Weg teurer als der empfohlene „Ihr eigener Vertrag zum neuen Preis, mit Speicher".
+Diese Zahl ist eine Vorausberechnung, keine Zusage: der Speicher plant seinen Tag am Vorabend mit den
+dann bekannten Börsenpreisen und einer Verbrauchserwartung aus Ihren eigenen Messwerten — nicht mit
+dem Wissen, was der Tag tatsächlich bringen wird. Weicht Ihr Verbrauch von dieser Erwartung ab, fällt das
+Ergebnis entsprechend anders aus.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 9 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Ihr eigener Vertrag zum neuen Preis, mit Speicher
+ Kosten ohne Speicher pro Jahr                                                                         € 19.996
+
+ Weniger Energiekosten durch den Speicher                                                                 -€ 497
+
+ Kappung Ihrer Lastspitzen (Obergrenze)                                                                -€ 3.572
+
+ Kosten mit Speicher pro Jahr                                                                          € 15.927
+
+ Gesamtinvestition                                                                                    € 32.000
+
+ Netto über 10 Jahre                                                                                    € 8.688
+
+Der empfohlene Weg mit Speicher. Im Festpreis lohnt Laden nach Börsenpreis nicht; der Speicher arbeitet für
+die Spitzen und für PV-Überschuss. Über die 365 gemessenen Tage hätte das € 6.870 weniger gekostet als
+Ihr heutiger Tarif. In dieser Zahl und im Balken fehlt die Kappung, weil sie eine Jahresgrösse ist. Gerechnet
+mit diesem Speicher: Synthetik 100 kWh / 50 kW spart voraussichtlich € 4.069 pro Jahr gegenüber dem
+günstigsten Weg ohne Speicher (Synthetik Energie, Ihr eigener Vertrag) und amortisiert sich nach 7,9 Jahren
+— Netto-Ersparnis über 10 Jahre: € 8.688. Im Betrachtungszeitraum von 10 Jahren rechnet er sich damit.
+
+Kappung Ihrer Lastspitzen
+ Leistungspreis (netto)                                                                                 € 3.300
+
+ EAG-Förderbeitrag Leistung                                                                                € 272
+
+ Kappung Ihrer Lastspitzen pro Jahr                                                                     € 3.572
+
+Ein Weg, der unabhängig von Ihrem Stromvertrag wirkt: Sie senken mit der empfohlenen Batterie den
+abgerechneten Leistungswert, mit dem Ihr Netzbetreiber den Leistungspreis verrechnet. Das bringt € 3.572
+pro Jahr. Diese Zahl ist eine JAHRESgrösse und bezieht sich damit auf einen anderen Zeitraum als die 365
+Tage der Balken darüber — sie wird deshalb nicht zu ihnen addiert. Sie kommt zu dem Weg, für den Sie sich
+beim Stromvertrag entscheiden, hinzu.
+
+
+  Das Kappungs-Diagramm konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon
+  nicht betroffen — sie stammen aus der Berechnung, nicht aus der Abbildung.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 10 von 21
+      COOLiN ENERGY        Referenzfall geplante PV
+
+
+
+
+Empfehlung und Wirtschaftlichkeit
+Welches Gerät — und was es kostet.
+
+Unsere Empfehlung: Synthetik 100 kWh / 50 kW
+7,9 Jahre bis sich die Investition von € 32.000 bezahlt gemacht hat
+    Speicher (50 kW / 100 kWh)                                                                         € 32.000
+
+    Gesamtinvestition                                                                                  € 32.000
+
+    Ersparnis pro Jahr                                                                                   € 4.069
+
+    Netto über 10 Jahre                                                                                  € 8.688
+
+    Kapp-Schwelle                                     zwischen 69,7 kW und 138,7 kW (je Abrechnungsperiode)
+
+    Ø Monatsspitze heute                                                                                136,7 kW
+
+    Ø Monatsspitze mit dem Speicher                                                                      86,7 kW
+
+    EAG-Förderbeitrag Leistung heute                                           € 742 pro Jahr (€ 5,43 / kW·a)
+
+Steuerliche Wirkung (Richtwert)
+    Investitionsfreibetrag, einmalig                                   € 1.104 · Amortisation 0,4 Jahre kürzer
+
+    Amortisation nach Steuern                                                                          9,9 Jahre
+
+    Netto nach Steuern über 10 Jahre                                                                       € 434
+
+Richtwert, keine Steuerberatung. Die Ersparnis ist steuerpflichtig und berücksichtigt, deshalb dauert die
+Amortisation nach Steuern länger; der Investitionsfreibetrag verkürzt sie um 0,4 Jahre.
+
+1       Die wirtschaftlichste Option
+        Aus dem Katalog schneidet dieses Gerät über 10 Jahre am besten ab — gereiht wird nach der
+        Netto-Ersparnis über den Betrachtungszeitraum, nicht nach der Jahresersparnis: ein grösserer
+        Speicher spart fast immer mehr und kostet auch mehr.
+
+2       Gegen den günstigsten Weg ohne Speicher gerechnet
+        Ohne Speicher wäre Synthetik Energie, Ihr eigener Vertrag mit € 19.996 pro Jahr am günstigsten;
+        Ersparnis, Amortisation und Netto messen den Speicher daran. Er läuft dafür im Festpreis (Synthetik
+        Energie, Ihr eigener Vertrag) und bringt dort € 497 bei den Energiekosten und € 3.572 durch weniger
+        Spitzen. Die Tarifkosten sind ohne Leistungspreis angegeben.
+
+
+     Hinweis zu diesem Gerät
+     Leistung des Kandidaten reicht nicht für alle Spitzen (50 kW maximale Lade-/Entladeleistung) — die
+     Kappung ist leistungs-, nicht energiebegrenzt.
+
+
+Der Speicher im Festpreis (Synthetik Energie, Ihr eigener Vertrag)
+Im Festpreis lohnt Laden nach Börsenpreis nicht; der Speicher arbeitet für die Spitzen und für PV-Überschuss.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                         www.coolin.at · Seite 11 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Kostenverlauf und ein Tag im Detail
+Wie sich die Zahlen über die Zeit auswirken — und wie ein einzelner Tag damit aussieht.
+
+
+  Der Kostenvergleich konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon nicht
+  betroffen — sie stammen aus der Berechnung, nicht aus der Abbildung.
+
+
+
+
+  Der Tages-Energiefluss konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon
+  nicht betroffen — sie stammen aus der Berechnung, nicht aus der Abbildung.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 12 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Ihr Stromtarif im Monatsvergleich
+Was Sie mit Ihrem heutigen Tarif und der geplanten PV zahlen würden — und was es mit einem
+Börsenpreis-Tarif gewesen wäre.
+
+
+  Der Monatsvergleich konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon
+  nicht betroffen — sie stammen aus der Berechnung, nicht aus der Abbildung.
+
+
+
+Das zahlten Sie mit der geplanten PV — heutiger Tarif und aWATTar HOURLY
+ Ihr Tarif mit der geplanten PV                                                                         € 26.369
+
+ aWATTar HOURLY ohne Steuerung                                                                           € 30.138
+
+ aWATTar HOURLY mit Ladesteuerung                                                                       € 27.678
+
+Summen über die 12 gemessenen Monate. Enthalten sind Arbeitspreis, Netz-Arbeitspreis, die Abgaben auf
+den Bezug (Elektrizitätsabgabe, EAG, Gebrauchsabgabe auf Netz- und Energiepreis) und die anteiligen
+Fixkosten — Netz-Grundpreis, Messpreis und Grundgebühren (Ihr Lieferant € 12,00/Monat · aWATTar
+HOURLY € 4,79/Monat). Nicht enthalten ist der Leistungspreis — ihn auf Monate zu verteilen verlangte eine
+Aufteilungsregel, die es nicht gibt. Hier stehen die drei Summen absolut.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                         www.coolin.at · Seite 13 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Das Ladeverhalten Ihres Speichers
+Wann Ihr Speicher arbeitet — und was das über seine Steuerung aussagt.
+
+
+  Die Stunden-Heatmap konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon
+  nicht betroffen — sie stammen aus der Berechnung, nicht aus der Abbildung.
+
+
+
+Wann lädt und entlädt Synthetik 100 kWh / 50 kW?
+ Stärkste Zelle                                                                                           765,2 kWh
+
+ Am meisten geladen um                                                                                     10:00 Uhr
+
+Gezählt ist die Menge am Netz, also das, was bezogen bzw. eingespart wurde — nicht die im Speicher
+ankommende Energie; die liegt auf der Ladeseite um den Wirkungsgrad darunter. Gesteuert wird nach den
+Preisen des Festpreises (Synthetik Energie, Ihr eigener Vertrag). Die Auflösung ist bewusst stündlich und
+nicht viertelstündlich — eine feinere Darstellung zeigte Unterschiede, die aus der Last stammen und nicht
+aus der Steuerung.
+
+
+  Im Festpreis lohnt Laden nach Börsenpreis nicht; der Speicher arbeitet für die Spitzen und für PV-Überschuss.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 14 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Speichergrösse und Gerätewahl
+Was jede weitere Kilowattstunde Speicher noch bringt — und wie die Geräte des Katalogs dabei abschneiden.
+
+
+  Die Grenznutzen-Kurve konnte auf diesem Gerät nicht erzeugt werden. Die Zahlen in diesem Dokument sind davon
+  nicht betroffen — sie stammen aus der Berechnung, nicht aus der Abbildung.
+
+
+
+Die übrigen Geräte des Katalogs — im Vergleich
+Gereiht ist nach der Netto-Ersparnis über den Betrachtungszeitraum — derselben Grösse wie die Kurve
+darüber und wie die Empfehlung im Kapitel „Empfehlung und Wirtschaftlichkeit". Das empfohlene Gerät steht
+deshalb hier nicht noch einmal: es ist dort vollständig aufgeschlüsselt. Diese Tabelle zeigt die nächsten
+Alternativen — und um welchen Betrag die Empfehlung besser ist; alle übrigen Geräte stehen als Punkte
+in der Kurve. Die Hinweise zu einem Gerät (Betonsockel, separater Wechselrichter, zu geringe Leistung für
+alle Spitzen) sind in der Investition bereits enthalten, werden hier aber nicht je Gerät wiederholt — sie stehen
+beim empfohlenen Gerät. Amortisation nach Steuern: Synthetik 200 kWh / 100 kW: 11,3 Jahre; Synthetik 60
+kWh / 30 kW: 10,6 Jahre; Synthetik 30 kWh / 15 kW: 11,9 Jahre. Richtwert auf Basis Ihrer Angaben — keine
+Steuerberatung. Die Einsparungen erhöhen den steuerpflichtigen Gewinn und sind berücksichtigt.
+
+4 Geräte geprüft, davon 4 im Betrachtungszeitraum wirtschaftlich.
+
+ Gerät                      Grösse            Investition   Ersparnis/Jahr   Amortisation   Netto über      Abstand zur
+                                                                                              10 Jahre      Empfehlung
+
+ Synthetik 200 kWh / 100 200 kWh / 100          € 56.000          € 6.235         9 Jahre      € 6.346          € 2.342
+ kW                      kW                                                                                weniger über
+                                                                                                               10 Jahre
+
+ Synthetik 60 kWh / 30      60 kWh / 30         € 21.600           € 2.551      8,5 Jahre       € 3.911         € 4.777
+ kW                         kW                                                                             weniger über
+                                                                                                               10 Jahre
+
+ Synthetik 30 kWh / 15      30 kWh / 15 kW      € 12.600           € 1.333      9,5 Jahre        € 726          € 7.962
+ kW                                                                                                        weniger über
+                                                                                                               10 Jahre
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 15 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Unser Vorschlag
+Was wir Ihnen raten — und worauf sich die Zahlen stützen, die dahinterstehen.
+
+Was wir vorschlagen
+1     Ihr neuer Vertragspreis
+      Synthetik Energie, Ihr eigener Vertrag: Zum neuen Preis zahlen Sie rund € 6.373 weniger als heute,
+      gerechnet über die 365 gemessenen Tage. Das kommt ohne Ihr Zutun.
+
+2     Geplante PV-Anlage
+      Ihre geplante Anlage senkt Ihre Stromkosten um geschätzt € 14.159 pro Jahr (netto), gerechnet zum
+      neuen Vertragspreis, ohne Speicher. 80,5 % der Erzeugung verbrauchen Sie direkt im Betrieb. Bei einer
+      Investition von € 145.000 und € 20.000 Förderung amortisiert sie sich, nach Förderung gerechnet, nach
+      8,8 Jahren. Die Einzelheiten stehen im Kapitel „Ihre geplante PV-Anlage".
+
+3     Speicher
+      Synthetik 100 kWh / 50 kW, im Festpreis (Synthetik Energie, Ihr eigener Vertrag): € 4.069 pro Jahr
+      gegenüber dem günstigsten Weg ohne Speicher (Synthetik Energie, Ihr eigener Vertrag), Amortisation
+      nach 7,9 Jahren bei € 32.000 Investition. Die Kappung Ihrer Lastspitzen trägt dazu € 3.572 bei; das ist
+      eine Obergrenze. Die Einzelheiten stehen im Kapitel „Empfehlung und Wirtschaftlichkeit".
+
+Woher diese Zahlen stammen
+Abrechnungszeitraum, Preisblatt-Stand, Abgabensätze, aWATTar-Stundenpreise und — sofern zutreffend —
+die PV-Rekonstruktion sind ausführlich im Kapitel „Annahmen und Datengrundlage" nachvollziehbar.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                      www.coolin.at · Seite 16 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Methodik & Vorbehalte
+Wie diese Zahlen entstanden sind — und wo ihre Grenzen liegen.
+
+Grundlage ist Ihr echter Lastgang
+Gerechnet wird auf den Viertelstundenwerten, die Sie hochgeladen haben, und auf den Tarifwerten Ihrer
+Netzrechnung. Wo uns ein Wert fehlt, weisen wir das aus, statt ihn zu schätzen — eine geratene Zahl fällt
+später niemandem als Fehler auf, sondern als Ergebnis.
+
+Ein Fahrplan, keine addierten Einzelrechnungen
+Spitzenkappung, Eigenverbrauch und tarifbewusstes Laden konkurrieren um dieselbe Batteriekapazität.
+Sie werden deshalb in einer einzigen Simulation gemeinsam gefahren und erst danach in Leistungs-
+und Energie-Anteil aufgeteilt — nie getrennt gerechnet und addiert. Der Energie-Anteil ist die volle
+Kostendifferenz Ihres Netzbezugs ohne und mit Speicher, Ladeverluste eingeschlossen; beide Anteile
+ergeben zusammen genau die ausgewiesene Gesamtersparnis. Der Leistungs-Anteil umfasst den
+Leistungspreis, die Gebrauchsabgabe darauf und den EAG-Förderbeitrag Leistung.
+
+Physikalische Simulation, kein Hochrechnen von Spitzen
+Die Batterie wird über den gesamten Zeitraum chronologisch mit Ladestand, Leistungsgrenze und
+Wirkungsgrad durchgerechnet. Der Ladestand bleibt dabei jederzeit innerhalb der nutzbaren Kapazität; eine
+Spitze gilt nur dann als abgefangen, wenn zu diesem Zeitpunkt tatsächlich genug Energie und Leistung
+vorhanden waren.
+
+Wie der Fahrplan entsteht
+Der Speicher plant jeden Tag am Vorabend: mit den Preisen seines Tarifs und einer Verbrauchserwartung
+aus Ihren eigenen früheren Messwerten, nicht mit dem tatsächlichen Verbrauch des Tages. Ausgeführt wird
+dieser Plan auf Ihrem echten Lastgang; Ersparnis, Amortisation und die Reihung der Geräte stammen aus
+genau diesem Fahrplan. Anders die Spitzenkappung: Kappschwelle und Reserve für die Spitzen sind aus
+dem ganzen Zeitraum bestimmt, also mit dem Wissen, wann die Spitzen kommen. Der Leistungs-Anteil der
+Ersparnis ist deshalb eine Obergrenze.
+
+Welcher Tarif zum Speicher gerechnet ist
+Für jedes Gerät zählt der günstigere von zwei Wegen: der Speicher im Festpreis (Ihr eigener Vertrag zum
+neuen Preis; der heutige Preis zählt nicht, weil er nicht weiter gilt) oder am Börsenpreis mit Ladesteuerung.
+Ersparnis, Amortisation und Netto-Ersparnis eines Geräts sind gegen den günstigsten Weg ohne Speicher
+gerechnet, nicht gegen denselben Tarif ohne Speicher: was ein Tarifwechsel allein bringt, wird dem Speicher
+nicht zugerechnet.
+
+Konstante Batterieeigenschaften über den Betrachtungszeitraum
+Nutzbare Kapazität und Wirkungsgrad werden über den gesamten Horizont als unverändert angenommen.
+Reale Speicher verlieren mit den Jahren an Kapazität. Diese Alterung ist hier bewusst nicht modelliert — eine
+erfundene Alterungskurve wäre schlechter als eine offengelegte Vereinfachung. Die ausgewiesene Ersparnis
+der späteren Jahre ist dadurch eher optimistisch.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                      www.coolin.at · Seite 17 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Annahmen und Datengrundlage
+Womit gerechnet wurde, woher die Tarifwerte stammen — und was an diesem Datensatz zu wissen ist.
+
+Annahmen & Rechenweise — Stand dieser Berechnung
+ Betrachtungshorizont                                                                                        10 Jahre
+
+ Wirkungsgrad (Synthetik 100 kWh / 50 kW)                                                                        90 %
+
+ Batteriepreis (Synthetik 100 kWh / 50 kW)                                                           € 320,00 / kWh
+
+ Gesamtinvestition                                                                                          € 32.000
+
+ Nettoinvestition nach Förderung                                                keine Angabe (nicht einbezogen)
+
+ Steuersatz                                                                                                      23 %
+
+ Investitionsfreibetrag                                                                                           15 %
+
+ Förderung PV-Anlage                                                                                         € 20.000
+
+ Abschreibungsdauer PV-Anlage                                                                                20 Jahre
+
+Das sind die Werte, mit denen dieser Report gerechnet wurde — zum Zeitpunkt seiner Erstellung. Die
+Entladetiefe ist dabei fest und geht unverändert aus Ihren Angaben ein; die übrigen Grössen lassen sich
+im Rechner ändern, und ein danach erzeugter Report trägt dann andere Zahlen als dieser. Die Tarifgrössen
+selbst stehen weiter unten in der Tabelle „Tarifkomponenten", mit ihrer Herkunft daneben.
+
+
+   Datenqualität
+   Abgedeckt: 365 Tage · interpolierte Lücken: 0
+   · Die Zeitstempel bezeichnen das Ende des Messintervalls (Spalte „Messzeitpunkt“) und wurden auf den
+   Intervallbeginn umgerechnet.
+
+
+Tarifsätze
+Gerechnet mit den bei diesem Zählpunkt hinterlegten Leistungspreis-, Abrechnungs- und Mindestleistungswerten, laut
+hinterlegtem Tarif Netz Niederösterreich.
+
+Details zum Preisstand dieser Tarifsätze stehen im Kapitel „Voraussetzungen".
+
+
+Tarifkomponenten
+ Position                            Wert                            Status
+
+ Leistungspreis                      € 66,00 / kW·a                  laut hinterlegtem Tarif Netz Niederösterreich
+
+ Abrechnungsmodell                   Summe der 12                    laut hinterlegtem Tarif Netz Niederösterreich
+                                     Monatshöchstwerte
+
+ Arbeitspreis                        8,00 ct/kWh                     aus Ihren Angaben (Energieseite)
+
+ Aufschlag Lieferant                 2,35 ct/kWh netto               Angabe
+
+ Einspeisevergütung                  5,00 ct/kWh                     aus Ihren Angaben (Energieseite)
+
+ Grundgebühr Lieferant               € 12,00 / Monat                 aus Ihren Angaben (Energieseite)
+
+ Vergleichstarif                     aWATTar HOURLY: Börsenpreis     Vorgabe für Österreich, Stand 01.01.2025
+                                     + 1,50 ct/kWh + € 4,79/Monat,
+                                     netto
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 18 von 21
+    COOLiN ENERGY           Referenzfall geplante PV
+
+
+
+
+Datenquellen
+ Quelle                          Was daraus verwendet wurde                 Zeitraum / Stand
+
+ Lastgang
+ Viertelstundenwerte des         Grundlage aller Zahlen dieses Reports.     01.12.2025 – 30.11.2026 · 365 abgedeckte
+ Netzbezugs                      Herkunft: hochgeladener Lastgang, nur      Tage (gerundet aus Messwerte ÷ 96, wie im
+                                 Bezug. Monats- und Tagesgrenzen in         Datenqualitäts-Hinweis oben)
+                                 Ortszeit Europe/Vienna.
+
+ Geschätzte PV-Erzeugung         Die PV-Hälfte dieses Lastgangs ist NICHT   PVGIS, gemittelte Wetterjahre 2014–2023
+                                 gemessen, sondern aus Standort und
+                                 Anlagendaten gerechnet und in den
+                                 Netzbezug eingerechnet.
+
+ Lastspitzen                     gemessen. Geplante PV bei den Spitzen      01.12.2025 – 30.11.2026
+                                 nicht angerechnet (vorsichtige Annahme);
+                                 sie senkt nur die Energiekosten.
+
+ Quelldatei                      Dateiname und Upload-Zeitpunkt des         nicht erfasst (in diesem Dokument nicht
+                                 Lastgangs.                                 verfügbar)
+
+ Tarif
+ Netzbetreiber-Preisblatt        Leistungspreis, Abrechnungsmodell und       Preisblatt-Zeile, gültig ab 01.01.2025.
+                                 Mindestleistung; bei berechenbarem          Name, Version und Fundstelle des Blatts:
+                                 Vergleich zusätzlich die Netz-Arbeitspreise nicht erfasst.
+                                 je Zeitfenster.
+
+ Lieferanten-Tarif               Arbeitspreis, Grundgebühr und              Kundenrechnung: nicht erfasst.
+                                 Einspeisevergütung der Energieseite.       Vergleichstarif aWATTar HOURLY,
+                                                                            gültig ab 01.01.2025 — Fundstelle:
+                                                                            aWATTar HOURLY, Grundgebühr
+                                                                            laut Endkunden-Preisangabe (5,75 €
+                                                                            brutto/Monat = 4,79 € netto), im Repo
+                                                                            festgehalten am 02.09.2026. Ändert sich
+                                                                            der Satz, kommt ein ZWEITER Eintrag
+                                                                            mit späterem validFrom hinzu — der
+                                                                            bestehende wird nicht editiert. Aufschlag
+                                                                            auf den Börsenpreis: 1,50 ct/kWh netto.
+
+ Batterie
+ Synthetik 100 kWh / 50 kW       Nutzbare Kapazität, Lade-/Entladeleistung, Katalogstand nicht übergeben —
+                                 Wirkungsgrad und Preis je kWh.             Preisstand und Herkunft des
+                                                                            Wirkungsgrads liegen diesem Report nicht
+                                                                            bei.
+
+
+Berechnungsmethodik je Kennzahl
+Was für alle Wege gleich gerechnet ist
+Alle Wege entstehen aus derselben Rechnung, Viertelstunde für Viertelstunde: Ihr Netzbezug mal dem
+Preis genau dieser Viertelstunde — Arbeitspreis plus das Netzentgelt des Zeitfensters, in das sie
+fällt, plus Netzverlustaufschlag und die gesetzlichen Abgaben (Elektrizitätsabgabe, EAG-Förderbeitrag
+und -Pauschale, Gebrauchsabgabe auf Netz- und Energiepreis). Dazu die verbrauchsunabhängigen
+Gebühren — Grundgebühr des Lieferanten, Netz-Grundpreis und Messpreis —, tagesanteilig nach den
+tatsächlich belegten Kalendertagen und nie als voller Monatsbetrag. Eingespeiste Viertelstunden werden
+mit Ihrer Einspeisevergütung gegengerechnet. Der Leistungspreis steht in keiner dieser Zahlen: er ist
+eine Jahresgrösse und würde hier ein zweites Mal zählen. Die Zusammenfassung zeigt Jahreswerte; die
+Vergleiche über den gemessenen Zeitraum (365 Tage), ohne Leistungspreis, stehen im Kapitel „Sechs Wege
+zu weniger Stromkosten“. Darunter steht je Weg nur noch, was an ihm anders ist.
+
+Ihr Tarif mit der geplanten PV — die Bezugsgrösse. Gerechnet mit Ihrem festen Arbeitspreis und der
+Grundgebühr Ihres Lieferanten, auf dem gemessenen Lastgang nach Abzug der geschätzten PV-Erzeugung.
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                               www.coolin.at · Seite 19 von 21
+    COOLiN ENERGY          Referenzfall geplante PV
+
+
+
+
+Ihr eigener Vertrag zum neuen Preis — getauscht sind allein Arbeitspreis und Grundgebühr des Lieferanten;
+Netzseite, Abgaben und Lastgang bleiben bit-genau dieselben.
+aWATTar HOURLY ohne Steuerung — statt Ihres festen Arbeitspreises der Börsenpreis der jeweiligen
+Stunde, statt Ihrer Grundgebühr die von aWATTar HOURLY. Die Netzseite hängt am Anschluss und nicht
+am Lieferanten und bleibt unverändert. Gerechnet auf dem rohen Lastgang: nichts wird verschoben, nichts
+gespeichert. Die verwendeten aWATTar-Preise sind die echten, historischen Stundenpreise genau dieses
+Zeitraums — keine Prognose und kein Durchschnittswert.
+aWATTar HOURLY mit Ladesteuerung — wie der Weg davor, aber auf dem simulierten Lastgang. Eine
+Viertelstunde gilt als günstig, wenn ihr Preis unter dem arithmetischen Mittel aller Viertelstundenpreise ihres
+eigenen Kalendertags liegt (Ortszeit, je Tag neu gebildet) — dann lädt der Speicher aus dem Netz. Bis
+zum Tagesende bleibt Kapazität für eine später noch günstigere Stunde frei und Energie für eine später
+noch teurere liegen. Daraus entsteht ein einziger, chronologischer Fahrplan mit mitgeführtem Ladezustand
+und Wirkungsgradverlust; der Spitzenschutz hat darin immer Vorrang vor dem Preis. Eine Faustregel
+je Viertelstunde, keine Zusicherung für den einzelnen Tag. Die Tages-Rangfolge sieht dabei nicht Ihren
+gemessenen Verbrauch, sondern eine Erwartung aus Ihren eigenen früheren Messwerten; ausgeführt wird
+der Fahrplan trotzdem auf dem echten Lastgang, und die Schranken des Spitzenschutzes kommen weiterhin
+aus einem Rückblick.
+Ihr eigener Vertrag zum neuen Preis, mit Speicher — derselbe Speicher auf demselben Lastgang, aber zum
+Arbeitspreis und zur Grundgebühr des Festpreises. Verglichen wird er mit dem Börsentarif samt Kappung;
+empfohlen ist der günstigere der beiden Wege.
+Kappung Ihrer Lastspitzen
+Diese Zahl entsteht nicht aus der Viertelstunden-Rechnung oben. Der Leistungspreis hängt am
+abgerechneten Leistungswert in kW und wird pro JAHR verrechnet; gerechnet wird, um wie viel der simulierte
+Fahrplan diesen Wert senkt, mal dem Satz Ihres Netzbetreibers — samt der Gebrauchsabgabe darauf, wo sie
+anfällt, denn mit dem Leistungspreis sinkt auch sie. Der abgerechnete Wert folgt dem Abrechnungsmodell
+Ihres Netzbetreibers und wird von der Mindestleistung nach unten begrenzt. Als Jahresgrösse gehört er zu
+keinem der Beträge darüber dazu. Die Ersparnis enthält den Leistungspreis, die Gebrauchsabgabe darauf
+und den EAG-Förderbeitrag Leistung, der am selben abgerechneten Wert hängt.
+
+Lastspitzen bei geplanter PV
+Ihre Lastspitzen heute, die Kappschwelle, die Reserve des Speichers und die abgerechnete Spitze mit dem
+Speicher kommen aus dem gemessenen Lastgang. Die geplante PV ist dabei nicht angerechnet, als ob sie im
+Moment der Spitze nichts liefert: eine vorsichtige Annahme, sie senkt hier nur die Energiekosten. Der Speicher
+hält im gerechneten Fahrplan eine Reserve für die Spitzen zurück. Im Betrieb regelt sein Steuergerät laufend
+am Zähler und reagiert, wenn die PV kurzfristig weniger liefert.
+
+
+
+   Bekannte Einschränkungen
+   Damit die Zahlen dieses Reports richtig gelesen werden, gehört Folgendes dazugesagt.
+   Gerechnet wird durchgängig netto, also ohne Umsatzsteuer. Die Abgaben auf den Bezug sind dagegen
+   enthalten: Elektrizitätsabgabe, EAG-Förderbeitrag und EAG-Pauschale sowie die Gebrauchsabgabe
+   auf Netz- und Energiepreis samt Grundgebühren stecken in den Monatskosten und damit in den
+   Kopfzahlen. Der Leistungspreis steht als eigene Jahreszahl ohne Gebrauchsabgabe da, so wie er auf
+   der Netzrechnung steht; die Ersparnis durch Spitzenkappung enthält sie, wo sie anfällt.
+   EAG-Förderbeitrag Leistung: nach Tagen gewichtet aus 7,358 €/kW·a (2025, 31 Tage) und 5,252 €/kW·a
+   (2026, 334 Tage).
+   Die Tabelle „Tarifkomponenten" zeigt die erfassten Parameter, nicht alle in der Rechnung verwendeten:
+   einzelne Grössen fliessen ein, ohne eine eigene Zeile zu tragen — die Mindestleistung etwa, die den
+   abgerechneten Leistungswert nach unten begrenzt.
+   Vergleichstarif: Synthetik Energie, Ihr eigener Vertrag — künftiger Preis des eigenen Vertrags.
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                       www.coolin.at · Seite 20 von 21
+                    COOLiN ENERGY
+                    Peak Shaving & Speicher-Wirtschaftlichkeit
+
+
+
+
+Sprechen wir über Ihre Zahlen.
+Diese Auswertung ist der Ausgangspunkt, nicht das Angebot. Wir gehen sie mit Ihnen
+durch, prüfen die Annahmen gegen Ihre Netzrechnung und rechnen die Auslegung auf
+Ihren Betrieb.
+
+
+   I H R A N S P R E C H PA R T N E R
+
+   Martin Neubauer
+   CEO
+   +43 676 76 30456
+   energy@coolin.at
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich · www.coolin.at
+Wirtschaftlichkeitsanalyse Batteriespeicher & Ladeoptimierung · Zeitraum 01.12.2025 – 30.11.2026 · Erstellt am 18.12.2026
+

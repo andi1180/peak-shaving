@@ -244,7 +244,7 @@ jede Umstellung an Speicher oder Verbrauch. Über die 365 gemessenen Tage hätte
 Netz und Abgaben gekostet. Ob das weniger ist als heute, zeigt erst der Vergleich mit Ihrer Stromrechnung.
 
 aWATTar HOURLY mit Ladesteuerung
- Gesamtinvestition                                                                                       € 7.691
+ Gesamtinvestition                                                                                      € 7.691
 
  Wiener Landesförderung (150 €/kWh, max. 10 kWh, max. 30 %)                                           -€ 1.500
 
@@ -282,7 +282,7 @@ Bestes Gerät im Katalog: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
 
     Installationspauschale (Richtwert)                                                                 € 1.900
 
-    Gesamtinvestition                                                                                   € 7.691
+    Gesamtinvestition                                                                                  € 7.691
 
     Wiener Landesförderung (150 €/kWh, max. 10 kWh, max. 30 %)                                       -€ 1.500
 
@@ -480,11 +480,11 @@ berücksichtigt.
                                                       Förderung                                   über 15 besten Gerät
                                                                                                    Jahre
 
- Kostal & Dyness         29,2 kWh /        € 8.550       € 7.050        € 348   20,2 Jahre       -€ 1.823         € 908
+ Kostal & Dyness         29,2 kWh /        € 8.550      € 7.050         € 348   20,2 Jahre       -€ 1.823         € 908
  Retrofit S              12,3 kW                                                                            weniger über
                                                                                                                 15 Jahre
 
- Dyness Stack            38,9 kWh /        € 9.099       € 7.599        € 356    21,3 Jahre      -€ 2.255        € 1.340
+ Dyness Stack            38,9 kWh /        € 9.099      € 7.599         € 356    21,3 Jahre      -€ 2.255        € 1.340
  100 40,96 kWh           20 kW                                                                              weniger über
  mit Solinteg                                                                                                   15 Jahre
  MHT-20K-40
@@ -589,7 +589,7 @@ Annahmen & Rechenweise — Stand dieser Berechnung
 
  Batteriepreis (Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40)                                  € 198,43 / kWh
 
- Gesamtinvestition                                                                                              € 7.691
+ Gesamtinvestition                                                                                             € 7.691
 
  Wiener Landesförderung (150 €/kWh, max. 10 kWh, max. 30 %)                                                  -€ 1.500
 

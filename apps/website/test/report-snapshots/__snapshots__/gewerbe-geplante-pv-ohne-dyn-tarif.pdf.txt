@@ -36,21 +36,21 @@ gerechnet mit Ihren Messwerten von 365 Tagen; PV-Erzeugung geschätzt
 
 
 Ihr Lastgang
-  Höchste Leistung pro Tag              Spitzen, die der Speicher abfängt             Begrenzung mit Speicher (Höchstwert)
+  Höchste Leistung pro Tag              Spitzen, die der Speicher abfängt            Begrenzung mit Speicher (Höchstwert)
   200
    kW
    100
 
 
        0
-            Dez      Jän          Feb       Mär       Apr        Mai        Jun       Jul      Aug       Sep      Okt        Nov
+            Dez      Jän          Feb       Mär       Apr        Mai        Jun      Jul      Aug       Sep      Okt        Nov
 
 Die Balken zeigen Ihre höchste Leistung pro Tag. Der höchste Balken im Monat bestimmt die
 Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert).
 
 Ihre Stromkosten pro Jahr
 Ihr Tarif mit der geplanten PV
-                                                                                                                         € 33.275
+                                                                                                                        € 33.275
 
 
 
@@ -62,12 +62,12 @@ Börsentarif ist nicht gerechnet.
 
    Ihr Speicher                                                        Woher die Ersparnis kommt (ohne PV)
        Mit Stromspitzen (Höchstwert)
-       Nur günstiges Laden                                                                           Speicher lädt günstig
-   Investition € 56.000          ca. 7,6 Jahre                                                       € 1.783
-                                                                                   bis zu
-                                                                                  € 7.335            Weniger Spitzen
-                                                                                                     (Höchstwert)
-                                                                                                     € 5.552
+       Nur günstiges Laden                                                                          Speicher lädt günstig
+   Investition € 56.000          ca. 7,6 Jahre                                                      € 1.783
+                                                                                  bis zu
+                                                                              € 7.335               Weniger Spitzen
+                                                                                                    (Höchstwert)
+                                                                                                    € 5.552
    0                             5                    10 Jahre
 
 
@@ -81,7 +81,7 @@ Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weit
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                         www.coolin.at · Seite 2 von 18
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                        www.coolin.at · Seite 2 von 18
     COOLiN ENERGY          Referenzfall geplante PV
 
 
@@ -324,34 +324,34 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 Ihre Monatsspitzen
 Welche Viertelstunde jeden Monat Ihren Leistungspreis bestimmt.
 
- Monat                             Höchste               Zeitpunkt     Schwelle mit   Leistungspreis     Leistungspreis
-                              Viertelstunde                               Speicher            heute        mit Speicher
+ Monat                             Höchste               Zeitpunkt    Schwelle mit   Leistungspreis     Leistungspreis
+                              Viertelstunde                              Speicher            heute        mit Speicher
 
- Dezember 2025                     119,7 kW       08.12.2025, 11:00        53,3 kW         € 658,45             € 293,19
+ Dezember 2025                     119,7 kW       08.12.2025, 11:00       53,3 kW         € 658,45             € 293,19
 
- Jänner 2026                       142,3 kW      14.01.2026, 06:30         53,4 kW         € 782,76            € 293,44
+ Jänner 2026                       142,3 kW      14.01.2026, 06:30        53,4 kW         € 782,76            € 293,44
 
- Februar 2026                      124,1 kW      19.02.2026, 11:00         53,8 kW         € 682,37            € 295,75
+ Februar 2026                      124,1 kW      19.02.2026, 11:00        53,8 kW         € 682,37            € 295,75
 
- März 2026                         188,7 kW      18.03.2026, 12:15         88,7 kW        € 1.037,95            € 487,95
+ März 2026                         188,7 kW      18.03.2026, 12:15        88,7 kW        € 1.037,95           € 487,95
 
- April 2026                         123 kW       22.04.2026, 11:00         53,4 kW         € 676,32            € 293,94
+ April 2026                         123 kW       22.04.2026, 11:00        53,4 kW         € 676,32            € 293,94
 
- Mai 2026                          124,4 kW      04.05.2026, 11:00         53,5 kW         € 684,02             € 294,18
+ Mai 2026                          124,4 kW      04.05.2026, 11:00        53,5 kW         € 684,02             € 294,18
 
- Juni 2026                         182,6 kW      09.06.2026, 11:45         82,6 kW         € 1.004,12           € 454,12
+ Juni 2026                         182,6 kW      09.06.2026, 11:45        82,6 kW         € 1.004,12           € 454,12
 
- Juli 2026                         124,7 kW        17.07.2026, 11:00         54 kW         € 685,67             € 296,74
+ Juli 2026                         124,7 kW      17.07.2026, 11:00          54 kW         € 685,67             € 296,74
 
- August 2026                       123,4 kW       11.08.2026, 11:00          54 kW         € 678,80            € 296,99
+ August 2026                       123,4 kW       11.08.2026, 11:00         54 kW         € 678,80            € 296,99
 
- September 2026                     140 kW      23.09.2026, 13:00          53,6 kW          € 770,13           € 294,93
+ September 2026                     140 kW      23.09.2026, 13:00         53,6 kW          € 770,13           € 294,93
 
- Oktober 2026                      122,3 kW       12.10.2026, 11:00         54,1 kW        € 672,75             € 297,48
+ Oktober 2026                      122,3 kW       12.10.2026, 11:00        54,1 kW        € 672,75            € 297,48
 
- November 2026                      125,1 kW      05.11.2026, 11:00        53,3 kW          € 688,15            € 293,11
+ November 2026                      125,1 kW      05.11.2026, 11:00       53,3 kW          € 688,15            € 293,11
 
- Leistungspreis pro Jahr                                                                  € 9.021,51         € 3.891,83
+ Leistungspreis pro Jahr                                                                 € 9.021,51         € 3.891,83
 
 Abgerechnet wird je Monat die höchste Viertelstunde. Eine einzelne Spitze bestimmt die Kosten des ganzen
 Monats.
@@ -365,7 +365,7 @@ Speicher kennt jede Spitze rechtzeitig. Alle Spitzen stammen aus dem gemessenen 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 8 von 18
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                               www.coolin.at · Seite 8 von 18
       COOLiN ENERGY        Referenzfall geplante PV
 
 
@@ -380,9 +380,9 @@ Unsere Empfehlung: Synthetik 200 kWh / 100 kW
 
     Gesamtinvestition                                                                                    € 56.000
 
-    Ersparnis pro Jahr                                                                                     € 7.335
+    Ersparnis pro Jahr                                                                                    € 7.335
 
-    Netto über 10 Jahre                                                                                   € 17.349
+    Netto über 10 Jahre                                                                                  € 17.349
 
     Kapp-Schwelle                                      zwischen 53,3 kW und 88,7 kW (je Abrechnungsperiode)
 
@@ -471,7 +471,7 @@ Darstellung zeigte Unterschiede, die aus der Last stammen und nicht aus der Steu
 Zu welchem Preis wird geladen?
  Geladen zu                                                            17,52 ct/kWh · 35 968,4 kWh bezogen
 
- Entladen zu                                                         17,52 ct/kWh · 32 371,6 kWh abgegeben
+ Entladen zu                                                        17,52 ct/kWh · 32 371,6 kWh abgegeben
 
  Unter dem Monatsdurchschnitt                                              in 11 von 12 gemessenen Monaten
 
@@ -517,8 +517,9 @@ beim empfohlenen Gerät.
  Synthetik 100 kWh / 50     100 kWh / 50        € 32.000          € 4.842        6,6 Jahre     € 16.421    € 928 weniger
  kW                         kW                                                                              über 10 Jahre
 
- Synthetik 60 kWh / 30      60 kWh / 30         € 21.600           € 3.156       6,8 Jahre      € 9.960 € 7.389 weniger
- kW                         kW                                                                            über 10 Jahre
+ Synthetik 60 kWh / 30      60 kWh / 30         € 21.600           € 3.156       6,8 Jahre      € 9.960          € 7.389
+ kW                         kW                                                                              weniger über
+                                                                                                                10 Jahre
 
  Synthetik 30 kWh / 15      30 kWh / 15 kW      € 12.600            € 1.711      7,4 Jahre      € 4.506         € 12.844
  kW                                                                                                         weniger über

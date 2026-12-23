@@ -434,34 +434,34 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 Ihre Monatsspitzen
 Welche Viertelstunde jeden Monat Ihren Leistungspreis bestimmt.
 
- Monat                             Höchste               Zeitpunkt     Schwelle mit   Leistungspreis    Leistungspreis
-                              Viertelstunde                               Speicher            heute       mit Speicher
+ Monat                             Höchste               Zeitpunkt    Schwelle mit   Leistungspreis    Leistungspreis
+                              Viertelstunde                              Speicher            heute       mit Speicher
 
- Dezember 2025                     119,7 kW       08.12.2025, 11:00        69,7 kW          € 548,71           € 319,54
+ Dezember 2025                     119,7 kW       08.12.2025, 11:00       69,7 kW          € 548,71           € 319,54
 
- Jänner 2026                       142,3 kW      14.01.2026, 06:30         92,3 kW         € 652,30            € 423,13
+ Jänner 2026                       142,3 kW      14.01.2026, 06:30        92,3 kW         € 652,30            € 423,13
 
- Februar 2026                      124,1 kW      19.02.2026, 11:00          74,1 kW        € 568,65           € 339,48
+ Februar 2026                      124,1 kW      19.02.2026, 11:00         74,1 kW        € 568,65           € 339,48
 
- März 2026                         188,7 kW      18.03.2026, 12:15        138,7 kW         € 864,96           € 635,79
+ März 2026                         188,7 kW      18.03.2026, 12:15       138,7 kW         € 864,96           € 635,79
 
- April 2026                         123 kW       22.04.2026, 11:00           73 kW         € 563,60           € 334,44
+ April 2026                         123 kW       22.04.2026, 11:00          73 kW         € 563,60           € 334,44
 
- Mai 2026                          124,4 kW      04.05.2026, 11:00         74,4 kW         € 570,02           € 340,85
+ Mai 2026                          124,4 kW      04.05.2026, 11:00        74,4 kW         € 570,02           € 340,85
 
- Juni 2026                         182,6 kW      09.06.2026, 11:45        132,6 kW         € 836,77            € 607,60
+ Juni 2026                         182,6 kW      09.06.2026, 11:45       132,6 kW         € 836,77           € 607,60
 
- Juli 2026                         124,7 kW        17.07.2026, 11:00       74,7 kW         € 571,40           € 342,23
+ Juli 2026                         124,7 kW      17.07.2026, 11:00        74,7 kW         € 571,40           € 342,23
 
- August 2026                       123,4 kW       11.08.2026, 11:00        73,4 kW         € 565,67           € 336,50
+ August 2026                       123,4 kW       11.08.2026, 11:00       73,4 kW         € 565,67           € 336,50
 
- September 2026                     140 kW      23.09.2026, 13:00            90 kW          € 641,78           € 412,61
+ September 2026                     140 kW      23.09.2026, 13:00           90 kW          € 641,78           € 412,61
 
- Oktober 2026                      122,3 kW       12.10.2026, 11:00        72,3 kW         € 560,62           € 331,46
+ Oktober 2026                      122,3 kW       12.10.2026, 11:00       72,3 kW         € 560,62           € 331,46
 
- November 2026                      125,1 kW      05.11.2026, 11:00         75,1 kW        € 573,46           € 344,29
+ November 2026                      125,1 kW      05.11.2026, 11:00        75,1 kW        € 573,46           € 344,29
 
- Leistungspreis pro Jahr                                                                   € 7.517,92        € 4.767,92
+ Leistungspreis pro Jahr                                                                 € 7.517,92        € 4.767,92
 
 Abgerechnet wird je Monat die höchste Viertelstunde. Eine einzelne Spitze bestimmt die Kosten des ganzen
 Monats.
@@ -475,7 +475,7 @@ Abgaben sind mit den Sätzen ab 01.01.2027 gerechnet.
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 10 von 23
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 10 von 23
       COOLiN ENERGY        Referenzfall geplante PV
 
 
@@ -576,7 +576,7 @@ Jährliche Stromkosten über 10 Jahre in drei Szenarien, netto. Alle drei Felder
 
  Stromkosten ohne Maßnahmen, Jahr 10                    € 62.189         € 54.935                  € 74.158            € 88.318
 
- Stromkosten mit Maßnahmen, Jahr 10                    € 28.467           € 27.253                 € 36.767           € 44.420
+ Stromkosten mit Maßnahmen, Jahr 10                    € 28.467          € 27.253                  € 36.767           € 44.420
 
  Amortisation PV                                      6,4 Jahre          6,8 Jahre             6,2 Jahre              5,9 Jahre
 
@@ -584,7 +584,7 @@ Jährliche Stromkosten über 10 Jahre in drei Szenarien, netto. Alle drei Felder
 
  Netto über 10 Jahre: PV                               € 81.400           € 61.193             € 94.796               € 115.363
 
- Netto über 10 Jahre: Speicher                         € 18.906          € 13.032                   € 17.661           € 21.193
+ Netto über 10 Jahre: Speicher                         € 18.906          € 13.032                  € 17.661            € 21.193
 
  Netto über 10 Jahre: Tarifwahl                        € 59.909          € 54.795              € 65.599                € 71.927
 
@@ -736,7 +736,7 @@ Unterschiede, die aus der Last stammen und nicht aus der Steuerung.
 Zu welchem Preis wird geladen?
  Geladen zu                                                           12,56 ct/kWh · 39 982,3 kWh bezogen
 
- Entladen zu                                                         17,86 ct/kWh · 35 984,1 kWh abgegeben
+ Entladen zu                                                        17,86 ct/kWh · 35 984,1 kWh abgegeben
 
  Unter dem Monatsdurchschnitt                                              in 12 von 12 gemessenen Monaten
 

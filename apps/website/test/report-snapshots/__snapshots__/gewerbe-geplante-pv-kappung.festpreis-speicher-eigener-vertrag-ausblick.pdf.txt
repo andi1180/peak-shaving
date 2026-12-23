@@ -55,7 +55,7 @@ Synthetik Energie, Ihr eigener Vertrag
                                                                                   € 19.996
 aWATTar HOURLY (Börsenpreis)
                                                                                                                        € 30.138
-Synthetik Energie, Ihr eigener Vertrag mit Speicher
+Ihr eigener Vertrag zum neuen Preis, mit Speicher
                                                                                  € 19.499
 
 Heute, ohne PV, zahlen Sie rund € 44.575 (gemessen). Zum neuen Preis Ihres eigenen Vertrags
@@ -321,7 +321,7 @@ Was die geplante Anlage für Ihre Stromkosten bedeutet — Ihr gemessener Lastga
 denselben Lastgang mit der geschätzten Erzeugung.
 
 Was die geplante Anlage bringt
-€ 18.206 weniger Stromkosten pro Jahr, geschätzt, netto
+€ 14.159 weniger Stromkosten pro Jahr zum neuen Vertragspreis, geschätzt, netto
  Geschätzte Erzeugung                                                                           150 055 kWh
  über 365 gemessene Tage
 
@@ -329,13 +329,13 @@ Was die geplante Anlage bringt
 
  Einspeisung ins Netz                                                      29 246 kWh, Vergütung € 1.462
 
- Stromkosten heute, ohne PV (gemessen)                                                               € 44.575
+ Stromkosten zum heutigen Preis, ohne PV (gemessen)                                                  € 44.575
  über 365 gemessene Tage
 
- Stromkosten mit der geplanten PV (geschätzt)                                                        € 26.369
+ Stromkosten mit der geplanten PV, zum heutigen Preis (geschätzt)                                    € 26.369
  derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen
 
- Wert der PV pro Jahr                                                                                € 18.206
+ Wert der PV pro Jahr zum heutigen Preis                                                             € 18.206
 
  Wert der PV pro Jahr zum neuen Vertragspreis                                                         € 14.159
 
@@ -382,10 +382,10 @@ und denselben gesetzlichen Abgaben. Tatsächlich gezahlt, ohne PV, haben Sie in 
 Ihr eigener Vertrag zum neuen Preis
 Kein Wechsel, sondern Ihr laufender Vertrag zum künftigen Preis: Synthetik Energie, Ihr eigener Vertrag. Die
 Änderung kommt ohne Ihr Zutun und zählt deshalb nicht als Maßnahme. Gerechnet wird er mit demselben
-Lastgang wie Ihr heutiger Vertrag; getauscht sind ausschliesslich der Arbeitspreis und die Grundgebühr
-des Lieferanten — Netzentgelt, Messpreis und Abgaben bleiben, was sie sind. Über die 365 gemessenen
-Tage hätte das € 6.373 weniger gekostet. Was ein Speicher in diesem Tarif zusätzlich bringt, steht unten bei
-„Synthetik Energie, Ihr eigener Vertrag mit Speicher".
+Lastgang wie Ihr heutiger Vertrag; getauscht sind ausschliesslich der Arbeitspreis und die Grundgebühr des
+Lieferanten — Netzentgelt, Messpreis und Abgaben bleiben, was sie sind. Über die 365 gemessenen Tage
+hätte das € 6.373 weniger gekostet. Was ein Speicher in diesem Tarif zusätzlich bringt, steht unten bei „Ihr
+eigener Vertrag zum neuen Preis, mit Speicher".
 
 aWATTar HOURLY ohne Steuerung
 Der einfachste Weg mit Börsenpreis: derselbe Lastgang mit der geplanten PV, aber zum Börsenpreis von
@@ -398,7 +398,7 @@ Viertelstunden lädt der Speicher aus dem Netz, während er Kapazität für die 
 Tages zurückhält — der Schutz Ihrer Lastspitzen hat dabei weiterhin Vorrang. Über denselben Zeitraum hätte
 das, Tarifwechsel und Ladesteuerung zusammen, € 1.309 mehr gekostet als Ihr heutiger Tarif. Der Wert der
 Ladesteuerung allein, der Abstand zu „aWATTar HOURLY ohne Steuerung", beträgt € 2.460. Mit demselben
-Speicher ist dieser Weg teurer als der empfohlene „Synthetik Energie, Ihr eigener Vertrag mit Speicher".
+Speicher ist dieser Weg teurer als der empfohlene „Ihr eigener Vertrag zum neuen Preis, mit Speicher".
 Diese Zahl ist eine Vorausberechnung, keine Zusage: der Speicher plant seinen Tag am Vorabend mit den
 dann bekannten Börsenpreisen und einer Verbrauchserwartung aus Ihren eigenen Messwerten — nicht mit
 dem Wissen, was der Tag tatsächlich bringen wird. Weicht Ihr Verbrauch von dieser Erwartung ab, fällt das
@@ -413,7 +413,7 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 
 
 
-Synthetik Energie, Ihr eigener Vertrag mit Speicher
+Ihr eigener Vertrag zum neuen Preis, mit Speicher
  Kosten ohne Speicher pro Jahr                                                                         € 19.996
 
  Weniger Energiekosten durch den Speicher                                                                 -€ 497
@@ -462,34 +462,34 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 Ihre Monatsspitzen
 Welche Viertelstunde jeden Monat Ihren Leistungspreis bestimmt.
 
- Monat                             Höchste               Zeitpunkt     Schwelle mit   Leistungspreis    Leistungspreis
-                              Viertelstunde                               Speicher            heute       mit Speicher
+ Monat                             Höchste               Zeitpunkt    Schwelle mit   Leistungspreis    Leistungspreis
+                              Viertelstunde                              Speicher            heute       mit Speicher
 
- Dezember 2025                     119,7 kW       08.12.2025, 11:00        69,7 kW         € 658,45            € 383,45
+ Dezember 2025                     119,7 kW       08.12.2025, 11:00       69,7 kW         € 658,45            € 383,45
 
- Jänner 2026                       142,3 kW      14.01.2026, 06:30         92,3 kW         € 782,76             € 507,76
+ Jänner 2026                       142,3 kW      14.01.2026, 06:30        92,3 kW         € 782,76            € 507,76
 
- Februar 2026                      124,1 kW      19.02.2026, 11:00          74,1 kW        € 682,37             € 407,37
+ Februar 2026                      124,1 kW      19.02.2026, 11:00         74,1 kW        € 682,37            € 407,37
 
- März 2026                         188,7 kW      18.03.2026, 12:15        138,7 kW        € 1.037,95           € 762,95
+ März 2026                         188,7 kW      18.03.2026, 12:15       138,7 kW        € 1.037,95           € 762,95
 
- April 2026                         123 kW       22.04.2026, 11:00           73 kW         € 676,32            € 401,32
+ April 2026                         123 kW       22.04.2026, 11:00          73 kW         € 676,32            € 401,32
 
- Mai 2026                          124,4 kW      04.05.2026, 11:00         74,4 kW         € 684,02            € 409,02
+ Mai 2026                          124,4 kW      04.05.2026, 11:00        74,4 kW         € 684,02            € 409,02
 
- Juni 2026                         182,6 kW      09.06.2026, 11:45        132,6 kW         € 1.004,12           € 729,12
+ Juni 2026                         182,6 kW      09.06.2026, 11:45       132,6 kW         € 1.004,12           € 729,12
 
- Juli 2026                         124,7 kW        17.07.2026, 11:00       74,7 kW         € 685,67             € 410,67
+ Juli 2026                         124,7 kW      17.07.2026, 11:00        74,7 kW         € 685,67             € 410,67
 
- August 2026                       123,4 kW       11.08.2026, 11:00        73,4 kW         € 678,80            € 403,80
+ August 2026                       123,4 kW       11.08.2026, 11:00       73,4 kW         € 678,80            € 403,80
 
- September 2026                     140 kW      23.09.2026, 13:00            90 kW          € 770,13            € 495,13
+ September 2026                     140 kW      23.09.2026, 13:00           90 kW          € 770,13            € 495,13
 
- Oktober 2026                      122,3 kW       12.10.2026, 11:00        72,3 kW         € 672,75             € 397,75
+ Oktober 2026                      122,3 kW       12.10.2026, 11:00       72,3 kW         € 672,75            € 397,75
 
- November 2026                      125,1 kW      05.11.2026, 11:00         75,1 kW         € 688,15            € 413,15
+ November 2026                      125,1 kW      05.11.2026, 11:00        75,1 kW         € 688,15            € 413,15
 
- Leistungspreis pro Jahr                                                                  € 9.021,51          € 5.721,51
+ Leistungspreis pro Jahr                                                                 € 9.021,51          € 5.721,51
 
 Abgerechnet wird je Monat die höchste Viertelstunde. Eine einzelne Spitze bestimmt die Kosten des ganzen
 Monats.
@@ -503,7 +503,7 @@ Speicher kennt jede Spitze rechtzeitig. Alle Spitzen stammen aus dem gemessenen 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                               www.coolin.at · Seite 11 von 24
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 11 von 24
       COOLiN ENERGY        Referenzfall geplante PV
 
 
@@ -605,7 +605,7 @@ Jährliche Stromkosten über 10 Jahre in drei Szenarien, netto. Alle drei Felder
 
  Stromkosten mit Maßnahmen, Jahr 10                    € 25.691          € 24.940              € 32.426                € 38.912
 
- Amortisation Speicher                                 7,9 Jahre         8,5 Jahre                 7,7 Jahre          7,2 Jahre
+ Amortisation Speicher                                 7,9 Jahre         8,5 Jahre             7,7 Jahre              7,2 Jahre
 
  Netto über 10 Jahre: Speicher                             € 8.688         € 5.130                 € 9.644             € 14.671
 
@@ -706,7 +706,7 @@ Das zahlten Sie mit der geplanten PV — heutiger Tarif und aWATTar HOURLY
 
  aWATTar HOURLY ohne Steuerung                                                                          € 30.138
 
- aWATTar HOURLY mit Ladesteuerung                                                                       € 27.678
+ aWATTar HOURLY mit Ladesteuerung                                                                      € 27.678
 
 Summen über die 12 gemessenen Monate. Enthalten sind Arbeitspreis, Netz-Arbeitspreis, die Abgaben auf
 den Bezug (Elektrizitätsabgabe, EAG, Gebrauchsabgabe auf Netz- und Energiepreis) und die anteiligen
@@ -786,8 +786,9 @@ beim empfohlenen Gerät.
  kW                         kW                                                                             weniger über
                                                                                                                10 Jahre
 
- Synthetik 30 kWh / 15      30 kWh / 15 kW      € 12.600           € 1.333      9,5 Jahre       € 726 € 7.962 weniger
- kW                                                                                                     über 10 Jahre
+ Synthetik 30 kWh / 15      30 kWh / 15 kW      € 12.600           € 1.333      9,5 Jahre       € 726           € 7.962
+ kW                                                                                                        weniger über
+                                                                                                               10 Jahre
 
 
 
@@ -1031,7 +1032,7 @@ je Viertelstunde, keine Zusicherung für den einzelnen Tag. Die Tages-Rangfolge 
 gemessenen Verbrauch, sondern eine Erwartung aus Ihren eigenen früheren Messwerten; ausgeführt wird
 der Fahrplan trotzdem auf dem echten Lastgang, und die Schranken des Spitzenschutzes kommen weiterhin
 aus einem Rückblick.
-Synthetik Energie, Ihr eigener Vertrag mit Speicher — derselbe Speicher auf demselben Lastgang, aber zum
+Ihr eigener Vertrag zum neuen Preis, mit Speicher — derselbe Speicher auf demselben Lastgang, aber zum
 Arbeitspreis und zur Grundgebühr des Festpreises. Verglichen wird er mit dem Börsentarif samt Kappung;
 empfohlen ist der günstigere der beiden Wege.
 Kappung Ihrer Lastspitzen
