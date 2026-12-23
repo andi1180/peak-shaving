@@ -47,6 +47,7 @@ import {
   type ExecutiveSummaryVariant,
 } from '@/lib/pdf-report/executive-summary'
 import { EXECUTIVE_SUMMARY_CASES } from '@/test/executive-summary-cases'
+import { renderCustomerBrief } from '@/test/customer-brief-render'
 import { buildGeneratedPvSeriesFile } from '../../../../packages/extractors/src/pv-reference/generated-series'
 import * as plannedPv from '../../../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung/fixture'
 import { ReportDocument } from '@/lib/pdf-report/document'
@@ -899,6 +900,37 @@ function checkSnapshot(file: string, actual: string): void {
   )
 }
 
+/**
+ * Kurzfassung für den Kunden: Text-Snapshot je Fall aus `BRIEF_SNAPSHOTS` (eigene Datei
+ * `<Fall>.kurzfassung.txt`) und die gerenderte Seitenzahl gleich der geplanten.
+ */
+const BRIEF_SNAPSHOTS = new Set([
+  'gewerbe-geplante-pv-kappung.eigener-vertrag-pv-foerderung-steuer',
+  'gewerbe-geplante-pv-kappung.measured-peaks-ausblick',
+  'privat-bestand-pv-wien',
+  'gewerbe-leistungspreis-teiljahr-wien',
+  'gewerbe-leistungspreis-teiljahr-jahr-wien',
+  'gewerbe-leistungspreis-teiljahr-jahr-steuer-wien',
+  'de-gewerbe-benutzungsdauer-stufe1',
+])
+
+/** Synthetische Fälle der Vorderseite, die es als Wizard-Lauf nicht gibt. */
+const BRIEF_SYNTHETIC: Record<string, string> = {
+  'nur-tarif (Katalog leer)': 'synthetisch-nur-tarif',
+  'nur-kosten': 'synthetisch-keine-ersparnis',
+}
+
+async function checkBriefSnapshot(name: string, input: PdfReportInput): Promise<void> {
+  const { pdf, pages, layoutPages } = await renderCustomerBrief(reportInputForDisplay(input), name)
+  expect(pages, `${name}: Seiten der Kurzfassung`).toBe(layoutPages)
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'brief-snapshot-')), `${name}.pdf`)
+  writeFileSync(file, pdf)
+  checkSnapshot(
+    `${name}.kurzfassung.txt`,
+    execFileSync('pdftotext', ['-layout', '-enc', 'UTF-8', file, '-'], { encoding: 'utf8' }),
+  )
+}
+
 /** „Preise unverändert" trägt exakt die Zahlen des Reports (im Jahresfall auf den Euro wegen der Rundung dort). */
 function checkOutlookUnchanged(input: PdfReportInput, model: OutlookModel): void {
   const s = model.scenarios.unchanged
@@ -998,6 +1030,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
       for (const text of c.textChecks?.contains ?? []) expect(flat, text).toContain(text)
       for (const text of c.textChecks?.absent ?? []) expect(flat, text).not.toContain(text)
       checkSnapshot(`${c.screenSnapshot ?? c.snapshot ?? c.name}.screen.html`, screenHtml)
+      if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
     })
   }
 
@@ -1035,6 +1068,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
       const tmp = mkdtempSync(path.join(tmpdir(), 'report-snapshot-'))
       const pdfText = await renderPdfText(input, path.join(tmp, `${c.name}.pdf`))
       checkSnapshot(`${c.name}.pdf.txt`, pdfText)
+      if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
       for (const text of c.textChecks?.contains ?? []) expect(pdfText, text).toContain(text)
       for (const text of c.textChecks?.absent ?? []) expect(pdfText, text).not.toContain(text)
       // Ein Leistungspreis-Satz mit negativem Betrag wäre ein zurückgerechneter Stufenwert.
@@ -1067,6 +1101,12 @@ describe('Report-Snapshots der Referenzfälle', () => {
         checkSnapshot(`${c.name}.screen.html`, screenHtml)
         for (const text of c.textChecks?.absent ?? []) expect(screenHtml, text).not.toContain(text)
       }
+    })
+  }
+
+  for (const [source, name] of Object.entries(BRIEF_SYNTHETIC)) {
+    it(`Kurzfassung ${name}: PDF-Text unverändert`, async () => {
+      await checkBriefSnapshot(name, EXECUTIVE_SUMMARY_CASES[source]!)
     })
   }
 

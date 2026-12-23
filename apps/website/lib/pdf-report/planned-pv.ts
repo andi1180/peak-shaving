@@ -45,6 +45,8 @@ export const selfConsumptionSite = (analysis: PdfReportAnalysis): string =>
 export type PlannedPvYear = {
   /** Gezeigter Jahreswert in Euro (Kapitel: Differenz der gezeigten Kosten bzw. Wert zum Vertragspreis). */
   valueEur: number
+  /** Der ungerundete Jahreswert, mit dem Amortisation und Steuerwirkung rechnen. */
+  rawValueEur: number
   investmentEur: number | null
   /** Eingetragene Förderung, auf die Investition begrenzt; `null` ohne Förderung oder Investition. */
   subsidyEur: number | null
@@ -86,6 +88,7 @@ export function plannedPvYearOf(analysis: PdfReportAnalysis): PlannedPvYear | nu
   const horizonYears = analysis.assumptions.horizonYears
   return {
     valueEur: atContract ? atContract.valueEur : shownValueEur(pv.annual),
+    rawValueEur: raw,
     investmentEur,
     subsidyEur,
     netInvestmentEur,

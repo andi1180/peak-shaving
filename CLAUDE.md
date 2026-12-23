@@ -248,6 +248,14 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Kurzfassung für den Kunden — eigenes PDF, 1–2 Seiten (23.12.2026)
+
+Zweiter Knopf auf `/report/[requestId]`, Datei `coolin-kurzfassung-JJJJ-MM-TT.pdf`. Modell `pdf-report/customer-brief.ts` (Fall PV/Speicher/Tarif/keine, Blöcke,
+Zahlen), Texte `customer-brief-copy.ts`, Dokument und Seitenaufteilung `customer-brief-document.tsx`. **Keine zweite Rechnung:** alles aus
+`buildExecutiveSummary`, der Steuerwirkung der Hauptmaßnahme und `buildOutlookModel`; neu nur `PlannedPvYear.rawValueEur` (ungerundeter Jahreswert).
+**⚠** Wer an der Vorderseite eine Zahl ändert, ändert sie hier mit — `customer-brief.test.ts` prüft Gleichheit mit dem Report und die gerenderte
+Seitenzahl je Fall. Fachliche Tiefe: `Pflichtenheft_Kalkulator_Delta_Report-Baukasten.md`, „Kurzfassung für den Kunden".
+
 ### Geplante PV: Förderung und Steuerwirkung (23.12.2026)
 
 Entwurfsschlüssel `pvSubsidyEurNet` und `pvDepreciationYears` (nur Gewerbe), gepflegt im Investitionsformular der PV-Station, beide in
