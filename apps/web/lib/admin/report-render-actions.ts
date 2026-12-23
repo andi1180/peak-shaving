@@ -15,6 +15,7 @@ import {
   isIsoCalendarDate,
   levyGapYearBeyondCoverage,
   parseNetzebeneDraftValue,
+  readDraftSubsidyNote,
   resolveOutlookAssumptions,
   type GridTariffRowInput,
   type ReportOptionalSection,
@@ -252,6 +253,7 @@ export async function createReportRenderRequestAction(
     offerDateToday(),
     point.draft,
   )
+  const subsidyNote = readDraftSubsidyNote(point.draft)
   const reportInputMeta = {
     customerLabel: project.customer_label,
     netzbetreiber: typeof netzbetreiber === 'string' ? netzbetreiber : null,
@@ -359,6 +361,8 @@ export async function createReportRenderRequestAction(
     // H3: Privatkunden sehen Beträge inkl. USt — als Wert, damit die Übergabe es selbst trägt.
     priceDisplay: displayPriceBasisFor(category),
     ...(outlookAssumptions ? { outlookAssumptions } : {}),
+    // Förderhinweis für die Kurzfassung, als Wert; fehlt er, kein Feld.
+    ...(subsidyNote ? { subsidyNote } : {}),
     meteringPointId,
     projectId,
   }

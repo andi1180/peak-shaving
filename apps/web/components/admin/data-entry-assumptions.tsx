@@ -9,6 +9,9 @@ import {
   DEPRECIATION_YEARS_MIN,
   DRAFT_ANALYSIS_HORIZON_YEARS,
   priceBasisLabel,
+  readDraftSubsidyNote,
+  SUBSIDY_NOTE_DRAFT_KEY,
+  SUBSIDY_NOTE_MAX_LENGTH,
   SUBSIDY_PROGRAM_LABEL_MAX,
   SUBSIDY_PROGRAMS_MAX,
   type PriceBasis,
@@ -76,6 +79,7 @@ export function DataEntryAssumptions({
   )
   const formId = useId()
   const stored = readAnalysisAssumptionsForm(meteringPoint.draft)
+  const storedNote = readDraftSubsidyNote(meteringPoint.draft)
   // Die Förderbasis folgt der Preisanzeige des Reports: Privat inkl. USt, Betrieb netto.
   const basis: PriceBasis = segment === 'privat' ? 'gross' : 'net'
   const withTax = segment === 'betrieb'
@@ -99,6 +103,7 @@ export function DataEntryAssumptions({
     stored.investitionsfreibetragPercent,
     stored.taxRatePercent,
     stored.depreciationYears,
+    storedNote,
   ].join('|')
   const storedNumber = (value: number | null) => (value === null ? '' : NUMBER.format(value))
 
@@ -248,6 +253,16 @@ export function DataEntryAssumptions({
               error={state.fieldErrors?.subsidyValue ?? state.fieldErrors?.subsidyMode}
             />
           )}
+          <AdminField
+            id={`${formId}-subsidyNote`}
+            name={SUBSIDY_NOTE_DRAFT_KEY}
+            label="Hinweis zur Förderung für den Kunden (optional)"
+            maxLength={SUBSIDY_NOTE_MAX_LENGTH}
+            placeholder="leer = kein Hinweis"
+            hint="Steht in der Kurzfassung bei der Förderung. Nur schreiben, was geprüft ist, zum Beispiel wofür ein Zuschuss möglich ist."
+            defaultValue={state.values?.[SUBSIDY_NOTE_DRAFT_KEY] ?? storedNote ?? ''}
+            error={state.fieldErrors?.[SUBSIDY_NOTE_DRAFT_KEY]}
+          />
         </fieldset>
 
         {withTax && (

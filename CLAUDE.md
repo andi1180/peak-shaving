@@ -248,6 +248,12 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Speicher-Steuer nur mit Abschreibungsdauer, Umbruch mit Steuerblock, Förderhinweis (23.12.2026)
+
+`taxAssumptionsOf` rechnet nur mit Steuersatz UND Abschreibungsdauer (IFB optional, wie die PV); `ENGINE_VERSION` 1.9.21-mvp. Mit Steuerblock bleiben im
+PDF Diagramm + „Einordnung" (PV-Kapitel) bzw. Festpreis-Satz + Gerätehinweis (Empfehlung) zusammen (`document.tsx`). Entwurfsschlüssel `subsidyNote`
+(≤ 120 Zeichen, nur Formular, `set_draft_field` weist ihn ab) → `report_input_meta.subsidyNote` → nur Kurzfassung (`parseSubsidyNote`, `shared`).
+
 ### Kurzfassung für den Kunden — eigenes PDF, 1–2 Seiten (23.12.2026)
 
 Zweiter Knopf auf `/report/[requestId]`, Datei `coolin-kurzfassung-JJJJ-MM-TT.pdf`. Modell `pdf-report/customer-brief.ts` (Fall PV/Speicher/Tarif/keine, Blöcke,

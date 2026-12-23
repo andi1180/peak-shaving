@@ -23,6 +23,9 @@ import {
   DEPRECIATION_YEARS_MIN,
   isIsoCalendarDate,
   netFromEntered,
+  parseSubsidyNote,
+  SUBSIDY_NOTE_DRAFT_KEY,
+  SUBSIDY_NOTE_MAX_LENGTH,
   SUBSIDY_PROGRAM_DRAFT_KEYS,
   SUBSIDY_PROGRAM_LABEL_MAX,
   SUBSIDY_PROGRAMS_MAX,
@@ -360,6 +363,9 @@ export async function saveMeteringPointAnalysisAssumptionsAction(
   const ifbRaw = String(formData.get('investitionsfreibetragPercent') ?? '').trim()
   const taxRateRaw = String(formData.get('taxRatePercent') ?? '').trim()
   const depreciationRaw = String(formData.get('depreciationYears') ?? '').trim()
+  // Nur ein Formular mit dem Feld darf den Hinweis setzen oder entfernen.
+  const withNote = formData.has(SUBSIDY_NOTE_DRAFT_KEY)
+  const noteRaw = String(formData.get(SUBSIDY_NOTE_DRAFT_KEY) ?? '').trim()
 
   const fieldErrors: Record<string, string> = {}
   const horizon = Number(horizonRaw)
@@ -405,10 +411,15 @@ export async function saveMeteringPointAnalysisAssumptionsAction(
       fieldErrors.depreciationYears = `Bitte eine ganze Zahl von ${DEPRECIATION_YEARS_MIN} bis ${DEPRECIATION_YEARS_MAX} Jahren angeben.`
     }
   }
+  if (withNote && noteRaw !== '' && parseSubsidyNote(noteRaw) === null) {
+    fieldErrors[SUBSIDY_NOTE_DRAFT_KEY] =
+      `Bitte höchstens ${SUBSIDY_NOTE_MAX_LENGTH} Zeichen in einer Zeile angeben.`
+  }
   if (Object.keys(fieldErrors).length > 0) {
     return {
       fieldErrors,
       values: {
+        [SUBSIDY_NOTE_DRAFT_KEY]: noteRaw,
         horizonYears: horizonRaw,
         subsidyMode,
         subsidyValue: subsidyRaw,
@@ -476,6 +487,11 @@ export async function saveMeteringPointAnalysisAssumptionsAction(
       if (raw === '') clear.push(field)
       else set.push({ field, value })
     }
+  }
+
+  if (withNote) {
+    if (noteRaw === '') clear.push(SUBSIDY_NOTE_DRAFT_KEY)
+    else set.push({ field: SUBSIDY_NOTE_DRAFT_KEY, value: noteRaw })
   }
 
   const failure = await replaceMeteringPointDraftFields(

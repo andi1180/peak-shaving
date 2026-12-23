@@ -399,34 +399,47 @@ function outlookOf(b: CustomerBrief): CustomerBriefCopy['outlook'] {
   }
 }
 
+/** Der Förderhinweis als Satz: unverändert, nur ein fehlender Schlusspunkt wird ergänzt. */
+function noteSentence(note: string): string {
+  return /[.!?…]$/.test(note) ? note : `${note}.`
+}
+
 function incentivesOf(b: CustomerBrief): CustomerBriefCopy['incentives'] {
   const i = b.incentives
   if (!i) return null
+  const note = i.note === null ? null : noteSentence(i.note)
   if (i.nothingEntered) {
     // Privat ohne das Wort „Steuer" (dort gibt es keine Steuerwirkung).
+    const slim = b.privat
+      ? {
+          title: 'Förderung',
+          text: 'Eine Förderung ist hier nicht eingerechnet. Ob es eine gibt, klären wir vor dem Kauf.',
+        }
+      : {
+          title: 'Förderung und Steuer',
+          text: 'Beides ist hier noch nicht eingerechnet. Was für Sie möglich ist, klären wir vor dem Kauf.',
+        }
     return {
       title: '',
       cards: [],
       sentence: null,
-      slim: b.privat
-        ? {
-            title: 'Förderung',
-            text: 'Eine Förderung ist hier nicht eingerechnet. Ob es eine gibt, klären wir vor dem Kauf.',
-          }
-        : {
-            title: 'Förderung und Steuer',
-            text: 'Beides ist hier noch nicht eingerechnet. Was für Sie möglich ist, klären wir vor dem Kauf.',
-          },
+      slim: note ? { ...slim, text: `${note} ${slim.text}` } : slim,
     }
   }
   const subject = i.subject === 'pv' ? 'die Anlage' : 'der Speicher'
   const cards = [
     i.subsidyEur !== null
-      ? { label: 'Förderung', amount: exactEur(i.subsidyEur), text: 'Ist schon eingerechnet.' }
+      ? {
+          label: 'Förderung',
+          amount: exactEur(i.subsidyEur),
+          text: note ? `Ist schon eingerechnet. ${note}` : 'Ist schon eingerechnet.',
+        }
       : {
           label: 'Förderung',
           amount: 'noch offen',
-          text: 'Nicht eingerechnet. Ob es eine Förderung gibt, klären wir mit Ihnen vor dem Kauf.',
+          text: note
+            ? `${note} Noch nicht eingerechnet.`
+            : 'Nicht eingerechnet. Ob es eine Förderung gibt, klären wir mit Ihnen vor dem Kauf.',
         },
     ...(i.ifb
       ? [

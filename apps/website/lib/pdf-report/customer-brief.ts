@@ -128,6 +128,8 @@ export type BriefIncentives = {
   taxRatePercent: number | null
   /** Weder Förderung noch Steuerwirkung eingetragen: statt der Karten ein schmaler Kasten. */
   nothingEntered: boolean
+  /** Freier Förderhinweis aus der Übergabe, wörtlich; `null` ohne Hinweis. */
+  note: string | null
 }
 
 export type BriefPeaks = {
@@ -553,6 +555,7 @@ function incentivesOf(
     nothingEntered:
       !measure.hasSubsidy &&
       !(showTax && (effect.ifbEffect > 0 || effect.annualDepreciationEffect > 0)),
+    note: input.subsidyNote ?? null,
   }
 }
 

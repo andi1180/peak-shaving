@@ -133,6 +133,13 @@ describe('Tarif-Station — Annahmen für die Wirtschaftlichkeit', () => {
     expect(render({ taxRatePercent: 23, depreciationYears: 10 })).not.toContain(NOTICE)
     expect(render()).not.toContain(NOTICE)
   })
+
+  it('Förderhinweis: Feld mit 120 Zeichen Grenze, gespeicherter Text steht drin', () => {
+    const html = render({ subsidyNote: 'Zuschuss für Speicher möglich' })
+    expect(html).toContain('Hinweis zur Förderung für den Kunden (optional)')
+    expect(html).toContain('maxLength="120"')
+    expect(html).toContain('value="Zuschuss für Speicher möglich"')
+  })
 })
 
 describe('Tarif-Station — Outlook: Preisszenarien', () => {

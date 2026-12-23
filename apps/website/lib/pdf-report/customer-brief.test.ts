@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { calculateTaxEffectForBasis } from 'engine'
 
 import { EXECUTIVE_SUMMARY_CASES, PLANNED_PV_SUMMARY_CASES } from '@/test/executive-summary-cases'
 import { renderCustomerBrief } from '@/test/customer-brief-render'
@@ -120,6 +121,77 @@ describe('Kurzfassung für den Kunden', () => {
     },
     30_000,
   )
+
+  // 120 Zeichen ohne Schlusspunkt — die Obergrenze des Formulars.
+  const NOTE_120 =
+    'Für den Speicher ist ein Zuschuss aus der Landesförderung möglich, der Antrag muss vor der ' +
+    'Bestellung beim Land eingehen'
+  const withNote = Object.entries(CASES).filter(([, i]) => buildCustomerBrief(i).incentives !== null)
+
+  it.each(withNote.map(([name]) => name))(
+    '%s mit Förderhinweis (120 Zeichen): wörtlich mit Punkt, weiter 1–2 Seiten',
+    async (name) => {
+      expect(NOTE_120).toHaveLength(120)
+      const input = { ...CASES[name]!, subsidyNote: NOTE_120 }
+      const brief = buildCustomerBrief(input)
+      const i = customerBriefCopy(brief).incentives!
+      const texts = i.slim ? [i.slim.text] : i.cards.filter((c) => c.label === 'Förderung').map((c) => c.text)
+      expect(texts).toHaveLength(1)
+      const expected = i.slim
+        ? `${NOTE_120}. ${customerBriefCopy(buildCustomerBrief(CASES[name]!)).incentives!.slim!.text}`
+        : brief.incentives!.subsidyEur !== null
+          ? `Ist schon eingerechnet. ${NOTE_120}.`
+          : `${NOTE_120}. Noch nicht eingerechnet.`
+      expect(texts[0]).toBe(expected)
+      const { pages, layoutPages } = await renderCustomerBrief(input, `note120-${name}`)
+      expect([1, 2]).toContain(layoutPages)
+      expect(pages).toBe(layoutPages)
+    },
+    30_000,
+  )
+
+  /** Ein Gewerbe-Speicherfall mit Steuerwirkung — drei Karten, die Förderkarte so schmal wie möglich. */
+  function withStorageTax(input: PdfReportInput, subsidyEur: number): PdfReportInput {
+    const tax = { taxRatePercent: 23, investitionsfreibetragPercent: 15, depreciationYears: 10 }
+    const a = input.analysis
+    const perBattery = a.perBattery.map((e) => {
+      const subsidyAmount = Math.min(subsidyEur, e.totalInvestment)
+      const netInvestment = e.totalInvestment - subsidyAmount
+      return {
+        ...e,
+        subsidyAmount,
+        netInvestment,
+        taxEffectsIncluded: true,
+        taxEffect: calculateTaxEffectForBasis(netInvestment, e.totalSavingPerYear, a.assumptions.horizonYears, tax),
+      }
+    })
+    return { ...input, analysis: { ...a, perBattery, assumptions: { ...a.assumptions, tax } } }
+  }
+
+  it.each([
+    ['noch offen', 0],
+    ['mit Förderung', 2000],
+  ] as const)('drei Karten (%s) mit 120 Zeichen: gleiche Zeile, weiter 1–2 Seiten', async (label, subsidy) => {
+    const input = { ...withStorageTax(CASES['messzeitraum']!, subsidy), subsidyNote: NOTE_120 }
+    const brief = buildCustomerBrief(input)
+    const i = customerBriefCopy(brief).incentives!
+    expect(i.cards.map((c) => c.label)).toEqual(['Förderung', 'Steuerbonus im 1. Jahr', 'Abschreibung pro Jahr'])
+    expect(i.cards[0]!.text).toContain(NOTE_120)
+    const { pages, layoutPages } = await renderCustomerBrief(input, `note120-drei-karten-${label}`)
+    expect([1, 2]).toContain(layoutPages)
+    expect(pages).toBe(layoutPages)
+  }, 30_000)
+
+  it('Förderhinweis: ohne Hinweis bleibt der Standardtext, ein Schlusspunkt wird nicht verdoppelt', () => {
+    const [name, input] = withNote[0]!
+    const plain = customerBriefCopy(buildCustomerBrief(input)).incentives!
+    const dotted = customerBriefCopy(buildCustomerBrief({ ...input, subsidyNote: 'Zuschuss möglich.' }))
+      .incentives!
+    const text = (c: typeof plain) => c.slim?.text ?? c.cards.find((x) => x.label === 'Förderung')!.text
+    expect(text(plain), name).not.toContain('Zuschuss')
+    expect(text(dotted)).toContain('Zuschuss möglich.')
+    expect(text(dotted)).not.toContain('möglich..')
+  })
 
   it('Gleichheit: ein verfälschter Wert fällt auf (Positivkontrolle)', () => {
     const input = Object.values(CASES).find((c) => buildCustomerBrief(c).case === 'storage')!

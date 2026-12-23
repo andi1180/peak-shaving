@@ -548,4 +548,6 @@ export type PdfReportInput = {
   priceDisplay?: DisplayPriceBasis
   /** Outlook-Annahmen (Preissteigerung, Alterung) als Werte aus der Übergabe; noch ohne Anzeige. */
   outlookAssumptions?: ResolvedOutlookAssumptions | null
+  /** Förderhinweis für die Kurzfassung (geprüft, höchstens 120 Zeichen); fehlt bei älteren Übergaben. */
+  subsidyNote?: string | null
 }

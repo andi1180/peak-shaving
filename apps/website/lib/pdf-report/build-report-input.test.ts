@@ -246,6 +246,21 @@ describe('buildReportInputFromRenderRequest', () => {
     expect(outlookFor(broken)).toBeNull()
   })
 
+  it('Förderhinweis: gültig kommt an, ältere Übergabe ohne Feld und zu lang ergeben null', () => {
+    const noteFor = (meta: Record<string, unknown>) => {
+      const readout = readRenderRequest({
+        data: [{ ...ROW, report_input_meta: { ...ROW.report_input_meta, ...meta } }],
+        error: null,
+      })
+      if (readout.status !== 'ok') throw new Error('Übergabe sollte lesbar sein')
+      return buildReportInputFromRenderRequest(readout.request, NOW).subsidyNote
+    }
+    expect(noteFor({ subsidyNote: 'Zuschuss möglich' })).toBe('Zuschuss möglich')
+    expect(noteFor({})).toBeNull()
+    expect(noteFor({ subsidyNote: 'x'.repeat(121) })).toBeNull()
+    expect(noteFor({ subsidyNote: 7 })).toBeNull()
+  })
+
   it('reicht die optionalen Felder unverändert durch', () => {
     const readout = readRenderRequest({
       data: [
