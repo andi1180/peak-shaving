@@ -254,6 +254,8 @@ export type FixedStorageWay = {
   costEur: number
   /** Jahreswerte bis zu den Kosten mit Speicher; im Jahresfall aus dem Jahreslauf. */
   yearly: RecommendedFixedPath
+  /** Der Festpreis ist der neue Preis des eigenen Vertrags. */
+  ownContract: boolean
 }
 
 /** `null`, wenn der empfohlene Speicher nicht im Festpreis läuft. */
@@ -276,6 +278,7 @@ export function fixedStorageWayOf(analysis: PdfReportAnalysis): FixedStorageWay 
     side,
     costEur: sumCovered(series) - measured.energySavingPerYear / entry.annualizationFactor,
     yearly,
+    ownContract: side === 'comparison' && isOwnContract(analysis),
   }
 }
 

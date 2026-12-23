@@ -51,6 +51,11 @@ export function analysisWithOwnContract<
   }
 }
 
+/** Name des Wegs „Speicher im Festpreis" auf dem Vergleichstarif — beim eigenen Vertrag ohne Lieferantennamen. */
+export function comparisonStorageWayLabel(tariffName: string, ownContract: boolean): string {
+  return ownContract ? `${OWN_CONTRACT_NEW_PRICE}, mit Speicher` : `${tariffName} mit Speicher`
+}
+
 /** Die Informationszeile; `changeEur` = heutige Kosten minus Kosten zum neuen Preis. */
 export function contractPriceNote(changeEur: number, period: string): string {
   const eur = Math.round(changeEur)

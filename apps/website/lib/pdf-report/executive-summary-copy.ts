@@ -1,7 +1,7 @@
 import { countryDisplay, priceBasisLabel, type BillingModel } from 'shared'
 
 import { formatEur } from '@/lib/format'
-import { contractPriceNote } from '@/lib/own-contract'
+import { comparisonStorageWayLabel, contractPriceNote } from '@/lib/own-contract'
 import {
   currentTariffLabel,
   FALLBACK_DYNAMIC_TARIFF,
@@ -81,7 +81,7 @@ function wayLabel(
     case 'fixed-storage':
       return way.fixedSide === 'own'
         ? 'Ihr heutiger Tarif mit Speicher'
-        : `${way.supplier ?? 'Ihr gefundener Tarif'} mit Speicher`
+        : comparisonStorageWayLabel(way.supplier ?? 'Ihr gefundener Tarif', ownContract)
   }
 }
 
