@@ -8,7 +8,7 @@ import {
   NO_DYNAMIC_TARIFF_COMPARISON,
 } from '@/lib/report-copy'
 import { ratesAsOfLabel, ratesAsOfWithoutPvSentence } from '@/lib/rates-as-of-copy'
-import { aboutYears } from './break-even-band'
+import { aboutYears, aboutYearsDative } from './break-even-band'
 import type { ExecutiveSummary, ExecutiveSummaryWay } from './executive-summary'
 
 /**
@@ -25,6 +25,8 @@ export type ExecutiveSummaryCopy = {
   savingBox: { label: string; qualifier: string | null; amount: string | null; sub: string }
   /** Rechte Box, nur mit Speicherblock. */
   paybackBox: { label: string; prefix: string | null; value: string; sub: string } | null
+  /** Nur mit geplanter PV als Hauptmaßnahme: der Tarifwechsel neben PV- und Speicher-Box. */
+  switchLine?: string
   /** Zeile unter den Boxen: Rechenbasis, bei unbekanntem Tarif mit dem Hinweis darauf. */
   basisLine: string
   /** Informationszeile zum neuen Preis des eigenen Vertrags, direkt unter der Rechenbasis. */
@@ -39,6 +41,8 @@ export type ExecutiveSummaryCopy = {
   /** Sätze unter dem Break-even-Band, nur mit Speicherempfehlung. */
   storage: CopyRun[] | null
   storageVerdict: string | null
+  /** Titel des Rings „Woher die Ersparnis kommt". */
+  donutTitle: string
 }
 
 /** Fusszeile der Vorderseite — eine Konstante, damit sie sich leicht entfernen lässt. */
@@ -341,16 +345,74 @@ function storageRuns(s: ExecutiveSummary): CopyRun[] | null {
   )
 }
 
+/** Zusatz an der Basiszeile, wenn die geplante PV eine eigene Box hat. */
+const PV_ESTIMATED_NOTE = '; PV-Erzeugung geschätzt'
+
+/** Unterzeile mit Investition und Rückzahlzeit, zweizeilig (`\n`): einzeilig passte sie nur in 5 pt. */
+const paybackSub = (investmentEur: number, years: number, earliest: boolean): string =>
+  `pro Jahr · ${formatEur(investmentEur)} Investition,\nbezahlt nach ${earliest ? 'frühestens ' : ''}${aboutYearsDative(years)}`
+
+/**
+ * Die zwei Boxen mit geplanter PV als Hauptmaßnahme: links die PV, rechts der Speicher — ohne Speicher
+ * die Ersparnis-Box `fallback`, wenn sie eine Zahl zeigt, sonst die PV über die volle Breite.
+ */
+function plannedPvHero(
+  s: ExecutiveSummary,
+  fallback: ExecutiveSummaryCopy['savingBox'],
+): Pick<ExecutiveSummaryCopy, 'savingBox' | 'paybackBox'> | null {
+  const pv = s.plannedPvFirst
+  if (!pv) return null
+  const st = s.storage
+  return {
+    savingBox: {
+      label: 'Geplante PV-Anlage',
+      qualifier: 'rund',
+      amount: formatEur(pv.valueEur),
+      sub:
+        pv.investmentEur !== null && pv.amortizationYears !== null
+          ? paybackSub(pv.investmentEur, pv.amortizationYears, false)
+          : 'pro Jahr',
+    },
+    paybackBox: st
+      ? {
+          label: 'Speicher',
+          prefix: st.upperBound ? 'bis zu' : 'rund',
+          value: formatEur(st.savingPerYearEur),
+          sub: paybackSub(st.investment.netEur, st.amortizationYears, st.upperBound),
+        }
+      : fallback.amount !== null
+        ? { label: fallback.label, prefix: fallback.qualifier, value: fallback.amount, sub: fallback.sub }
+        : null,
+  }
+}
+
+/** Mit PV-Box und Speicher: der Tarifwechsel als eigene Zeile, nie in einer Summe. */
+function switchLineOf(s: ExecutiveSummary): Pick<ExecutiveSummaryCopy, 'switchLine'> {
+  const eur = s.stages.find((st) => st.id === 'ohne-anschaffung')?.savingPerYearEur ?? 0
+  return s.plannedPvFirst && s.storage && Math.round(eur) > 0
+    ? { switchLine: `Dazu der Tarifwechsel: rund ${formatEur(eur)} pro Jahr, ohne Investition.` }
+    : {}
+}
+
+const donutTitleOf = (s: ExecutiveSummary): string =>
+  s.plannedPvFirst ? 'Woher die Ersparnis kommt (ohne PV)' : 'Woher die Ersparnis kommt'
+
+const withPvNote = (s: ExecutiveSummary, line: string): string =>
+  s.plannedPvFirst ? `${line}${PV_ESTIMATED_NOTE}` : line
+
 export function executiveSummaryCopy(s: ExecutiveSummary): ExecutiveSummaryCopy {
   if (s.simple) return simpleCopy(s, s.simple)
   const st = s.storage
+  const saving = savingBox(s)
   return {
-    savingBox: savingBox(s),
-    paybackBox: paybackBox(s),
-    basisLine:
+    ...(plannedPvHero(s, saving) ?? { savingBox: saving, paybackBox: paybackBox(s) }),
+    ...switchLineOf(s),
+    basisLine: withPvNote(
+      s,
       s.variant === 'tarif-unbekannt'
         ? `${withVat(s, basisText(s))} · ${UNKNOWN_TARIFF_NOTE}`
         : withVat(s, basisText(s)),
+    ),
     ...contractNoteOf(s),
     wayLabels: s.ways.map((way) =>
       wayLabel(way, spotName(s), s.plannedPv !== undefined, s.ownContract !== undefined),
@@ -366,6 +428,7 @@ export function executiveSummaryCopy(s: ExecutiveSummary): ExecutiveSummaryCopy 
     storageVerdict: s.storageVerdict
       ? `Ein neuer Speicher (${s.storageVerdict.name}) würde rund ${formatEur(s.storageVerdict.savingPerYearEur)} pro Jahr sparen. ${s.storageVerdict.judgement}`
       : null,
+    donutTitle: donutTitleOf(s),
   }
 }
 
@@ -515,10 +578,10 @@ function simpleCopy(
   simple: NonNullable<ExecutiveSummary['simple']>,
 ): ExecutiveSummaryCopy {
   const spot = spotName(s)
+  const saving = simpleSavingBox(s, simple)
   return {
-    savingBox: simpleSavingBox(s, simple),
-    paybackBox: paybackBox(s),
-    basisLine: simpleBasisLine(s, simple),
+    ...(plannedPvHero(s, saving) ?? { savingBox: saving, paybackBox: paybackBox(s) }),
+    basisLine: withPvNote(s, simpleBasisLine(s, simple)),
     ...contractNoteOf(s),
     wayLabels: s.ways.map((way) =>
       way.id === 'spot-storage' && s.variant === 'bestandsspeicher'
@@ -531,5 +594,6 @@ function simpleCopy(
     storageSaving: null,
     storage: storageRuns(s),
     storageVerdict: simpleStorageVerdict(s, simple),
+    donutTitle: donutTitleOf(s),
   }
 }

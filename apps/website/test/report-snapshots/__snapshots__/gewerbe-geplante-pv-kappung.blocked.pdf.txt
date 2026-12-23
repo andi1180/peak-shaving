@@ -26,13 +26,13 @@ Erstellt am                        18.12.2026
 Referenzfall geplante PV · Zeitraum 01.12.2025 – 30.11.2026 · Erstellt am 18.12.2026
 
 Auf einen Blick
-   Ersparnis pro Jahr
-   rund
+   Geplante PV-Anlage                                             Ersparnis pro Jahr
+   rund                                                           rund
 
-   € 5.991
-   durch den Wechsel zu aWATTar, ohne Anschaffung
+   € 22.591                                                       € 5.991
+   pro Jahr                                                       durch den Wechsel zu aWATTar, ohne Anschaffung
 
-gerechnet mit Ihren Messwerten von 365 Tagen
+gerechnet mit Ihren Messwerten von 365 Tagen; PV-Erzeugung geschätzt
 
 
 Ihr Lastgang
@@ -143,9 +143,10 @@ Die Zahlen, um die es geht — und was sie für Sie bedeuten.
 € 33.275                                                        € 5.991
 Ihre Stromkosten mit der geplanten PV                           Mögliche Ersparnis
 über 365 gemessene Tage, netto, ohne Leistungspreis,            durch einen Tarifwechsel, im selben Zeitraum
-nach Abzug Ihrer Einspeisevergütung (ca. € 1.462 pro            Mit Speicher und Ladesteuerung zusätzlich € 997 pro
-Jahr)                                                           Jahr, bei € 12.600 Investition (Synthetik 30 kWh / 15
-Heute, ohne PV (gemessen)            € 55.866                   kW). Im Betrachtungszeitraum von 10 Jahren rechnet er
+nach Abzug Ihrer Einspeisevergütung (ca. € 1.462 pro            Dazu die geplante PV-Anlage: rund € 22.591 pro Jahr.
+Jahr)                                                           Mit Speicher und Ladesteuerung zusätzlich € 997 pro
+Heute, ohne PV (gemessen)            € 55.866                   Jahr, bei € 12.600 Investition (Synthetik 30 kWh / 15
+                                                                kW). Im Betrachtungszeitraum von 10 Jahren rechnet er
                                                                 sich damit nicht.
 
 
@@ -556,11 +557,16 @@ Unser Vorschlag
 Was wir Ihnen raten — und worauf sich die Zahlen stützen, die dahinterstehen.
 
 Was wir vorschlagen
-1     Wollen Sie es einfach halten
+1     Geplante PV-Anlage
+      Ihre geplante Anlage senkt Ihre Stromkosten um geschätzt € 22.591 pro Jahr (netto), ohne Speicher.
+      80,5 % der Erzeugung verbrauchen Sie direkt im Betrieb. Die Einzelheiten stehen im Kapitel „Ihre
+      geplante PV-Anlage".
+
+2     Wollen Sie es einfach halten
       Wechseln Sie zu aWATTar, ohne sonst etwas zu ändern — € 5.991 weniger über die 365 gemessenen
       Tage, ohne Umstellung an Speicher oder Verbrauch.
 
-2     Speicher
+3     Speicher
       Derzeit nicht wirtschaftlich — die Antwort samt Begründung steht im Kapitel „Speichergrösse und
       Gerätewahl".
 

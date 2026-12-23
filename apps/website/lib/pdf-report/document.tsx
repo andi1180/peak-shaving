@@ -91,7 +91,7 @@ import { buildPvValueChapter } from './pv-value'
 import { breakEvenBandOf } from './break-even-band'
 import type { ExecutiveSummary } from './executive-summary'
 import { EXECUTIVE_SUMMARY_FOOTER, executiveSummaryCopy } from './executive-summary-copy'
-import { ExecBreakEvenChart, ExecWaysChart, fitFontSize } from './executive-summary-charts'
+import { ExecBreakEvenChart, ExecWaysChart, fitFontSize, textWidthAt } from './executive-summary-charts'
 import { ExecSavingsDonut, ExecSavingsDonutNotes, execDonutOf } from './executive-summary-donut'
 import { ExecLoadChart } from './executive-summary-load-chart'
 import {
@@ -796,7 +796,6 @@ const styles = StyleSheet.create({
   execMeta: { fontSize: PDF_TYPE.small, lineHeight: PDF_TYPE.lineHeight, color: PDF_COLORS.textMuted },
   execBoxes: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
   execBox: {
-    height: EXEC_HERO.height,
     paddingVertical: EXEC_HERO.paddingVertical,
     paddingHorizontal: EXEC_HERO.padding,
     borderLeftWidth: EXEC_HERO.edge,
@@ -879,12 +878,14 @@ const styles = StyleSheet.create({
 /** Eine Box oben auf der Vorderseite: Label, Zusatz, grosse Zahl (an die Breite angepasst), Unterzeile. */
 function HeroBox({
   width,
+  height,
   label,
   prefix,
   value,
   sub,
 }: {
   width: number
+  height: number
   label: string
   prefix: string | null
   value: string | null
@@ -892,8 +893,10 @@ function HeroBox({
 }) {
   const inner = width - 2 * EXEC_HERO.padding - EXEC_HERO.edge
   const valuePt = value ? fitFontSize(value, inner, EXEC_HERO.valueMaxPt, true) : 0
+  // Eine zweizeilige Unterzeile (`\n`) bekommt EINE Grösse, passend für die längere Zeile.
+  const subPt = Math.min(...sub.split('\n').map((line) => fitFontSize(line, inner, EXEC_HERO.subMaxPt)))
   return (
-    <View style={[styles.execBox, { width }]}>
+    <View style={[styles.execBox, { width, height }]}>
       {value ? (
         <>
           <Text style={styles.execBoxLabel}>{label}</Text>
@@ -903,9 +906,7 @@ function HeroBox({
           <View style={styles.execBoxValueRow}>
             <Text style={[styles.execBoxValue, { fontSize: valuePt }]}>{value}</Text>
           </View>
-          <Text style={[styles.execBoxSub, { fontSize: fitFontSize(sub, inner, EXEC_HERO.subMaxPt) }]}>
-            {sub}
-          </Text>
+          <Text style={[styles.execBoxSub, { fontSize: subPt }]}>{sub}</Text>
         </>
       ) : (
         <>
@@ -917,6 +918,12 @@ function HeroBox({
   )
 }
 
+/** Höhe einer Zusatzzeile unter den Boxen (Abstand 4 pt + Zeilen), damit das Lastgang-Diagramm genau so viel abgibt. */
+function execInfoLinePt(text: string, fontPt: number): number {
+  const lines = Math.max(1, Math.ceil(textWidthAt(text, fontPt) / EXEC_SLOTS.load.width))
+  return 4 + lines * fontPt * PDF_TYPE.lineHeight
+}
+
 function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
   const copy = executiveSummaryCopy(summary)
   const { customerName, period, printedAt } = summary.header
@@ -925,6 +932,9 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
     .join(' · ')
   const band = breakEvenBandOf(summary.storage)
   const donut = execDonutOf(summary)
+  const heroHeight = [copy.savingBox.sub, copy.paybackBox?.sub ?? ''].some((sub) => sub.includes('\n'))
+    ? EXEC_HERO.height + EXEC_HERO.subLinePt
+    : EXEC_HERO.height
 
   return (
     <View style={styles.body}>
@@ -933,6 +943,7 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
       <View style={styles.execBoxes}>
         <HeroBox
           width={copy.paybackBox ? EXEC_HERO.boxWidth : EXEC_SLOTS.load.width}
+          height={heroHeight}
           label={copy.savingBox.label}
           prefix={copy.savingBox.qualifier}
           value={copy.savingBox.amount}
@@ -941,6 +952,7 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
         {copy.paybackBox && (
           <HeroBox
             width={EXEC_HERO.boxWidth}
+            height={heroHeight}
             label={copy.paybackBox.label}
             prefix={copy.paybackBox.prefix}
             value={copy.paybackBox.value}
@@ -948,6 +960,7 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
           />
         )}
       </View>
+      {copy.switchLine && <Text style={styles.execBasis}>{copy.switchLine}</Text>}
       <Text style={styles.execBasis}>{copy.basisLine}</Text>
       {copy.contractNote && <Text style={styles.execReview}>{copy.contractNote}</Text>}
 
@@ -957,11 +970,15 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
           <Text style={[styles.execSection, { marginTop: 0 }]}>Ihr Lastgang</Text>
           <ExecLoadChart
             load={summary.load}
-            slot={
-              summary.switchReview || copy.contractNote
-                ? { ...EXEC_SLOTS.load, height: EXEC_SLOTS.load.height - EXEC_SWITCH_REVIEW_PT }
-                : EXEC_SLOTS.load
-            }
+            slot={{
+              ...EXEC_SLOTS.load,
+              // Was über dem Diagramm hinzukommt, gibt es her: Rückblick- bzw. Vertragszeile, Tarifwechsel-Zeile, höhere Boxen.
+              height:
+                EXEC_SLOTS.load.height -
+                (summary.switchReview || copy.contractNote ? EXEC_SWITCH_REVIEW_PT : 0) -
+                (copy.switchLine ? execInfoLinePt(copy.switchLine, 9) : 0) -
+                (heroHeight - EXEC_HERO.height),
+            }}
           />
           <Text style={styles.execText}>{copy.loadSentence}</Text>
         </>
@@ -1004,7 +1021,14 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
           </View>
           {donut && (
             <View style={[styles.execPanel, { width: EXEC_HERO.boxWidth, height: EXEC_STORAGE.height }]}>
-              <Text style={styles.execPanelTitle}>Woher die Ersparnis kommt</Text>
+              <Text
+                style={[
+                  styles.execPanelTitle,
+                  { fontSize: fitFontSize(copy.donutTitle, EXEC_SLOTS.donut.width, EXEC_STORAGE.titlePt, true) },
+                ]}
+              >
+                {copy.donutTitle}
+              </Text>
               <View style={{ marginTop: 3 }}>
                 <ExecSavingsDonut donut={donut} slot={EXEC_SLOTS.donut} />
               </View>

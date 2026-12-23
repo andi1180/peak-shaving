@@ -26,22 +26,22 @@ Erstellt am                        18.12.2026
 Referenzfall geplante PV · Zeitraum 01.12.2025 – 30.11.2026 · Erstellt am 18.12.2026
 
 Auf einen Blick
-   Ersparnis pro Jahr                                                 Rückzahlzeit des Speichers
-   bis zu                                                             frühestens
+   Geplante PV-Anlage                                                 Speicher
+   rund                                                               bis zu
 
-   € 11.895                                                           ca. 5,4 Jahre
-   davon € 5.991 ohne Investition (Tarifwechsel)                      € 32.000 Investition, spart bis zu € 5.904/Jahr
+   € 22.591                                                           € 5.904
+   pro Jahr                                                           pro Jahr · € 32.000 Investition,
+                                                                      bezahlt nach frühestens ca. 5,4 Jahren
 
-gerechnet mit Ihren Messwerten von 365 Tagen
+Dazu der Tarifwechsel: rund € 5.991 pro Jahr, ohne Investition.
+gerechnet mit Ihren Messwerten von 365 Tagen; PV-Erzeugung geschätzt
 
 
 Ihr Lastgang
   Höchste Leistung pro Tag             Spitzen, die der Speicher abfängt             Begrenzung mit Speicher (Höchstwert)
   200
    kW
-
-   100
-
+  100
 
        0
             Dez      Jän         Feb       Mär       Apr        Mai        Jun       Jul      Aug         Sep       Okt       Nov
@@ -65,15 +65,17 @@ günstig lädt, sinken Ihre Kosten mit der geplanten PV von rund € 33.275 auf 
 Spitzengebühr; deren Einsparung (bis zu € 3.572) kommt hinzu.
 
 
-   Ihr Speicher                                                       Woher die Ersparnis kommt
+   Ihr Speicher                                                       Woher die Ersparnis kommt (ohne PV)
    Ersparnis durch den Speicher: bis zu € 5.904                                                     Wechsel zu aWATTar
    pro Jahr.                                                                                        € 5.991
        Mit Stromspitzen (Höchstwert)                                              bis zu            Speicher lädt günstig
        Nur günstiges Laden                                                                          € 2.333
                                                                                  € 11.895
                                                                                                     Weniger Spitzen
-   Investition € 32.000                                                                             (Höchstwert)
-                                     ca. 5,4 Jahre                                                  € 3.572
+                                                                                                    (Höchstwert)
+   Investition € 32.000
+                                                                                                    € 3.572
+                                     ca. 5,4 Jahre
 
 
    0                             5                   10 Jahre
@@ -158,10 +160,11 @@ Die Zahlen, um die es geht — und was sie für Sie bedeuten.
 
 € 33.275                                                        bis zu € 11.895
 Ihre Stromkosten mit der geplanten PV                           Mögliche Ersparnis
-über 365 gemessene Tage, netto, ohne Leistungspreis,            alle Maßnahmen zusammen, pro Jahr
+über 365 gemessene Tage, netto, ohne Leistungspreis,            Tarif und Speicher, zusätzlich zur geplanten PV, pro Jahr
 nach Abzug Ihrer Einspeisevergütung (ca. € 1.462 pro            Tarifwechsel                           € 5.991
 Jahr)                                                           Ladesteuerung                          € 2.333
 Heute, ohne PV (gemessen)            € 55.866                   Netzentgelt (Leistung/Stufe)           € 3.572
+                                                                Dazu die geplante PV-Anlage: rund € 22.591 pro Jahr.
 
 
 
@@ -622,11 +625,16 @@ Unser Vorschlag
 Was wir Ihnen raten — und worauf sich die Zahlen stützen, die dahinterstehen.
 
 Was wir vorschlagen
-1     Wollen Sie es einfach halten
+1     Geplante PV-Anlage
+      Ihre geplante Anlage senkt Ihre Stromkosten um geschätzt € 22.591 pro Jahr (netto), ohne Speicher.
+      80,5 % der Erzeugung verbrauchen Sie direkt im Betrieb. Die Einzelheiten stehen im Kapitel „Ihre
+      geplante PV-Anlage".
+
+2     Wollen Sie es einfach halten
       Wechseln Sie zu aWATTar, ohne sonst etwas zu ändern — € 5.991 weniger über die 365 gemessenen
       Tage, ohne Umstellung an Speicher oder Verbrauch.
 
-2     Wollen Sie das Maximum
+3     Wollen Sie das Maximum
       aWATTar mit Ladesteuerung — € 8.323 weniger über dieselben 365 Tage. Dazu kommt die Kappung
       Ihrer Lastspitzen mit dem Speicher (Synthetik 100 kWh / 50 kW, Investition € 32.000): € 3.572 pro Jahr,
       unabhängig vom Stromvertrag und als Obergrenze gerechnet. Zusammen mit der Ladesteuerung ergibt
