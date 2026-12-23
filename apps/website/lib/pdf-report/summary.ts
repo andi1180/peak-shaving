@@ -515,6 +515,8 @@ export type SummaryAnnualTotal = {
   fixed: boolean
   /** Die Zahl misst sich am neuen Preis des eigenen Vertrags. */
   ownContract?: true
+  /** Jahreswert der geplanten PV als Hauptmaßnahme (`plannedPvFirstOf`) — nie Teil von `totalEur`. */
+  plannedPvEur?: number
 }
 
 export function summaryAnnualTotalOf(
@@ -546,6 +548,7 @@ export function summaryAnnualTotalOf(
     switchToComparison: s.ways.find((way) => way.isRecommended)?.id === 'comparison',
     fixed: s.storage?.fixedSide != null,
     ...(s.ownContract ? { ownContract: true as const } : {}),
+    ...(s.plannedPvFirst ? { plannedPvEur: s.plannedPvFirst.valueEur } : {}),
   }
 }
 
@@ -566,7 +569,9 @@ function annualTotalKpi(total: SummaryAnnualTotal, note: string | undefined): Su
   const only = total.shares.length === 1 ? total.shares[0] : undefined
   const how =
     only === undefined
-      ? 'alle Maßnahmen zusammen'
+      ? total.plannedPvEur === undefined
+        ? 'alle Maßnahmen zusammen'
+        : `${total.shares.some((share) => share.key === 'switch') ? 'Tarif und Speicher' : 'Speicher'}, zusätzlich zur geplanten PV`
       : only.key === 'control'
         ? total.fixed
           ? 'mit einem Speicher im Festpreis'
@@ -591,9 +596,22 @@ function annualTotalKpi(total: SummaryAnnualTotal, note: string | undefined): Su
             value: formatEur(share.eur),
           })),
         }),
-    ...(note ? { note } : {}),
+    ...(withPlannedPvNote(total, note) ?? {}),
     tone: 'accent',
   }
+}
+
+/** Die geplante PV als Hinweiszeile neben der Ersparnis — nie in deren Summe. */
+function withPlannedPvNote(
+  total: SummaryAnnualTotal,
+  note: string | undefined,
+): { note: string } | null {
+  const pv =
+    total.plannedPvEur === undefined
+      ? null
+      : `Dazu die geplante PV-Anlage: rund ${formatEur(total.plannedPvEur)} pro Jahr.`
+  const text = [pv, note].filter(Boolean).join(' ')
+  return text ? { note: text } : null
 }
 
 /**

@@ -53,6 +53,7 @@ import { ReportDocument } from '@/lib/pdf-report/document'
 import { dailyPeaksOf } from '@/lib/pdf-report/daily-peaks'
 import { buildReportLayout } from '@/lib/pdf-report/layout'
 import { createPageNumberSink } from '@/lib/pdf-report/page-numbers'
+import { EXECUTIVE_SUMMARY_SECTION_ID } from '@/lib/pdf-report/executive-summary-layout'
 import { peakLoadProfileOf } from '@/lib/pdf-report/peak-load'
 import { peakShavingChartData } from '@/lib/pdf-report/peak-shaving-chart'
 import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
@@ -395,7 +396,7 @@ const CASES: SnapshotCase[] = [
     pricingPatch: { dynamicTariff: AWATTAR_HOURLY_AT_DYNAMIC },
     textChecks: {
       contains: [
-        'davon € 6.373 ohne Investition (Tarifwechsel)',
+        'Dazu der Tarifwechsel: rund € 6.373 pro Jahr, ohne Investition.',
         'Speicher im Festpreis € 497',
         'Sechs Wege zu weniger Stromkosten',
         'Kosten mit Speicher pro Jahr € 15.927',
@@ -416,7 +417,7 @@ const CASES: SnapshotCase[] = [
     textChecks: {
       contains: [
         'Ihr neuer Vertragspreis: rund € 6.373 pro Jahr weniger, ohne Ihr Zutun.',
-        'Synthetik Energie (Ihr eigener Vertrag)',
+        'Synthetik Energie, Ihr eigener Vertrag',
         'Ihr eigener Vertrag zum neuen Preis',
       ],
       absent: ['gefunden', 'Wechseln Sie', 'Ihr Vergleichstarif', 'Wechsel im Jahreslauf'],
@@ -750,6 +751,8 @@ async function renderPdfText(input: PdfReportInput, file: string): Promise<strin
   }
   // Zwei Durchläufe wie `renderReportPdf`: erst messen, dann mit Seitenzahlen in der Agenda.
   const measured = await pass(null)
+  const pages = measured.sink.pages
+  expect(pages.agenda! - pages[EXECUTIVE_SUMMARY_SECTION_ID]!, 'Vorderseite belegt genau eine Seite').toBe(1)
   const final = await pass(measured.sink.pages)
   writeFileSync(file, final.pdf)
   return execFileSync('pdftotext', ['-layout', '-enc', 'UTF-8', file, '-'], { encoding: 'utf8' })

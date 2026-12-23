@@ -25,20 +25,20 @@ Erstellt am                        18.12.2026
 Referenzfall geplante PV · Zeitraum 01.12.2025 – 30.11.2026 · Erstellt am 18.12.2026
 
 Auf einen Blick
-   Ersparnis pro Jahr                                                  Rückzahlzeit des Speichers
-   bis zu                                                              frühestens
+   Geplante PV-Anlage                                                  Speicher
+   rund                                                                bis zu
 
-   € 7.335                                                             ca. 7,6 Jahre
-   durch einen Speicher in Ihrem heutigen Tarif                        bei € 56.000 Investition
+   € 22.591                                                            € 7.335
+   pro Jahr · € 145.000 Investition,                                   pro Jahr · € 56.000 Investition,
+   bezahlt nach ca. 6,4 Jahren                                         bezahlt nach frühestens ca. 7,6 Jahren
 
-gerechnet mit Ihren Messwerten von 365 Tagen
+gerechnet mit Ihren Messwerten von 365 Tagen; PV-Erzeugung geschätzt
 
 
 Ihr Lastgang
   Höchste Leistung pro Tag              Spitzen, die der Speicher abfängt             Begrenzung mit Speicher (Höchstwert)
   200
    kW
-
    100
 
 
@@ -60,10 +60,9 @@ PV kostet Ihr Strom rund € 33.275 — ohne Spitzengebühr. Ein Vergleich mit e
 Börsentarif ist nicht gerechnet.
 
 
-   Ihr Speicher                                                        Woher die Ersparnis kommt
+   Ihr Speicher                                                        Woher die Ersparnis kommt (ohne PV)
        Mit Stromspitzen (Höchstwert)
-       Nur günstiges Laden
-                                                                                                     Speicher lädt günstig
+       Nur günstiges Laden                                                                           Speicher lädt günstig
    Investition € 56.000          ca. 7,6 Jahre                                                       € 1.783
                                                                                    bis zu
                                                                                   € 7.335            Weniger Spitzen
@@ -151,10 +150,10 @@ Die Zahlen, um die es geht — und was sie für Sie bedeuten.
 
 € 33.275                                                        bis zu € 7.335
 Ihre Stromkosten mit der geplanten PV                           Mögliche Ersparnis
-über 365 gemessene Tage, netto, ohne Leistungspreis,            alle Maßnahmen zusammen, pro Jahr
+über 365 gemessene Tage, netto, ohne Leistungspreis,            Speicher, zusätzlich zur geplanten PV, pro Jahr
 nach Abzug Ihrer Einspeisevergütung (ca. € 1.462 pro            Ladesteuerung                          € 1.783
 Jahr)                                                           Netzentgelt (Leistung/Stufe)           € 5.552
-Heute, ohne PV (gemessen)            € 55.866
+Heute, ohne PV (gemessen)            € 55.866                   Dazu die geplante PV-Anlage: rund € 22.591 pro Jahr.
 
 
 

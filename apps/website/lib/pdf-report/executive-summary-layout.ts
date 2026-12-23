@@ -51,6 +51,8 @@ export const EXEC_HERO = {
   valueRowPt: 32,
   /** Unterzeile höchstens 9 pt, kleiner nur wenn sie sonst umbräche (die Box hat eine feste Höhe). */
   subMaxPt: 9,
+  /** Zusätzliche Höhe einer zweizeiligen Unterzeile (9 pt × 1,15). */
+  subLinePt: 10.35,
   /** Innenbreite einer halben Box. */
   innerWidth: innerOf(HALF_BOX_PT),
 } as const

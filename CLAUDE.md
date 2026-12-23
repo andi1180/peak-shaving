@@ -248,6 +248,17 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Geplante PV als Hauptmaßnahme im PDF-Report (23.12.2026)
+
+Nur mit geplanter PV in den Kosten UND Jahreswert > 0 (`plannedPvFirstOf`, `pdf-report/planned-pv.ts`), sonst bitgleich. PV-Wert und
+Amortisation kommen aus EINER Quelle, `plannedPvYearOf` (beim eigenen Vertrag zum neuen Vertragspreis, sonst der Kapitelwert).
+Vorderseite: Boxen „Geplante PV-Anlage" und „Speicher" (ohne Speicher die Tarifwechsel-Box bzw. PV über die volle Breite), Zeile
+„Dazu der Tarifwechsel …", Ring „(ohne PV)"; Zusammenfassung mit Hinweiszeile zur PV; „Unser Vorschlag" mit PV-Punkt auch neben
+dem Tarifvergleich. **Nie eine Summe aus PV, Speicher und Tarif.** Das Lastgang-Diagramm gibt genau die Höhe her, die darüber
+dazukommt (Zusatzzeilen, zweizeilige Boxen); beim eigenen Vertrag gibt das Wege-Diagramm jede Zeile des Wege-Satzes über zwei her; die Achse lässt bei Platzmangel
+den mittleren Wert weg, „kW" steht frei. Der Snapshot-Lauf prüft jetzt je Fall, dass die Vorderseite eine Seite belegt.
+**⚠** Der Bildschirm-Report zeigt die geplante PV nicht in der Kernaussage (bewusst nicht umgebaut).
+
 ### Wählbarer Tarifstand für Netz und Abgaben — `ratesAsOfDate` (22.12.2026)
 
 Entwurfsschlüssel `ratesAsOfDate` (`RATES_AS_OF_DRAFT_KEY`, ISO-Datum, `readDraftRatesAsOf` in `shared/metering-point-draft.ts`); fehlt er,

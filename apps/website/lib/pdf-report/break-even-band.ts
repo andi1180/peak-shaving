@@ -61,3 +61,9 @@ export function aboutYears(value: number): string {
   const n = new Intl.NumberFormat('de-AT', { maximumFractionDigits: 1 }).format(value)
   return `ca. ${n} ${n === '1' ? 'Jahr' : 'Jahre'}`
 }
+
+/** „nach ca. 6,4 Jahren" — der Dativ zu `aboutYears`. */
+export function aboutYearsDative(value: number): string {
+  const text = aboutYears(value)
+  return text.endsWith('Jahre') ? `${text}n` : text
+}

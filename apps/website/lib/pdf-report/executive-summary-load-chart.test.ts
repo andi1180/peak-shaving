@@ -107,3 +107,34 @@ describe('loadChartOf', () => {
     expect(loadChartOf({ dailyPeaks: [], capSegments: null }, EXEC_SLOTS.load)).toBeNull()
   })
 })
+
+describe('loadChartOf — Achsenbeschriftung überlappt nie', () => {
+  const load = loadOf('jahr (Müldür)')
+  const scaled = (factor: number): LoadInput => ({
+    ...load,
+    dailyPeaks: load.dailyPeaks.map((p) => ({ ...p, peakKw: p.peakKw * factor })),
+    capSegments: load.capSegments?.map((s) => ({ ...s, capKw: s.capKw * factor })) ?? null,
+  })
+  const labelsOf = (input: LoadInput, height: number) => {
+    const chart = loadChartOf(input, { ...EXEC_SLOTS.load, height })!
+    return [...chart.tickLabels, ...(chart.unit ? [chart.unit] : [])].sort((a, b) => a.y - b.y)
+  }
+
+  it('dreistellige Werte: „kW" frei, bei wenig Höhe ohne den mittleren Wert', () => {
+    for (const height of [EXEC_SLOTS.load.height, 50, 40]) {
+      const labels = labelsOf(scaled(10), height)
+      expect(labels.some((l) => l.text === 'kW')).toBe(true)
+      for (let i = 1; i < labels.length; i++) {
+        expect(labels[i]!.y - labels[i - 1]!.y, `${height} pt`).toBeGreaterThanOrEqual(10)
+      }
+    }
+    expect(labelsOf(scaled(10), EXEC_SLOTS.load.height)).toHaveLength(4)
+    expect(labelsOf(scaled(10), 50).map((l) => l.text)).toEqual(['500', 'kW', '0'])
+  })
+
+  it('passt „50 kW" in die Spalte, bleibt die Beschriftung wie bisher', () => {
+    const chart = loadChartOf(load, EXEC_SLOTS.load)!
+    expect(chart.unit).toBeNull()
+    expect(chart.tickLabels).toEqual(chart.ticks)
+  })
+})

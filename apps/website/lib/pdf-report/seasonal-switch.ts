@@ -318,10 +318,14 @@ export function comparisonTariffHintsOf(
   if (supplier === null) return []
 
   const origin = input?.comparisonTariffOrigin
-  const source = origin?.source ? ` laut ${SOURCE_LABEL[origin.source]}` : ''
+  const own = isOwnContract(analysis)
+  // Beim eigenen Vertrag ist das „Angebot" die Angabe des Kunden zu seinem neuen Preis.
+  const sourceLabel = (s: ComparisonTariffSource) =>
+    own && s === 'angebot' ? 'Ihrer Angabe' : SOURCE_LABEL[s]
+  const source = origin?.source ? ` laut ${sourceLabel(origin.source)}` : ''
   const date = origin?.offerDate ? ` vom ${formatDateOnly(origin.offerDate)}` : ''
   const hints = [
-    isOwnContract(analysis)
+    own
       ? `Vergleichstarif: ${supplier}${source || date ? `,${source}${date}` : ''} — künftiger Preis des eigenen Vertrags.`
       : `Vergleichstarif: ${supplier},${source}${date}${source || date ? ',' : ''} ohne Bindung und ohne Neukundenbonus.`,
   ]

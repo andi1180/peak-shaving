@@ -120,6 +120,21 @@ describe('Einschränkungen: Vergleichstarif und Wechselprüfung', () => {
     )
   })
 
+  it('eigener Vertrag: „laut Ihrer Angabe" statt „laut Angebot", andere Quellen unverändert', () => {
+    const own = {
+      tariffOptimization: {
+        computable: true,
+        monthlyComparison: { comparisonSupplier: 'ENSTROGA', comparisonRelation: 'own_contract' },
+      },
+    } as unknown as PdfReportAnalysis
+    const hint = (source: 'angebot' | 'tarife_at') =>
+      comparisonTariffHintsOf(own, { comparisonTariffOrigin: { source, offerDate: '2026-10-12' } })[0]
+    expect(hint('angebot')).toBe(
+      'Vergleichstarif: ENSTROGA, laut Ihrer Angabe vom 12.10.2026 — künftiger Preis des eigenen Vertrags.',
+    )
+    expect(hint('tarife_at')).toContain('laut tarife.at vom 12.10.2026')
+  })
+
   it('mit Plan: die Prüfung ist genannt', () => {
     expect(comparisonTariffHintsOf(analysisWith(SWITCH_PLAN))[1]).toBe(
       'Der unterjährige Tarifwechsel wurde ohne Speicher und Steuerung geprüft (höchstens zwei Wechsel pro Jahr, je 6 Monate).',

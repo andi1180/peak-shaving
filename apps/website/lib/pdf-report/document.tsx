@@ -91,7 +91,13 @@ import { buildPvValueChapter } from './pv-value'
 import { breakEvenBandOf } from './break-even-band'
 import type { ExecutiveSummary } from './executive-summary'
 import { EXECUTIVE_SUMMARY_FOOTER, executiveSummaryCopy } from './executive-summary-copy'
-import { ExecBreakEvenChart, ExecWaysChart, fitFontSize } from './executive-summary-charts'
+import {
+  ExecBreakEvenChart,
+  ExecWaysChart,
+  fitFontSize,
+  textWidthAt,
+  waysMinHeightPt,
+} from './executive-summary-charts'
 import { ExecSavingsDonut, ExecSavingsDonutNotes, execDonutOf } from './executive-summary-donut'
 import { ExecLoadChart } from './executive-summary-load-chart'
 import {
@@ -796,7 +802,6 @@ const styles = StyleSheet.create({
   execMeta: { fontSize: PDF_TYPE.small, lineHeight: PDF_TYPE.lineHeight, color: PDF_COLORS.textMuted },
   execBoxes: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
   execBox: {
-    height: EXEC_HERO.height,
     paddingVertical: EXEC_HERO.paddingVertical,
     paddingHorizontal: EXEC_HERO.padding,
     borderLeftWidth: EXEC_HERO.edge,
@@ -879,12 +884,14 @@ const styles = StyleSheet.create({
 /** Eine Box oben auf der Vorderseite: Label, Zusatz, grosse Zahl (an die Breite angepasst), Unterzeile. */
 function HeroBox({
   width,
+  height,
   label,
   prefix,
   value,
   sub,
 }: {
   width: number
+  height: number
   label: string
   prefix: string | null
   value: string | null
@@ -892,8 +899,10 @@ function HeroBox({
 }) {
   const inner = width - 2 * EXEC_HERO.padding - EXEC_HERO.edge
   const valuePt = value ? fitFontSize(value, inner, EXEC_HERO.valueMaxPt, true) : 0
+  // Eine zweizeilige Unterzeile (`\n`) bekommt EINE Grösse, passend für die längere Zeile.
+  const subPt = Math.min(...sub.split('\n').map((line) => fitFontSize(line, inner, EXEC_HERO.subMaxPt)))
   return (
-    <View style={[styles.execBox, { width }]}>
+    <View style={[styles.execBox, { width, height }]}>
       {value ? (
         <>
           <Text style={styles.execBoxLabel}>{label}</Text>
@@ -903,9 +912,7 @@ function HeroBox({
           <View style={styles.execBoxValueRow}>
             <Text style={[styles.execBoxValue, { fontSize: valuePt }]}>{value}</Text>
           </View>
-          <Text style={[styles.execBoxSub, { fontSize: fitFontSize(sub, inner, EXEC_HERO.subMaxPt) }]}>
-            {sub}
-          </Text>
+          <Text style={[styles.execBoxSub, { fontSize: subPt }]}>{sub}</Text>
         </>
       ) : (
         <>
@@ -917,6 +924,23 @@ function HeroBox({
   )
 }
 
+const execLines = (text: string, fontPt: number): number =>
+  Math.max(1, Math.ceil(textWidthAt(text, fontPt) / EXEC_SLOTS.load.width))
+
+/** Höhe einer Zusatzzeile unter den Boxen (Abstand 4 pt + Zeilen), damit das Lastgang-Diagramm genau so viel abgibt. */
+function execInfoLinePt(text: string, fontPt: number): number {
+  return 4 + execLines(text, fontPt) * fontPt * PDF_TYPE.lineHeight
+}
+
+/**
+ * Mit eigenem Vertrag: die Höhe jeder Zeile des Wege-Satzes über zwei (der Satz zum neuen Preis
+ * kommt dazu) — das Wege-Diagramm darüber gibt sie her. Sonst 0, die übrigen Seiten bleiben unverändert.
+ */
+function execWaysExtraPt(summary: ExecutiveSummary, waysSentence: string): number {
+  if (!summary.ownContract) return 0
+  return Math.max(0, execLines(waysSentence, EXEC_TEXT_PT) - 2) * EXEC_TEXT_PT * PDF_TYPE.lineHeight
+}
+
 function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
   const copy = executiveSummaryCopy(summary)
   const { customerName, period, printedAt } = summary.header
@@ -925,6 +949,15 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
     .join(' · ')
   const band = breakEvenBandOf(summary.storage)
   const donut = execDonutOf(summary)
+  // Beim eigenen Vertrag längerer Wege-Satz: erst das Wege-Diagramm bis zu seiner Mindesthöhe, den Rest das Lastgang-Diagramm.
+  const waysExtra = execWaysExtraPt(summary, copy.waysSentence)
+  const waysCut = Math.min(
+    waysExtra,
+    Math.max(0, EXEC_SLOTS.ways.height - waysMinHeightPt(summary.ways.length)),
+  )
+  const heroHeight = [copy.savingBox.sub, copy.paybackBox?.sub ?? ''].some((sub) => sub.includes('\n'))
+    ? EXEC_HERO.height + EXEC_HERO.subLinePt
+    : EXEC_HERO.height
 
   return (
     <View style={styles.body}>
@@ -933,6 +966,7 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
       <View style={styles.execBoxes}>
         <HeroBox
           width={copy.paybackBox ? EXEC_HERO.boxWidth : EXEC_SLOTS.load.width}
+          height={heroHeight}
           label={copy.savingBox.label}
           prefix={copy.savingBox.qualifier}
           value={copy.savingBox.amount}
@@ -941,6 +975,7 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
         {copy.paybackBox && (
           <HeroBox
             width={EXEC_HERO.boxWidth}
+            height={heroHeight}
             label={copy.paybackBox.label}
             prefix={copy.paybackBox.prefix}
             value={copy.paybackBox.value}
@@ -948,6 +983,7 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
           />
         )}
       </View>
+      {copy.switchLine && <Text style={styles.execBasis}>{copy.switchLine}</Text>}
       <Text style={styles.execBasis}>{copy.basisLine}</Text>
       {copy.contractNote && <Text style={styles.execReview}>{copy.contractNote}</Text>}
 
@@ -957,11 +993,17 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
           <Text style={[styles.execSection, { marginTop: 0 }]}>Ihr Lastgang</Text>
           <ExecLoadChart
             load={summary.load}
-            slot={
-              summary.switchReview || copy.contractNote
-                ? { ...EXEC_SLOTS.load, height: EXEC_SLOTS.load.height - EXEC_SWITCH_REVIEW_PT }
-                : EXEC_SLOTS.load
-            }
+            slot={{
+              ...EXEC_SLOTS.load,
+              // Was über dem Diagramm hinzukommt, gibt es her: Rückblick-, Vertrags- und Tarifwechsel-Zeile, höhere Boxen.
+              height:
+                EXEC_SLOTS.load.height -
+                (summary.switchReview ? EXEC_SWITCH_REVIEW_PT : 0) -
+                (copy.contractNote ? execInfoLinePt(copy.contractNote, EXEC_SWITCH_REVIEW_TEXT_PT) : 0) -
+                (copy.switchLine ? execInfoLinePt(copy.switchLine, 9) : 0) -
+                (waysExtra - waysCut) -
+                (heroHeight - EXEC_HERO.height),
+            }}
           />
           <Text style={styles.execText}>{copy.loadSentence}</Text>
         </>
@@ -973,7 +1015,14 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
           <Text style={[styles.execSection, { marginTop: 0 }]}>
             {copy.waysTitle ?? 'Ihre Stromkosten pro Jahr'}
           </Text>
-          <ExecWaysChart ways={summary.ways} labels={copy.wayLabels} slot={EXEC_SLOTS.ways} />
+          <ExecWaysChart
+            ways={summary.ways}
+            labels={copy.wayLabels}
+            slot={{
+              ...EXEC_SLOTS.ways,
+              height: EXEC_SLOTS.ways.height - waysCut,
+            }}
+          />
           <Text style={styles.execText}>{copy.waysSentence}</Text>
         </>
       )}
@@ -1004,7 +1053,14 @@ function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
           </View>
           {donut && (
             <View style={[styles.execPanel, { width: EXEC_HERO.boxWidth, height: EXEC_STORAGE.height }]}>
-              <Text style={styles.execPanelTitle}>Woher die Ersparnis kommt</Text>
+              <Text
+                style={[
+                  styles.execPanelTitle,
+                  { fontSize: fitFontSize(copy.donutTitle, EXEC_SLOTS.donut.width, EXEC_STORAGE.titlePt, true) },
+                ]}
+              >
+                {copy.donutTitle}
+              </Text>
               <View style={{ marginTop: 3 }}>
                 <ExecSavingsDonut donut={donut} slot={EXEC_SLOTS.donut} />
               </View>
@@ -2816,13 +2872,13 @@ function ComparisonChapter({
   )
 }
 
-function MethodologyChapter({ input }: { input: PdfReportInput }) {
+function MethodologyChapter({ input, outlook }: { input: PdfReportInput; outlook: boolean }) {
   return (
     <View style={styles.body}>
       <Text style={styles.h2}>{METHODOLOGY_SECTION.title}</Text>
       <Text style={styles.lead}>{METHODOLOGY_INTRO}</Text>
       <View style={styles.itemList}>
-        {methodologyItemsFor(input).map((item) => (
+        {methodologyItemsFor(input, { outlook }).map((item) => (
           <View key={item.id} style={styles.item} wrap={false}>
             <Text style={styles.itemTitle}>{item.title}</Text>
             <Text style={styles.itemBody}>{item.body}</Text>
@@ -3154,7 +3210,7 @@ export function ReportDocument({
              * als weiterer Eintrag dazu; `buildReportAgenda` bleibt unberührt.
              */
             {
-              [SECTION_ID.methodology]: methodologyItemsFor(input),
+              [SECTION_ID.methodology]: methodologyItemsFor(input, { outlook: hasOutlook }),
               [SECTION_ID.basis]: basisSubsections(basis),
             },
           )}
@@ -3291,7 +3347,7 @@ export function ReportDocument({
       <Page size="A4" style={styles.page}>
         <PageFurniture sink={sink} docLabel={docLabel} />
         <SectionAnchor id={METHODOLOGY_SECTION.id} sink={sink} />
-        <MethodologyChapter input={input} />
+        <MethodologyChapter input={input} outlook={hasOutlook} />
       </Page>
 
       <Page size="A4" style={styles.page}>

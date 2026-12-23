@@ -26,21 +26,21 @@ Erstellt am                        18.12.2026
 Referenzfall geplante PV · Zeitraum 01.12.2025 – 30.11.2026 · Erstellt am 18.12.2026
 
 Auf einen Blick
-   Ersparnis pro Jahr                                                 Rückzahlzeit des Speichers
-   bis zu                                                             frühestens
+   Geplante PV-Anlage                                                 Speicher
+   rund                                                               bis zu
 
-   € 10.442                                                           ca. 7,9 Jahre
-   davon € 6.373 ohne Investition (Tarifwechsel)                      € 32.000 Investition, spart bis zu € 4.069/Jahr
+   € 18.206                                                           € 4.069
+   pro Jahr                                                           pro Jahr · € 32.000 Investition,
+                                                                      bezahlt nach frühestens ca. 7,9 Jahren
 
-gerechnet mit Ihren Messwerten von 365 Tagen
+Dazu der Tarifwechsel: rund € 6.373 pro Jahr, ohne Investition.
+gerechnet mit Ihren Messwerten von 365 Tagen; PV-Erzeugung geschätzt
 
 
 Ihr Lastgang
   Höchste Leistung pro Tag             Spitzen, die der Speicher abfängt             Begrenzung mit Speicher (Höchstwert)
   200
    kW
-
-   100
 
 
        0
@@ -64,17 +64,16 @@ einem Speicher sinken Ihre Kosten mit der geplanten PV von rund € 26.369 auf r
 ohne Spitzengebühr; deren Einsparung (bis zu € 3.572) kommt hinzu.
 
 
-   Ihr Speicher                                                       Woher die Ersparnis kommt
-   Ersparnis durch den Speicher: bis zu € 4.069                                                     Wechsel zu Synthetik
-                                                                                                    Energie
+   Ihr Speicher                                                       Woher die Ersparnis kommt (ohne PV)
+                                                                                                    Wechsel zu Synthetik
+   Ersparnis durch den Speicher: bis zu € 4.069                                                     Energie
    pro Jahr gegenüber dem besten Tarif allein.                                                      € 6.373
        Mit Stromspitzen (Höchstwert)                                              bis zu            Speicher im Festpreis
-       Ohne Stromspitzen
-                                                                             € 10.442               € 497
-   Investition € 32.000          ca. 7,9 Jahre
-                                                                                                    Weniger Spitzen
+       Ohne Stromspitzen                                                     € 10.442               € 497
+   Investition € 32.000          ca. 7,9 Jahre                                                      Weniger Spitzen
                                                                                                     (Höchstwert)
                                                                                                     € 3.572
+
 
    0                             5                   10 Jahre
 
@@ -158,10 +157,11 @@ Die Zahlen, um die es geht — und was sie für Sie bedeuten.
 
 € 26.369                                                        bis zu € 10.442
 Ihre Stromkosten mit der geplanten PV                           Mögliche Ersparnis
-über 365 gemessene Tage, netto, ohne Leistungspreis,            alle Maßnahmen zusammen, pro Jahr
+über 365 gemessene Tage, netto, ohne Leistungspreis,            Tarif und Speicher, zusätzlich zur geplanten PV, pro Jahr
 nach Abzug Ihrer Einspeisevergütung (ca. € 1.462 pro            Tarifwechsel                           € 6.373
 Jahr)                                                           Speicher im Festpreis                    € 497
 Heute, ohne PV (gemessen)            € 44.575                   Netzentgelt (Leistung/Stufe)           € 3.572
+                                                                Dazu die geplante PV-Anlage: rund € 18.206 pro Jahr.
 
 
 
@@ -639,11 +639,16 @@ Unser Vorschlag
 Was wir Ihnen raten — und worauf sich die Zahlen stützen, die dahinterstehen.
 
 Was wir vorschlagen
-1     Wollen Sie es einfach halten
+1     Geplante PV-Anlage
+      Ihre geplante Anlage senkt Ihre Stromkosten um geschätzt € 18.206 pro Jahr (netto), ohne Speicher.
+      80,5 % der Erzeugung verbrauchen Sie direkt im Betrieb. Die Einzelheiten stehen im Kapitel „Ihre
+      geplante PV-Anlage".
+
+2     Wollen Sie es einfach halten
       Wechseln Sie zu dem Tarif, den Sie selbst gefunden haben (Synthetik Energie) — € 6.373 weniger über
       die 365 gemessenen Tage, ohne Umstellung an Speicher oder Verbrauch.
 
-2     Speicher
+3     Speicher
       Synthetik 100 kWh / 50 kW, im Festpreis (Synthetik Energie): € 4.069 pro Jahr gegenüber dem
       günstigsten Weg ohne Speicher (Synthetik Energie), Amortisation nach 7,9 Jahren bei € 32.000
       Investition. Die Kappung Ihrer Lastspitzen trägt dazu € 3.572 bei; das ist eine Obergrenze. Die

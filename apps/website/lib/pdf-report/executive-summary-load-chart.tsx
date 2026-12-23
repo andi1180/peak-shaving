@@ -64,6 +64,10 @@ export type LoadChartLayout = {
   /** Treppenlinie, je zusammenhängender Strecke eine Punktfolge. */
   capLines: { x: number; y: number }[][]
   ticks: { text: string; y: number }[]
+  /** Beschriftete Achsenwerte — ohne den mittleren, wenn er sonst mit der Einheit zusammenstiesse. */
+  tickLabels: { text: string; y: number }[]
+  /** „kW" als eigene Zeile unter dem obersten Wert, wo „200 kW" nicht in die Spalte passt. */
+  unit: { text: string; y: number } | null
   months: { text: string; x: number; width: number }[]
   legend: { text: string; kind: 'base' | 'above' | 'cap'; x: number; row: number }[]
   /** Je Kalendertag die gezeichnete Begrenzung (für die Prüfung gegen das Modell). */
@@ -168,6 +172,18 @@ export function loadChartOf(load: LoadInput, slot: Size): LoadChartLayout | null
     text: i === 2 ? `${kw.format(v)} kW` : kw.format(v),
     y: y(v),
   }))
+  // Passt „200 kW" nicht in die Spalte, steht „kW" frei darunter; reicht die Höhe dann nicht, entfällt der mittlere Wert.
+  const top = ticks[2]!
+  const unit =
+    textWidth(top.text) > Y_GUTTER_PT - 4 ? { text: 'kW', y: top.y + LINE_PT } : null
+  // Im Extremfall (kaum Höhe) entfällt auch die „0" — sie ist ohnehin selbstverständlich.
+  const tickLabels = unit
+    ? [
+        ...(ticks[0]!.y - unit.y >= LINE_PT ? [ticks[0]!] : []),
+        ...(ticks[1]!.y - unit.y >= LINE_PT ? [ticks[1]!] : []),
+        { text: kw.format(yMaxKw), y: top.y },
+      ]
+    : ticks
 
   // Monatskürzel an der Mitte der sichtbaren Tage des Monats, nur wenn sie frei stehen.
   const months: LoadChartLayout['months'] = []
@@ -197,7 +213,7 @@ export function loadChartOf(load: LoadInput, slot: Size): LoadChartLayout | null
       peakKw: bar.peakKw,
     }))
 
-  return { plot, yMaxKw, y, bars, capLines, ticks, months, legend, capByDay, dots }
+  return { plot, yMaxKw, y, bars, capLines, ticks, tickLabels, unit, months, legend, capByDay, dots }
 }
 
 /** Slate 400 — grau, aber heller als `textMuted`, damit der Akzentteil darüber trägt. */
@@ -337,7 +353,7 @@ export function ExecLoadChart({ load, slot }: { load: LoadInput; slot: Size }) {
           {item.text}
         </Text>
       ))}
-      {l.ticks.map((tick) => (
+      {[...l.tickLabels, ...(l.unit ? [l.unit] : [])].map((tick) => (
         <Text
           key={tick.text}
           style={[

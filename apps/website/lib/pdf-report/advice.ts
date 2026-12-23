@@ -21,7 +21,7 @@ import { formatIsoDate, operatorLabelOf } from './basis'
 import { distinctInvoicePeriods, formatInvoiceRanges, mergeInvoiceRanges } from './invoice-periods'
 import { catalogVerdictIsNo, comparisonSelection, hasComparisonChapter } from './comparison'
 import { BASIS_SECTION, PLANNED_PV_SECTION, PV_VALUE_SECTION } from './content'
-import { selfConsumptionSite, shownValueEur } from './planned-pv'
+import { plannedPvFirstOf, plannedPvYearOf, selfConsumptionSite, shownValueEur } from './planned-pv'
 import { hasPvValueChapter } from './pv-value'
 import { block, ref, t, REF_PLACE } from './report-text'
 import type { ReportPoint, ReportStatement } from './statement'
@@ -393,17 +393,19 @@ function plannedPvPoint(input: PdfReportInput): { eur: number; point: ReportPoin
   const { analysis } = input
   const pv = analysis.plannedPvValue
   if (!pv) return null
-  const eur = shownValueEur(pv.annual ?? pv.measured)
+  const year = plannedPvYearOf(analysis)
+  const eur = year ? year.valueEur : shownValueEur(pv.measured)
   if (eur <= 0) return null
 
-  const period = pv.annual ? 'pro Jahr' : `über die ${pv.coveredDays} gemessenen Tage`
+  const period = year ? 'pro Jahr' : `über die ${pv.coveredDays} gemessenen Tage`
+  const contract = year?.atContractPrice ? ', gerechnet zum neuen Vertragspreis' : ''
   const share =
     pv.selfConsumptionShare === null
       ? ''
       : ` ${formatPercent(pv.selfConsumptionShare * 100)} der Erzeugung verbrauchen Sie direkt ${selfConsumptionSite(analysis)}.`
   const payback =
-    pv.annual && pv.investmentEur !== undefined && pv.amortizationYears != null
-      ? ` Bei einer Investition von ${formatEur(pv.investmentEur)} amortisiert sie sich nach ${formatYears(pv.amortizationYears)}n.`
+    year?.investmentEur != null && year.amortizationYears !== null
+      ? ` Bei einer Investition von ${formatEur(year.investmentEur)} amortisiert sie sich nach ${formatYears(year.amortizationYears)}n.`
       : ''
   return {
     eur,
@@ -411,7 +413,7 @@ function plannedPvPoint(input: PdfReportInput): { eur: number; point: ReportPoin
       title: 'Geplante PV-Anlage',
       text:
         `Ihre geplante Anlage senkt Ihre Stromkosten um geschätzt ${formatEur(eur)} ${period} ` +
-        `(${displayedPriceLabel(analysis)}), ohne Speicher.${share}${payback} ` +
+        `(${displayedPriceLabel(analysis)})${contract}, ohne Speicher.${share}${payback} ` +
         `Die Einzelheiten stehen im Kapitel „${PLANNED_PV_SECTION.title}".`,
     },
   }
@@ -435,6 +437,9 @@ export function buildProposal(input: PdfReportInput): ReportStatement | null {
     const days = String(ways.coveredDays)
     const contract = contractPoint(ways, days)
     if (contract) points.push(contract)
+    // Die geplante PV als Hauptmaßnahme steht auch neben dem Tarifvergleich, direkt nach dem Vertragspreis.
+    const pv = plannedPvFirstOf(input.analysis) ? plannedPvPoint(input) : null
+    if (pv) points.push(pv.point)
     const simple = simpleWay(ways)
     if (simple) points.push(simplePoint(ways, simple, days, dynamicTariffOf(input.analysis).name))
 

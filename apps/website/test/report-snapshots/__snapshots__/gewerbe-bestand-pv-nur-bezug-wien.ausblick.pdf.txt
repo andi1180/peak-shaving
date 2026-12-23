@@ -337,10 +337,11 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 Ausblick: Wenn sich die Preise ändern
 Was Ihre Stromkosten und die Maßnahmen über die Jahre bedeuten, wenn Energiepreis und Netzentgelt
 anders laufen als heute.
-Im mittleren Szenario (Energiepreis +2 %, Netzentgelt +2,5 % pro Jahr) liegen Ihre Stromkosten im Jahr 10
-bei rund € 3.558 ohne Maßnahmen und bei rund € 3.160 mit dem Speicher und der Tarifwahl (netto). Der
-Speicher rechnet sich in diesem Szenario über 10 Jahre nicht: Es fehlen rund € 4.559. Die Tarifwahl allein
-bringt rund € 1.114. Zusammen fehlen nach Abzug der Investition rund € 3.444.
+Im mittleren Szenario (Energiepreis +2 %, Netzentgelt +2,5 % pro Jahr) liegen Ihre Stromkosten im Jahr 10 bei
+rund € 3.558 ohne Maßnahmen und bei rund € 3.160 mit dem Speicher und der Tarifwahl (netto). Im ersten
+Jahr sind es rund € 2.976 ohne und rund € 2.523 mit Maßnahmen. Der Speicher rechnet sich in diesem
+Szenario über 10 Jahre nicht: Es fehlen rund € 4.559. Die Tarifwahl allein bringt rund € 1.114. Zusammen
+fehlen nach Abzug der Investition rund € 3.444.
 
               Niedrig                               Mittel                                 Hoch
               Energie −2 %, Netz 0 %                Energie +2 %, Netz +2,5 %              Energie +4 %, Netz +5 %
@@ -642,14 +643,14 @@ Speicher: was ein Tarifwechsel allein bringt, wird dem Speicher nicht zugerechne
 
 Konstante Batterieeigenschaften über den Betrachtungszeitraum
 Nutzbare Kapazität und Wirkungsgrad werden über den gesamten Horizont als unverändert angenommen.
-Reale Speicher verlieren mit den Jahren an Kapazität. Diese Alterung ist hier bewusst nicht modelliert — eine
-erfundene Alterungskurve wäre schlechter als eine offengelegte Vereinfachung. Die ausgewiesene Ersparnis
-der späteren Jahre ist dadurch eher optimistisch.
+Reale Speicher verlieren mit den Jahren an Kapazität. In den Hauptzahlen ist das nicht enthalten; die Ersparnis
+der späteren Jahre ist dort eher optimistisch. Das Kapitel „Ausblick" rechnet mit einer angenommenen
+Alterung.
 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                     www.coolin.at · Seite 16 von 20
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                       www.coolin.at · Seite 16 von 20
     COOLiN ENERGY          Referenzfall Gewerbe
 
 

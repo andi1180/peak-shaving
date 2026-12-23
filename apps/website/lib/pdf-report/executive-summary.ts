@@ -30,6 +30,7 @@ import type { LoadInput } from './executive-summary-load-chart'
 import { amortizationYearsOf, headlineStorageOf } from './headline-storage'
 import { peakLoadProfileOf } from './peak-load'
 import { peakShavingChartData } from './peak-shaving-chart'
+import { plannedPvFirstOf, type PlannedPvYear } from './planned-pv'
 import { SHOW_ANNUAL_SCENARIO_CHAPTER } from './report-flags'
 import { seasonalSwitchReviewOf } from './seasonal-switch'
 import { tierChangesWithStorage } from './tier-change'
@@ -150,6 +151,8 @@ export type ExecutiveSummary = {
    * `todayWithoutPvEur` sind die gemessenen Kosten ohne PV in der Basis der Seite (`null` = unbekannt).
    */
   plannedPv?: { todayWithoutPvEur: number | null }
+  /** Die geplante PV als Hauptmaßnahme (`plannedPvFirstOf`): eigene Box, nie Teil einer Summe. */
+  plannedPvFirst?: PlannedPvYear
   /**
    * Nur, wenn der Vergleichstarif der künftige Preis des eigenen Vertrags ist: dann zählt jede
    * Ersparnis gegenüber ihm. `changeEur` = heute minus neuer Preis, in der Basis der Seite
@@ -605,14 +608,16 @@ function plannedPvOf(
   analysis: PdfReportInput['analysis'],
   basis: ExecutiveSummaryBasis,
   measuredDays: number,
-): Pick<ExecutiveSummary, 'plannedPv'> {
+): Pick<ExecutiveSummary, 'plannedPv' | 'plannedPvFirst'> {
   if (!analysis.costsIncludePlannedPv) return {}
   const measured = analysis.plannedPvValue?.measured.withoutPvEur
   const factor = basis === 'linear' ? DAYS_PER_YEAR / measuredDays : 1
+  const first = plannedPvFirstOf(analysis)
   return {
     plannedPv: {
       todayWithoutPvEur: measured === undefined || basis === 'projected' ? null : measured * factor,
     },
+    ...(first ? { plannedPvFirst: first } : {}),
   }
 }
 

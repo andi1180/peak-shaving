@@ -55,6 +55,9 @@ export type WaysBar = {
 const BAR_MAX_PT = 11
 const BAR_MIN_PT = 5
 
+/** Mindesthöhe des Wege-Diagramms für `count` Balken (Beschriftung + Abstand + kleinster Balken). */
+export const waysMinHeightPt = (count: number): number => count * (BAR_MIN_PT + LINE_PT + 3)
+
 export function waysBarsOf(ways: ExecutiveSummaryWay[], labels: string[], slot: Size): WaysBar[] {
   const rowHeight = slot.height / ways.length
   const barHeight = Math.min(BAR_MAX_PT, rowHeight - LINE_PT - 3)

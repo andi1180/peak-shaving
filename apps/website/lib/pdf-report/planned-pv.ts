@@ -34,19 +34,51 @@ export const shownValueEur = (period: PlannedPvPeriod): number =>
 export const selfConsumptionSite = (analysis: PdfReportAnalysis): string =>
   displayedPriceBasis(analysis) === 'gross' ? 'im Haushalt' : 'im Betrieb'
 
+/**
+ * Der Jahreswert der geplanten PV, wie ihn Vorderseite, Zusammenfassung und Vorschlag nennen — EINE
+ * Quelle: beim eigenen Vertrag zum neuen Vertragspreis, sonst der Wert des Kapitels. Amortisation =
+ * Investition ÷ dieser Wert, nur mit Investition und Wert > 0. `null` ohne Jahreswert.
+ */
+export type PlannedPvYear = {
+  /** Gezeigter Jahreswert in Euro (Kapitel: Differenz der gezeigten Kosten bzw. Wert zum Vertragspreis). */
+  valueEur: number
+  investmentEur: number | null
+  amortizationYears: number | null
+  atContractPrice: boolean
+}
+
+export function plannedPvYearOf(analysis: PdfReportAnalysis): PlannedPvYear | null {
+  const pv = analysis.plannedPvValue
+  if (!pv?.annual) return null
+  const atContract = isOwnContract(analysis) ? pv.annualAtContractPrice : undefined
+  const raw = atContract ? atContract.valueEur : pv.annual.valueEur
+  const investmentEur = pv.investmentEur ?? null
+  return {
+    valueEur: atContract ? atContract.valueEur : shownValueEur(pv.annual),
+    investmentEur,
+    amortizationYears: investmentEur !== null && raw > 0 ? investmentEur / raw : null,
+    atContractPrice: atContract !== undefined,
+  }
+}
+
+/** Die geplante PV als Hauptmaßnahme: in den Kosten enthalten und mit positivem Jahreswert, sonst `null`. */
+export function plannedPvFirstOf(analysis: PdfReportAnalysis): PlannedPvYear | null {
+  if (!analysis.costsIncludePlannedPv) return null
+  const year = plannedPvYearOf(analysis)
+  return year && Math.round(year.valueEur) > 0 ? year : null
+}
+
 /** Beim eigenen Vertrag: der Jahreswert zum neuen Vertragspreis, mit Amortisation bei bekannter Investition. */
 function contractPriceRows(
   analysis: PdfReportAnalysis,
   row: (label: string, value: string) => ReportRow,
 ): ReportRow[] {
-  const pv = analysis.plannedPvValue
-  const atContract = pv?.annualAtContractPrice
-  if (!atContract || !isOwnContract(analysis)) return []
-  const { valueEur } = atContract
+  const year = plannedPvYearOf(analysis)
+  if (!year?.atContractPrice) return []
   return [
-    row('Wert der PV pro Jahr zum neuen Vertragspreis', formatEur(valueEur)),
-    ...(pv.investmentEur !== undefined && valueEur > 0
-      ? [row('Amortisation zum neuen Vertragspreis', formatYears(pv.investmentEur / valueEur))]
+    row('Wert der PV pro Jahr zum neuen Vertragspreis', formatEur(year.valueEur)),
+    ...(year.amortizationYears !== null
+      ? [row('Amortisation zum neuen Vertragspreis', formatYears(year.amortizationYears))]
       : []),
   ]
 }

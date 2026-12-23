@@ -11,6 +11,8 @@ import {
   netSentences,
   signedPercent,
 } from './outlook'
+import { buildOutlookModel } from './outlook-model'
+import { formatEur } from '@/lib/format'
 import { reportInputForDisplay } from './price-display'
 
 const GOLDEN = path.resolve(import.meta.dirname, '../../../../packages/extractors/test/golden')
@@ -108,6 +110,16 @@ describe('Ausblick: Seite', () => {
     expect(reasons.map((r) => r.key)).toContain('agingPv')
     expect(reasons.find((r) => r.key === 'gridMid')!.cells[2]).toBe('belegt')
     expect(reasons.find((r) => r.key === 'energyHigh')!.cells[2]).toBe('unsere Annahme')
+  })
+
+  it('Einleitung nennt das erste Jahr und, mit Leistungspreis, dessen Einrechnung', () => {
+    const chapter = buildOutlookChapter(inputOf(MEASURED))!
+    const first = buildOutlookModel(inputOf(MEASURED))!.scenarios.mid.years[0]!
+    const summary = chapter.summary.replace(/\u00a0/g, ' ')
+    expect(summary).toContain(
+      `Im ersten Jahr sind es rund ${formatEur(first.withoutEur).replace(/\u00a0/g, ' ')} ohne und rund ` +
+        `${formatEur(first.withEur).replace(/\u00a0/g, ' ')} mit Maßnahmen. Der Leistungspreis ist hier eingerechnet, anders als in den Kapiteln davor.`,
+    )
   })
 
   it('Vorzeichen der Sätze', () => {

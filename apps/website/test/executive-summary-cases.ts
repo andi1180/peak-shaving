@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { EXISTING_BATTERY_ID } from 'shared'
+import { EXISTING_BATTERY_ID, type AnalysisResult, type PlannedPvValue } from 'shared'
 
 import {
   buildReportInputFromRenderRequest,
@@ -110,6 +110,74 @@ export function existingBattery(): PdfReportInput {
     } as never
     analysis.annualScenario!.device = { batteryId: EXISTING_BATTERY_ID, name: 'Bestand' }
   })
+}
+
+const GOLDEN_PV = path.resolve(
+  import.meta.dirname,
+  '../../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung/expected-measured-peaks.json',
+)
+
+/** Der Jahreswert der geplanten PV aus dem Golden-Fall (€ 22.591 pro Jahr), wahlweise mit Investition. */
+function plannedPvValue(investmentEur: number | null): PlannedPvValue {
+  const value = (JSON.parse(readFileSync(GOLDEN_PV, 'utf8')) as { result: AnalysisResult }).result
+    .plannedPvValue!
+  return investmentEur === null
+    ? value
+    : { ...value, investmentEur, amortizationYears: investmentEur / value.annual!.valueEur }
+}
+
+type PlannedPvOptions = {
+  investmentEur?: number | null
+  /** Jahreswert entfernen (Lastgang unter 365 Tagen). */
+  withoutAnnual?: boolean
+  /** Vergleichstarif als künftiger Preis des eigenen Vertrags (20 % teurer als heute). */
+  ownContract?: boolean
+  ratesAsOf?: boolean
+}
+
+/**
+ * Geplante PV, abgezogen und in den Kosten enthalten — auf einem Fall von `base`, in der Anzeigebasis
+ * (dort entsteht `costsIncludePlannedPv`).
+ */
+export function withPlannedPv(base: PdfReportInput, options: PlannedPvOptions = {}): PdfReportInput {
+  const input = structuredClone(base)
+  const a = input.analysis
+  input.hasPv = true
+  input.pvStage = 'planned'
+  input.loadProfile.pvSource = 'estimated'
+  const pv = plannedPvValue(options.investmentEur === undefined ? 145_000 : options.investmentEur)
+  a.plannedPvValue = options.withoutAnnual
+    ? { ...pv, annual: null, annualValueComponents: undefined, amortizationYears: null }
+    : pv
+  if (options.ownContract) {
+    const comparison = a.tariffOptimization!.monthlyComparison!
+    comparison.comparisonTariffEur = comparison.currentTariffEur!.map((v) => (v === null ? null : v * 1.2))
+    comparison.comparisonSupplier = 'Flex Energie Business Garantie'
+    comparison.comparisonRelation = 'own_contract'
+    const ways = a.annualScenario?.ways
+    if (ways) {
+      ways.comparisonTariffEur = ways.currentTariffEur! * 1.2
+      ways.comparisonSupplier = 'Flex Energie Business Garantie'
+    }
+    if (a.plannedPvValue.annual) {
+      a.plannedPvValue.annualAtContractPrice = {
+        valueEur: 14_159,
+        valueComponents: a.plannedPvValue.annualValueComponents!,
+      }
+    }
+  }
+  if (options.ratesAsOf) {
+    a.ratesAsOf = { date: '2027-01-01', demandPriceEurPerKwYear: 55, draftDemandPriceEurPerKwYear: 66 }
+  }
+  return reportInputForDisplay(input)
+}
+
+/** Die Zeitraumsummen des Teiljahrs als ganzes Jahr (wie „volles Jahr (konstruiert)"), dann `edit`. */
+export function fullYear(edit: (input: PdfReportInput) => void = () => {}): PdfReportInput {
+  const input = structuredClone(muster(false))
+  input.analysis.dataQuality.coveredDays = 365
+  edit(input)
+  return input
 }
 
 /** Teiljahr, Liefertarif unbekannt. */
@@ -222,4 +290,34 @@ export const EXECUTIVE_SUMMARY_CASES: Record<string, PdfReportInput> = {
     })
   }),
   ...SIMPLE_SUMMARY_CASES,
+}
+
+/**
+ * Geplante PV als Hauptmaßnahme (eigene Box). Der PV-Wert stammt aus einem anderen Fall als die
+ * Kosten — die Fälle prüfen nur die Seitenlänge, nicht die Stimmigkeit der Sätze.
+ */
+export const PLANNED_PV_SUMMARY_CASES: Record<string, PdfReportInput> = {
+  'geplante PV mit Speicher und Tarifwechsel': withPlannedPv(fullYear()),
+  'geplante PV ohne Investition': withPlannedPv(fullYear(), { investmentEur: null }),
+  'geplante PV ohne Speicher': withPlannedPv(
+    fullYear(({ analysis }) => {
+      analysis.recommendation = null
+      analysis.perBattery = []
+    }),
+  ),
+  'geplante PV, Teiljahr (einfachere Fassung)': withPlannedPv(muster(true)),
+  // Dicht: geplante PV, eigener Vertrag, Speicher, Tarifstand, längste Namen.
+  'geplante PV, eigener Vertrag, Speicher, Tarifstand': withPlannedPv(
+    fullYear((input) => {
+      input.customer = {
+        company:
+          'Muster Gastro- und Hotelbetriebs-Gesellschaft mit beschränkter Haftung & Co KG, Niederlassung Wien-Donaustadt',
+      }
+      editRecommended(input, (e) => {
+        e.subsidyAmount = 2_000
+        e.netInvestment = e.totalInvestment - 2_000
+      })
+    }),
+    { ownContract: true, ratesAsOf: true },
+  ),
 }
