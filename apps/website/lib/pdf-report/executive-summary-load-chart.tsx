@@ -32,14 +32,14 @@ const dayMs = (day: string) => Date.parse(`${day}T00:00:00Z`)
 const dayKey = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
 /** Die Begrenzung des Zeitraums, in dem der Tag liegt (Tagesmitte, damit Zeitzonen-Grenzen nicht kippen). */
-function capOfDay(day: string, segments: PeakShavingCapSegment[] | null): number | null {
+export function capOfDay(day: string, segments: PeakShavingCapSegment[] | null): number | null {
   if (!segments) return null
   const noon = dayMs(day) + DAY_MS / 2
   return segments.find((s) => s.startMs <= noon && noon < s.endMs)?.capKw ?? null
 }
 
 /** 1, 1,2, 1,5, 2, 2,5, … × 10^k — die nächste runde Obergrenze. */
-function niceCeil(value: number): number {
+export function niceCeil(value: number): number {
   if (value <= 0) return 1
   const exp = 10 ** Math.floor(Math.log10(value))
   const step = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((m) => m * exp >= value)!

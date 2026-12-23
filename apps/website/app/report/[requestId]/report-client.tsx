@@ -57,7 +57,7 @@ type ViewState =
 
 export function ReportRenderView({ requestId }: { requestId: string }) {
   const [state, setState] = useState<ViewState>({ kind: 'loading' })
-  const [pending, setPending] = useState(false)
+  const [pending, setPending] = useState<'report' | 'brief' | null>(null)
   const [fileName, setFileName] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -94,23 +94,26 @@ export function ReportRenderView({ requestId }: { requestId: string }) {
     }
   }, [requestId])
 
-  async function handleGenerate(request: ReportRenderRequest) {
+  async function handleGenerate(request: ReportRenderRequest, kind: 'report' | 'brief') {
     setError(null)
     setFileName(null)
-    setPending(true)
+    setPending(kind)
     try {
       /* Zieht `@react-pdf/renderer` — deshalb erst hier, nicht auf Modulebene (s. `download.ts`). */
-      const { downloadReportPdf } = await import('@/lib/pdf-report/download')
-      const now = new Date()
-      const outcome = await downloadReportPdf(
-        buildReportInputFromRenderRequest(request, now),
-        now,
+      const { downloadCustomerBriefPdf, downloadReportPdf } = await import(
+        '@/lib/pdf-report/download'
       )
+      const now = new Date()
+      const input = buildReportInputFromRenderRequest(request, now)
+      const outcome =
+        kind === 'brief'
+          ? await downloadCustomerBriefPdf(input, now)
+          : await downloadReportPdf(input, now)
       setFileName(outcome.fileName)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unbekannter Fehler')
     } finally {
-      setPending(false)
+      setPending(null)
     }
   }
 
@@ -145,10 +148,23 @@ export function ReportRenderView({ requestId }: { requestId: string }) {
       </div>
 
       <div>
-        <Button onClick={() => void handleGenerate(state.request)} disabled={pending}>
-          <FileText className="h-4 w-4" />
-          {pending ? 'Wird erzeugt …' : 'Report als PDF herunterladen'}
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            onClick={() => void handleGenerate(state.request, 'report')}
+            disabled={pending !== null}
+          >
+            <FileText className="h-4 w-4" />
+            {pending === 'report' ? 'Wird erzeugt …' : 'Report als PDF herunterladen'}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => void handleGenerate(state.request, 'brief')}
+            disabled={pending !== null}
+          >
+            <FileText className="h-4 w-4" />
+            {pending === 'brief' ? 'Wird erzeugt …' : 'Kurzfassung für den Kunden (PDF)'}
+          </Button>
+        </div>
         {fileName && (
           <p className="mt-2 text-sm text-text-muted">
             Heruntergeladen: <strong>{fileName}</strong>
@@ -156,7 +172,7 @@ export function ReportRenderView({ requestId }: { requestId: string }) {
         )}
         {error && (
           <p role="alert" className="mt-2 text-sm text-negative">
-            Der Report konnte nicht erzeugt werden: {error}
+            Das PDF konnte nicht erzeugt werden: {error}
           </p>
         )}
       </div>

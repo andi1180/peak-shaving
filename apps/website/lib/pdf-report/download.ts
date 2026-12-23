@@ -118,6 +118,38 @@ export function reportPdfFileName(now: Date): string {
   return `coolin-report-${day}.pdf`
 }
 
+/** Dateiname der Kurzfassung — wie beim Report ohne Kundennamen. */
+export function customerBriefPdfFileName(now: Date): string {
+  return reportPdfFileName(now).replace('coolin-report-', 'coolin-kurzfassung-')
+}
+
+/** Legt einen fertigen Blob als Download ab — für Report und Kurzfassung derselbe Weg. */
+function saveBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = fileName
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
+
+/**
+ * Erzeugt die Kurzfassung für den Kunden (1–2 Seiten) und legt sie als Download ab. Derselbe
+ * dynamische Import wie beim Report: `customer-brief-render` zieht `@react-pdf/renderer`.
+ */
+export async function downloadCustomerBriefPdf(
+  input: PdfReportInput,
+  now: Date,
+): Promise<{ fileName: string; totalPages: number }> {
+  const { renderCustomerBriefPdf } = await import('./customer-brief-render')
+  const result = await renderCustomerBriefPdf(input)
+  const fileName = customerBriefPdfFileName(now)
+  saveBlob(result.blob, fileName)
+  return { fileName, totalPages: result.totalPages }
+}
+
 /**
  * Erzeugt das PDF und legt es als Download ab. Läuft vollständig im Browser.
  *
@@ -144,14 +176,7 @@ export async function downloadReportPdf(
    * die Sorte Unterschied, die beim nächsten Browser-Eigenwillen nur an einer der beiden Stellen
    * auffällt.
    */
-  const url = URL.createObjectURL(result.blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = fileName
-  document.body.appendChild(anchor)
-  anchor.click()
-  anchor.remove()
-  URL.revokeObjectURL(url)
+  saveBlob(result.blob, fileName)
 
   /* Aus `render.tsx` durchgereicht — dort entsteht die Höhe mit DERSELBEN Funktion, die auch das
      Dokument benutzt. Hier nachzurechnen wäre ein zweiter Rechenweg für dieselbe Zahl. */
