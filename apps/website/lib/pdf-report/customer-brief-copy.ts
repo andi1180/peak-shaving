@@ -15,12 +15,17 @@ export type CustomerBriefCopy = {
     /** Die grosse Zahl („6,4" bzw. „27.100 €"); `null` im Fall „keine Ersparnis". */
     number: string | null
     unit: string | null
-    sub: string | null
+    /** Zeilen unter der grossen Zahl. */
+    sub: string[]
+    /** Geteilter Kasten (Fall Speicher mit starkem Tarifwechsel); dann gelten die Felder oben nicht. */
+    split: {
+      left: { label: string; amount: string; sub: string }
+      right: { label: string; number: string; unit: string; sub: string | null }
+    } | null
   }
-  /** `detail` steht einzeilig und wird bei Bedarf gekürzt (Gerätename). */
   tiles: {
-    invest: { label: string; amount: string; sub: string[]; detail: string }
-    saving: { label: string; amount: string; sub: string[]; detail: null }
+    invest: { label: string; amount: string; sub: string[] }
+    saving: { label: string; amount: string; sub: string[] }
   } | null
   payback: {
     title: string
@@ -31,6 +36,8 @@ export type CustomerBriefCopy = {
   } | null
   costs: { title: string; rows: { label: string; amount: string; emphasis: boolean }[] } | null
   tariffLine: string | null
+  /** Der Tarifwechsel als Kachel, wenn er mindestens so viel bringt wie die Hauptmaßnahme. */
+  tariffTile: { label: string; amount: string; sub: string } | null
   peaks: { title: string; sentence: string; legendBase: string; legendAbove: string | null } | null
   ring: {
     title: string
@@ -51,6 +58,8 @@ export type CustomerBriefCopy = {
     title: string
     cards: { label: string; amount: string; text: string }[]
     sentence: BriefRun[] | null
+    /** Nichts eingetragen: ein schmaler Kasten statt der Karten. */
+    slim: { title: string; text: string } | null
   } | null
   footnotes: { page1: string[]; page2: string[] }
 }
@@ -93,15 +102,41 @@ const PAYBACK_LABEL = {
   storage: 'Ihr Speicher hat sich bezahlt nach',
 } as const
 
+const AFTER_LINE = 'Danach bleibt die Ersparnis Ihnen, Jahr für Jahr.'
+const unitOf = (years: number) => (isOne(years) ? 'Jahr' : 'Jahren')
+
 function heroOf(b: CustomerBrief): CustomerBriefCopy['hero'] {
   const h = b.hero
+  if (h.kind === 'split') {
+    return {
+      label: '',
+      atLeast: null,
+      number: null,
+      unit: null,
+      sub: [],
+      split: {
+        left: {
+          label: `Sie sparen jedes Jahr ${qualifierOf(h.upperBound)}`,
+          amount: briefEur(h.totalEur),
+          sub: `davon rund ${briefEur(h.tariffEur)} ohne Investition, nur durch den Tarif`,
+        },
+        right: {
+          label: `${PAYBACK_LABEL.storage}${h.atLeast ? ' frühestens' : ''}`,
+          number: yearsNumber(h.years),
+          unit: unitOf(h.years),
+          sub: h.afterLine ? AFTER_LINE : null,
+        },
+      },
+    }
+  }
   if (h.kind === 'payback') {
     return {
       label: PAYBACK_LABEL[h.subject],
       atLeast: h.atLeast ? 'frühestens' : null,
       number: yearsNumber(h.years),
-      unit: isOne(h.years) ? 'Jahr' : 'Jahren',
-      sub: h.afterLine ? 'Danach bleibt die Ersparnis Ihnen, Jahr für Jahr.' : null,
+      unit: unitOf(h.years),
+      sub: h.afterLine ? [AFTER_LINE] : [],
+      split: null,
     }
   }
   if (h.kind === 'saving') {
@@ -117,7 +152,16 @@ function heroOf(b: CustomerBrief): CustomerBriefCopy['hero'] {
       atLeast: null,
       number: briefEur(h.eur),
       unit: null,
-      sub: h.subject === 'tariff' ? 'ohne Investition' : null,
+      sub:
+        h.subject === 'tariff'
+          ? [
+              'ohne Investition',
+              h.existingStorage
+                ? 'Sie wechseln den Tarif und nutzen Ihren Speicher besser.'
+                : 'Sie wechseln nur den Tarif.',
+            ]
+          : [],
+      split: null,
     }
   }
   return {
@@ -127,17 +171,13 @@ function heroOf(b: CustomerBrief): CustomerBriefCopy['hero'] {
     atLeast: null,
     number: null,
     unit: null,
-    sub: null,
+    sub: [],
+    split: null,
   }
 }
 
 function savingReason(b: CustomerBrief): string {
   if (b.case === 'pv') return 'weil Sie weniger Strom kaufen'
-  if (b.case === 'tariff') {
-    return b.hero.kind === 'saving' && b.hero.existingStorage
-      ? 'mit dem passenden Tarif und Ihrem Speicher'
-      : 'mit einem passenden Tarif'
-  }
   const parts = b.measure!.parts
   if (parts.loadShift && parts.peaks) return 'weil der Speicher günstig lädt und Spitzen senkt'
   return parts.peaks ? 'weil der Speicher teure Spitzen senkt' : 'weil der Speicher günstig lädt'
@@ -146,27 +186,25 @@ function savingReason(b: CustomerBrief): string {
 function tilesOf(b: CustomerBrief): CustomerBriefCopy['tiles'] {
   const t = b.tiles
   if (!t) return null
-  const m = b.measure
-  const detail = !m
-    ? 'Sie wechseln nur den Tarif.'
-    : m.kind === 'pv'
-      ? m.pvKwp !== null
-        ? `Solaranlage mit ${number(m.pvKwp, 1)} kWp`
-        : 'Solaranlage'
-      : `Speicher mit ${number(m.device!.usableKwh, 1)} kWh: ${m.device!.name}`
-  const measuredDays = b.hero.kind === 'saving' ? b.hero.measuredDays : null
+  const m = b.measure!
+  // Der Gerätename steht vollständig in einer eigenen Zeile, bei Bedarf umbrochen.
+  const detail =
+    m.kind === 'pv'
+      ? [m.pvKwp !== null ? `Solaranlage mit ${number(m.pvKwp, 1)} kWp` : 'Solaranlage']
+      : [`Speicher mit ${number(m.device!.usableKwh, 1)} kWh`, m.device!.name]
+  const split = b.hero.kind === 'split'
   return {
     invest: {
-      label: m ? 'Sie investieren einmalig' : 'Ihre Investition',
-      amount: exactEur(t.investEur ?? 0),
-      sub: m?.hasSubsidy ? ['nach Förderung'] : [],
-      detail,
+      label: split ? 'Der Speicher kostet einmalig' : 'Sie investieren einmalig',
+      amount: exactEur(t.investEur),
+      sub: [...(m.hasSubsidy ? ['nach Förderung'] : []), ...detail],
     },
     saving: {
-      label: `Sie sparen ${periodOf(measuredDays)} ${qualifierOf(t.upperBound)}`,
+      label: split
+        ? `Der Speicher spart davon jedes Jahr ${qualifierOf(t.upperBound)}`
+        : `Sie sparen jedes Jahr ${qualifierOf(t.upperBound)}`,
       amount: briefEur(t.savingEur),
       sub: [savingReason(b)],
-      detail: null,
     },
   }
 }
@@ -176,7 +214,10 @@ function paybackOf(b: CustomerBrief): CustomerBriefCopy['payback'] {
   if (!p) return null
   const end = p.points.at(-1)!.eur
   return {
-    title: 'So kommt Ihr Geld zurück',
+    title:
+      b.hero.kind === 'split'
+        ? 'So kommt das Geld für den Speicher zurück'
+        : 'So kommt Ihr Geld zurück',
     startAmount: exactEur(p.points[0]!.eur),
     endAmount: `${end > 0 ? '+' : ''}${briefEur(end)}`,
     paid: 'bezahlt',
@@ -189,6 +230,7 @@ function paybackOf(b: CustomerBrief): CustomerBriefCopy['payback'] {
 const COST_LABEL = {
   today: 'Heute',
   'new-price': 'Neuer Strompreis',
+  contract: 'Neuer Vertragspreis',
   'with-pv': 'Mit Solaranlage',
 } as const
 
@@ -360,6 +402,23 @@ function outlookOf(b: CustomerBrief): CustomerBriefCopy['outlook'] {
 function incentivesOf(b: CustomerBrief): CustomerBriefCopy['incentives'] {
   const i = b.incentives
   if (!i) return null
+  if (i.nothingEntered) {
+    // Privat ohne das Wort „Steuer" (dort gibt es keine Steuerwirkung).
+    return {
+      title: '',
+      cards: [],
+      sentence: null,
+      slim: b.privat
+        ? {
+            title: 'Förderung',
+            text: 'Eine Förderung ist hier nicht eingerechnet. Ob es eine gibt, klären wir vor dem Kauf.',
+          }
+        : {
+            title: 'Förderung und Steuer',
+            text: 'Beides ist hier noch nicht eingerechnet. Was für Sie möglich ist, klären wir vor dem Kauf.',
+          },
+    }
+  }
   const subject = i.subject === 'pv' ? 'die Anlage' : 'der Speicher'
   const cards = [
     i.subsidyEur !== null
@@ -405,6 +464,7 @@ function incentivesOf(b: CustomerBrief): CustomerBriefCopy['incentives'] {
     title: b.privat ? 'Was die Förderung ausmacht' : 'Was Förderung und Steuer ausmachen',
     cards,
     sentence,
+    slim: null,
   }
 }
 
@@ -426,7 +486,7 @@ function basisSentence(b: CustomerBrief): string {
 
 function footnotesOf(b: CustomerBrief): CustomerBriefCopy['footnotes'] {
   const page1 = [
-    `Alle Beträge ${b.gross ? 'inkl. 20 % USt' : 'netto'} und gerundet, vor Steuern, bei gleichbleibenden Preisen.`,
+    `Alle Beträge ${b.priceLabel} und gerundet${b.privat ? '' : ', vor Steuern'}, bei gleichbleibenden Preisen.`,
     ...(b.hasLeistungspreis ? ['Stromkosten ohne Leistungspreis.'] : []),
     ...(b.case === 'pv' ? ['Erzeugung der Solaranlage geschätzt.'] : []),
     basisSentence(b),
@@ -455,9 +515,18 @@ export function customerBriefCopy(b: CustomerBrief): CustomerBriefCopy {
     tiles: tilesOf(b),
     payback: paybackOf(b),
     costs: costsOf(b),
-    tariffLine: b.tariffLine
-      ? `Dazu der Tarifwechsel: rund ${briefEur(b.tariffLine.eur)} ${b.tariffLine.measuredDays === null ? 'pro Jahr' : `in ${b.tariffLine.measuredDays} Tagen`}, ohne Investition.`
-      : null,
+    tariffLine:
+      b.tariffLine && !b.tariffLine.prominent
+        ? `Dazu der Tarifwechsel: rund ${briefEur(b.tariffLine.eur)} ${b.tariffLine.measuredDays === null ? 'pro Jahr' : `in ${b.tariffLine.measuredDays} Tagen`}, ohne Investition.`
+        : null,
+    tariffTile:
+      b.tariffLine && b.tariffLine.prominent
+        ? {
+            label: `Dazu spart der Tarifwechsel ${periodOf(b.tariffLine.measuredDays)} rund`,
+            amount: briefEur(b.tariffLine.eur),
+            sub: 'ohne Investition, nur durch den Tarif',
+          }
+        : null,
     peaks: peaksOf(b),
     ring: ringOf(b),
     ringSentence: ringSentenceOf(b),
