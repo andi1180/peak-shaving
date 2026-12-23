@@ -18,6 +18,7 @@ import {
 
 import { LARGE_GAP_SLOTS_THRESHOLD } from '@/lib/constants'
 import { formatEur, formatKwh, formatKwh1, formatKwp, formatPercent } from '@/lib/format'
+import { ratesAsOfDateText, ratesAsOfLabel } from '@/lib/rates-as-of-copy'
 import {
   demandSavingShown,
   hasDemandChargeComponent,
@@ -705,6 +706,7 @@ export function buildSummaryKpis(
   // Dieselbe Basis wie die Kopfzahl darüber: gemessener Zeitraum, oder mit deren Faktor aufs Jahr.
   const withoutPv = analysis.plannedPvValue?.measured.withoutPvEur
   const withoutPvFactor = costYear?.basis === 'linear' ? 365 / costYear.measuredDays : 1
+  const ratesAsOfDate = ratesAsOfDateText(analysis)
   const kpis: SummaryKpi[] = [
     {
       id: 'cost_today',
@@ -718,12 +720,19 @@ export function buildSummaryKpis(
             : 'Ihre Stromkosten heute',
         (hasDemandChargeComponent(analysis.current)
           ? `${days}, ${withoutDemandCharge(analysis.current)}`
-          : days) + feedIn,
+          : days) +
+          feedIn +
+          // „heute" ist mit gewähltem Stand gerechnet; mit geplanter PV trägt die Zeile darunter das Datum.
+          (ratesAsOfDate && !plannedPv ? `, Tarifstand ${ratesAsOfDate}` : ''),
       ],
       ...(plannedPv && withoutPv !== undefined
         ? {
             breakdown: [
-              { label: 'Heute, ohne PV (gemessen)', value: formatEur(withoutPv * withoutPvFactor) },
+              {
+                // Mit „Heute, " bräche die Zeile um (Breite 180 pt samt Betrag).
+                label: ratesAsOfDate ? `Ohne PV ${ratesAsOfLabel(ratesAsOfDate)}` : 'Heute, ohne PV (gemessen)',
+                value: formatEur(withoutPv * withoutPvFactor),
+              },
             ],
           }
         : {}),

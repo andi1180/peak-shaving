@@ -478,7 +478,14 @@ const CASES: SnapshotCase[] = [
         'Ausblick: Wenn sich die Preise ändern',
         'gültig ab 01.01.2027',
       ],
-      absent: ['ausgewerteten Zeitraum galten', 'aktuellen Jahresstand'],
+      absent: [
+        'ausgewerteten Zeitraum galten',
+        'aktuellen Jahresstand',
+        // Mit gewähltem Stand sind die Kosten gerechnet, nicht gezahlt.
+        'atsächlich gezahlt',
+        'zahlen Sie rund',
+        'ohne PV (gemessen)',
+      ],
     },
   },
   {

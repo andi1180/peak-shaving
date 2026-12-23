@@ -2,7 +2,7 @@ import { DEFAULT_COUNTRY, displayedPriceLabel, netzebeneLabel } from 'shared'
 import type { Country, PvSource, PvStage } from 'shared'
 
 import { formatEur, formatKw, formatKwh1, formatKwp, formatPercent } from '@/lib/format'
-import { ratesAsOfDateText, ratesAsOfNoticeText } from '@/lib/rates-as-of-copy'
+import { ratesAsOfDateText, ratesAsOfLabel, ratesAsOfNoticeText } from '@/lib/rates-as-of-copy'
 import { dynamicTariffOf, hasDemandChargeComponent } from '@/lib/report-copy'
 import { peaksAreMeasured } from './peak-load'
 import type { ReportNotice, ReportRow, ReportStatement } from './statement'
@@ -199,6 +199,12 @@ export function buildFramingNotice(
  * Kopfzahl der Zusammenfassung (`buildSummaryKpis`) entsteht. Hier steht immer der gemessene
  * Zeitraum; die Kopfzahl zeigt mit Vorderseite deren Jahreswert (`summaryCostTodayYearOf`).
  */
+/** „(gemessen)" bzw. mit gewähltem Stand „(Tarifstand …)" — die Kosten sind dann gerechnet. */
+const ratesAsOfLabelOf = (analysis: PdfReportAnalysis): string => {
+  const date = ratesAsOfDateText(analysis)
+  return date ? ratesAsOfLabel(date) : '(gemessen)'
+}
+
 export function buildConsumptionTodayStatement(
   analysis: PdfReportAnalysis,
   pvSource: PvSource | undefined,
@@ -250,7 +256,7 @@ export function buildConsumptionTodayStatement(
       ...(plannedPv && todayWithoutPv !== undefined
         ? [
             neutralRow(
-              'Kosten heute, ohne PV (gemessen)',
+              `Kosten heute, ohne PV ${ratesAsOfLabelOf(analysis)}`,
               `${formatEur(todayWithoutPv)} (${displayedPriceLabel(analysis)})`,
             ),
           ]

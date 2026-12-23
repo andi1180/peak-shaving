@@ -3,6 +3,7 @@ import type { PlannedPvMonth, PlannedPvPeriod } from 'shared'
 
 import { formatEur, formatKwh, formatPercent, formatYears } from '@/lib/format'
 import { isOwnContract } from '@/lib/own-contract'
+import { ratesAsOfDateText, ratesAsOfLabel } from '@/lib/rates-as-of-copy'
 import { hasDemandChargeComponent } from '@/lib/report-copy'
 import type { ReportFigure, ReportRow, ReportStatement } from './statement'
 import type { PdfReportAnalysis, PdfReportInput } from './types'
@@ -60,6 +61,7 @@ export function buildPlannedPvChapter(
   const { measured, annual } = pv
   const days = `${pv.coveredDays} gemessene Tage`
   const price = displayedPriceLabel(analysis)
+  const ratesAsOfDate = ratesAsOfDateText(analysis)
   const site = selfConsumptionSite(analysis)
   const row = (label: string, value: string, extra: Partial<ReportRow> = {}): ReportRow => ({
     label,
@@ -88,7 +90,7 @@ export function buildPlannedPvChapter(
         'Einspeisung ins Netz',
         `${formatKwh(measured.feedInKwh)}, Vergütung ${formatEur(measured.feedInRevenueEur)}`,
       ),
-      row('Stromkosten heute, ohne PV (gemessen)', formatEur(measured.withoutPvEur), {
+      row(`Stromkosten heute, ohne PV ${ratesAsOfDate ? ratesAsOfLabel(ratesAsOfDate) : '(gemessen)'}`, formatEur(measured.withoutPvEur), {
         hint: `über ${days}`,
       }),
       row('Stromkosten mit der geplanten PV (geschätzt)', formatEur(measured.withPvEur), {

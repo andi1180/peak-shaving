@@ -56,3 +56,17 @@ export function ratesAsOfNoticeText(
     demandSentence
   )
 }
+
+/**
+ * Mit gewähltem Stand sind die Kosten „heute" gerechnet, nicht gezahlt — gemessen ist nur der
+ * Verbrauch. Die Bausteine dafür; jeder nimmt das Datum aus `ratesAsOfDateText`.
+ */
+export const ratesAsOfPhrase = (date: string): string =>
+  `mit den Netzentgelten und Abgaben ab ${date}`
+
+/** Ersatz für „(gemessen)" an Beschriftungen gerechneter Kosten. */
+export const ratesAsOfLabel = (date: string): string => `(Tarifstand ${date})`
+
+/** Vorderseite, geplante PV: die Kosten ohne PV als eigener Satz. */
+export const ratesAsOfWithoutPvSentence = (date: string, eur: string): string =>
+  `Ohne PV kostet Ihr gemessener Verbrauch mit den Netztarifen und Abgaben ab ${date} rund ${eur}.`

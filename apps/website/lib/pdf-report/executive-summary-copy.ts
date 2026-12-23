@@ -7,6 +7,7 @@ import {
   FALLBACK_DYNAMIC_TARIFF,
   NO_DYNAMIC_TARIFF_COMPARISON,
 } from '@/lib/report-copy'
+import { ratesAsOfLabel, ratesAsOfWithoutPvSentence } from '@/lib/rates-as-of-copy'
 import { aboutYears } from './break-even-band'
 import type { ExecutiveSummary, ExecutiveSummaryWay } from './executive-summary'
 
@@ -202,8 +203,23 @@ const withPlannedPv = (s: ExecutiveSummary): string => (s.plannedPv ? ' mit der 
 /** Die echten Kosten von heute als eigener Satz vor den Wegen; leer ohne geplante PV. */
 function todayWithoutPvSentence(s: ExecutiveSummary): string {
   const eur = s.plannedPv?.todayWithoutPvEur
-  return eur == null ? '' : `Heute, ohne PV, zahlen Sie rund ${formatEur(eur)} (gemessen). `
+  if (eur == null) return ''
+  return s.ratesAsOfDate
+    ? `${ratesAsOfWithoutPvSentence(s.ratesAsOfDate, formatEur(eur))} `
+    : `Heute, ohne PV, zahlen Sie rund ${formatEur(eur)} (gemessen). `
 }
+
+/**
+ * Mit gewähltem Stand und ohne geplante PV steht der Tarifstand einmal in der Überschrift der Wege
+ * (mit geplanter PV trägt ihn der Satz ohne PV); im Wege-Satz bräche er die zwei Zeilen.
+ */
+function waysTitleOf(s: ExecutiveSummary, title: string): Pick<ExecutiveSummaryCopy, 'waysTitle'> {
+  const dated = s.ratesAsOfDate && !s.plannedPv ? `${title} ${ratesAsOfLabel(s.ratesAsOfDate)}` : null
+  return dated ? { waysTitle: dated } : title === DEFAULT_WAYS_TITLE ? {} : { waysTitle: title }
+}
+
+/** Überschrift der Wege, wo `waysTitle` fehlt (`document.tsx`). */
+const DEFAULT_WAYS_TITLE = 'Ihre Stromkosten pro Jahr'
 
 /** Welche Spitze die Gebühr bestimmt — je Abrechnungsmodell. */
 const PEAK_FEE_SENTENCE: Record<BillingModel, string> = {
@@ -339,6 +355,7 @@ export function executiveSummaryCopy(s: ExecutiveSummary): ExecutiveSummaryCopy 
     wayLabels: s.ways.map((way) =>
       wayLabel(way, spotName(s), s.plannedPv !== undefined, s.ownContract !== undefined),
     ),
+    ...waysTitleOf(s, DEFAULT_WAYS_TITLE),
     loadSentence: loadSentence(s),
     waysSentence: waysSentence(s),
     storageSaving:
@@ -508,7 +525,7 @@ function simpleCopy(
         ? `${spot} mit Ihrem Speicher, der günstig lädt`
         : wayLabel(way, spot, s.plannedPv !== undefined, s.ownContract !== undefined),
     ),
-    ...(s.header.basis === 'measured' ? { waysTitle: `Ihre Stromkosten ${amountBasis(s)}` } : {}),
+    ...waysTitleOf(s, s.header.basis === 'measured' ? `Ihre Stromkosten ${amountBasis(s)}` : DEFAULT_WAYS_TITLE),
     loadSentence: loadSentence(s),
     waysSentence: simpleWaysSentence(s),
     storageSaving: null,

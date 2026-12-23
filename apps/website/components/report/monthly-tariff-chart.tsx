@@ -211,6 +211,7 @@ export function MonthlyTariffChart({
   levyComponents,
   tariffName = FALLBACK_DYNAMIC_TARIFF.name,
   plannedPv = false,
+  ratesAsOfDate = null,
 }: {
   comparison: MonthlyTariffComparison
   /** Fährt die dritte Reihe die Anlage des Kunden oder die Empfehlung? Entscheidet nur den Wortlaut. */
@@ -228,6 +229,8 @@ export function MonthlyTariffChart({
   tariffName?: string
   /** Die Reihen enthalten die geplante PV (`costsIncludePlannedPv`); fehlt = „heute". */
   plannedPv?: boolean
+  /** Gewählter Tarifstand (`ratesAsOfDateText`), sonst leer. */
+  ratesAsOfDate?: string | null
 }) {
   /* Eigene Kennung je Instanz — zwei Charts auf einem Blatt teilten sonst ein `<pattern>`. */
   const modelPatternId = useId()
@@ -254,7 +257,7 @@ export function MonthlyTariffChart({
       className="rounded-lg border border-border bg-surface p-6 print:break-inside-avoid"
       data-testid="monatsvergleich-awattar"
     >
-      <p className="mb-1 text-sm font-medium text-ink">{monthlyComparisonTitle(tariffName, plannedPv)}</p>
+      <p className="mb-1 text-sm font-medium text-ink">{monthlyComparisonTitle(tariffName, plannedPv, ratesAsOfDate)}</p>
       <p className="mb-3 text-xs text-text-muted">
         {`Energie- und Netzkosten je Monat, inklusive Grundgebühren — Ihr Tarif, ${uncontrolledWayLabel(tariffName)} und `}
         {controlledWayLabel(tariffName)}. Alle Beträge {vatNote(comparison)}.

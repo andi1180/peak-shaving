@@ -100,6 +100,7 @@ export function TariffOptimizationCard({
   levyComponents,
   tariffName = FALLBACK_DYNAMIC_TARIFF.name,
   plannedPv = false,
+  ratesAsOfDate = null,
   fixedTariffName = null,
 }: {
   /** `undefined` = Hebel nicht angefordert; dann rendert die Karte nichts. */
@@ -126,6 +127,8 @@ export function TariffOptimizationCard({
   tariffName?: string
   /** Die Kosten enthalten die geplante PV (`costsIncludePlannedPv`). */
   plannedPv?: boolean
+  /** Gewählter Tarifstand (`ratesAsOfDateText`), sonst leer. */
+  ratesAsOfDate?: string | null
   /** Der empfohlene Speicher läuft in diesem Festpreis — dann gibt es keinen Wert der Ladesteuerung. */
   fixedTariffName?: string | null
 }) {
@@ -269,7 +272,7 @@ export function TariffOptimizationCard({
           <p className="mt-2 text-text-muted">
             Die Zahl unten ist deshalb <strong>kein Grund zum Wechseln</strong>: sie sagt, was Ihre
             Ladesteuerung <em>innerhalb</em>
-            {` von ${tariffName} wert wäre — nicht, ob sich ${tariffName} für Sie rechnet. Diese Frage beantwortet allein der Monatsvergleich „${monthlyComparisonTitle(tariffName, plannedPv)}".`}
+            {` von ${tariffName} wert wäre — nicht, ob sich ${tariffName} für Sie rechnet. Diese Frage beantwortet allein der Monatsvergleich „${monthlyComparisonTitle(tariffName, plannedPv, ratesAsOfDate)}".`}
           </p>
         </div>
       )}

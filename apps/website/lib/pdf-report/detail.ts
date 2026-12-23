@@ -2,6 +2,7 @@ import type { BatteryResultEntry, BatteryRoiEntry, MonthlyTariffComparison } fro
 import { sumCovered, tariffWayCosts } from 'shared'
 
 import { formatEur, formatEur2, formatYears } from '@/lib/format'
+import { ratesAsOfDateText, ratesAsOfLabel } from '@/lib/rates-as-of-copy'
 import {
   catalogStorageNote,
   controlledWayLabel,
@@ -228,6 +229,8 @@ export function buildMonthly(
   tariffName: string = FALLBACK_DYNAMIC_TARIFF.name,
   /** Die Reihen enthalten die geplante PV (`costsIncludePlannedPv`). */
   plannedPv = false,
+  /** Gewählter Tarifstand (`ratesAsOfDateText`): „heute" ist dann gerechnet, nicht gezahlt. */
+  ratesAsOfDate: string | null = null,
 ): MonthlyChapter {
   const fixed = comparison.fixedCosts
   /*
@@ -338,9 +341,13 @@ export function buildMonthly(
     statement: {
       id: 'monthly_comparison',
       title: hasCurrent
-        ? plannedPv
-          ? `Das zahlten Sie mit der geplanten PV — heutiger Tarif und ${tariffName}`
-          : `Das zahlen Sie jetzt — und das zahlten Sie mit ${tariffName}`
+        ? ratesAsOfDate
+          ? plannedPv
+            ? `Mit der geplanten PV ${ratesAsOfLabel(ratesAsOfDate)}: heutiger Tarif und ${tariffName}`
+            : `Das hätten Sie gezahlt ${ratesAsOfLabel(ratesAsOfDate)} — heutiger Tarif und ${tariffName}`
+          : plannedPv
+            ? `Das zahlten Sie mit der geplanten PV — heutiger Tarif und ${tariffName}`
+            : `Das zahlen Sie jetzt — und das zahlten Sie mit ${tariffName}`
         : `Ihre Stromkosten mit ${tariffName}`,
       /*
        * ⚠ KEINE KOPFZAHL. Die Differenz zwischen der ersten und der dritten Zeile ist die
@@ -490,6 +497,7 @@ export function buildDetailChapter(
             levyNamesOf(analysis.assumptions),
             dynamicTariffOf(analysis).name,
             analysis.costsIncludePlannedPv,
+            ratesAsOfDateText(analysis),
           )
         : buildCumulative(plan.cost)
 
@@ -548,6 +556,7 @@ export function buildMonthlyChapter(analysis: PdfReportAnalysis): MonthlyChapter
         levyNamesOf(analysis.assumptions),
         dynamicTariffOf(analysis).name,
         analysis.costsIncludePlannedPv,
+        ratesAsOfDateText(analysis),
       )
     : null
 }

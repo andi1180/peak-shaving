@@ -60,9 +60,10 @@ aWATTar mit Speicher, der günstig lädt
                                                                                             € 23.699
 
 
-Heute, ohne PV, zahlen Sie rund € 54.671 (gemessen). Mit aWATTar und einem Speicher, der
-günstig lädt, sinken Ihre Kosten mit der geplanten PV von rund € 32.031 auf rund € 23.699 — ohne
-Spitzengebühr; deren Einsparung (bis zu € 2.750) kommt hinzu.
+Ohne PV kostet Ihr gemessener Verbrauch mit den Netztarifen und Abgaben ab 01.01.2027 rund
+€ 54.671. Mit aWATTar und einem Speicher, der günstig lädt, sinken Ihre Kosten mit der geplanten
+PV von rund € 32.031 auf rund € 23.699 — ohne Spitzengebühr; deren Einsparung (bis zu € 2.750)
+kommt hinzu.
 
 
    Ihr Speicher                                                       Woher die Ersparnis kommt
@@ -164,7 +165,7 @@ Ihre Stromkosten mit der geplanten PV                           Mögliche Erspar
 über 365 gemessene Tage, netto, ohne Leistungspreis,            alle Maßnahmen zusammen, pro Jahr
 nach Abzug Ihrer Einspeisevergütung (ca. € 1.462 pro            Tarifwechsel                           € 5.991
 Jahr)                                                           Ladesteuerung                          € 2.341
-Heute, ohne PV (gemessen)            € 54.671                   Netzentgelt (Leistung/Stufe)           € 2.750
+Ohne PV (Tarifstand 01.01.2027)      € 54.671                   Netzentgelt (Leistung/Stufe)           € 2.750
 
 
 
@@ -259,7 +260,7 @@ Voraussetzungen für diese Auswertung
 
 
 Ihr Verbrauch mit der geplanten PV
- Kosten heute, ohne PV (gemessen)                                                          € 54.671 (netto)
+ Kosten heute, ohne PV (Tarifstand 01.01.2027)                                             € 54.671 (netto)
 
  Kosten mit der geplanten PV (geschätzt)                                                   € 32.031 (netto)
 
@@ -331,7 +332,7 @@ Was die geplante Anlage bringt
 
  Einspeisung ins Netz                                                      29 246 kWh, Vergütung € 1.462
 
- Stromkosten heute, ohne PV (gemessen)                                                                 € 54.671
+ Stromkosten heute, ohne PV (Tarifstand 01.01.2027)                                                    € 54.671
  über 365 gemessene Tage
 
  Stromkosten mit der geplanten PV (geschätzt)                                                         € 32.031
@@ -378,10 +379,10 @@ Was Ihr Strom mit der geplanten PV kostet — und was jeder der geprüften Wege 
 
 Ihr Tarif mit der geplanten PV
 Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag und der geplanten PV hätten Sie über die
-365 gemessenen Tage geschätzt € 32.031 für Energie, Netz und Abgaben gezahlt. Jeder der folgenden
-Wege wird gegen genau diesen Betrag gerechnet — mit demselben Lastgang, denselben Netzentgelten
-und denselben gesetzlichen Abgaben. Tatsächlich gezahlt, ohne PV, haben Sie in diesem Zeitraum € 54.671
-(gemessen).
+365 gemessenen Tage mit den Netzentgelten und Abgaben ab 01.01.2027 geschätzt € 32.031 für Energie,
+Netz und Abgaben gezahlt. Jeder der folgenden Wege wird gegen genau diesen Betrag gerechnet — mit
+demselben Lastgang, denselben Netzentgelten und denselben gesetzlichen Abgaben. Ohne PV wären es
+€ 54.671.
 
 aWATTar ohne Steuerung
 Der einfachste Weg mit Börsenpreis: derselbe Lastgang mit der geplanten PV, aber zum Börsenpreis von
@@ -680,7 +681,7 @@ Börsenpreis-Tarif gewesen wäre.
 
 
 
-Das zahlten Sie mit der geplanten PV — heutiger Tarif und aWATTar
+Mit der geplanten PV (Tarifstand 01.01.2027): heutiger Tarif und aWATTar
  Ihr Tarif mit der geplanten PV                                                                        € 32.031
 
  aWATTar ohne Steuerung                                                                                € 26.040

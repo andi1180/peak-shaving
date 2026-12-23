@@ -8,6 +8,7 @@ import { displayedPriceLabel, peakShavingSavingPerYearOf } from 'shared'
 import type { MonthlyTariffComparison } from 'shared'
 
 import { formatEur, formatHours } from '@/lib/format'
+import { ratesAsOfDateText, ratesAsOfPhrase } from '@/lib/rates-as-of-copy'
 import {
   controlledWayLabel,
   dynamicTariffOf,
@@ -510,6 +511,9 @@ export function buildWaysChapter(
   const plannedPv = analysis.costsIncludePlannedPv === true
   const todayLabel = currentTariffLabel(plannedPv)
   const todayWithoutPv = analysis.plannedPvValue?.measured.withoutPvEur
+  // Mit gewähltem Stand ist Weg 1 gerechnet, nicht gezahlt.
+  const ratesAsOfDate = ratesAsOfDateText(analysis)
+  const ratesPart = ratesAsOfDate ? ` ${ratesAsOfPhrase(ratesAsOfDate)}` : ''
 
   /* Weg 1 ist der erste Balken und der erste Absatz — nicht mehr nur die Kopfzahl in Kapitel 1. */
   const bars: WaysBar[] = [
@@ -578,14 +582,19 @@ export function buildWaysChapter(
       body:
         (plannedPv
           ? 'Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag und der geplanten PV ' +
-            `hätten Sie über die ${days} gemessenen Tage geschätzt ${formatEur(ways.costTodayEur)} ` +
+            `hätten Sie über die ${days} gemessenen Tage${ratesPart} geschätzt ${formatEur(ways.costTodayEur)} ` +
             'für Energie, Netz und Abgaben gezahlt. '
-          : `Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag haben Sie über die ${days} ` +
-            `gemessenen Tage ${formatEur(ways.costTodayEur)} für Energie, Netz und Abgaben gezahlt. `) +
+          : ratesAsOfDate
+            ? `Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag hätten Sie über die ${days} ` +
+              `gemessenen Tage${ratesPart} ${formatEur(ways.costTodayEur)} für Energie, Netz und Abgaben gezahlt. `
+            : `Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag haben Sie über die ${days} ` +
+              `gemessenen Tage ${formatEur(ways.costTodayEur)} für Energie, Netz und Abgaben gezahlt. `) +
         'Jeder der folgenden Wege wird gegen genau diesen Betrag gerechnet — mit demselben ' +
         'Lastgang, denselben Netzentgelten und denselben gesetzlichen Abgaben.' +
         (plannedPv && todayWithoutPv !== undefined
-          ? ` Tatsächlich gezahlt, ohne PV, haben Sie in diesem Zeitraum ${formatEur(todayWithoutPv)} (gemessen).`
+          ? ratesAsOfDate
+            ? ` Ohne PV wären es ${formatEur(todayWithoutPv)}.`
+            : ` Tatsächlich gezahlt, ohne PV, haben Sie in diesem Zeitraum ${formatEur(todayWithoutPv)} (gemessen).`
           : ''),
     },
     /* ⚠ Kein Gedankenstrich am Satzanfang: der Renderer setzt bereits einen zwischen Titel und
@@ -707,7 +716,7 @@ export function buildWaysChapter(
       caption:
         (plannedPv
           ? `Was Sie über die ${days} gemessenen Tage mit der geplanten PV gezahlt hätten — je Weg ein Balken. `
-          : `Was Sie über die ${days} gemessenen Tage tatsächlich gezahlt hätten — je Weg ein Balken. `) +
+          : `Was Sie über die ${days} gemessenen Tage ${ratesAsOfDate ? '' : 'tatsächlich '}gezahlt hätten — je Weg ein Balken. `) +
         (peakWayShown(analysis)
           ? `Die ${peakShavingWayLabel(analysis)} ist hier nicht enthalten (Jahresgrösse, s. unten). `
           : '') +
