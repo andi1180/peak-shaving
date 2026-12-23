@@ -444,8 +444,8 @@ Unsere Empfehlung: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
         keinen Systemwirkungsgrad über Laden und Entladen.
 
 4       Ohne Steuervorteil gerechnet
-        Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen enthalten — mit
-        einer Förderung fiele die Investition niedriger aus.
+        Förderung und Steuervorteil sind in keiner dieser Zahlen enthalten — mit einer Förderung fiele die
+        Investition niedriger aus.
 
 
      Hinweis zu diesem Gerät

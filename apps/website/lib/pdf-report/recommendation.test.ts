@@ -325,8 +325,8 @@ describe('recommendation — Listenform', () => {
         'überhaupt?", sondern „was bekäme ich, wenn ich Ihre Anlage durch ein neues Gerät ersetzte?".',
       'Ob sich ein ZUSÄTZLICHES Gerät neben Ihrer Anlage lohnt, steht auf der Zusammenfassung; ' +
         'die dortigen Beträge sind Differenzen und nicht mit den Zahlen hier vergleichbar.',
-      'Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen ' +
-        'enthalten — mit einer Förderung fiele die Investition niedriger aus.',
+      'Förderung und Steuervorteil sind in keiner dieser Zahlen enthalten — mit einer ' +
+        'Förderung fiele die Investition niedriger aus.',
     ])
   })
 

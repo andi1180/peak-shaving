@@ -359,13 +359,13 @@ Welches Gerät — und was es kostet.
 
 Bestes Gerät im Katalog: Synthetik 30 kWh / 15 kW
 12,6 Jahre bis sich die Investition von € 12.600 bezahlt gemacht hat
-    Speicher (15 kW / 30 kWh)                                                                        € 12.600
+    Speicher (15 kW / 30 kWh)                                                                         € 12.600
 
-    Gesamtinvestition                                                                                € 12.600
+    Gesamtinvestition                                                                                 € 12.600
 
-    Ersparnis pro Jahr                                                                                   € 997
+    Ersparnis pro Jahr                                                                                    € 997
 
-    Netto über 10 Jahre                                                                               -€ 2.631
+    Netto über 10 Jahre                                                                                -€ 2.631
 
 1       Die wirtschaftlichste Option
         Aus dem Katalog schneidet dieses Gerät über 10 Jahre am besten ab — gereiht wird nach der
@@ -373,8 +373,8 @@ Bestes Gerät im Katalog: Synthetik 30 kWh / 15 kW
         Speicher spart fast immer mehr und kostet auch mehr.
 
 2       Ohne Steuervorteil gerechnet
-        Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen enthalten — mit
-        einer Förderung fiele die Investition niedriger aus.
+        Förderung und Steuervorteil sind in keiner dieser Zahlen enthalten — mit einer Förderung fiele die
+        Investition niedriger aus.
 
 
      Hinweis zu diesem Gerät
@@ -399,7 +399,7 @@ für die Zukunft ist die Zahl nicht.
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                       www.coolin.at · Seite 9 von 19
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 9 von 19
     COOLiN ENERGY          Referenzfall geplante PV
 
 

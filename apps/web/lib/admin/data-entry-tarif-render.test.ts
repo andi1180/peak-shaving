@@ -124,6 +124,17 @@ describe('Tarif-Station — Block „Dynamischer Tarif"', () => {
   })
 })
 
+describe('Tarif-Station — Annahmen für die Wirtschaftlichkeit', () => {
+  const NOTICE = 'Ohne Abschreibungsdauer rechnet der Report für den Speicher keine Steuerwirkung.'
+
+  it('Hinweis nur mit Steuersatz oder Freibetrag und ohne Abschreibungsdauer des Speichers', () => {
+    expect(render({ taxRatePercent: 23, investitionsfreibetragPercent: 15 })).toContain(NOTICE)
+    expect(render({ investitionsfreibetragPercent: 15 })).toContain(NOTICE)
+    expect(render({ taxRatePercent: 23, depreciationYears: 10 })).not.toContain(NOTICE)
+    expect(render()).not.toContain(NOTICE)
+  })
+})
+
 describe('Tarif-Station — Outlook: Preisszenarien', () => {
   it('AT: Standardwerte als Platzhalter, Begründung je Wert, Stand-Datum', () => {
     const html = render()

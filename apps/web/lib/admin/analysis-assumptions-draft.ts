@@ -48,6 +48,14 @@ export function taxRateMissing(form: AnalysisAssumptionsForm): boolean {
   )
 }
 
+/** Steuersatz oder IFB ist eingetragen, die Abschreibungsdauer des Speichers fehlt — dann keine Steuerwirkung für den Speicher. */
+export function storageDepreciationMissing(form: AnalysisAssumptionsForm): boolean {
+  return (
+    form.depreciationYears === null &&
+    (form.taxRatePercent !== null || form.investitionsfreibetragPercent !== null)
+  )
+}
+
 export function readAnalysisAssumptionsForm(
   draft: Record<string, unknown>,
 ): AnalysisAssumptionsForm {

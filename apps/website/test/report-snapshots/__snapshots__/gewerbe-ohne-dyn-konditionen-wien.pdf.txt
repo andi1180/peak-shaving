@@ -220,15 +220,15 @@ Welches Gerät — und was es kostet.
 
 Bestes Gerät im Katalog: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
 2 106,5 Jahre bis sich die Investition von € 7.691 bezahlt gemacht hat
-    Speicher (15 kW / 29,2 kWh)                                                                        € 5.791
+    Speicher (15 kW / 29,2 kWh)                                                                         € 5.791
 
-    Installationspauschale (Richtwert)                                                                 € 1.900
+    Installationspauschale (Richtwert)                                                                  € 1.900
 
-    Gesamtinvestition                                                                                  € 7.691
+    Gesamtinvestition                                                                                   € 7.691
 
-    Ersparnis pro Jahr                                                                                      €4
+    Ersparnis pro Jahr                                                                                       €4
 
-    Netto über 10 Jahre                                                                              -€ 7.654
+    Netto über 10 Jahre                                                                               -€ 7.654
 
 1       Die wirtschaftlichste Option
         Aus dem Katalog schneidet dieses Gerät über 10 Jahre am besten ab — gereiht wird nach der
@@ -241,8 +241,8 @@ Bestes Gerät im Katalog: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
         keinen Systemwirkungsgrad über Laden und Entladen.
 
 3       Ohne Steuervorteil gerechnet
-        Förderung und Steuervorteil sind nicht angegeben und deshalb in keiner dieser Zahlen enthalten — mit
-        einer Förderung fiele die Investition niedriger aus.
+        Förderung und Steuervorteil sind in keiner dieser Zahlen enthalten — mit einer Förderung fiele die
+        Investition niedriger aus.
 
 
      Hinweis zu diesem Gerät
@@ -254,7 +254,7 @@ Bestes Gerät im Katalog: Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                       www.coolin.at · Seite 7 von 15
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 7 von 15
     COOLiN ENERGY          Referenzfall Gewerbe
 
 

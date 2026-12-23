@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import {
   isSubsidyMode,
   readAnalysisAssumptionsForm,
+  storageDepreciationMissing,
   taxRateMissing,
   type AnalysisAssumptionsForm,
   type SubsidyMode,
@@ -292,6 +293,14 @@ export function DataEntryAssumptions({
               }
               error={state.fieldErrors?.depreciationYears}
             />
+            {storageDepreciationMissing(stored) && (
+              <p
+                role="note"
+                className="max-w-prose rounded-md border border-warning-border bg-warning-subtle p-3 text-small text-ink"
+              >
+                Ohne Abschreibungsdauer rechnet der Report für den Speicher keine Steuerwirkung.
+              </p>
+            )}
           </fieldset>
         )}
 
