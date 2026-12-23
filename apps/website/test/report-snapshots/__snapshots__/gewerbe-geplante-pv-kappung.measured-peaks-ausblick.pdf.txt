@@ -41,7 +41,7 @@ Ihr Lastgang
   Höchste Leistung pro Tag             Spitzen, die der Speicher abfängt             Begrenzung mit Speicher (Höchstwert)
   200
    kW
-  100
+
 
        0
             Dez      Jän         Feb       Mär       Apr        Mai        Jun       Jul      Aug         Sep       Okt       Nov
@@ -536,7 +536,9 @@ Was Ihre Stromkosten und die Maßnahmen über die Jahre bedeuten, wenn Energiepr
 anders laufen als heute.
 Im mittleren Szenario (Energiepreis +2 %, Netzentgelt +2,5 % pro Jahr) liegen Ihre Stromkosten im Jahr 10
 bei rund € 78.448 ohne Maßnahmen und bei rund € 40.188 mit der geplanten PV-Anlage, dem Speicher und
-der Tarifwahl (netto). Über 10 Jahre bleiben nach Abzug der Investitionen rund € 186.199.
+der Tarifwahl (netto). Im ersten Jahr sind es rund € 65.630 ohne und rund € 31.144 mit Maßnahmen. Der
+Leistungspreis ist hier eingerechnet, anders als in den Kapiteln davor. Über 10 Jahre bleiben nach Abzug der
+Investitionen rund € 186.199.
 
               Niedrig                               Mittel                                 Hoch
               Energie −2 %, Netz 0 %                Energie +2 %, Netz +2,5 %              Energie +4 %, Netz +5 %
@@ -863,14 +865,14 @@ Speicher: was ein Tarifwechsel allein bringt, wird dem Speicher nicht zugerechne
 
 Konstante Batterieeigenschaften über den Betrachtungszeitraum
 Nutzbare Kapazität und Wirkungsgrad werden über den gesamten Horizont als unverändert angenommen.
-Reale Speicher verlieren mit den Jahren an Kapazität. Diese Alterung ist hier bewusst nicht modelliert — eine
-erfundene Alterungskurve wäre schlechter als eine offengelegte Vereinfachung. Die ausgewiesene Ersparnis
-der späteren Jahre ist dadurch eher optimistisch.
+Reale Speicher verlieren mit den Jahren an Kapazität. In den Hauptzahlen ist das nicht enthalten; die Ersparnis
+der späteren Jahre ist dort eher optimistisch. Das Kapitel „Ausblick" rechnet mit einer angenommenen
+Alterung.
 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                     www.coolin.at · Seite 19 von 23
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                       www.coolin.at · Seite 19 von 23
     COOLiN ENERGY          Referenzfall geplante PV
 
 

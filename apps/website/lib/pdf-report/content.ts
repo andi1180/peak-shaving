@@ -130,6 +130,13 @@ export const METHODOLOGY_ITEMS: readonly MethodologyItem[] = [
   },
 ]
 
+/** Schluss des Alterungs-Absatzes, wenn das Kapitel „Ausblick" im Report steht. */
+const DEGRADATION_WITH_OUTLOOK_BODY =
+  'Nutzbare Kapazität und Wirkungsgrad werden über den gesamten Horizont als unverändert ' +
+  'angenommen. Reale Speicher verlieren mit den Jahren an Kapazität. In den Hauptzahlen ist das ' +
+  'nicht enthalten; die Ersparnis der späteren Jahre ist dort eher optimistisch. Das Kapitel ' +
+  '„Ausblick" rechnet mit einer angenommenen Alterung.'
+
 /** „Ein Fahrplan" bei Netzentgelt-Stufen: der Leistungs-Anteil ist dann Netzentgelt aus Leistung und Stufe. */
 const ONE_SCHEDULE_NETWORK_TIER_BODY =
   'Spitzenkappung, Eigenverbrauch und tarifbewusstes Laden konkurrieren um dieselbe ' +
@@ -151,6 +158,8 @@ const ONE_SCHEDULE_NETWORK_TIER_BODY =
  */
 export function methodologyItemsFor(
   input: Pick<PdfReportInput, 'analysis' | 'origin'> & { loadProfile?: Pick<PdfReportInput['loadProfile'], 'source'> },
+  /** Steht das Kapitel „Ausblick" im Report (`context.hasOutlook`)? */
+  options: { outlook?: boolean } = {},
 ): readonly MethodologyItem[] {
   const dispatch = dispatchMethodText({
     analysis: input.analysis,
@@ -165,7 +174,9 @@ export function methodologyItemsFor(
       ? { ...item, body: dispatch }
       : item.id === 'methodik-ein-fahrplan' && input.analysis.current.networkTier
         ? { ...item, body: ONE_SCHEDULE_NETWORK_TIER_BODY }
-        : item,
+        : item.id === 'methodik-degradation' && options.outlook
+          ? { ...item, body: DEGRADATION_WITH_OUTLOOK_BODY }
+          : item,
   )
   if (!hasStoragePathChoice(input.analysis)) return items
   const after = items.findIndex((item) => item.id === 'methodik-fahrplan') + 1

@@ -57,7 +57,7 @@ describe('Vergleichstarif als künftiger Preis des eigenen Vertrags', () => {
     ['heutiger Tarif unbekannt', ownContract(unknownTariffYear(), 0.9)],
   ])('%s: Name mit Zusatz, nirgends als gefundenes Angebot', (_, input) => {
     const text = textOf(input)
-    expect(text).toContain('Flex Energie (Ihr eigener Vertrag)')
+    expect(text).toContain('Flex Energie, Ihr eigener Vertrag')
     expect(text).toContain('Ihr eigener Vertrag zum neuen Preis')
     expect(text).not.toMatch(/gefunden|Ihr(em)? Vergleichstarif|Wechsel zu Flex|Tarifwechsel zu Flex/)
     expect(text).not.toContain('undefined')

@@ -10,13 +10,14 @@ export const OWN_CONTRACT_NEW_PRICE = 'Ihr eigener Vertrag zum neuen Preis'
 /** Dativ, für „gegenüber …" und „als mit …". */
 export const OWN_CONTRACT_NEW_PRICE_DATIVE = 'Ihrem eigenen Vertrag zum neuen Preis'
 
-const NAME_SUFFIX = ' (Ihr eigener Vertrag)'
+// Mit Komma, nicht in Klammern: der Name steht oft selbst schon in Klammern (Wege-Beschriftung).
+const NAME_SUFFIX = ', Ihr eigener Vertrag'
 
 export const isOwnContract = (analysis: Pick<AnalysisResult, 'tariffOptimization'>): boolean =>
   analysis.tariffOptimization?.monthlyComparison?.comparisonRelation === 'own_contract'
 
 /**
- * Das Ergebnis für die Darstellung: der Tarif heisst überall „<Name> (Ihr eigener Vertrag)", und die
+ * Das Ergebnis für die Darstellung: der Tarif heisst überall „<Name>, Ihr eigener Vertrag", und die
  * Prüfung eines halbjährlichen Wechsels entfällt (ein laufender Vertrag lässt ihn nicht zu). Genau
  * einmal am Eingang von PDF und Bildschirm; ohne eigenen Vertrag unverändert dasselbe Objekt.
  */

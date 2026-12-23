@@ -40,10 +40,10 @@ Ihr neuer Vertragspreis: rund € 6.373 pro Jahr weniger, ohne Ihr Zutun.
 Ihr Lastgang
   Höchste Leistung pro Tag             Spitzen, die der Speicher abfängt             Begrenzung mit Speicher (Höchstwert)
   200
-  100
    kW
-    0
-         Dez       Jän           Feb       Mär       Apr        Mai        Jun       Jul      Aug      Sep       Okt        Nov
+
+       0
+            Dez      Jän         Feb       Mär       Apr        Mai        Jun       Jul      Aug      Sep       Okt        Nov
 
 Die Balken zeigen Ihre höchste Leistung pro Tag. Der höchste Balken im Monat bestimmt die
 Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert).
@@ -51,11 +51,11 @@ Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert)
 Ihre Stromkosten pro Jahr
 Ihr Tarif mit der geplanten PV
                                                                                                          € 26.369
-Synthetik Energie (Ihr eigener Vertrag)
+Synthetik Energie, Ihr eigener Vertrag
                                                                                   € 19.996
 aWATTar HOURLY (Börsenpreis)
                                                                                                                         € 30.138
-Synthetik Energie (Ihr eigener Vertrag) mit Speicher
+Synthetik Energie, Ihr eigener Vertrag mit Speicher
                                                                                  € 19.499
 
 Heute, ohne PV, zahlen Sie rund € 44.575 (gemessen). Zum neuen Preis Ihres eigenen Vertrags
@@ -186,7 +186,7 @@ Heute, ohne PV (gemessen)            € 44.575                   Netzentgelt (L
 
 
 Sie haben bislang keinen Batteriespeicher. Eine PV-Anlage (145 kWp) ist geplant. Ihr laufender Vertrag
-bekommt einen neuen Preis: Synthetik Energie (Ihr eigener Vertrag). Das kommt ohne Ihr Zutun; alle
+bekommt einen neuen Preis: Synthetik Energie, Ihr eigener Vertrag. Das kommt ohne Ihr Zutun; alle
 Ersparnisse sind deshalb gegenüber diesem neuen Preis gerechnet. Es gibt genau einen Weg, Ihre
 Stromkosten zu senken: ein Speicher zum neuen Preis Ihres eigenen Vertrags — weiter hinten im Detail
 erklärt. Die zusätzliche Ladesteuerung bringt in Ihrem Fall nichts darüber hinaus. Die Gesamtzahl entspricht
@@ -213,7 +213,7 @@ Was der empfohlene Speicher zusätzlich bringt
  Synthetik 100 kWh / 50 kW                                                                                € 32.000
  Gesamtinvestition
 
- Speicher im Festpreis (Synthetik Energie (Ihr eigener Vertrag))                                               € 497
+ Speicher im Festpreis (Synthetik Energie, Ihr eigener Vertrag)                                                € 497
 
  Kappung der Lastspitzen                                                                                     € 3.572
 
@@ -222,7 +222,7 @@ Was der empfohlene Speicher zusätzlich bringt
 
  Amortisation                                                                                              7,9 Jahre
 
-Gerechnet gegen den günstigsten Weg ohne Speicher (Synthetik Energie (Ihr eigener Vertrag)).
+Gerechnet gegen den günstigsten Weg ohne Speicher (Synthetik Energie, Ihr eigener Vertrag).
 Vorausberechnung, keine Zusage: Der Kappungs-Anteil ist eine Obergrenze, weil er voraussetzt, dass der
 Speicher jede Monatsspitze rechtzeitig kennt.
 
@@ -377,12 +377,12 @@ und denselben gesetzlichen Abgaben. Tatsächlich gezahlt, ohne PV, haben Sie in 
 (gemessen).
 
 Ihr eigener Vertrag zum neuen Preis
-Kein Wechsel, sondern Ihr laufender Vertrag zum künftigen Preis: Synthetik Energie (Ihr eigener Vertrag). Die
+Kein Wechsel, sondern Ihr laufender Vertrag zum künftigen Preis: Synthetik Energie, Ihr eigener Vertrag. Die
 Änderung kommt ohne Ihr Zutun und zählt deshalb nicht als Maßnahme. Gerechnet wird er mit demselben
 Lastgang wie Ihr heutiger Vertrag; getauscht sind ausschliesslich der Arbeitspreis und die Grundgebühr
 des Lieferanten — Netzentgelt, Messpreis und Abgaben bleiben, was sie sind. Über die 365 gemessenen
 Tage hätte das € 6.373 weniger gekostet. Was ein Speicher in diesem Tarif zusätzlich bringt, steht unten bei
-„Synthetik Energie (Ihr eigener Vertrag) mit Speicher".
+„Synthetik Energie, Ihr eigener Vertrag mit Speicher".
 
 aWATTar HOURLY ohne Steuerung
 Der einfachste Weg mit Börsenpreis: derselbe Lastgang mit der geplanten PV, aber zum Börsenpreis von
@@ -395,7 +395,7 @@ Viertelstunden lädt der Speicher aus dem Netz, während er Kapazität für die 
 Tages zurückhält — der Schutz Ihrer Lastspitzen hat dabei weiterhin Vorrang. Über denselben Zeitraum hätte
 das, Tarifwechsel und Ladesteuerung zusammen, € 1.309 mehr gekostet als Ihr heutiger Tarif. Der Wert der
 Ladesteuerung allein, der Abstand zu „aWATTar HOURLY ohne Steuerung", beträgt € 2.460. Mit demselben
-Speicher ist dieser Weg teurer als der empfohlene „Synthetik Energie (Ihr eigener Vertrag) mit Speicher".
+Speicher ist dieser Weg teurer als der empfohlene „Synthetik Energie, Ihr eigener Vertrag mit Speicher".
 Diese Zahl ist eine Vorausberechnung, keine Zusage: der Speicher plant seinen Tag am Vorabend mit den
 dann bekannten Börsenpreisen und einer Verbrauchserwartung aus Ihren eigenen Messwerten — nicht mit
 dem Wissen, was der Tag tatsächlich bringen wird. Weicht Ihr Verbrauch von dieser Erwartung ab, fällt das
@@ -410,7 +410,7 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 
 
 
-Synthetik Energie (Ihr eigener Vertrag) mit Speicher
+Synthetik Energie, Ihr eigener Vertrag mit Speicher
  Kosten ohne Speicher pro Jahr                                                                         € 19.996
 
  Weniger Energiekosten durch den Speicher                                                                 -€ 497
@@ -427,7 +427,7 @@ Der empfohlene Weg mit Speicher. Im Festpreis lohnt Laden nach Börsenpreis nich
 die Spitzen und für PV-Überschuss. Über die 365 gemessenen Tage hätte das € 6.870 weniger gekostet als
 Ihr heutiger Tarif. In dieser Zahl und im Balken fehlt die Kappung, weil sie eine Jahresgrösse ist. Gerechnet
 mit diesem Speicher: Synthetik 100 kWh / 50 kW spart voraussichtlich € 4.069 pro Jahr gegenüber dem
-günstigsten Weg ohne Speicher (Synthetik Energie (Ihr eigener Vertrag)) und amortisiert sich nach 7,9 Jahren
+günstigsten Weg ohne Speicher (Synthetik Energie, Ihr eigener Vertrag) und amortisiert sich nach 7,9 Jahren
 — Netto-Ersparnis über 10 Jahre: € 8.688. Im Betrachtungszeitraum von 10 Jahren rechnet er sich damit.
 
 Kappung Ihrer Lastspitzen
@@ -483,9 +483,9 @@ Unsere Empfehlung: Synthetik 100 kWh / 50 kW
         Speicher spart fast immer mehr und kostet auch mehr.
 
 2       Gegen den günstigsten Weg ohne Speicher gerechnet
-        Ohne Speicher wäre Synthetik Energie (Ihr eigener Vertrag) mit € 19.996 pro Jahr am günstigsten;
+        Ohne Speicher wäre Synthetik Energie, Ihr eigener Vertrag mit € 19.996 pro Jahr am günstigsten;
         Ersparnis, Amortisation und Netto messen den Speicher daran. Er läuft dafür im Festpreis (Synthetik
-        Energie (Ihr eigener Vertrag)) und bringt dort € 497 bei den Energiekosten und € 3.572 durch weniger
+        Energie, Ihr eigener Vertrag) und bringt dort € 497 bei den Energiekosten und € 3.572 durch weniger
         Spitzen. Die Tarifkosten sind ohne Leistungspreis angegeben.
 
 3       Ohne Steuervorteil gerechnet
@@ -498,7 +498,7 @@ Unsere Empfehlung: Synthetik 100 kWh / 50 kW
      Kappung ist leistungs-, nicht energiebegrenzt.
 
 
-Der Speicher im Festpreis (Synthetik Energie (Ihr eigener Vertrag))
+Der Speicher im Festpreis (Synthetik Energie, Ihr eigener Vertrag)
 Im Festpreis lohnt Laden nach Börsenpreis nicht; der Speicher arbeitet für die Spitzen und für PV-Überschuss.
 
 
@@ -580,7 +580,7 @@ Wann lädt und entlädt Synthetik 100 kWh / 50 kW?
 
 Gezählt ist die Menge am Netz, also das, was bezogen bzw. eingespart wurde — nicht die im Speicher
 ankommende Energie; die liegt auf der Ladeseite um den Wirkungsgrad darunter. Gesteuert wird nach den
-Preisen des Festpreises (Synthetik Energie (Ihr eigener Vertrag)). Die Auflösung ist bewusst stündlich und
+Preisen des Festpreises (Synthetik Energie, Ihr eigener Vertrag). Die Auflösung ist bewusst stündlich und
 nicht viertelstündlich — eine feinere Darstellung zeigte Unterschiede, die aus der Last stammen und nicht
 aus der Steuerung.
 
@@ -644,7 +644,7 @@ Was wir Ihnen raten — und worauf sich die Zahlen stützen, die dahinterstehen.
 
 Was wir vorschlagen
 1     Ihr neuer Vertragspreis
-      Synthetik Energie (Ihr eigener Vertrag): Zum neuen Preis zahlen Sie rund € 6.373 weniger als heute,
+      Synthetik Energie, Ihr eigener Vertrag: Zum neuen Preis zahlen Sie rund € 6.373 weniger als heute,
       gerechnet über die 365 gemessenen Tage. Das kommt ohne Ihr Zutun.
 
 2     Geplante PV-Anlage
@@ -653,8 +653,8 @@ Was wir vorschlagen
       Einzelheiten stehen im Kapitel „Ihre geplante PV-Anlage".
 
 3     Speicher
-      Synthetik 100 kWh / 50 kW, im Festpreis (Synthetik Energie (Ihr eigener Vertrag)): € 4.069 pro Jahr
-      gegenüber dem günstigsten Weg ohne Speicher (Synthetik Energie (Ihr eigener Vertrag)), Amortisation
+      Synthetik 100 kWh / 50 kW, im Festpreis (Synthetik Energie, Ihr eigener Vertrag): € 4.069 pro Jahr
+      gegenüber dem günstigsten Weg ohne Speicher (Synthetik Energie, Ihr eigener Vertrag), Amortisation
       nach 7,9 Jahren bei € 32.000 Investition. Die Kappung Ihrer Lastspitzen trägt dazu € 3.572 bei; das ist
       eine Obergrenze. Die Einzelheiten stehen im Kapitel „Empfehlung und Wirtschaftlichkeit".
 
@@ -872,9 +872,9 @@ je Viertelstunde, keine Zusicherung für den einzelnen Tag. Die Tages-Rangfolge 
 gemessenen Verbrauch, sondern eine Erwartung aus Ihren eigenen früheren Messwerten; ausgeführt wird
 der Fahrplan trotzdem auf dem echten Lastgang, und die Schranken des Spitzenschutzes kommen weiterhin
 aus einem Rückblick.
-Synthetik Energie (Ihr eigener Vertrag) mit Speicher — derselbe Speicher auf demselben Lastgang, aber
-zum Arbeitspreis und zur Grundgebühr des Festpreises. Verglichen wird er mit dem Börsentarif samt
-Kappung; empfohlen ist der günstigere der beiden Wege.
+Synthetik Energie, Ihr eigener Vertrag mit Speicher — derselbe Speicher auf demselben Lastgang, aber zum
+Arbeitspreis und zur Grundgebühr des Festpreises. Verglichen wird er mit dem Börsentarif samt Kappung;
+empfohlen ist der günstigere der beiden Wege.
 Kappung Ihrer Lastspitzen
 Diese Zahl entsteht nicht aus der Viertelstunden-Rechnung oben. Der Leistungspreis hängt am
 abgerechneten Leistungswert in kW und wird pro JAHR verrechnet; gerechnet wird, um wie viel der simulierte
@@ -905,7 +905,7 @@ am Zähler und reagiert, wenn die PV kurzfristig weniger liefert.
    Die Tabelle „Tarifkomponenten" zeigt die erfassten Parameter, nicht alle in der Rechnung verwendeten:
    einzelne Grössen fliessen ein, ohne eine eigene Zeile zu tragen — die Mindestleistung etwa, die den
    abgerechneten Leistungswert nach unten begrenzt.
-   Vergleichstarif: Synthetik Energie (Ihr eigener Vertrag) — künftiger Preis des eigenen Vertrags.
+   Vergleichstarif: Synthetik Energie, Ihr eigener Vertrag — künftiger Preis des eigenen Vertrags.
 
 
 

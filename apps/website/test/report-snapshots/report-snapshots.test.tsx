@@ -417,7 +417,7 @@ const CASES: SnapshotCase[] = [
     textChecks: {
       contains: [
         'Ihr neuer Vertragspreis: rund € 6.373 pro Jahr weniger, ohne Ihr Zutun.',
-        'Synthetik Energie (Ihr eigener Vertrag)',
+        'Synthetik Energie, Ihr eigener Vertrag',
         'Ihr eigener Vertrag zum neuen Preis',
       ],
       absent: ['gefunden', 'Wechseln Sie', 'Ihr Vergleichstarif', 'Wechsel im Jahreslauf'],

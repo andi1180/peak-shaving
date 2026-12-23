@@ -3,6 +3,7 @@ import { displayedPriceLabel, reportSectionEnabled, type OutlookValueKey } from 
 import { ratesAsOfShortSentence } from '@/lib/rates-as-of-copy'
 import { formatDateOnly, formatEur, formatYears } from '@/lib/format'
 import { OWN_CONTRACT_NEW_PRICE_DATIVE } from '@/lib/own-contract'
+import { hasDemandChargeComponent } from '@/lib/report-copy'
 import {
   buildOutlookModel,
   OUTLOOK_SCENARIO_KEYS,
@@ -125,8 +126,9 @@ export function netSentences(
   ]
 }
 
-function summaryOf(model: OutlookModel, price: string): string {
+function summaryOf(model: OutlookModel, price: string, hasDemandCharge: boolean): string {
   const mid = model.scenarios.mid
+  const first = mid.years[0]!
   const last = mid.years.at(-1)!
   const h = model.horizonYears
   const measures = [
@@ -139,6 +141,9 @@ function summaryOf(model: OutlookModel, price: string): string {
       `${signedPercent(mid.rates.grid)} pro Jahr) liegen Ihre Stromkosten im Jahr ${h} bei rund ` +
       `${formatEur(last.withoutEur)} ohne Maßnahmen und bei rund ${formatEur(last.withEur)} mit ` +
       `${listOf(measures)} (${price}).`,
+    `Im ersten Jahr sind es rund ${formatEur(first.withoutEur)} ohne und rund ` +
+      `${formatEur(first.withEur)} mit Maßnahmen.` +
+      (hasDemandCharge ? ' Der Leistungspreis ist hier eingerechnet, anders als in den Kapiteln davor.' : ''),
   ]
   const investments = (model.hasPv ? 1 : 0) + (model.hasStorage ? 1 : 0)
   if (mid.totalNetEur !== null) {
@@ -315,7 +320,7 @@ export function buildOutlookChapter(input: PdfReportInput): OutlookChapter | nul
     }
   })
   return {
-    summary: summaryOf(model, price),
+    summary: summaryOf(model, price, hasDemandChargeComponent(input.analysis.current)),
     panels,
     chartCaption:
       `Jährliche Stromkosten über ${model.horizonYears} Jahre in drei Szenarien, ${price}. ` +

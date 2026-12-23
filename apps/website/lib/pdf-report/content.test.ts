@@ -78,6 +78,19 @@ describe('reportDisclaimer — nur am Prüfstand', () => {
   })
 })
 
+describe('methodologyItemsFor — Alterung mit und ohne Ausblick', () => {
+  const body = (outlook: boolean) =>
+    methodologyItemsFor(inputWith('client'), { outlook }).find((i) => i.id === 'methodik-degradation')!
+      .body
+  it('mit Ausblick verweist der Schluss auf dessen Alterung, ohne bleibt er wie bisher', () => {
+    expect(body(true)).toMatch(
+      /Reale Speicher verlieren mit den Jahren an Kapazität\. In den Hauptzahlen ist das nicht enthalten; die Ersparnis der späteren Jahre ist dort eher optimistisch\. Das Kapitel „Ausblick" rechnet mit einer angenommenen Alterung\.$/,
+    )
+    expect(body(false)).toBe(methodologyItemsFor(inputWith('client')).find((i) => i.id === 'methodik-degradation')!.body)
+    expect(body(false)).toContain('bewusst nicht modelliert')
+  })
+})
+
 describe('methodologyItemsFor — der Datenschutz-Punkt nur im echten Client-Lauf', () => {
   it('steht bei `origin: "client"`', () => {
     const items = methodologyItemsFor(inputWith('client'))

@@ -70,7 +70,7 @@ function wayLabel(
     case 'today':
       return currentTariffLabel(plannedPv)
     case 'comparison':
-      // Der Name trägt den Zusatz „(Ihr eigener Vertrag)" schon.
+      // Der Name trägt den Zusatz „, Ihr eigener Vertrag" schon.
       if (ownContract && way.supplier) return way.supplier
       return way.supplier ? `${way.supplier} (Ihr gefundener Tarif)` : 'Ihr gefundener Tarif'
     case 'spot':

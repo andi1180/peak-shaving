@@ -411,9 +411,10 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 Ausblick: Wenn sich die Preise ändern
 Was Ihre Stromkosten und die Maßnahmen über die Jahre bedeuten, wenn Energiepreis und Netzentgelt
 anders laufen als heute.
-Im mittleren Szenario (Energiepreis +2 %, Netzentgelt +2,5 % pro Jahr) liegen Ihre Stromkosten im Jahr 10
-bei rund € 2.537 ohne Maßnahmen und bei rund € 2.322 mit dem Speicher (inkl. 20 % USt). Über 10 Jahre
-rechnet sich das in diesem Szenario nicht: nach Abzug der Investition fehlen rund € 1.570.
+Im mittleren Szenario (Energiepreis +2 %, Netzentgelt +2,5 % pro Jahr) liegen Ihre Stromkosten im Jahr 10 bei
+rund € 2.537 ohne Maßnahmen und bei rund € 2.322 mit dem Speicher (inkl. 20 % USt). Im ersten Jahr sind
+es rund € 2.102 ohne und rund € 1.834 mit Maßnahmen. Über 10 Jahre rechnet sich das in diesem Szenario
+nicht: nach Abzug der Investition fehlen rund € 1.570.
 
               Niedrig                               Mittel                                 Hoch
               Energie −2 %, Netz 0 %                Energie +2 %, Netz +2,5 %              Energie +4 %, Netz +5 %
@@ -716,14 +717,14 @@ Speicher: was ein Tarifwechsel allein bringt, wird dem Speicher nicht zugerechne
 
 Konstante Batterieeigenschaften über den Betrachtungszeitraum
 Nutzbare Kapazität und Wirkungsgrad werden über den gesamten Horizont als unverändert angenommen.
-Reale Speicher verlieren mit den Jahren an Kapazität. Diese Alterung ist hier bewusst nicht modelliert — eine
-erfundene Alterungskurve wäre schlechter als eine offengelegte Vereinfachung. Die ausgewiesene Ersparnis
-der späteren Jahre ist dadurch eher optimistisch.
+Reale Speicher verlieren mit den Jahren an Kapazität. In den Hauptzahlen ist das nicht enthalten; die Ersparnis
+der späteren Jahre ist dort eher optimistisch. Das Kapitel „Ausblick" rechnet mit einer angenommenen
+Alterung.
 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                     www.coolin.at · Seite 18 von 22
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                       www.coolin.at · Seite 18 von 22
     COOLiN ENERGY          Referenzfall Privat
 
 

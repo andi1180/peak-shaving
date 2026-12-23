@@ -41,7 +41,7 @@ Ihr Lastgang
   Höchste Leistung pro Tag             Spitzen, die der Speicher abfängt             Begrenzung mit Speicher (Höchstwert)
   200
    kW
-  100
+
 
        0
             Dez      Jän         Feb       Mär       Apr        Mai        Jun       Jul      Aug         Sep       Okt       Nov
