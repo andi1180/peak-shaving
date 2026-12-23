@@ -72,7 +72,7 @@ const GRID_STUDY_NOTE =
   'sind Netzbetreiber. Vermerk „Informationsklasse: intern" — namentliche Nennung im Report noch nicht geklärt.'
 const GRID_VIENNA_NOTE =
   'Leistungspreis Wiener Netze NE 6: 48,48 EUR/kW (SNE-V 2018, BGBl. II 398/2017), 59,52 (2026), ' +
-  '57,12 (Begutachtungsentwurf SNE-T-V 2027 vom 29.10.2026) → +1,8 % p. a. 2018–2027.'
+  '57,00 (SNE-T-V 2027, E-Control, Beschluss gefertigt 17.12.2026) → +1,8 % p. a. 2018–2027.'
 
 /**
  * Für DE gibt es bewusst KEINEN Eintrag: eine belegte Herleitung der Netzentgelt-Entwicklung fehlt.
@@ -118,7 +118,7 @@ export const PRICE_OUTLOOK_TABLE: readonly PriceOutlookEntry[] = [
         percentPerYear: 2.5,
         basis: 'sourced',
         reason:
-          'Mitte aus der Entwicklung des Leistungspreises in Wien, Netzebene 6, von 2018 bis zum Entwurf für 2027 (+1,8 % pro Jahr) und einer Branchenstudie bis 2040 (+2,7 % pro Jahr), auf halbe Prozent aufgerundet.',
+          'Mitte aus der Entwicklung des Leistungspreises in Wien, Netzebene 6, von 2018 bis 2027 (+1,8 % pro Jahr) und einer Branchenstudie bis 2040 (+2,7 % pro Jahr), auf halbe Prozent aufgerundet.',
         sourceNote: `${GRID_VIENNA_NOTE} ${GRID_STUDY_NOTE}`,
       },
       gridHigh: {
