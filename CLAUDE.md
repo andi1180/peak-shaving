@@ -248,6 +248,14 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Kurzfassung: Gesamtrechnung Schritt für Schritt (23.12.2026)
+
+Seite 1/2 der Kurzfassung rechnen vor Förderung und Steuer; danach eine Schritt-Tabelle (Anlage → Förderung → Steuer) und ein Endergebnis
+= letzter gerechneter Schritt. Geplante PV mit Investition UND Speicher: genau 3 Seiten (Solaranlage, Speicher, Gesamtrechnung).
+Die Gesamtanlage rechnet allein `combinedPayback` (`engine/src/roi`), mit einer Anlage exakt die bestehende Rechnung; Bausteine
+`customer-brief-total.tsx`. **⚠** Der Tarifwechsel ist nie Teil der Gesamtanlage; Schritt 3 nur mit Steuerwirkung für ALLE Anlagen.
+Fachliche Tiefe: `Pflichtenheft_Kalkulator_Delta_Report-Baukasten.md` („Revision Gesamtrechnung"), MVP §3.9.
+
 ### Speicher-Steuer nur mit Abschreibungsdauer, Umbruch mit Steuerblock, Förderhinweis (23.12.2026)
 
 `taxAssumptionsOf` rechnet nur mit Steuersatz UND Abschreibungsdauer (IFB optional, wie die PV); `ENGINE_VERSION` 1.9.21-mvp. Mit Steuerblock bleiben im

@@ -12,6 +12,22 @@ import {
   RingLegend,
 } from './customer-brief-charts'
 import {
+  AdviceBox,
+  adviceH,
+  ChapterHead,
+  chapterH,
+  DualHero,
+  dualHeroH,
+  Overview,
+  overviewH,
+  PageTitle,
+  pageTitleH,
+  ResultBox,
+  resultH,
+  StepsTable,
+  stepsH,
+} from './customer-brief-total'
+import {
   BRIEF_CONTENT_WIDTH,
   fitText,
   FOOT_GAP,
@@ -22,6 +38,7 @@ import {
   linesOf,
   MARGIN,
   muted,
+  numberWidthEm,
   PAGE_H,
   PAGE_NUMBER_W,
   Runs,
@@ -30,7 +47,6 @@ import {
   text,
   TEXT_PT,
   TITLE_PT,
-  title,
 } from './customer-brief-style'
 import { textWidthAt } from './executive-summary-charts'
 import { CHART_COLORS, PDF_COLORS, PDF_TYPE } from './theme'
@@ -55,8 +71,13 @@ const HERO_INNER = BRIEF_CONTENT_WIDTH - 2 * HERO_PAD_H
 const HERO_COMMA = 0.14
 
 const TILE_GAP = 14
-const TILE_PAD = 15
-const TILE_INNER = (BRIEF_CONTENT_WIDTH - TILE_GAP) / 2 - 2 * TILE_PAD - 2
+/** Kachelmasse: gross (Fall Speicher, wie bisher) und schlank (mit Kapitelköpfen, wie die Vorlage). */
+type TileSize = { pad: number; label: number; amount: number; sub: number }
+const TILE_LARGE: TileSize = { pad: 15, label: 13, amount: 32, sub: 12 }
+const TILE_SMALL: TileSize = { pad: 12, label: 11.5, amount: 27, sub: 11 }
+const TILE_PAD = TILE_LARGE.pad
+const tileInner = (size: TileSize) => (BRIEF_CONTENT_WIDTH - TILE_GAP) / 2 - 2 * size.pad - 2
+const tileSizeOf = (copy: CustomerBriefCopy) => (copy.chapters.pv ? TILE_SMALL : TILE_LARGE)
 
 export const PEAKS_CHART_MIN = 105
 
@@ -66,6 +87,7 @@ type Spacing = {
   peaksChart: number
   outlookRow: number
   costsRow: number
+  stepsRow: number
 }
 const NORMAL: Spacing = {
   gap: 18,
@@ -73,6 +95,15 @@ const NORMAL: Spacing = {
   peaksChart: 125,
   outlookRow: 22,
   costsRow: 27,
+  stepsRow: 22,
+}
+export const TIGHT: Spacing = {
+  gap: 13,
+  paybackChart: 135,
+  peaksChart: 115,
+  outlookRow: 19,
+  costsRow: 25,
+  stepsRow: 21,
 }
 const COMPACT: Spacing = {
   gap: 11,
@@ -80,10 +111,15 @@ const COMPACT: Spacing = {
   peaksChart: PEAKS_CHART_MIN,
   outlookRow: 17,
   costsRow: 27,
+  stepsRow: 19,
 }
+/** Nur mit Rechnung (Speicher, Solaranlage mit Investition): noch enger, wie die Vorlage. */
+const DENSE: Spacing = { ...COMPACT, gap: 8, costsRow: 24, stepsRow: 18 }
 /** Bis hierhin wachsen Diagramme und Abstände, wenn eine Seite sonst leer bliebe. */
-const GROWN = { paybackChart: 190, peaksChart: 180, costsRow: 36, gap: 34 }
+const GROWN = { paybackChart: 190, peaksChart: 180, costsRow: 36, stepsRow: 25, gap: 34 }
 const GROW_RESERVE = 30
+const GROWN_PEAKS_WITH_STEPS = 230
+const FIT_SAFETY = 2
 
 const titleH = TITLE_PT * 1.25 + 7
 const textH = (text: string, size = TEXT_PT, width = BRIEF_CONTENT_WIDTH) =>
@@ -108,12 +144,6 @@ const SPLIT_NUMBER_MAX = 58
 const SPLIT_UNIT_PT = 22
 const SPLIT_SUB_PT = 12
 
-/** Breite einer Zahl in Inter Bold in em, mit fontkit gemessen (Ziffern, Trenner, €) plus 2 %. */
-function numberWidthEm(text: string): number {
-  const em: Record<string, number> = { '.': 0.334, ',': 0.334, ' ': 0.237, '€': 0.685 }
-  return [...text].reduce((sum, ch) => sum + (/[0-9]/.test(ch) ? 0.62 : (em[ch] ?? 0.6)), 0) * 1.02
-}
-
 /** Beide Zahlen in derselben Grösse: höchstens 58 pt, jede einzeilig in ihrer Hälfte. */
 export function splitNumberSize(split: NonNullable<CustomerBriefCopy['hero']['split']>): number {
   const left = SPLIT_HALF / numberWidthEm(split.left.amount)
@@ -125,6 +155,7 @@ export function splitNumberSize(split: NonNullable<CustomerBriefCopy['hero']['sp
 
 function heroH(copy: CustomerBriefCopy): number {
   const h = copy.hero
+  if (h.dual) return dualHeroH(h.dual)
   if (h.split) {
     const subLines = Math.max(
       linesOf(h.split.left.sub, SPLIT_SUB_PT, SPLIT_HALF),
@@ -145,39 +176,48 @@ function heroH(copy: CustomerBriefCopy): number {
   return 2 * HERO_PAD_V + label + number + sub
 }
 
-function tilesH(copy: CustomerBriefCopy): number {
-  const t = copy.tiles!
+function tilesH(t: NonNullable<CustomerBriefCopy['tiles']>, size: TileSize): number {
+  const inner = tileInner(size)
   const subLines = (lines: string[]) =>
-    lines.reduce((sum, l) => sum + linesOf(l, 12, TILE_INNER), 0)
+    lines.reduce((sum, l) => sum + linesOf(l, size.sub, inner), 0)
   const sub = Math.max(subLines(t.invest.sub), subLines(t.saving.sub))
   const label = Math.max(
-    linesOf(t.invest.label, 13, TILE_INNER),
-    linesOf(t.saving.label, 13, TILE_INNER),
+    linesOf(t.invest.label, size.label, inner),
+    linesOf(t.saving.label, size.label, inner),
   )
-  return 2 * TILE_PAD + label * 13 * 1.3 + 4 + 32 * 1.15 + 4 + sub * 12 * 1.35 + 2
+  return (
+    2 * size.pad + label * size.label * 1.3 + 4 + size.amount * 1.15 + 4 + sub * size.sub * 1.35 + 2
+  )
 }
 
 type BlockId =
+  | 'pageTitle'
+  | 'chapterPv'
+  | 'chapterStorage'
+  | 'chapterTotal'
   | 'hero'
   | 'tiles'
+  | 'secondTiles'
   | 'payback'
+  | 'secondPayback'
   | 'ring'
   | 'costs'
   | 'tariffLine'
   | 'tariffTile'
   | 'peaks'
   | 'aside'
+  | 'advice'
   | 'outlook'
-  | 'incentives'
+  | 'overview'
+  | 'steps'
+  | 'result'
 
 const ASIDE_RING_W = 250
 const ASIDE_PAD = 14
-const CARD_GAP = 10
-const CARD_PAD = 12
 
-/** Eine Karte allein steht über die volle Breite, sonst je ein Drittel. */
-const cardWidthOf = (count: number) =>
-  count === 1 ? BRIEF_CONTENT_WIDTH : (BRIEF_CONTENT_WIDTH - 2 * CARD_GAP) / 3
+/** Der Ring steht in der Gesamtrechnung nur im Fall beide. */
+const overviewRing = (b: CustomerBrief, copy: CustomerBriefCopy) =>
+  b.case === 'both' && copy.ring !== null
 
 function asideTextWidth(withRing: boolean): number {
   return BRIEF_CONTENT_WIDTH - 2 * ASIDE_PAD - 2 - (withRing ? ASIDE_RING_W + 12 : 0)
@@ -185,17 +225,31 @@ function asideTextWidth(withRing: boolean): number {
 
 function blockH(id: BlockId, b: CustomerBrief, copy: CustomerBriefCopy, sp: Spacing): number {
   switch (id) {
+    case 'pageTitle':
+      return pageTitleH
+    case 'chapterPv':
+      return chapterH(copy.chapters.pv!)
+    case 'chapterStorage':
+      return chapterH(copy.chapters.storage!)
+    case 'chapterTotal':
+      return chapterH(copy.chapters.total!)
     case 'hero':
       return heroH(copy)
     case 'tiles':
-      return tilesH(copy)
+      return tilesH(copy.tiles!, tileSizeOf(copy))
+    case 'secondTiles':
+      return tilesH(copy.secondTiles!, tileSizeOf(copy))
     case 'payback':
+    case 'secondPayback':
       return titleH + sp.paybackChart
     case 'ring': {
-      const box = 2 * ASIDE_PAD + 2 + 16 * 1.25 + 8
+      const box = 2 * ASIDE_PAD + 2
       return copy.ring
         ? box + RING_SIZE + copy.ring.notes.reduce((sum, n) => sum + textH(n, SMALL_PT), 0)
-        : box + textH(copy.ringSentence!, TEXT_PT, BRIEF_CONTENT_WIDTH - 2 * ASIDE_PAD)
+        : box +
+            16 * 1.25 +
+            8 +
+            textH(copy.ringSentence!, TEXT_PT, BRIEF_CONTENT_WIDTH - 2 * ASIDE_PAD)
     }
     case 'costs':
       return titleH + copy.costs!.rows.length * sp.costsRow
@@ -217,21 +271,14 @@ function blockH(id: BlockId, b: CustomerBrief, copy: CustomerBriefCopy, sp: Spac
       const o = copy.outlook!
       return titleH + textH(o.sentence) + 6 + o.rows.length * sp.outlookRow
     }
-    case 'incentives': {
-      const i = copy.incentives!
-      if (i.slim) {
-        return (
-          2 * CARD_PAD +
-          15 * 1.25 +
-          4 +
-          textH(i.slim.text, TEXT_PT, BRIEF_CONTENT_WIDTH - 2 * CARD_PAD)
-        )
-      }
-      const cardW = cardWidthOf(i.cards.length) - 2 * CARD_PAD
-      const cardText = Math.max(...i.cards.map((c) => linesOf(c.text, 11, cardW))) * 11 * 1.3
-      const card = 2 * CARD_PAD + 12 * 1.3 + 4 + 22 * 1.15 + 4 + cardText
-      return titleH + card + (i.sentence ? 10 + textH(runsText(i.sentence)) : 0)
-    }
+    case 'advice':
+      return adviceH(copy.advice!)
+    case 'overview':
+      return overviewH(copy, overviewRing(b, copy))
+    case 'steps':
+      return stepsH(copy.steps!, sp.stepsRow)
+    case 'result':
+      return resultH(copy.result!)
   }
 }
 
@@ -254,59 +301,154 @@ export type CustomerBriefLayout = {
   pages: { blocks: BlockId[]; footnotes: string[]; spacing: Spacing }[]
 }
 
+type PlannedPage = { blocks: BlockId[]; footnotes: string[] }
+
 /**
- * Seite 1: Hauptaussage und was dazu gehört; Seite 2: Stromspitzen, Speicher, Preisszenarien,
- * Förderung und Steuer. Passt alles auf eine Seite — immer dann, wenn für Seite 2 nur die
- * Stromspitzen blieben —, hat das PDF eine Seite. Reicht der Platz nicht, werden Abstände und
- * Diagramme kleiner, nie die Stromspitzen unter 105 pt.
+ * Seite 1: Hauptaussage und was dazu gehört; danach Stromspitzen, Speicher, Preisszenarien und die
+ * Rechnung bis zum Endergebnis. Fall beide hat genau drei Seiten (Solaranlage, Speicher,
+ * Gesamtrechnung). Ohne Anschaffung passt alles auf eine Seite, wenn für Seite 2 nur die Stromspitzen
+ * blieben. Mit Rechnung verteilt sich der Rest auf eine oder zwei Seiten, so dass keine fast leer
+ * bleibt. Reicht der Platz nicht, werden Abstände und Diagramme kleiner, nie die Stromspitzen unter 105 pt.
  */
 export function customerBriefLayout(
   b: CustomerBrief,
   copy: CustomerBriefCopy,
 ): CustomerBriefLayout {
+  const when = (condition: unknown, ...ids: BlockId[]): BlockId[] => (condition ? ids : [])
+  const { page1: foot1, page2: foot2, page3: foot3 } = copy.footnotes
+  const tariff = [...when(copy.tariffLine, 'tariffLine'), ...when(copy.tariffTile, 'tariffTile')]
+  // Mit Rechnung sind die Seiten auf den Punkt gefüllt: ein kleiner Abstand fängt Rundungen beim Satz ab.
+  const safety = copy.steps ? FIT_SAFETY : 0
+  const fits = (ids: BlockId[], foot: string[], sp: Spacing) =>
+    pageH(ids, b, copy, sp) + safety <= available(foot)
+  // Ohne Anschaffung bleibt Fall PV fest wie bisher.
+  const grow = (ids: BlockId[], foot: string[], sp: Spacing) =>
+    b.case === 'pv' && !b.measure ? sp : grownSpacing(ids, foot, sp, b, copy)
+  const spacing = (ids: BlockId[], foot: string[]) =>
+    fits(ids, foot, NORMAL)
+      ? grow(ids, foot, NORMAL)
+      : !copy.steps
+        ? COMPACT
+        : fits(ids, foot, TIGHT)
+          ? TIGHT
+          : DENSE
+  const done = (pages: PlannedPage[]): CustomerBriefLayout => ({
+    pages: pages.map((page) => ({ ...page, spacing: spacing(page.blocks, page.footnotes) })),
+  })
+
+  if (b.case === 'both') {
+    return done([
+      {
+        blocks: [
+          'pageTitle',
+          'hero',
+          'chapterPv',
+          ...when(copy.tiles, 'tiles'),
+          ...when(copy.payback, 'payback'),
+          ...when(copy.costs, 'costs'),
+          ...tariff,
+        ],
+        footnotes: foot1,
+      },
+      {
+        blocks: [
+          'chapterStorage',
+          ...when(copy.secondTiles, 'secondTiles'),
+          ...when(copy.peaks, 'peaks'),
+          ...when(copy.secondPayback, 'secondPayback'),
+          ...when(copy.advice, 'advice'),
+        ],
+        footnotes: foot2,
+      },
+      {
+        blocks: [
+          'chapterTotal',
+          ...when(copy.ring || copy.priceTable, 'overview'),
+          'steps',
+          'result',
+        ],
+        footnotes: foot3,
+      },
+    ])
+  }
+
   const storageRing = b.case === 'storage' && (copy.ring !== null || copy.ringSentence !== null)
   const page1: BlockId[] = [
     'hero',
-    ...(copy.tiles ? (['tiles'] as const) : []),
-    ...(copy.payback ? (['payback'] as const) : []),
-    ...(copy.costs ? (['costs'] as const) : []),
-    ...(copy.tariffLine ? (['tariffLine'] as const) : []),
-    ...(copy.tariffTile ? (['tariffTile'] as const) : []),
+    ...when(copy.chapters.pv, 'chapterPv'),
+    ...when(copy.tiles, 'tiles'),
+    ...when(copy.payback, 'payback'),
+    ...when(copy.costs, 'costs'),
+    ...tariff,
   ]
   const page2: BlockId[] = [
-    ...(copy.peaks ? (['peaks'] as const) : []),
-    ...(storageRing ? (['ring'] as const) : []),
-    ...(copy.storageAside ? (['aside'] as const) : []),
-    ...(copy.outlook ? (['outlook'] as const) : []),
-    ...(copy.incentives ? (['incentives'] as const) : []),
+    ...when(copy.peaks, 'peaks'),
+    ...when(storageRing, 'ring'),
+    ...when(copy.storageAside, 'aside'),
+    ...when(copy.outlook, 'outlook'),
+    ...when(copy.steps && copy.chapters.total, 'chapterTotal'),
+    ...when(copy.steps && copy.priceTable, 'overview'),
+    ...when(copy.steps, 'steps', 'result'),
   ]
-  const { page1: foot1, page2: foot2 } = copy.footnotes
-  const single = [...page1, ...page2]
-  const singleFoot = [...foot1, ...foot2]
-  const fits = (ids: BlockId[], foot: string[], sp: Spacing) =>
-    pageH(ids, b, copy, sp) <= available(foot)
-  const onlyPeaks = page2.length === 0 || (page2.length === 1 && page2[0] === 'peaks')
 
-  const grow = (ids: BlockId[], foot: string[], sp: Spacing) =>
-    b.case === 'pv' ? sp : grownSpacing(ids, foot, sp, b, copy)
-  if (fits(single, singleFoot, NORMAL))
-    return {
-      pages: [{ blocks: single, footnotes: singleFoot, spacing: grow(single, singleFoot, NORMAL) }],
-    }
-  if (onlyPeaks) return { pages: [{ blocks: single, footnotes: singleFoot, spacing: COMPACT }] }
-  const spacing = (ids: BlockId[], foot: string[]) =>
-    fits(ids, foot, NORMAL) ? grow(ids, foot, NORMAL) : COMPACT
-  return {
-    pages: [
-      { blocks: page1, footnotes: foot1, spacing: spacing(page1, foot1) },
-      { blocks: page2, footnotes: foot2, spacing: spacing(page2, foot2) },
-    ],
+  if (!copy.steps) {
+    const single = [...page1, ...page2]
+    const singleFoot = [...foot1, ...foot2]
+    const onlyPeaks = page2.length === 0 || (page2.length === 1 && page2[0] === 'peaks')
+    if (fits(single, singleFoot, NORMAL))
+      return {
+        pages: [
+          { blocks: single, footnotes: singleFoot, spacing: grow(single, singleFoot, NORMAL) },
+        ],
+      }
+    if (onlyPeaks) return { pages: [{ blocks: single, footnotes: singleFoot, spacing: COMPACT }] }
+    return done([
+      { blocks: page1, footnotes: foot1 },
+      { blocks: page2, footnotes: foot2 },
+    ])
   }
+
+  const first: PlannedPage = { blocks: page1, footnotes: foot1 }
+  const fitsSomehow = (ids: BlockId[], foot: string[]) =>
+    fits(ids, foot, NORMAL) || fits(ids, foot, DENSE)
+  if (fitsSomehow(page2, foot2)) return done([first, { blocks: page2, footnotes: foot2 }])
+
+  // Zwei Folgeseiten: die Teilung, bei der die leerere Seite am vollsten ist. Kapitelkopf, Strompreis,
+  // Tabelle und Endergebnis bleiben zusammen; die Fussnote der Rechnung steht auf der letzten Seite.
+  const keepTogether = new Set<BlockId>(['overview', 'steps', 'result'])
+  const candidates = page2
+    .map((_, k) => k)
+    .slice(1)
+    .filter(
+      (k) =>
+        !(keepTogether.has(page2[k]!) && keepTogether.has(page2[k - 1]!)) &&
+        page2[k - 1] !== 'chapterTotal',
+    )
+    .map((k) => {
+      const a = page2.slice(0, k)
+      const c = page2.slice(k)
+      const footA = b.peaks?.capSegments ? [foot2[0]!] : []
+      const pages = [
+        { blocks: a, footnotes: footA },
+        { blocks: c, footnotes: foot2.filter((line) => !footA.includes(line)) },
+      ]
+      const ok = pages.every((p) => fitsSomehow(p.blocks, p.footnotes))
+      const fill = Math.min(
+        ...pages.map((p) => {
+          const sp = spacing(p.blocks, p.footnotes)
+          return pageH(p.blocks, b, copy, sp) / available(p.footnotes)
+        }),
+      )
+      return { pages, ok, fill }
+    })
+  const best = candidates.filter((c) => c.ok).sort((x, y) => y.fill - x.fill)[0]
+  if (best) return done([first, ...best.pages])
+  return done([first, { blocks: page2, footnotes: foot2 }])
 }
 
 /**
  * Bleibt eine Seite sonst halb leer, wachsen der Reihe nach: der Rückfluss (bis 190 pt), die
- * Stromspitzen (bis 180 pt), die Zeilen der Stromkosten, zuletzt die Abstände. Fall PV bleibt fest.
+ * Stromspitzen (bis 180 pt), die Zeilen der Stromkosten und der Rechnung, zuletzt die Abstände.
  */
 function grownSpacing(
   ids: BlockId[],
@@ -323,10 +465,19 @@ function grownSpacing(
     extra -= step * times
     return current + step
   }
-  if (ids.includes('payback')) next.paybackChart = take(sp.paybackChart, GROWN.paybackChart)
-  if (ids.includes('peaks')) next.peaksChart = take(sp.peaksChart, GROWN.peaksChart)
+  if (ids.includes('payback') || ids.includes('secondPayback')) {
+    next.paybackChart = take(sp.paybackChart, GROWN.paybackChart)
+  }
+  // Mit Rechnung darf das Spitzendiagramm weiter wachsen, bevor die Abstände es tun.
+  if (ids.includes('peaks')) {
+    next.peaksChart = take(sp.peaksChart, copy.steps ? GROWN_PEAKS_WITH_STEPS : GROWN.peaksChart)
+  }
   if (ids.includes('costs')) {
     next.costsRow = take(sp.costsRow, GROWN.costsRow, copy.costs!.rows.length)
+  }
+  if (ids.includes('steps')) {
+    const rows = copy.steps!.sections.reduce((sum, section) => sum + section.rows.length, 0)
+    next.stepsRow = take(sp.stepsRow, GROWN.stepsRow, rows)
   }
   if (ids.length > 1) next.gap = take(sp.gap, GROWN.gap, ids.length - 1)
   return next
@@ -576,11 +727,13 @@ function Tile({
   tile,
   accent,
   labelLines = 1,
+  size = TILE_LARGE,
 }: {
   tile: { label: string; amount: string; sub: string[] }
   accent: boolean
   /** Beide Kacheln reservieren gleich viele Zeilen, damit die Beträge auf einer Höhe stehen. */
   labelLines?: number
+  size?: TileSize
 }) {
   return (
     <View
@@ -590,17 +743,22 @@ function Tile({
         borderColor: accent ? CHART_COLORS.modelTint : PDF_COLORS.border,
         backgroundColor: accent ? PDF_COLORS.accentSubtle : '#ffffff',
         borderRadius: 10,
-        padding: TILE_PAD,
+        padding: size.pad,
       }}
     >
       <Text
-        style={{ fontSize: 13, lineHeight: 1.3, color: muted, minHeight: labelLines * 13 * 1.3 }}
+        style={{
+          fontSize: size.label,
+          lineHeight: 1.3,
+          color: muted,
+          minHeight: labelLines * size.label * 1.3,
+        }}
       >
         {tile.label}
       </Text>
       <Text
         style={{
-          fontSize: 32,
+          fontSize: size.amount,
           lineHeight: 1.15,
           fontWeight: 700,
           color: accent ? PDF_COLORS.accent : PDF_COLORS.ink,
@@ -611,7 +769,7 @@ function Tile({
         {tile.amount}
       </Text>
       {tile.sub.map((line) => (
-        <Text key={line} style={{ fontSize: 12, lineHeight: 1.35, color: muted }}>
+        <Text key={line} style={{ fontSize: size.sub, lineHeight: 1.35, color: muted }}>
           {line}
         </Text>
       ))}
@@ -619,15 +777,21 @@ function Tile({
   )
 }
 
-function Tiles({ tiles }: { tiles: NonNullable<CustomerBriefCopy['tiles']> }) {
+function Tiles({
+  tiles,
+  size,
+}: {
+  tiles: NonNullable<CustomerBriefCopy['tiles']>
+  size: TileSize
+}) {
   const labelLines = Math.max(
-    linesOf(tiles.invest.label, 13, TILE_INNER),
-    linesOf(tiles.saving.label, 13, TILE_INNER),
+    linesOf(tiles.invest.label, size.label, tileInner(size)),
+    linesOf(tiles.saving.label, size.label, tileInner(size)),
   )
   return (
     <View style={{ flexDirection: 'row', gap: TILE_GAP }}>
-      <Tile tile={tiles.invest} accent={false} labelLines={labelLines} />
-      <Tile tile={tiles.saving} accent labelLines={labelLines} />
+      <Tile tile={tiles.invest} accent={false} labelLines={labelLines} size={size} />
+      <Tile tile={tiles.saving} accent labelLines={labelLines} size={size} />
     </View>
   )
 }
@@ -698,7 +862,15 @@ function AsideBlock({
   )
 }
 
-/** Fall Speicher, Seite 2: Ring und Legende über die volle Breite in einem Kasten. */
+const ringBoxTitle = {
+  fontSize: 16,
+  lineHeight: 1.25,
+  fontWeight: 700,
+  color: PDF_COLORS.ink,
+  marginBottom: 8,
+}
+
+/** Fall Speicher, Seite 2: Ring, daneben Titel und Legende, über die volle Breite in einem Kasten. */
 function StorageRingBox({
   ring,
   sentence,
@@ -718,22 +890,13 @@ function StorageRingBox({
         padding: ASIDE_PAD,
       }}
     >
-      <Text
-        style={{
-          fontSize: 16,
-          lineHeight: 1.25,
-          fontWeight: 700,
-          color: PDF_COLORS.ink,
-          marginBottom: 8,
-        }}
-      >
-        {ring?.title ?? 'Woher Ihre Ersparnis kommt'}
-      </Text>
+      {!ring && <Text style={ringBoxTitle}>Woher Ihre Ersparnis kommt</Text>}
       {ring ? (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Ring ring={ring} parts={parts} />
             <View style={{ marginLeft: 24 }}>
+              <Text style={ringBoxTitle}>{ring.title}</Text>
               <RingLegend ring={ring} width={legendW} columns />
             </View>
           </View>
@@ -758,83 +921,6 @@ function TariffTile({ tile }: { tile: NonNullable<CustomerBriefCopy['tariffTile'
   )
 }
 
-function IncentivesBlock({
-  incentives,
-}: {
-  incentives: NonNullable<CustomerBriefCopy['incentives']>
-}) {
-  if (incentives.slim) {
-    return (
-      <View
-        style={{
-          borderWidth: 1,
-          borderColor: PDF_COLORS.border,
-          borderRadius: 10,
-          padding: CARD_PAD,
-        }}
-      >
-        <Text
-          style={{
-            fontSize: 15,
-            lineHeight: 1.25,
-            fontWeight: 700,
-            color: PDF_COLORS.ink,
-            marginBottom: 4,
-          }}
-        >
-          {incentives.slim.title}
-        </Text>
-        <Text style={text(TEXT_PT)}>{incentives.slim.text}</Text>
-      </View>
-    )
-  }
-  const cardW = cardWidthOf(incentives.cards.length)
-  return (
-    <View>
-      <Text style={title}>{incentives.title}</Text>
-      <View style={{ flexDirection: 'row', gap: CARD_GAP }}>
-        {incentives.cards.map((card) => (
-          <View
-            key={card.label}
-            style={{
-              width: cardW,
-              backgroundColor: PDF_COLORS.accentSubtle,
-              borderRadius: 10,
-              padding: CARD_PAD,
-            }}
-          >
-            <Text style={{ fontSize: 12, lineHeight: 1.3, fontWeight: 600, color: PDF_COLORS.ink }}>
-              {card.label}
-            </Text>
-            <Text
-              style={{
-                fontSize: Math.min(
-                  22,
-                  Math.floor(((cardW - 2 * CARD_PAD) / textWidthAt(card.amount, 1, true)) * 10) /
-                    10,
-                ),
-                lineHeight: 1.15,
-                fontWeight: 700,
-                color: PDF_COLORS.accent,
-                marginTop: 4,
-                marginBottom: 4,
-              }}
-            >
-              {card.amount}
-            </Text>
-            <Text style={{ fontSize: 11, lineHeight: 1.3, color: muted }}>{card.text}</Text>
-          </View>
-        ))}
-      </View>
-      {incentives.sentence && (
-        <View style={{ marginTop: 10 }}>
-          <Runs runs={incentives.sentence} />
-        </View>
-      )}
-    </View>
-  )
-}
-
 // ── Dokument ────────────────────────────────────────────────────────────────────────────────────
 
 function Block({
@@ -850,16 +936,35 @@ function Block({
 }) {
   const parts = brief.ring?.parts ?? []
   switch (id) {
+    case 'pageTitle':
+      return <PageTitle title={copy.pageTitle!} />
+    case 'chapterPv':
+      return <ChapterHead chapter={copy.chapters.pv!} />
+    case 'chapterStorage':
+      return <ChapterHead chapter={copy.chapters.storage!} />
+    case 'chapterTotal':
+      return <ChapterHead chapter={copy.chapters.total!} />
     case 'hero':
-      return <Hero hero={copy.hero} />
+      return copy.hero.dual ? <DualHero dual={copy.hero.dual} /> : <Hero hero={copy.hero} />
     case 'tiles':
-      return <Tiles tiles={copy.tiles!} />
+      return <Tiles tiles={copy.tiles!} size={tileSizeOf(copy)} />
+    case 'secondTiles':
+      return <Tiles tiles={copy.secondTiles!} size={tileSizeOf(copy)} />
     case 'payback':
       return (
         <PaybackBlock
           points={brief.payback!.points}
-          paybackYears={brief.measure!.paybackYears}
+          paybackYears={brief.measure!.grossPaybackYears}
           copy={copy.payback!}
+          height={spacing.paybackChart}
+        />
+      )
+    case 'secondPayback':
+      return (
+        <PaybackBlock
+          points={brief.secondPayback!.points}
+          paybackYears={brief.second!.grossPaybackYears}
+          copy={copy.secondPayback!}
           height={spacing.paybackChart}
         />
       )
@@ -883,8 +988,14 @@ function Block({
       )
     case 'outlook':
       return <OutlookBlock outlook={copy.outlook!} rowH={spacing.outlookRow} />
-    case 'incentives':
-      return <IncentivesBlock incentives={copy.incentives!} />
+    case 'advice':
+      return <AdviceBox advice={copy.advice!} />
+    case 'overview':
+      return <Overview copy={copy} parts={parts} withRing={overviewRing(brief, copy)} />
+    case 'steps':
+      return <StepsTable steps={copy.steps!} rowH={spacing.stepsRow} />
+    case 'result':
+      return <ResultBox result={copy.result!} />
   }
 }
 

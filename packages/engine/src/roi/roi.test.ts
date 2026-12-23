@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BatteryCandidate, FinancialParams } from 'shared'
 
-import { afterTaxCashflow, calculateRoi } from './roi'
+import { afterTaxCashflow, calculateRoi, calculateTaxEffectForBasis, combinedPayback } from './roi'
 
 function battery(overrides: Partial<BatteryCandidate> = {}): BatteryCandidate {
   return {
@@ -274,5 +274,57 @@ describe('calculateRoi — durchgängiges Beispiel (konkrete Zahlen für den Abs
     // taxBenefit = (15 % × 24.175 + 24.175/10 × 10) × 25 % = 27.801,25 × 25 %
     expect(roi.taxBenefit).toBeCloseTo(6950.3125, 6)
     expect(roi.taxEffectsIncluded).toBe(true)
+  })
+})
+
+describe('combinedPayback — Gesamtanlage', () => {
+  const tax = { taxRatePercent: 23, investitionsfreibetragPercent: 15 }
+  const pv = { basis: 173_500, savingPerYear: 27_137.5, tax: { ...tax, depreciationYears: 20 } }
+  const storage = { basis: 26_590, savingPerYear: 3_117.7, tax: { ...tax, depreciationYears: 10 } }
+
+  it('Kontrollwerte: vor Steuer, nach Steuer, nach Förderung und Steuer', () => {
+    const before = combinedPayback([{ ...pv, tax: null }, { ...storage, tax: null }], 10)
+    expect(before.amortizationYears).toBeCloseTo(6.613, 3)
+    expect(Math.round(before.netSavingOverHorizon)).toBe(102_462)
+    const after = combinedPayback([pv, storage], 10)
+    expect(after.amortizationYears).toBeCloseTo(7.458, 3)
+    expect(Math.round(after.netSavingOverHorizon)).toBe(65_846)
+    const subsidized = combinedPayback(
+      [{ ...pv, basis: pv.basis - 20_000 }, { ...storage, basis: storage.basis - 2_000 }],
+      10,
+    )
+    expect(subsidized.amortizationYears).toBeCloseTo(6.709, 3)
+    expect(Math.round(subsidized.netSavingOverHorizon)).toBe(84_327)
+  })
+
+  it('eine Anlage: exakt die bestehende Rechnung, mit und ohne Steuer', () => {
+    for (const plant of [pv, storage, { ...pv, tax: { ...tax, depreciationYears: 3 } }]) {
+      const effect = calculateTaxEffectForBasis(plant.basis, plant.savingPerYear, 10, plant.tax)
+      expect(combinedPayback([plant], 10)).toEqual({
+        amortizationYears: effect.amortizationYearsAfterTax,
+        netSavingOverHorizon: effect.netSavingOverHorizonAfterTax,
+      })
+    }
+    const b = battery()
+    const roi = calculateRoi(b, 4_321, 10, { fixedSubsidyEur: 1_000 })
+    expect(combinedPayback([{ basis: roi.netInvestment, savingPerYear: 4_321, tax: null }], 10)).toEqual({
+      amortizationYears: roi.amortizationYears,
+      netSavingOverHorizon: roi.netSavingOverHorizon,
+    })
+  })
+
+  it('kürzere Abschreibung als die Rückzahlzeit: jede Anlage mit ihrer eigenen Dauer', () => {
+    const short = { ...storage, tax: { ...tax, depreciationYears: 2 } }
+    const years = combinedPayback([pv, short], 10).amortizationYears
+    let cumulative = 0
+    let paid = Infinity
+    for (let year = 1; year <= 30 && paid === Infinity; year++) {
+      const flow =
+        afterTaxCashflow(year, pv.basis, pv.savingPerYear, pv.tax) +
+        afterTaxCashflow(year, short.basis, short.savingPerYear, short.tax)
+      if (cumulative + flow >= pv.basis + short.basis) paid = year - 1 + (pv.basis + short.basis - cumulative) / flow
+      cumulative += flow
+    }
+    expect(years).toBeCloseTo(paid, 10)
   })
 })

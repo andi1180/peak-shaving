@@ -182,6 +182,59 @@ export function calculateTaxEffectForBasis(
   return calculateTaxEffect(basis, savingPerYear, horizonYears, tax).effect
 }
 
+/** Eine Anlage der Gesamtrechnung: Investition nach Förderung, Ersparnis pro Jahr, Steuerangaben oder keine. */
+export type CombinedPlant = {
+  basis: number
+  savingPerYear: number
+  tax: AnalysisTaxAssumptions | null
+}
+
+/**
+ * Mehrere Anlagen zusammen (§3.9, Gesamtanlage): Rückzahlzeit aus der Summe der Cashflows je Jahr
+ * (`afterTaxCashflow`, ohne Steuerangaben die Ersparnis selbst) und Netto über den Horizont als Summe
+ * der Einzelwerte. Mit einer Anlage exakt dieselben Werte wie `calculateRoi` bzw. die Steuerwirkung.
+ */
+export function combinedPayback(
+  plants: readonly CombinedPlant[],
+  horizonYears: number,
+): { amortizationYears: number; netSavingOverHorizon: number } {
+  const basis = plants.reduce((sum, p) => sum + p.basis, 0)
+  const netSavingOverHorizon = plants.reduce(
+    (sum, p) =>
+      sum +
+      (p.tax === null
+        ? p.savingPerYear * horizonYears - p.basis
+        : calculateTaxEffect(p.basis, p.savingPerYear, horizonYears, p.tax).effect.netSavingOverHorizonAfterTax),
+    0,
+  )
+  const taxed = plants.filter((p) => p.tax !== null)
+  if (taxed.length === 0) {
+    const saving = plants.reduce((sum, p) => sum + p.savingPerYear, 0)
+    return { amortizationYears: calculateAmortizationYears(basis, saving), netSavingOverHorizon }
+  }
+  if (basis <= 0) return { amortizationYears: 0, netSavingOverHorizon }
+  const cashflow = (year: number) =>
+    plants.reduce(
+      (sum, p) => sum + (p.tax === null ? p.savingPerYear : afterTaxCashflow(year, p.basis, p.savingPerYear, p.tax)),
+      0,
+    )
+  // Wie `amortizationYearsAfterTax`: bis zur längsten Abschreibung Jahr für Jahr, danach konstant.
+  const variableYears = Math.max(1, ...taxed.map((p) => Math.floor(p.tax!.depreciationYears ?? 0)))
+  let cumulative = 0
+  for (let year = 1; year <= variableYears; year++) {
+    const value = cashflow(year)
+    if (value > 0 && cumulative + value >= basis) {
+      return { amortizationYears: year - 1 + (basis - cumulative) / value, netSavingOverHorizon }
+    }
+    cumulative += value
+  }
+  const steady = cashflow(variableYears + 1)
+  return {
+    amortizationYears: steady > 0 ? variableYears + (basis - cumulative) / steady : Infinity,
+    netSavingOverHorizon,
+  }
+}
+
 /**
  * `amortizationYears` = `netInvestment ÷ totalSavingPerYear` (§3.9).
  * [ANNAHME, Pflichtenheft schweigt dazu] Zwei Grenzfälle, die sonst NaN/±Infinity aus einer

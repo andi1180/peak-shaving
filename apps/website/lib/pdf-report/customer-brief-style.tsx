@@ -51,6 +51,12 @@ export function fitText(text: string, width: number, size: number, bold = false)
   return `${cut.trimEnd()}…`
 }
 
+/** Breite einer Zahl in Inter Bold in em, mit fontkit gemessen (Ziffern, Trenner, €) plus 2 %. */
+export function numberWidthEm(text: string): number {
+  const em: Record<string, number> = { '.': 0.334, ',': 0.334, ' ': 0.237, '€': 0.685, '−': 0.6 }
+  return [...text].reduce((sum, ch) => sum + (/[0-9]/.test(ch) ? 0.62 : (em[ch] ?? 0.6)), 0) * 1.02
+}
+
 export const runsText = (runs: BriefRun[]) => runs.map((r) => r.text).join('')
 
 // ── Stile ───────────────────────────────────────────────────────────────────────────────────────
