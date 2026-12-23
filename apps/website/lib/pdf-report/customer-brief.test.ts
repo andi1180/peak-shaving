@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { EXECUTIVE_SUMMARY_CASES, PLANNED_PV_SUMMARY_CASES } from '@/test/executive-summary-cases'
 import { renderCustomerBrief } from '@/test/customer-brief-render'
-import { buildCustomerBrief, type CustomerBrief } from './customer-brief'
+import { buildCustomerBrief, splitHeroApplies, type CustomerBrief } from './customer-brief'
 import { briefEur, customerBriefCopy, customerBriefTexts, yearsDative } from './customer-brief-copy'
-import { paybackChartOf } from './customer-brief-document'
+import { paybackChartOf } from './customer-brief-charts'
+import { customerBriefLayout, customerBriefPageFill } from './customer-brief-document'
 import { buildExecutiveSummary } from './executive-summary'
 import { headlineStorageOf, taxEffectOf } from './headline-storage'
 import { plannedPvFirstOf } from './planned-pv'
@@ -99,7 +100,7 @@ describe('Kurzfassung für den Kunden', () => {
       const brief = buildCustomerBrief(input)
       const kinds = {
         pv: ['payback', 'saving'],
-        storage: ['payback'],
+        storage: ['payback', 'split'],
         tariff: ['saving'],
         none: ['none'],
       }
@@ -110,6 +111,12 @@ describe('Kurzfassung für den Kunden', () => {
       const { pages, layoutPages } = await renderCustomerBrief(input, name)
       expect([1, 2]).toContain(layoutPages)
       expect(pages, 'gerenderte Seiten = geplante Seiten').toBe(layoutPages)
+      // Keine Seite endet unter zwei Dritteln, ausser die Kurzfassung hat nur eine.
+      const copy = customerBriefCopy(brief)
+      const fill = customerBriefPageFill(brief, copy, customerBriefLayout(brief, copy))
+      if (fill.length === 2 && brief.case !== 'pv') {
+        for (const f of fill) expect(f, `${name}: Seite gefüllt`).toBeGreaterThanOrEqual(2 / 3)
+      }
     },
     30_000,
   )
@@ -122,6 +129,113 @@ describe('Kurzfassung für den Kunden', () => {
     tampered.measure!.paybackYears += 0.05
     tampered.payback!.points.at(-1)!.eur += 1
     expect(mismatches(input, tampered)).toHaveLength(2)
+  })
+
+  /** Die Fälle mit vollem Speicherfall (Stufe „ohne Anschaffung" als Jahreswert). */
+  const storageCases = Object.entries(CASES).filter(([, input]) => {
+    const brief = buildCustomerBrief(input)
+    return brief.case === 'storage' && !buildExecutiveSummary(input).simple
+  })
+
+  it('geteilter Kasten genau dann, wenn der Tarifwechsel mindestens so viel bringt wie der Speicher', () => {
+    const [, input] = storageCases.find(([, i]) => buildCustomerBrief(i).hero.kind === 'split')!
+    const s = buildExecutiveSummary(input)
+    const brief = buildCustomerBrief(input)
+    const storage = brief.measure!.savingPerYearEur
+    const withStage = (eur: number) => ({
+      ...s,
+      stages: s.stages.map((st) =>
+        st.id === 'ohne-anschaffung' ? { ...st, savingPerYearEur: eur } : st,
+      ),
+    })
+    expect(splitHeroApplies('storage', withStage(storage + 1), brief.measure)).toBe(true)
+    expect(splitHeroApplies('storage', withStage(storage), brief.measure)).toBe(true)
+    expect(splitHeroApplies('storage', withStage(storage - 1), brief.measure)).toBe(false)
+    // Positivkontrolle: als einfache Fassung (Tarif über N Tage) nie geteilt.
+    expect(
+      splitHeroApplies(
+        'storage',
+        { ...withStage(storage + 1), simple: s.simple ?? ({} as never) },
+        brief.measure,
+      ),
+    ).toBe(false)
+  })
+
+  it.each(storageCases.map(([name]) => name))(
+    '%s: Gesamtersparnis, Ring und Stromkosten passen zur Vorderseite',
+    (name) => {
+      const input = CASES[name]!
+      const s = buildExecutiveSummary(input)
+      const brief = buildCustomerBrief(input)
+      const stage = s.stages.find((st) => st.id === 'ohne-anschaffung')?.savingPerYearEur ?? 0
+      if (brief.hero.kind === 'split') {
+        expect(brief.hero.totalEur).toBe(s.header.savingPerYearEur)
+        expect(Math.abs(brief.ring!.totalEur - s.header.savingPerYearEur)).toBeLessThanOrEqual(1)
+      }
+      if (stage > 0) {
+        // Heute (bzw. neuer Vertragspreis) − Tarif ohne Speicher = Tarifanteil im Ring, auf 1 € genau.
+        expect(brief.costs, `${name}: Stromkosten fehlen`).not.toBeNull()
+        const [from, to] = brief.costs!.bars
+        const ringSwitch = brief.ring?.parts.find((p) => p.key === 'switch')?.eur ?? stage
+        expect(Math.abs(from!.eur - to!.eur - ringSwitch)).toBeLessThanOrEqual(1)
+      }
+    },
+  )
+
+  /** Wie oft ein Betrag in den Texten von Seite 1 vorkommt. */
+  const pageOneCount = (copy: ReturnType<typeof customerBriefCopy>, amount: string) =>
+    customerBriefTexts({
+      ...copy,
+      peaks: null,
+      ring: null,
+      ringSentence: null,
+      storageAside: null,
+      outlook: null,
+      incentives: null,
+      footnotes: { page1: [], page2: [] },
+    }).body.split(amount).length - 1
+
+  it('der Tarifbetrag steht auf Seite 1 nie doppelt', () => {
+    const control = customerBriefCopy(buildCustomerBrief(storageCases[0]![1]))
+    expect(
+      pageOneCount({ ...control, tariffLine: 'rund 8.000 € und 8.000 €' }, '8.000 €'),
+    ).toBeGreaterThanOrEqual(2)
+    for (const [name, input] of Object.entries(CASES)) {
+      const brief = buildCustomerBrief(input)
+      if (brief.case !== 'storage' && brief.case !== 'pv') continue
+      const s = buildExecutiveSummary(input)
+      const tariff = s.simple
+        ? (s.simple.switchSavingEur ?? 0)
+        : (s.stages.find((st) => st.id === 'ohne-anschaffung')?.savingPerYearEur ?? 0)
+      if (!(tariff > 0)) continue
+      expect(pageOneCount(customerBriefCopy(brief), briefEur(tariff)), name).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('der Gerätename steht vollständig in der Investitionskachel', () => {
+    const named = Object.entries(CASES).filter(([, i]) => buildCustomerBrief(i).measure?.device)
+    expect(named.length).toBeGreaterThan(0)
+    for (const [name, input] of named) {
+      const brief = buildCustomerBrief(input)
+      const lines = customerBriefCopy(brief).tiles!.invest.sub
+      expect(lines, name).toContain(brief.measure!.device!.name)
+      expect(lines.join(' '), name).not.toContain('…')
+    }
+    // Positivkontrolle: ein gekürzter Name fiele auf.
+    expect(['Speicher mit 29,2 kWh', 'Kostal & Dyness…']).not.toContain(
+      'Kostal & Dyness Retrofit S',
+    )
+  })
+
+  it('Privat: kein Wort zur Steuer', () => {
+    const STEUER = /Steuer/
+    expect(STEUER.test('Förderung und Steuer')).toBe(true)
+    const privat = Object.entries(CASES).filter(([, i]) => buildCustomerBrief(i).privat)
+    expect(privat.length).toBeGreaterThan(0)
+    for (const [name, input] of privat) {
+      const { body, footnotes } = customerBriefTexts(customerBriefCopy(buildCustomerBrief(input)))
+      expect(`${body} ${footnotes}`.match(STEUER), name).toBeNull()
+    }
   })
 
   const FORBIDDEN = /Amortisation|Lastgang|Leistungspreis|Kappung|Dispatch|EPEX|HOURLY/i

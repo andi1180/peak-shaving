@@ -10,22 +10,17 @@ COOLiN ENERGY                                                          Kurzfassu
 
      8.000 €
      ohne Investition
+     Sie wechseln nur den Tarif.
 
-
-
-
-   Ihre Investition                                        Sie sparen jedes Jahr rund
-
-
-   0€                                                      8.000 €
-   Sie wechseln nur den Tarif.                             mit einem passenden Tarif
 
 
 
 Ihre Stromkosten pro Jahr
+
 Heute                                                                                      34.800 €
 
 Mit passendem Tarif                                                            26.800 €
+
 
 
 Ihre Stromspitzen
@@ -39,6 +34,7 @@ zahlen Sie.
 
     0
         Mär      Apr                 Mai                 Jun                 Jul                 Aug
+
 
 
 

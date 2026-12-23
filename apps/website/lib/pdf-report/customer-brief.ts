@@ -1,5 +1,6 @@
 import {
   displayedPriceBasis,
+  displayedPriceLabel,
   effectiveBillingModel,
   type BatteryTaxEffect,
   type Country,
@@ -66,9 +67,22 @@ export type BriefHero =
       existingStorage: boolean
     }
   | { kind: 'none'; unknownTariff: boolean }
+  /**
+   * Fall Speicher, wenn der Tarifwechsel (Jahreswert) mindestens so viel bringt wie der Speicher:
+   * links die Gesamtersparnis der Vorderseite, rechts die Rückzahlzeit des Speichers.
+   */
+  | {
+      kind: 'split'
+      totalEur: number
+      tariffEur: number
+      upperBound: boolean
+      years: number
+      atLeast: boolean
+      afterLine: boolean
+    }
 
 export type BriefCostBar = {
-  id: 'today' | 'new-price' | 'with-pv' | 'recommended'
+  id: 'today' | 'new-price' | 'contract' | 'with-pv' | 'recommended'
   eur: number
   emphasis: boolean
 }
@@ -112,6 +126,8 @@ export type BriefIncentives = {
   /** Gewerbe ohne Steuerangaben: ein Satz, dass sie fehlen. Privat: kein Wort. */
   taxMissing: boolean
   taxRatePercent: number | null
+  /** Weder Förderung noch Steuerwirkung eingetragen: statt der Karten ein schmaler Kasten. */
+  nothingEntered: boolean
 }
 
 export type BriefPeaks = {
@@ -127,6 +143,8 @@ export type CustomerBrief = {
   case: CustomerBriefCase
   customerName: string | null
   gross: boolean
+  /** „netto" bzw. „inkl. 20 % USt" — aus `displayedPriceLabel`. */
+  priceLabel: string
   privat: boolean
   hasLeistungspreis: boolean
   basis: ExecutiveSummary['header']['basis']
@@ -134,13 +152,16 @@ export type CustomerBrief = {
   ratesAsOfDate: string | null
   hero: BriefHero
   measure: BriefMeasure | null
-  /** Zwei Kacheln — in Fall PV/Speicher mit Investition und im Fall Tarif. */
-  tiles: { investEur: number | null; savingEur: number; upperBound: boolean } | null
+  /** Zwei Kacheln — in Fall PV/Speicher mit Investition. */
+  tiles: { investEur: number; savingEur: number; upperBound: boolean } | null
   /** „So kommt Ihr Geld zurück": nur mit Investition und höchstens 20 Jahren. */
   payback: { years: number; points: { year: number; eur: number }[] } | null
   costs: { measuredDays: number | null; bars: BriefCostBar[] } | null
-  /** Tarifersparnis neben PV oder Speicher. */
-  tariffLine: { eur: number; measuredDays: number | null } | null
+  /**
+   * Tarifersparnis neben PV oder Speicher — `prominent`, wenn sie mindestens so gross ist wie die
+   * Ersparnis der Hauptmaßnahme (dann eine Kachel statt einer Zeile). Entfällt im geteilten Kasten.
+   */
+  tariffLine: { eur: number; measuredDays: number | null; prominent: boolean } | null
   peaks: BriefPeaks | null
   ring: BriefRing | null
   ringSentence: BriefRingSentence | null
@@ -226,11 +247,42 @@ function caseOf(s: ExecutiveSummary): CustomerBriefCase {
 const measuredDaysOf = (s: ExecutiveSummary): number | null =>
   s.header.basis === 'measured' ? s.header.measuredDays : null
 
+/**
+ * Bringt der Tarifwechsel allein mindestens so viel wie der Speicher, ist er der grössere Vorteil
+ * und gehört nach vorn. Nur auf der vollen Vorderseite: dort ist die Stufe ein Jahreswert.
+ */
+export function splitHeroApplies(
+  c: CustomerBriefCase,
+  s: ExecutiveSummary,
+  measure: BriefMeasure | null,
+) {
+  const tariff = stageEur(s)
+  return (
+    c === 'storage' &&
+    measure !== null &&
+    !s.simple &&
+    s.stages.some((stage) => stage.id === 'ohne-anschaffung') &&
+    tariff > 0 &&
+    tariff >= measure.savingPerYearEur
+  )
+}
+
 function heroOf(
   c: CustomerBriefCase,
   s: ExecutiveSummary,
   measure: BriefMeasure | null,
 ): BriefHero {
+  if (measure && splitHeroApplies(c, s, measure)) {
+    return {
+      kind: 'split',
+      totalEur: s.header.savingPerYearEur,
+      tariffEur: stageEur(s),
+      upperBound: measure.upperBound,
+      years: measure.paybackYears,
+      atLeast: measure.upperBound,
+      afterLine: measure.paybackYears <= measure.horizonYears,
+    }
+  }
   if (measure) {
     return {
       kind: 'payback',
@@ -305,6 +357,7 @@ function costsOf(c: CustomerBriefCase, s: ExecutiveSummary): CustomerBrief['cost
       ],
     }
   }
+  if (c === 'storage') return storageCostsOf(s)
   if (c === 'tariff') {
     const today = way('today')
     const recommended = s.ways.find((w) => w.isRecommended)
@@ -324,10 +377,46 @@ function costsOf(c: CustomerBriefCase, s: ExecutiveSummary): CustomerBrief['cost
   return null
 }
 
-function tariffLineOf(c: CustomerBriefCase, s: ExecutiveSummary): CustomerBrief['tariffLine'] {
-  if (c !== 'pv' && c !== 'storage') return null
+/**
+ * Fall Speicher: „Heute" (beim eigenen Vertrag dessen neuer Preis) und der Tarif OHNE Speicher, auf
+ * den sich die Stufe „ohne Anschaffung" bezieht — der Tarif, auf dem der Speicher läuft. Die
+ * Differenz ist der Tarifanteil im Ring; geht die Gleichung nicht auf, entfällt der Block.
+ */
+function storageCostsOf(s: ExecutiveSummary): CustomerBrief['costs'] {
+  const tariff = stageEur(s)
+  if (s.simple || !(tariff > 0)) return null
+  const way = (id: string) => s.ways.find((w) => w.id === id)
+  const reference = s.ownContract ? way('comparison') : way('today')
+  const side = s.storage!.fixedSide
+  const withoutStorage = way(
+    side === 'own' ? 'today' : side === 'comparison' ? 'comparison' : 'spot',
+  )
+  if (!reference || !withoutStorage) return null
+  if (Math.abs(reference.costPerYearEur - withoutStorage.costPerYearEur - tariff) > 1) return null
+  return {
+    measuredDays: null,
+    bars: [
+      { id: s.ownContract ? 'contract' : 'today', eur: reference.costPerYearEur, emphasis: false },
+      { id: 'recommended', eur: withoutStorage.costPerYearEur, emphasis: true },
+    ],
+  }
+}
+
+function tariffLineOf(
+  c: CustomerBriefCase,
+  s: ExecutiveSummary,
+  hero: BriefHero,
+  mainSavingEur: number | null,
+): CustomerBrief['tariffLine'] {
+  if ((c !== 'pv' && c !== 'storage') || hero.kind === 'split') return null
   const eur = tariffSavingOf(s)
-  return roundBriefEur(eur) > 0 ? { eur, measuredDays: s.simple ? measuredDaysOf(s) : null } : null
+  if (roundBriefEur(eur) <= 0) return null
+  return {
+    eur,
+    measuredDays: s.simple ? measuredDaysOf(s) : null,
+    // Ein Betrag über N Tage gegen einen Jahreswert: nur der Vergleich, nie eine Summe.
+    prominent: mainSavingEur !== null && eur >= mainSavingEur,
+  }
 }
 
 function peaksOf(s: ExecutiveSummary): BriefPeaks | null {
@@ -461,6 +550,9 @@ function incentivesOf(
         : null,
     taxMissing: !privat && !showTax,
     taxRatePercent: showTax ? tax.taxRatePercent : null,
+    nothingEntered:
+      !measure.hasSubsidy &&
+      !(showTax && (effect.ifbEffect > 0 || effect.annualDepreciationEffect > 0)),
   }
 }
 
@@ -476,9 +568,10 @@ export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
         savingEur: c === 'pv' ? s.plannedPvFirst!.valueEur : measure.savingPerYearEur,
         upperBound: measure.upperBound,
       }
-    : c === 'tariff'
-      ? { investEur: null, savingEur: tariffSavingOf(s), upperBound: false }
-      : null
+    : null
+  const hero = heroOf(c, s, measure)
+  const mainSavingEur =
+    c === 'pv' ? s.plannedPvFirst!.valueEur : c === 'storage' ? s.storage!.savingPerYearEur : null
 
   const ring = c === 'pv' ? pvRingOf(s) : c === 'storage' ? storageRingOf(s) : null
   const showRing = ring !== null && ring.parts.length >= 2
@@ -501,17 +594,18 @@ export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
     case: c,
     customerName: s.header.customerName,
     gross: privat,
+    priceLabel: displayedPriceLabel(input.analysis),
     privat,
     hasLeistungspreis: s.hasLeistungspreis,
     basis: s.header.basis,
     measuredDays: s.header.measuredDays,
     ratesAsOfDate: s.ratesAsOfDate ?? null,
-    hero: heroOf(c, s, measure),
+    hero,
     measure,
     tiles,
     payback: measure ? paybackOf(measure) : null,
     costs: costsOf(c, s),
-    tariffLine: tariffLineOf(c, s),
+    tariffLine: tariffLineOf(c, s, hero, mainSavingEur),
     peaks: peaksOf(s),
     ring: showRing ? ring : null,
     ringSentence: sentencePart && ring ? { part: sentencePart, upperBound: ring.upperBound } : null,
