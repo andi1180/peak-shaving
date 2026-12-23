@@ -57,7 +57,7 @@ describe('Vorderseite mit gewähltem Tarifstand', () => {
   it('geplante PV: der Satz ohne PV nennt den Tarifstand, der Folgesatz nicht noch einmal', () => {
     const text = waysSentence(front(dated, true))
     expect(text).toMatch(
-      /^Ohne PV kostet Ihr gemessener Verbrauch mit den Netztarifen und Abgaben ab 01\.01\.2027 rund € 54\.671\. /,
+      /^Ohne PV kostet Ihr gemessener Verbrauch mit den Netzentgelten und Abgaben ab 01\.01\.2027 rund € 54\.671\. /,
     )
     expect(text).not.toContain('zahlen Sie')
     expect(text.match(/01\.01\.2027/g)).toHaveLength(1)
@@ -75,7 +75,7 @@ describe('Vorderseite mit gewähltem Tarifstand', () => {
   it('eigener Vertrag: mit geplanter PV vorangestellt, ohne PV kein Satz über heute', () => {
     const own = withRatesAsOf(muster(true), true)
     expect(waysSentence(front(own, true))).toMatch(
-      /^Ohne PV kostet Ihr gemessener Verbrauch mit den Netztarifen und Abgaben ab 01\.01\.2027 rund € 54\.671\. Zum neuen Preis Ihres eigenen Vertrags/,
+      /^Ohne PV kostet Ihr gemessener Verbrauch mit den Netzentgelten und Abgaben ab 01\.01\.2027 rund € 54\.671\. Zum neuen Preis Ihres eigenen Vertrags/,
     )
     const noPv = waysSentence(front(own))
     expect(noPv).toMatch(/^Zum neuen Preis Ihres eigenen Vertrags/)

@@ -69,4 +69,4 @@ export const ratesAsOfLabel = (date: string): string => `(Tarifstand ${date})`
 
 /** Vorderseite, geplante PV: die Kosten ohne PV als eigener Satz. */
 export const ratesAsOfWithoutPvSentence = (date: string, eur: string): string =>
-  `Ohne PV kostet Ihr gemessener Verbrauch mit den Netztarifen und Abgaben ab ${date} rund ${eur}.`
+  `Ohne PV kostet Ihr gemessener Verbrauch mit den Netzentgelten und Abgaben ab ${date} rund ${eur}.`

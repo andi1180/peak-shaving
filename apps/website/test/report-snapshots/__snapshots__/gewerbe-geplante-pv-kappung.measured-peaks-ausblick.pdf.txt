@@ -613,9 +613,9 @@ Warum diese Werte
                                                            (+0,2 % pro Jahr), gerundet.
 
  Netzentgelt, mittel         +2,5 % belegt                 Mitte aus der Entwicklung des Leistungspreises in Wien,
-                                                           Netzebene 6, von 2018 bis zum Entwurf für 2027 (+1,8 % pro
-                                                           Jahr) und einer Branchenstudie bis 2040 (+2,7 % pro Jahr),
-                                                           auf halbe Prozent aufgerundet.
+                                                           Netzebene 6, von 2018 bis 2027 (+1,8 % pro Jahr) und einer
+                                                           Branchenstudie bis 2040 (+2,7 % pro Jahr), auf halbe Prozent
+                                                           aufgerundet.
 
  Netzentgelt, hoch             +5 % belegt                 Dieselbe Branchenstudie für den Fall, dass der Stromabsatz
                                                            nicht wächst (+5,3 % pro Jahr), gerundet.
