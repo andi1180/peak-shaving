@@ -1,152 +1,182 @@
-COOLiN ENERGY                                                             Kurzfassung für Referenzfall geplante PV
+      COOLiN ENERGY                                                        Kurzfassung für Referenzfall geplante PV
+
 
 
 
 Zwei Wege, wie Sie Stromkosten sparen
 
-      Ihre Solaranlage                                        Ihr Batteriespeicher
-      ist bezahlt nach                                        ist bezahlt nach frühestens
+    Ihre PV-Anlage                                              Ihr Batteriespeicher
+    ist bezahlt nach                                            ist bezahlt nach frühestens
 
 
 
 
-      10,2                           Jahren                   7,9                     Jahren
+    10,2                     Jahren                             7,9                Jahren
+    Zusammen: bis zu 18.228 € pro Jahr, bezahlt nach frühestens 9,7 Jahren.
 
-      Zusammen: bis zu 18.200 € pro Jahr, bezahlt nach frühestens 9,7 Jahren.
+
+
+Ihre Stromkosten pro Jahr, Schritt für Schritt
+    54.339 €                −10.420 €
+
+                                                     −14.159 €
+                                                                                bis zu
+                                                                                                      bestenfalls
+                                                                             −4.069 €
+                                                                                                    25.691 €
+
+
+
+
+        Heute                 Neuer                  PV-Anlage                Speicher                 Künftig
+  gemessenes Jahr          Vertragspreis         Investition 145.000 €   Investition 32.000 €     mit PV-Anlage und
+                          kommt von selbst                                                             Speicher
+
+
+
+Ihre Stromkosten heute                                        Unser Vorschlag
+                                                                1    PV-Anlage bauen. Sie bringt rund
+                            Energie           32.337 €               dreimal so viel wie der Speicher.
+     54.339 €               Netz                8.281 €
+                                                                2    Speicher mitplanen. Er ist nach
+       pro Jahr             Stromspitzen        9.764 €              frühestens 7,9 Jahren bezahlt. Er rechnet
+                            Abgaben             3.957 €              sich nur, wenn er die Spitzen rechtzeitig
+                                                                     abfängt.
+
+                                                                3    Beim Stromvertrag bleiben. Ihr neuer
+                                                                     Preis kommt von selbst. Ein
+                                                                     Börsenpreis-Tarif wäre im gemessenen
+                                                                     Jahr teurer gewesen.
+
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt. Speicher:
+Höchstwert. Schätzung, keine Zusage. Stromkosten mit Gebühr für Stromspitzen. Gerechnet mit Ihren Messwerten von
+365 Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 1 von 3
+      COOLiN ENERGY                                                                 Kurzfassung für Referenzfall geplante PV
 
 
 
 
   1
-         Ihre Solaranlage
+         Ihre PV-Anlage
          Sie kaufen weniger Strom, weil Sie ihn selbst erzeugen.
 
+Sie investieren einmalig                 So kommt das Geld zurück
+145.000 €                                                                                                       bezahlt      +39.062 €
+PV-Anlage mit 145 kWp
+                                          Start   1       2         3    4    5         6       7     8     9     10
+Sie sparen jedes Jahr rund                                                                                                  11       12 13 J.
 
-  Sie investieren einmalig                                     Sie sparen jedes Jahr rund
-
-  145.000 €                                                    14.200 €
-  Solaranlage mit 145 kWp                                      weniger Strom vom Netz
-
-
-
-So kommt das Geld für die Solaranlage zurück
-                                                                                    bezahlt            +39.100 €
- Start     1        2       3        4       5       6        7       8        9      10
-                                                                                              11        12 13 Jahre
+14.159 €
+weniger Strom vom Netz
 
 
+Bezahlt nach
 
-
-−145.000 €
-
-Ihre Stromkosten pro Jahr
-Heute                                                                                              44.600 €
-Neuer Strompreis                                                                     34.200 €
-Mit Solaranlage                                                    20.000 €
-
-
-Alle Beträge netto und gerundet, vor Förderung und Steuer, bei gleichbleibenden Preisen. Stromkosten     Seite 1 von 3
-ohne Leistungspreis. Erzeugung der Solaranlage geschätzt. Gerechnet mit Ihren Messwerten von 365
-Tagen. Schätzung, keine Zusage.
-COOLiN ENERGY                                                              Kurzfassung für Referenzfall geplante PV
+10,2 Jahren
+danach bleibt die Ersparnis Ihnen          −145.000 €
 
 
 
- 2
-          Ihr Batteriespeicher
-          Er senkt nicht Ihren Verbrauch, sondern Ihre teuren Stromspitzen.
+  2
+         Ihr Batteriespeicher
+         Er senkt nicht Ihren Verbrauch, sondern Ihre teuren Stromspitzen.
+
+Sie investieren einmalig                 So kommt das Geld zurück
+32.000 €                                                                                                         bezahlt         +8.688 €
+Synthetik 100 kWh / 50 kW
+                                          Start       1         2        3    4             5       6       7
+                                                                                                                       8         9      10 J.
+Sie sparen jedes Jahr bis zu
+
+4.069 €
+günstiger laden, weniger Spitzen
 
 
-   Sie investieren einmalig                                      Sie sparen jedes Jahr bis zu
+Bezahlt nach frühestens
 
-   32.000 €                                                      4.100 €
-   Speicher mit 100 kWh                                          weniger Netzgebühr für Stromspitzen
-   Synthetik 100 kWh / 50 kW
-
+7,9 Jahren
+wenn er die Spitzen abfängt                −32.000 €
 
 
-Ihre Stromspitzen im letzten Jahr
-Jeder Balken ist ein Tag. Je höher die höchste Spitze im Monat, desto mehr Netzgebühr
-zahlen Sie. Der Speicher kann die roten Spitzen abfangen.
-   Höchste Leistung pro Tag              Das kann der Speicher abfangen
-  200
-   kW
+Ihre Stromspitzen
+Die höchste Viertelstunde eines Monats bestimmt die Gebühr für den ganzen Monat. Den roten
+Teil kann der Speicher bestenfalls abfangen.
+   bleibt       fängt der Speicher ab       Zahl: höchste Leistung in kW
+                                  189                                   183
+
+             142                                                                                           140
+   120                 124                  123           124                     125           123                        122         125
 
 
 
 
-     0
-           Dez       Jän       Feb    Mär       Apr      Mai       Jun      Jul       Aug       Sep     Okt       Nov
+   Dez       Jän       Feb        Mär       Apr           Mai           Jun       Jul           Aug        Sep             Okt         Nov
 
 
-So kommt das Geld für den Speicher zurück
-                                                                                      bezahlt              +8.700 €
-  Start          1         2         3          4          5          6           7
-                                                                                            8          9      10 Jahre
+Rot ist der bestmögliche Fall im Rückblick, deshalb „bis zu“ und „frühestens“. Alle Beträge netto, vor Förderung und Steuer,
+bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt. Speicher: Höchstwert. Schätzung, keine Zusage.
 
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                             www.coolin.at · Seite 2 von 3
+       COOLiN ENERGY                                                    Kurzfassung für Referenzfall geplante PV
 
-
-
-−32.000 €
-
-
-
-   Unser Rat
-   Er rechnet sich nur, wenn er die Spitzen wirklich rechtzeitig abfängt.
-
-
-
-
-Rote Spitzen: der bestmögliche Fall im Rückblick, deshalb „bis zu“ und „frühestens“. Alle Beträge netto und Seite 2 von 3
-gerundet, vor Förderung und Steuer. Schätzung, keine Zusage.
-COOLiN ENERGY                                                       Kurzfassung für Referenzfall geplante PV
 
 
 
  3
-       Die Gesamtrechnung
-       Solaranlage und Speicher zusammen, Schritt für Schritt.
+          Die Gesamtrechnung
+          PV-Anlage und Speicher zusammen, Schritt für Schritt.
 
+ Schritt 1: Was die Anlage selbst verdient                      PV-Anlage          Speicher       Gesamtanlage
 
+ Investition                                                    145.000 €         32.000 €            177.000 €
 
+ Ersparnis pro Jahr                                               14.159 €   bis zu 4.069 €     bis zu 18.228 €
 
-         bis zu
-                               Solaranlage                      Speicher
-     18.200 €                  14.200 €                         bis zu 4.100 €
-       pro Jahr
+ Bezahlt nach                                              10,2 Jahren           7,9 Jahren          9,7 Jahren
 
-
-
-
-                                                     Solaranlage                Speicher    Gesamtanlage
- Schritt 1: Was die Anlage selbst verdient
-
- Investition                                          145.000 €                 32.000 €            177.000 €
-
- Ersparnis pro Jahr                                      14.159 €      bis zu 4.069 €      bis zu 18.228 €
-
- Bezahlt nach                                      10,2 Jahren            7,9 Jahren           9,7 Jahren
  Schritt 2: Danach kommt die Förderung
 
- Förderung                                            −20.000 €            noch offen           −20.000 €
+ Förderung                                                   −20.000 €           noch offen           −20.000 €
 
- Bezahlt nach, mit Förderung                        8,8 Jahren            7,9 Jahren          8,6 Jahren
+ Bezahlt nach, mit Förderung                                8,8 Jahren           7,9 Jahren          8,6 Jahren
 
 Die Steuer ist hier nicht eingerechnet.
 
 
 
-
-   Ihr Endergebnis für die Gesamtanlage
-   bezahlt nach frühestens                                das bleibt Ihnen nach 10 Jahren, bis zu
-
+     Das Endergebnis für die Gesamtanlage
+     bezahlt nach frühestens                                das bleibt Ihnen nach 10 Jahren, bis zu
 
 
-   8,6 Jahren                                             25.300 €
-   nach Förderung, Steuer nicht eingerechnet. Danach sparen Sie Jahr für Jahr weiter.
-
+     8,6 Jahren                                             25.274 €
+     mit Förderung für die PV-Anlage, für den Speicher noch offen, vor Steuer. Danach sparen Sie Jahr für
+     Jahr weiter.
 
 
 
-Speicher: Höchstwert. Rechenweg und Annahmen stehen im ausführlichen Bericht.                       Seite 3 von 3
+So kommt das Geld zurück
+PV-Anlage und Speicher zusammen
+                                                                                          bezahlt    +25.274 €
+  Start          1        2          3       4         5            6        7        8
+                                                                                                 9         10 J.
+
+
+
+
+  −157.000 €
+
+
+
+               Ihr Ansprechpartner                                                        +43 676 76 30456
+               Martin Neubauer, CEO                                                        energy@coolin.at
+
+
+
+
+Ohne Wartung und Versicherung. Alle Annahmen stehen im ausführlichen Bericht.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                         www.coolin.at · Seite 3 von 3
 

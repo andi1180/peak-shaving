@@ -1,398 +1,304 @@
-import { Line, Path, Polyline, Rect, Svg, Text, View } from '@react-pdf/renderer'
-import { countryDisplay } from 'shared'
+import { Line, Path, Rect, Svg, Text, View } from '@react-pdf/renderer'
 
-import type { BriefPeaks, BriefRingPart, CustomerBrief } from './customer-brief'
-import type { CustomerBriefCopy } from './customer-brief-copy'
+import type { BriefPeaks } from './customer-brief'
+import type {
+  BriefCostsCopy,
+  BriefPaybackCopy,
+  BriefWaterfallColumn,
+  CustomerBriefCopy,
+} from './customer-brief-copy'
 import {
   BRIEF_CONTENT_WIDTH,
-  fitText,
+  fitSize,
   GRAY,
+  Label,
+  LABEL_LINE,
+  linesOf,
   muted,
   RED,
+  SECTION_H,
+  sectionTitle,
+  SLATE,
   SMALL_PT,
+  STAGE_COLOR,
   text,
   TEXT_PT,
-  title,
+  type ChartLabel,
 } from './customer-brief-style'
-import { arcPath } from './executive-summary-donut'
 import { textWidthAt } from './executive-summary-charts'
-import { capOfDay, niceCeil, splitAtCap } from './executive-summary-load-chart'
-import { CHART_COLORS, PDF_COLORS } from './theme'
-
-export const RING_SIZE = 108
+import { arcPath } from './executive-summary-donut'
+import { PDF_COLORS } from './theme'
 
 /** Die Diagramme der Kurzfassung: native react-pdf-Zeichnung, Beschriftung als Text, nichts unter 9 pt. */
 
-// ── „So kommt Ihr Geld zurück" ──────────────────────────────────────────────────────────────────
+const W = BRIEF_CONTENT_WIDTH
 
-const PB_LABEL_PT = 10
-const PB_AMOUNT_PT = 12
-const PB_BAND = 16
-const PB_LABEL_ROW = 14
+// ── Stromkosten: Wasserfall ─────────────────────────────────────────────────────────────────────
 
-type Box = { x: number; y: number; w: number; h: number }
-const overlaps = (a: Box, b: Box, pad = 2) =>
-  a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h && b.y < a.y + a.h
+const WF_END_PT = 15
+const WF_STAGE_PT = 12.75
+const WF_NAME_PT = 11.25
+const WF_SUB_PT = 9.4
+/** Sehr kleine Stufen bleiben sichtbar. */
+const WF_MIN_BAR = 1.5
+const WF_BAR_SHARE = 0.6
+const isEnd = (c: BriefWaterfallColumn) => c.id === 'today' || c.id === 'future'
 
-export type PaybackLabel = {
-  text: string
-  x: number
-  y: number
-  w: number
-  bold: boolean
-  color: string
-  size: number
+export type WaterfallLayout = {
+  bars: { id: BriefWaterfallColumn['id']; x: number; y: number; w: number; h: number }[]
+  connectors: { x1: number; x2: number; y: number }[]
+  labels: ChartLabel[]
+  slot: number
 }
 
-export type PaybackChartLayout = {
-  axisY: number
-  bars: { x: number; y: number; w: number; h: number; positive: boolean }[]
-  marker: { x: number; y1: number; y2: number }
-  labels: PaybackLabel[]
-}
-
-/** Geometrie des Rückflusses: Balken je Jahr, Marke „bezahlt", Beschriftungen ohne Überdeckung. */
-export function paybackChartOf(
-  points: { year: number; eur: number }[],
-  paybackYears: number,
-  texts: Pick<
-    NonNullable<CustomerBriefCopy['payback']>,
-    'startAmount' | 'endAmount' | 'paid' | 'yearLabels'
-  >,
+/** Geometrie des Wasserfalls: Balken ab null, Stufen schwebend, Beträge darüber. */
+export function waterfallChartOf(
+  columns: BriefWaterfallColumn[],
   width: number,
   height: number,
-): PaybackChartLayout {
-  const values = points.map((p) => p.eur)
-  const minV = Math.min(0, ...values)
-  const maxV = Math.max(0, ...values)
-  const top = PB_BAND + 4
-  const bottom = height - PB_BAND - 4
-  let scale = (bottom - top) / (maxV - minV || 1)
-  let axisY = top + maxV * scale
-  if (axisY - top < PB_LABEL_ROW) {
-    axisY = top + PB_LABEL_ROW
-    scale = (bottom - axisY) / (-minV || 1)
+): WaterfallLayout {
+  const slot = width / columns.length
+  const w = slot * WF_BAR_SHARE
+  const sizeOf = (c: BriefWaterfallColumn) => (isEnd(c) ? WF_END_PT : WF_STAGE_PT)
+  const amountW = (c: BriefWaterfallColumn, size: number) => textWidthAt(c.amount, size, true)
+  const shrink = Math.min(1, ...columns.map((c) => (slot - 4) / amountW(c, sizeOf(c))))
+  const amountSize = (c: BriefWaterfallColumn) => Math.max(9, sizeOf(c) * shrink)
+  const labelH = (c: BriefWaterfallColumn) =>
+    amountSize(c) * LABEL_LINE + (c.qualifier ? SMALL_PT * LABEL_LINE : 0) + 3
+
+  const topOf = (c: BriefWaterfallColumn) => Math.max(c.fromEur, c.toEur)
+  const max = Math.max(1, ...columns.map(topOf))
+  // So viel Rand oben, dass jede Beschriftung über ihrem Balken Platz hat.
+  let pad = 0
+  for (let i = 0; i < 4; i += 1) {
+    const scale = (height - pad) / max
+    pad = Math.max(pad, ...columns.map((c) => labelH(c) - (max - topOf(c)) * scale))
   }
-  if (maxV > 0 && bottom - axisY < PB_LABEL_ROW) {
-    axisY = bottom - PB_LABEL_ROW
-    scale = (axisY - top) / maxV
-  }
-  const slot = width / points.length
-  const barW = Math.min(slot * 0.64, 40)
-  const center = (k: number) => slot * (k + 0.5)
-  const bars = points.map((p, k) => {
-    const h = Math.abs(p.eur) * scale
-    return {
-      x: center(k) - barW / 2,
-      y: p.eur >= 0 ? axisY - h : axisY,
-      w: barW,
-      h,
-      positive: p.eur > 0,
+  const y = (eur: number) => height - (Math.max(0, eur) / max) * (height - pad)
+
+  const bars = columns.map((c, i) => {
+    const top = y(topOf(c))
+    const h = Math.max(WF_MIN_BAR, y(Math.min(c.fromEur, c.toEur)) - top)
+    return { id: c.id, x: slot * i + (slot - w) / 2, y: top, w, h }
+  })
+  const connectors = columns.slice(0, -1).map((c, i) => ({
+    x1: bars[i]!.x + w + 2,
+    x2: bars[i + 1]!.x - 2,
+    y: y(c.toEur),
+  }))
+  const labels = columns.flatMap((c, i): ChartLabel[] => {
+    const size = amountSize(c)
+    const top = bars[i]!.y - labelH(c)
+    const center = slot * (i + 0.5)
+    const label = (value: string, at: number, pt: number, bold: boolean, color: string) => {
+      const lw = Math.min(slot - 4, textWidthAt(value, pt, bold))
+      return { text: value, x: center - lw / 2, y: at, w: lw, size: pt, bold, color }
     }
+    return [
+      ...(c.qualifier ? [label(c.qualifier, top, SMALL_PT, false, muted)] : []),
+      label(
+        c.amount,
+        top + (c.qualifier ? SMALL_PT * LABEL_LINE : 0),
+        size,
+        true,
+        PDF_COLORS.ink,
+      ),
+    ]
   })
-  const markerX = center(0) + paybackYears * slot
-
-  const labels: PaybackLabel[] = []
-  const place = (label: PaybackLabel) => {
-    const box = { x: label.x, y: label.y, w: label.w, h: label.size * 1.2 }
-    if (labels.some((l) => overlaps(box, { x: l.x, y: l.y, w: l.w, h: l.size * 1.2 }))) return false
-    labels.push(label)
-    return true
-  }
-  const clampX = (x: number, w: number) => Math.min(Math.max(x, 0), width - w)
-
-  // Beträge zuerst: Start unter dem ersten Balken, Ende über dem letzten.
-  const startW = textWidthAt(texts.startAmount, PB_AMOUNT_PT, true)
-  place({
-    text: texts.startAmount,
-    x: 0,
-    y: axisY - minV * scale + 3,
-    w: startW,
-    bold: true,
-    color: muted,
-    size: PB_AMOUNT_PT,
-  })
-  const endW = textWidthAt(texts.endAmount, PB_AMOUNT_PT + 1, true)
-  const endY = bars.at(-1)!.y - (PB_AMOUNT_PT + 1) * 1.2 - 2
-  place({
-    text: texts.endAmount,
-    x: width - endW,
-    y: endY,
-    w: endW,
-    bold: true,
-    color: PDF_COLORS.accent,
-    size: PB_AMOUNT_PT + 1,
-  })
-
-  // „bezahlt" mittig über der Marke; stösst es an den Endbetrag, links daneben, sonst eine Zeile tiefer.
-  const paidW = textWidthAt(texts.paid, 11, true)
-  const markerTop = Math.min(top, endY)
-  const paid = (x: number, y: number) =>
-    place({
-      text: texts.paid,
-      x: clampX(x, paidW),
-      y,
-      w: paidW,
-      bold: true,
-      color: PDF_COLORS.ink,
-      size: 11,
-    })
-  // Reicht der Platz über der Achse nicht, steht „bezahlt" unter ihr, rechts der Marke: dort liegen
-  // nur die Jahreszahlen der Balken über null, die Balken unter null stehen links der Marke.
-  const above = [markerX - paidW / 2, markerX - paidW - 4].some((x) => paid(x, markerTop - 2))
-  const belowY = axisY + PB_LABEL_ROW + 4
-  if (!above) [markerX + 4, markerX - paidW / 2].some((x) => paid(x, belowY))
-
-  // Jahreszahlen an der Achse: über ihr bei Balken unter null, darunter bei Balken über null.
-  const yearLabel = (k: number) => {
-    const t = texts.yearLabels[k]!
-    const w = textWidthAt(t, PB_LABEL_PT)
-    const positive = points[k]!.eur > 0
-    const x = clampX(center(k) - w / 2, w)
-    // Die Marke darf keine Zahl durchstreichen.
-    if (markerX > x - 2 && markerX < x + w + 2) return
-    place({
-      text: t,
-      x,
-      y: positive ? axisY + 3 : axisY - PB_LABEL_PT * 1.2 - 2,
-      w,
-      bold: false,
-      color: muted,
-      size: PB_LABEL_PT,
-    })
-  }
-  yearLabel(0)
-  yearLabel(points.length - 1)
-  for (let k = 1; k < points.length - 1; k += 1) yearLabel(k)
-
-  const paidLabel = labels.find((l) => l.text === texts.paid)
-  const marker =
-    paidLabel && paidLabel.y > axisY
-      ? { x: markerX, y1: axisY, y2: paidLabel.y + 12 }
-      : { x: markerX, y1: markerTop + 12, y2: axisY }
-  return { axisY, bars, marker, labels }
+  return { bars, connectors, labels, slot }
 }
 
-export function PaybackBlock({
-  points,
-  paybackYears,
-  copy,
-  height,
-}: {
-  points: { year: number; eur: number }[]
-  paybackYears: number
-  copy: NonNullable<CustomerBriefCopy['payback']>
-  height: number
-}) {
-  const width = BRIEF_CONTENT_WIDTH
-  const l = paybackChartOf(points, paybackYears, copy, width, height)
+const nameSizeOf = (columns: BriefWaterfallColumn[], slot: number) =>
+  fitSize(columns.flatMap((c) => c.name.split(' ')), slot - 4, WF_NAME_PT, true)
+
+const waterfallNamesH = (columns: BriefWaterfallColumn[]) => {
+  const slot = W / columns.length
+  const size = nameSizeOf(columns, slot)
+  return (
+    5 +
+    Math.max(
+      ...columns.map(
+        (c) =>
+          linesOf(c.name, size, slot - 4, true) * size * 1.25 +
+          linesOf(c.sub, WF_SUB_PT, slot - 4) * WF_SUB_PT * 1.3,
+      ),
+    )
+  )
+}
+
+function Waterfall({ columns, height }: { columns: BriefWaterfallColumn[]; height: number }) {
+  const l = waterfallChartOf(columns, W, height)
+  const nameSize = nameSizeOf(columns, l.slot)
   return (
     <View>
-      <Text style={title}>{copy.title}</Text>
-      <View style={{ width, height, position: 'relative' }}>
-        <Svg width={width} height={height} style={{ position: 'absolute', top: 0, left: 0 }}>
-          {l.bars.map((bar, i) => (
-            <Rect
+      <View style={{ width: W, height, position: 'relative' }}>
+        <Svg width={W} height={height + 1} style={{ position: 'absolute', top: 0, left: 0 }}>
+          {l.connectors.map((c, i) => (
+            <Line
               key={i}
+              x1={c.x1}
+              x2={c.x2}
+              y1={c.y}
+              y2={c.y}
+              stroke={GRAY}
+              strokeWidth={1}
+              strokeDasharray="3 2.5"
+            />
+          ))}
+          {l.bars.map((bar) => (
+            <Rect
+              key={bar.id}
               x={bar.x}
               y={bar.y}
               width={bar.w}
-              height={Math.max(bar.h, 0.5)}
-              fill={bar.positive ? PDF_COLORS.accent : GRAY}
+              height={bar.h}
+              rx={bar.h > 5 ? 2 : 0}
+              fill={STAGE_COLOR[bar.id]}
             />
           ))}
-          <Line
-            x1={0}
-            y1={l.axisY}
-            x2={width}
-            y2={l.axisY}
-            stroke={PDF_COLORS.ink}
-            strokeWidth={1}
-          />
-          <Line
-            x1={l.marker.x}
-            y1={l.marker.y1}
-            x2={l.marker.x}
-            y2={l.marker.y2}
-            stroke={PDF_COLORS.ink}
-            strokeWidth={1}
-            strokeDasharray="2 2"
-          />
+          <Line x1={0} x2={W} y1={height} y2={height} stroke={PDF_COLORS.ink} strokeWidth={1} />
         </Svg>
         {l.labels.map((label) => (
-          <Text
-            key={label.text + label.x}
-            style={{
-              position: 'absolute',
-              left: label.x,
-              top: label.y,
-              fontSize: label.size,
-              lineHeight: 1.2,
-              fontWeight: label.bold ? 700 : 400,
-              color: label.color,
-            }}
-          >
-            {label.text}
-          </Text>
+          <Label key={`${label.text}-${label.x}`} label={label} />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', marginTop: 5 }}>
+        {columns.map((c) => (
+          <View key={c.id} style={{ width: l.slot, paddingHorizontal: 2, alignItems: 'center' }}>
+            <Text
+              style={{
+                fontSize: nameSize,
+                lineHeight: 1.25,
+                fontWeight: 700,
+                color: PDF_COLORS.text,
+                textAlign: 'center',
+              }}
+            >
+              {c.name}
+            </Text>
+            <Text style={{ fontSize: WF_SUB_PT, lineHeight: 1.3, color: muted, textAlign: 'center' }}>
+              {c.sub}
+            </Text>
+          </View>
         ))}
       </View>
     </View>
   )
 }
 
-// ── Waagrechte Balken (Stromkosten, Preisszenarien) ──────────────────────────────────────────────
+// ── Stromkosten: Balken über die gemessenen Tage ────────────────────────────────────────────────
 
-const H_LABEL_W = 180
-const H_VALUE_W = 92
+const HB_LABEL_W = 153
+const HB_VALUE_W = 85
+const HB_PT = 11.25
 
-export function HBars({
-  rows,
-  rowH,
-  size,
-  colors,
-}: {
-  rows: { label: string; value: string; share: number | null; emphasis: boolean }[]
-  rowH: number
-  size: number
-  colors: string[]
-}) {
-  const barArea = BRIEF_CONTENT_WIDTH - H_LABEL_W - H_VALUE_W
-  const barH = Math.min(rowH - 6, 22)
-  return (
-    <View>
-      {rows.map((row, i) => (
-        <View key={row.label} style={{ flexDirection: 'row', alignItems: 'center', height: rowH }}>
-          <Text
-            style={{
-              width: H_LABEL_W,
-              fontSize: size,
-              lineHeight: 1.2,
-              fontWeight: row.emphasis ? 700 : 400,
-              color: PDF_COLORS.ink,
-            }}
-          >
-            {fitText(row.label, H_LABEL_W - 8, size, row.emphasis)}
-          </Text>
-          {row.share !== null && (
-            <View
-              style={{
-                width: Math.max(2, barArea * row.share),
-                height: barH,
-                backgroundColor: colors[i] ?? PDF_COLORS.accent,
-                borderRadius: 3,
-              }}
-            />
-          )}
-          <Text
-            style={{
-              marginLeft: 8,
-              fontSize: size,
-              lineHeight: 1.2,
-              fontWeight: 700,
-              color: row.emphasis ? PDF_COLORS.accent : row.share === null ? muted : PDF_COLORS.ink,
-            }}
-          >
-            {row.value}
-          </Text>
-        </View>
-      ))}
-    </View>
-  )
-}
+const NOTE_H = SMALL_PT * 1.3 + 2
+
+export const costsH = (costs: BriefCostsCopy, waterfallH: number, rowH: number): number =>
+  SECTION_H +
+  (costs.note ? NOTE_H : 0) +
+  8 +
+  (costs.waterfall
+    ? waterfallH + waterfallNamesH(costs.waterfall)
+    : costs.bars!.length * rowH)
 
 export function CostsBlock({
   costs,
-  brief,
+  waterfallH,
   rowH,
 }: {
-  costs: NonNullable<CustomerBriefCopy['costs']>
-  brief: NonNullable<CustomerBrief['costs']>
+  costs: BriefCostsCopy
+  waterfallH: number
   rowH: number
 }) {
-  const max = Math.max(...brief.bars.map((bar) => bar.eur), 1)
+  const max = Math.max(1, ...(costs.bars ?? []).map((bar) => bar.eur))
   return (
     <View>
-      <Text style={title}>{costs.title}</Text>
-      <HBars
-        rows={costs.rows.map((row, i) => ({
-          label: row.label,
-          value: row.amount,
-          share: Math.max(0, brief.bars[i]!.eur) / max,
-          emphasis: row.emphasis,
-        }))}
-        rowH={rowH}
-        size={13}
-        colors={brief.bars.map((bar) =>
-          bar.emphasis ? PDF_COLORS.accent : bar.id === 'today' ? GRAY : CHART_COLORS.seriesSoft,
-        )}
-      />
-    </View>
-  )
-}
-
-export function OutlookBlock({
-  outlook,
-  rowH,
-}: {
-  outlook: NonNullable<CustomerBriefCopy['outlook']>
-  rowH: number
-}) {
-  const max = Math.max(1, ...outlook.rows.map((row) => row.years ?? 0))
-  return (
-    <View>
-      <Text style={title}>{outlook.title}</Text>
-      <Text style={[text(TEXT_PT), { marginBottom: 6 }]}>{outlook.sentence}</Text>
-      <HBars
-        rows={outlook.rows.map((row) => ({
-          label: row.label,
-          value: row.value,
-          share: row.years === null ? null : row.years / max,
-          emphasis: false,
-        }))}
-        rowH={rowH}
-        size={12}
-        colors={[CHART_COLORS.seriesSoft, CHART_COLORS.seriesMid, PDF_COLORS.accent]}
-      />
+      <Text style={sectionTitle}>{costs.title}</Text>
+      {costs.note && (
+        <Text style={{ fontSize: SMALL_PT, lineHeight: 1.3, color: muted, marginTop: 2 }}>
+          {costs.note}
+        </Text>
+      )}
+      <View style={{ marginTop: 8 }}>
+        {costs.waterfall && <Waterfall columns={costs.waterfall} height={waterfallH} />}
+        {costs.bars?.map((bar) => (
+          <View
+            key={bar.label}
+            style={{ flexDirection: 'row', alignItems: 'center', height: rowH }}
+          >
+            <Text
+              style={{
+                width: HB_LABEL_W,
+                paddingRight: 8,
+                fontSize: HB_PT,
+                lineHeight: 1.2,
+                fontWeight: bar.emphasis ? 700 : 400,
+                color: PDF_COLORS.text,
+              }}
+            >
+              {bar.label}
+            </Text>
+            <View
+              style={{
+                width: Math.max(2, ((W - HB_LABEL_W - HB_VALUE_W) * Math.max(0, bar.eur)) / max),
+                height: Math.min(20, rowH - 6),
+                backgroundColor: bar.emphasis ? PDF_COLORS.navy : SLATE,
+                borderRadius: 2,
+              }}
+            />
+            <Text
+              style={{
+                marginLeft: 8,
+                fontSize: 12.5,
+                lineHeight: 1.2,
+                fontWeight: 700,
+                color: PDF_COLORS.ink,
+              }}
+            >
+              {bar.amount}
+            </Text>
+          </View>
+        ))}
+      </View>
     </View>
   )
 }
 
 // ── Ring ────────────────────────────────────────────────────────────────────────────────────────
 
-const RING_COLORS: Record<BriefRingPart['key'], string> = {
-  pv: PDF_COLORS.accent,
-  storage: RED,
-  switch: CHART_COLORS.seriesSoft,
-  control: PDF_COLORS.accent,
-  peak: RED,
-}
-
+/** Ring mit weissen Fugen; die Mitte trägt bis zu drei zentrierte Zeilen. */
 export function Ring({
-  ring,
+  size,
   parts,
+  center,
 }: {
-  ring: NonNullable<CustomerBriefCopy['ring']>
-  parts: BriefRingPart[]
+  size: number
+  parts: { key: string; value: number; color: string }[]
+  center: { text: string; bold: boolean }[]
 }) {
-  const size = RING_SIZE
-  const stroke = 17
+  const stroke = size * 0.165
   const r = (size - stroke) / 2
-  const total = parts.reduce((sum, p) => sum + p.eur, 0)
+  const shown = parts.filter((p) => p.value > 0)
+  const total = shown.reduce((sum, p) => sum + p.value, 0)
+  const gap = shown.length > 1 ? 1.4 : 0
   let angle = 0
-  const arcs = parts.map((p) => {
-    const sweep = (p.eur / total) * 360
-    const arc = { key: p.key, start: angle, end: angle + sweep }
+  const arcs = shown.map((p) => {
+    const sweep = (p.value / total) * 360
+    const from = angle
     angle += sweep
-    return arc
+    return { ...p, from: from + gap / 2, to: Math.max(from + gap / 2 + 0.6, angle - gap / 2) }
   })
+  const inner = size - 2 * stroke - 6
+  const boldSize = fitSize(center.filter((c) => c.bold).map((c) => c.text), inner, 12, true)
   return (
     <View style={{ width: size, height: size, position: 'relative' }}>
       <Svg width={size} height={size} style={{ position: 'absolute', top: 0, left: 0 }}>
         {arcs.map((arc) => (
           <Path
             key={arc.key}
-            d={arcPath(size / 2, size / 2, r, arc.start, Math.min(arc.end, arc.start + 359.99))}
-            stroke={RING_COLORS[arc.key]}
+            d={arcPath(size / 2, size / 2, r, arc.from, Math.min(arc.to, arc.from + 359.99))}
+            stroke={arc.color}
             strokeWidth={stroke}
             fill="none"
           />
@@ -401,145 +307,283 @@ export function Ring({
       <View
         style={{
           position: 'absolute',
-          top: size / 2 - 21,
-          left: stroke,
-          width: size - 2 * stroke,
+          top: 0,
+          left: 0,
+          width: size,
+          height: size,
           alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
-        <Text style={{ fontSize: 9, lineHeight: 1.2, color: muted }}>{ring.qualifier}</Text>
-        <Text style={{ fontSize: 12.5, lineHeight: 1.2, fontWeight: 700, color: PDF_COLORS.ink }}>
-          {fitText(ring.total, size - 2 * stroke - 4, 12.5, true)}
-        </Text>
-        <Text style={{ fontSize: 9, lineHeight: 1.2, color: muted }}>{ring.perYear}</Text>
+        {center.map((line) => (
+          <Text
+            key={line.text}
+            style={{
+              fontSize: line.bold ? boldSize : 9,
+              lineHeight: 1.2,
+              fontWeight: line.bold ? 700 : 400,
+              color: line.bold ? PDF_COLORS.ink : muted,
+            }}
+          >
+            {line.text}
+          </Text>
+        ))}
       </View>
     </View>
   )
 }
 
-/** Legende untereinander, oder mit `columns` nebeneinander über die ganze Breite. */
-export function RingLegend({
-  ring,
-  width,
-  columns = false,
-}: {
-  ring: NonNullable<CustomerBriefCopy['ring']>
-  width: number
-  columns?: boolean
-}) {
-  const itemW = columns ? width / ring.legend.length : undefined
+export function Swatch({ color }: { color: string }) {
   return (
-    <View style={{ width, flexDirection: columns ? 'row' : 'column' }}>
-      {ring.legend.map((item) => (
-        <View
-          key={item.key}
-          style={{ flexDirection: 'row', marginBottom: 6, ...(itemW ? { width: itemW } : {}) }}
-        >
-          <View
-            style={{
-              width: 9,
-              height: 9,
-              backgroundColor: RING_COLORS[item.key],
-              borderRadius: 2,
-              marginTop: 2.5,
-              marginRight: 6,
-            }}
+    <View
+      style={{ width: 8.2, height: 8.2, borderRadius: 2, backgroundColor: color, marginRight: 6 }}
+    />
+  )
+}
+
+// ── „So kommt das Geld zurück" ──────────────────────────────────────────────────────────────────
+
+const PB_YEAR_PT = 9.4
+const PB_PAID_PT = 9.75
+const PB_START_PT = 10
+const PB_END_PT = 11
+/** Zeile über dem Diagramm: „bezahlt" und Endbetrag. */
+const PB_TOP = PB_END_PT * LABEL_LINE + 2
+const PB_YEAR_ROW = PB_YEAR_PT * LABEL_LINE + 3
+const PB_START_ROW = PB_START_PT * LABEL_LINE + 3
+
+export type PaybackChartLayout = {
+  axisY: number
+  bars: { x: number; y: number; w: number; h: number; positive: boolean }[]
+  marker: { x: number; y1: number; y2: number }
+  labels: ChartLabel[]
+}
+
+/**
+ * Geometrie des Rückflusses. Oben eine Zeile für „bezahlt" und den Endbetrag: „bezahlt" weicht nach
+ * links aus, bis beide nebeneinander passen; die Marke beginnt erst unter dieser Zeile.
+ */
+export function paybackChartOf(
+  points: { year: number; eur: number }[],
+  paybackYears: number,
+  texts: Pick<BriefPaybackCopy, 'startAmount' | 'endAmount' | 'paid' | 'yearLabels'>,
+  width: number,
+  height: number,
+): PaybackChartLayout {
+  const slot = width / points.length
+  const barW = Math.min(slot * 0.58, 30)
+  const center = (k: number) => slot * (k + 0.5)
+  const minV = Math.min(0, ...points.map((p) => p.eur))
+  const maxV = Math.max(0, ...points.map((p) => p.eur))
+  // Über und unter der Achse bleibt immer eine Zeile für die Jahreszahlen.
+  const top = PB_TOP + 2
+  const bottom = height - PB_START_ROW
+  const usable = bottom - top
+  const share = maxV / (maxV - minV || 1)
+  const axisY = Math.min(
+    bottom - PB_YEAR_ROW,
+    Math.max(top + PB_YEAR_ROW + 2, top + usable * share),
+  )
+  const scale = Math.min(
+    maxV > 0 ? (axisY - top) / maxV : Infinity,
+    minV < 0 ? (bottom - axisY) / -minV : Infinity,
+  )
+  const bars = points.map((p, k) => {
+    const h = Math.abs(p.eur) * scale
+    return {
+      x: center(k) - barW / 2,
+      y: p.eur >= 0 ? axisY - h : axisY,
+      w: barW,
+      h: Math.max(h, 0.5),
+      positive: p.eur >= 0,
+    }
+  })
+  const markerX = Math.min(width, center(0) + paybackYears * slot)
+
+  const label = (
+    value: string,
+    size: number,
+    bold: boolean,
+    color: string,
+    y: number,
+    xOf: (w: number) => number,
+  ): ChartLabel => {
+    const w = textWidthAt(value, size, bold)
+    return { text: value, x: Math.min(Math.max(xOf(w), 0), width - w), y, w, size, bold, color }
+  }
+  const end = label(texts.endAmount, PB_END_PT, true, PDF_COLORS.ink, 0, (w) => width - w)
+  const paid = label(texts.paid, PB_PAID_PT, true, PDF_COLORS.ink, 1, (w) =>
+    Math.min(markerX - w / 2, end.x - 8 - w),
+  )
+  const start = label(
+    texts.startAmount,
+    PB_START_PT,
+    true,
+    PDF_COLORS.ink,
+    Math.max(bars[0]!.y + bars[0]!.h, axisY + PB_YEAR_ROW) + 2,
+    () => bars[0]!.x,
+  )
+
+  // Jahreszahlen: über der Achse bei Balken unter null, sonst darunter; bei Enge nur jede zweite, fünfte …
+  const last = points.length - 1
+  const widest = Math.max(...texts.yearLabels.slice(1, -1).map((t) => textWidthAt(t, PB_YEAR_PT)), 0)
+  const step = [1, 2, 5, 10].find((n) => n * slot >= widest + 3) ?? 10
+  const years: ChartLabel[] = []
+  const apart = (a: ChartLabel, b: ChartLabel) =>
+    a.x + a.w + 1.5 <= b.x || b.x + b.w + 1.5 <= a.x || Math.abs(a.y - b.y) >= PB_YEAR_ROW
+  for (const k of [0, last, ...points.map((_, i) => i).filter((i) => i > 0 && i < last && i % step === 0)]) {
+    const above = !bars[k]!.positive
+    const y = above ? axisY - PB_YEAR_ROW + 1 : axisY + 2
+    const year = label(texts.yearLabels[k]!, PB_YEAR_PT, false, muted, y, (w) => center(k) - w / 2)
+    // Die Marke steht nur über der Achse; die Zahl an ihrer Stelle rückt vor sie.
+    if (above && markerX > year.x - 2 && markerX < year.x + year.w + 2) {
+      year.x = markerX >= year.w + 2 ? markerX - year.w - 2 : markerX + 2
+    }
+    if (years.every((other) => apart(year, other))) years.push(year)
+  }
+  return {
+    axisY,
+    bars,
+    marker: { x: markerX, y1: PB_TOP, y2: axisY },
+    labels: [end, paid, start, ...years],
+  }
+}
+
+export const PB_TITLE_H = 11.6 * 1.3
+
+export const paybackH = (copy: BriefPaybackCopy, chartH: number) =>
+  PB_TITLE_H + (copy.subtitle ? NOTE_H : 0) + 2 + chartH
+
+export function PaybackBlock({
+  chart,
+  copy,
+  width,
+  height,
+  color,
+}: {
+  chart: { points: { year: number; eur: number }[]; paybackYears: number }
+  copy: BriefPaybackCopy
+  width: number
+  height: number
+  color: string
+}) {
+  const l = paybackChartOf(chart.points, chart.paybackYears, copy, width, height)
+  return (
+    <View>
+      <PaybackTitle title={copy.title} />
+      {copy.subtitle && (
+        <Text style={{ fontSize: SMALL_PT, lineHeight: 1.3, color: muted, marginTop: 2 }}>
+          {copy.subtitle}
+        </Text>
+      )}
+      <View style={{ width, height, position: 'relative', marginTop: 2 }}>
+        <Svg width={width} height={height} style={{ position: 'absolute', top: 0, left: 0 }}>
+          {l.bars.map((bar, i) => (
+            <Rect
+              key={i}
+              x={bar.x}
+              y={bar.y}
+              width={bar.w}
+              height={bar.h}
+              rx={bar.h > 4 ? 1.5 : 0}
+              fill={bar.positive ? color : GRAY}
+            />
+          ))}
+          <Line
+            x1={0}
+            x2={width}
+            y1={l.axisY}
+            y2={l.axisY}
+            stroke={PDF_COLORS.ink}
+            strokeWidth={0.9}
           />
-          <View style={itemW ? { width: itemW - 21 } : {}}>
-            <Text style={{ fontSize: 11, lineHeight: 1.25, color: PDF_COLORS.text }}>
-              {item.label}
-            </Text>
-            <Text
-              style={{ fontSize: 12, lineHeight: 1.25, fontWeight: 700, color: PDF_COLORS.ink }}
-            >
-              {item.amount}
-            </Text>
-          </View>
-        </View>
-      ))}
+          <Line
+            x1={l.marker.x}
+            x2={l.marker.x}
+            y1={l.marker.y1}
+            y2={l.marker.y2}
+            stroke={PDF_COLORS.ink}
+            strokeWidth={1}
+            strokeDasharray="2.5 2"
+          />
+        </Svg>
+        {l.labels.map((label) => (
+          <Label key={`${label.text}-${label.x}`} label={label} />
+        ))}
+      </View>
     </View>
+  )
+}
+
+export function PaybackTitle({ title }: { title: string }) {
+  return (
+    <Text style={{ fontSize: 11.6, lineHeight: 1.3, fontWeight: 700, color: PDF_COLORS.text }}>
+      {title}
+    </Text>
   )
 }
 
 // ── Stromspitzen ────────────────────────────────────────────────────────────────────────────────
 
-const DAY_MS = 86_400_000
-const dayMs = (day: string) => Date.parse(`${day}T00:00:00Z`)
-const dayKey = (ms: number) => new Date(ms).toISOString().slice(0, 10)
-const PEAK_LABEL_PT = 10
-const Y_GUTTER = 34
+const PK_NUMBER_PT = 9.75
+const PK_MONTH_PT = 9.4
+const PK_MONTH_H = PK_MONTH_PT * 1.3 + 3
+/** Weisse Fuge zwischen dem, was bleibt, und dem roten Teil. */
+const PK_SEAM = 1.5
+const PK_LEGEND_H = 14
 
 export type PeaksChartLayout = {
-  plot: { left: number; right: number; top: number; bottom: number }
-  yMaxKw: number
-  bars: { day: string; x: number; w: number; baseTop: number; peakTop: number; above: number }[]
-  capLines: { x: number; y: number }[][]
-  months: { text: string; x: number; w: number }[]
+  bars: { x: number; w: number; top: number; baseTop: number; above: boolean; highest: boolean }[]
+  labels: ChartLabel[]
 }
 
-/** Ein Balken je Tag über die volle Breite, Begrenzung als Treppenlinie, Monatsnamen ohne Überdeckung. */
-export function peaksChartOf(peaks: BriefPeaks, width: number, height: number): PeaksChartLayout {
-  const plot = { left: Y_GUTTER, right: width, top: 6, bottom: height - PEAK_LABEL_PT * 1.3 - 2 }
-  const first = dayMs(peaks.dailyPeaks[0]!.day)
-  const last = dayMs(peaks.dailyPeaks.at(-1)!.day)
-  const days = Math.round((last - first) / DAY_MS) + 1
-  const slot = (plot.right - plot.left) / days
-  const gap = slot >= 2 ? slot * 0.25 : 0
-  const barW = gap > 0 ? slot - gap : slot + 0.3
-  const xOf = (i: number) => plot.left + i * slot
-
-  const capByDay = new Map<string, number>()
-  for (let i = 0; i < days; i += 1) {
-    const day = dayKey(first + i * DAY_MS)
-    const cap = capOfDay(day, peaks.capSegments)
-    if (cap !== null) capByDay.set(day, cap)
-  }
-  const yMaxKw = niceCeil(Math.max(...peaks.dailyPeaks.map((p) => p.peakKw), ...capByDay.values()))
-  const y = (kw: number) => plot.bottom - (Math.max(0, kw) / yMaxKw) * (plot.bottom - plot.top)
-
-  const bars = peaks.dailyPeaks.map((p) => {
-    const i = Math.round((dayMs(p.day) - first) / DAY_MS)
-    const split = splitAtCap(p.peakKw, capByDay.get(p.day) ?? null)
+/** Ein Balken je Monat, darüber die höchste Leistung; `height` ohne die Monatsnamen. */
+export function peaksChartOf(
+  peaks: BriefPeaks,
+  values: string[],
+  width: number,
+  height: number,
+): PeaksChartLayout {
+  const slot = width / peaks.months.length
+  const w = Math.min(slot * 0.6, 26)
+  const max = Math.max(...peaks.months.map((m) => m.kw), 0.001)
+  const top = PK_NUMBER_PT * LABEL_LINE + 2
+  const y = (kw: number) => height - (Math.max(0, kw) / max) * (height - top)
+  const highest = peaks.months.findIndex((m) => m.kw === max)
+  const size = fitSize(values, slot - 2, PK_NUMBER_PT, true)
+  const bars = peaks.months.map((m, i) => ({
+    x: slot * i + (slot - w) / 2,
+    w,
+    top: y(m.kw),
+    baseTop: y(m.kw - m.aboveKw),
+    above: m.aboveKw > 0,
+    highest: i === highest,
+  }))
+  const labels = values.map((value, i): ChartLabel => {
+    const bold = i === highest
+    const lw = textWidthAt(value, size, bold)
     return {
-      day: p.day,
-      x: xOf(i) + gap / 2,
-      w: barW,
-      baseTop: y(split.base),
-      peakTop: y(p.peakKw),
-      above: split.above,
+      text: value,
+      x: slot * (i + 0.5) - lw / 2,
+      y: bars[i]!.top - size * LABEL_LINE - 1,
+      w: lw,
+      size,
+      bold,
+      color: PDF_COLORS.ink,
     }
   })
-
-  const capLines: { x: number; y: number }[][] = []
-  let current: { x: number; y: number }[] | null = null
-  let previous: number | null = null
-  for (let i = 0; i <= days; i += 1) {
-    const cap = i < days ? (capByDay.get(dayKey(first + i * DAY_MS)) ?? null) : null
-    if (current && cap !== previous) current.push({ x: xOf(i), y: y(previous!) })
-    if (cap === null) {
-      current = null
-    } else {
-      if (!current) capLines.push((current = []))
-      if (cap !== previous || current.length === 0) current.push({ x: xOf(i), y: y(cap) })
-    }
-    previous = cap
-  }
-
-  const names = countryDisplay(peaks.country).monthsShort
-  const months: PeaksChartLayout['months'] = []
-  for (let i = 0; i < days;) {
-    const month = new Date(first + i * DAY_MS).getUTCMonth()
-    let end = i
-    while (end + 1 < days && new Date(first + (end + 1) * DAY_MS).getUTCMonth() === month) end += 1
-    const label = names[month]!
-    const w = textWidthAt(label, PEAK_LABEL_PT)
-    const x = Math.min(Math.max((xOf(i) + xOf(end + 1)) / 2 - w / 2, plot.left), plot.right - w)
-    const prev = months.at(-1)
-    if (!prev || x >= prev.x + prev.w + 4) months.push({ text: label, x, w })
-    i = end + 1
-  }
-  return { plot, yMaxKw, bars, capLines, months }
+  return { bars, labels }
 }
+
+export const peaksH = (copy: NonNullable<CustomerBriefCopy['peaks']>, chartH: number) =>
+  SECTION_H +
+  5 +
+  linesOf(copy.sentence, TEXT_PT, W) * TEXT_PT * 1.4 +
+  4 +
+  PK_LEGEND_H +
+  2 +
+  chartH +
+  PK_MONTH_H
 
 export function PeaksBlock({
   peaks,
@@ -550,139 +594,73 @@ export function PeaksBlock({
   copy: NonNullable<CustomerBriefCopy['peaks']>
   chartH: number
 }) {
-  const width = BRIEF_CONTENT_WIDTH
-  const height = chartH + PEAK_LABEL_PT * 1.3 + 2
-  const l = peaksChartOf(peaks, width, height)
-  const kw = new Intl.NumberFormat('de-AT', { maximumFractionDigits: 1 })
+  const l = peaksChartOf(peaks, copy.months.map((m) => m.value), W, chartH)
+  const slot = W / copy.months.length
   const legend = [
-    { text: copy.legendBase, color: GRAY },
+    ...(copy.legendBase ? [{ text: copy.legendBase, color: GRAY }] : []),
     ...(copy.legendAbove ? [{ text: copy.legendAbove, color: RED }] : []),
+    { text: copy.legendNumber, color: null },
   ]
   return (
     <View>
-      <Text style={title}>{copy.title}</Text>
-      <Text style={[text(TEXT_PT), { marginBottom: 6 }]}>{copy.sentence}</Text>
-      {copy.legendAbove && (
-        <View style={{ flexDirection: 'row', height: 16 }}>
-          {legend.map((item) => (
-            <View
-              key={item.text}
-              style={{ flexDirection: 'row', alignItems: 'center', marginRight: 18 }}
-            >
-              <View
-                style={{
-                  width: 9,
-                  height: 9,
-                  backgroundColor: item.color,
-                  borderRadius: 2,
-                  marginRight: 5,
-                }}
-              />
-              <Text style={{ fontSize: SMALL_PT, lineHeight: 1.2, color: muted }}>{item.text}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-      <View style={{ width, height, position: 'relative' }}>
-        <Svg width={width} height={height} style={{ position: 'absolute', top: 0, left: 0 }}>
-          <Line
-            x1={l.plot.left}
-            y1={l.plot.top}
-            x2={l.plot.right}
-            y2={l.plot.top}
-            stroke={PDF_COLORS.border}
-            strokeWidth={0.5}
-          />
-          {l.bars.map((bar) => (
+      <Text style={sectionTitle}>{copy.title}</Text>
+      <Text style={text(TEXT_PT, { marginTop: 5 })}>{copy.sentence}</Text>
+      <View style={{ flexDirection: 'row', height: PK_LEGEND_H, marginTop: 4, marginBottom: 2 }}>
+        {legend.map((item) => (
+          <View
+            key={item.text}
+            style={{ flexDirection: 'row', alignItems: 'center', marginRight: 15 }}
+          >
+            {item.color && <Swatch color={item.color} />}
+            <Text style={{ fontSize: SMALL_PT, lineHeight: 1.2, color: muted }}>{item.text}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={{ width: W, height: chartH, position: 'relative' }}>
+        <Svg width={W} height={chartH + 1} style={{ position: 'absolute', top: 0, left: 0 }}>
+          {l.bars.map((bar, i) => (
             <Rect
-              key={bar.day}
+              key={`b-${i}`}
               x={bar.x}
               y={bar.baseTop}
               width={bar.w}
-              height={l.plot.bottom - bar.baseTop}
-              fill={GRAY}
+              height={Math.max(0, chartH - bar.baseTop)}
+              rx={bar.above ? 0 : 1.5}
+              fill={bar.highest && !peaks.hasAbove ? SLATE : GRAY}
             />
           ))}
-          {l.bars
-            .filter((bar) => bar.above > 0)
-            .map((bar) => (
+          {l.bars.map((bar, i) =>
+            bar.above ? (
               <Rect
-                key={`a-${bar.day}`}
+                key={`a-${i}`}
                 x={bar.x}
-                y={bar.peakTop}
+                y={bar.top}
                 width={bar.w}
-                height={bar.baseTop - bar.peakTop}
+                height={Math.max(1.5, bar.baseTop - bar.top - PK_SEAM)}
+                rx={bar.baseTop - bar.top > 6 ? 1.5 : 0}
                 fill={RED}
               />
-            ))}
-          <Line
-            x1={l.plot.left}
-            y1={l.plot.bottom}
-            x2={l.plot.right}
-            y2={l.plot.bottom}
-            stroke={muted}
-            strokeWidth={0.6}
-          />
-          {l.capLines.map((pts, i) => (
-            <Polyline
-              key={`h-${i}`}
-              points={pts.map((p) => `${p.x},${p.y}`).join(' ')}
-              stroke="#ffffff"
-              strokeWidth={3}
-              fill="none"
-            />
-          ))}
-          {l.capLines.map((pts, i) => (
-            <Polyline
-              key={`c-${i}`}
-              points={pts.map((p) => `${p.x},${p.y}`).join(' ')}
-              stroke={PDF_COLORS.accent}
-              strokeWidth={1.5}
-              fill="none"
-            />
-          ))}
+            ) : null,
+          )}
+          <Line x1={0} x2={W} y1={chartH} y2={chartH} stroke={PDF_COLORS.ink} strokeWidth={0.9} />
         </Svg>
-        <Text
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: l.plot.top - 5,
-            width: Y_GUTTER - 5,
-            textAlign: 'right',
-            fontSize: PEAK_LABEL_PT,
-            lineHeight: 1.15,
-            color: muted,
-          }}
-        >
-          {`${kw.format(l.yMaxKw)}\nkW`}
-        </Text>
-        <Text
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: l.plot.bottom - 7,
-            width: Y_GUTTER - 5,
-            textAlign: 'right',
-            fontSize: PEAK_LABEL_PT,
-            lineHeight: 1.2,
-            color: muted,
-          }}
-        >
-          0
-        </Text>
-        {l.months.map((m) => (
+        {l.labels.map((label, i) => (
+          <Label key={i} label={label} />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', height: PK_MONTH_H, paddingTop: 3 }}>
+        {copy.months.map((month, i) => (
           <Text
-            key={m.text + m.x}
+            key={i}
             style={{
-              position: 'absolute',
-              left: m.x,
-              top: l.plot.bottom + 2,
-              fontSize: PEAK_LABEL_PT,
-              lineHeight: 1.2,
+              width: slot,
+              textAlign: 'center',
+              fontSize: PK_MONTH_PT,
+              lineHeight: 1.3,
               color: muted,
             }}
           >
-            {m.text}
+            {month.label}
           </Text>
         ))}
       </View>

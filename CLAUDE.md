@@ -248,6 +248,14 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Kurzfassung: gemeinsames Kostenmodell und neuer Aufbau (29.12.2026)
+
+`buildReportCosts` (`apps/website/lib/pdf-report/report-costs.ts`) liefert Wasserfall bzw. Balken, Zusammensetzung und den Vermerk zur Spitzengebühr;
+später lesen es auch der volle Report und ein mittlerer Bericht. In der Kurzfassung stehen nur ganze Euro, jede Summe ist die der GEZEIGTEN Zahlen.
+**⚠** Eine neue Zahl dort braucht `shownEur`, nicht den Rohwert; `test/customer-brief-checks.ts` prüft Invarianten und gleiche Beträge in Unit- und
+Snapshot-Tests, `COST_CONTROLS` (Report-Snapshots) trägt die Kontrollwerte. Der volle Report ist unverändert. Fachliche Tiefe:
+`Pflichtenheft_Kalkulator_Delta_Report-Baukasten.md`, „Revision Kostenmodell und neuer Aufbau".
+
 ### Kurzfassung: Gesamtrechnung Schritt für Schritt (23.12.2026)
 
 Seite 1/2 der Kurzfassung rechnen vor Förderung und Steuer; danach eine Schritt-Tabelle (Anlage → Förderung → Steuer) und ein Endergebnis
