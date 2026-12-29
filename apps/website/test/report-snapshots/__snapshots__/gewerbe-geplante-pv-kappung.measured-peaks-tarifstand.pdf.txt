@@ -160,13 +160,13 @@ Die Zahlen, um die es geht — und was sie für Sie bedeuten.
 
 
 
-€ 32.031                                                        bis zu € 11.082
-Ihre Stromkosten mit der geplanten PV                           Mögliche Ersparnis
-über 365 gemessene Tage, netto, ohne Leistungspreis,            Tarif und Speicher, zusätzlich zur geplanten PV, pro Jahr
-nach Abzug Ihrer Einspeisevergütung (ca. € 1.462 pro            Tarifwechsel                           € 5.991
-Jahr)                                                           Ladesteuerung                          € 2.341
-Ohne PV (Tarifstand 01.01.2027)      € 54.671                   Netzentgelt (Leistung/Stufe)           € 2.750
-                                                                Dazu die geplante PV-Anlage: rund € 22.640 pro Jahr.
+€ 62.189                                                        bis zu € 11.082
+Ihre Stromkosten ohne PV (Tarifstand 01.01.2027)                Mögliche Ersparnis
+über 365 gemessene Tage, netto, mit Spitzengebühr               Tarif und Speicher, zusätzlich zur geplanten PV, pro Jahr
+(€ 7.518)                                                       Tarifwechsel                           € 5.991
+Mit PV-Anlage                        € 39.549                   Ladesteuerung                          € 2.341
+Dazu Tarifwechsel                    € 33.558                   Netzentgelt (Leistung/Stufe)           € 2.750
+Dazu Speicher (bestenfalls)          € 28.467                   Dazu die geplante PV-Anlage: rund € 22.640 pro Jahr.
 
 
 

@@ -38,6 +38,7 @@ import {
   uncontrolledWayLabel,
 } from '@/lib/report-copy'
 import {
+  contractChangeWithoutPvOf,
   contractPriceNote,
   isOwnContract,
   OWN_CONTRACT_NEW_PRICE,
@@ -56,6 +57,7 @@ import type { ExecutiveSummary } from './executive-summary'
 import { PROJECTED_BASIS_WORDS } from './executive-summary-copy'
 import { feedInCreditEur } from './feed-in-credit'
 import { peaksAreMeasured } from './peak-load'
+import type { CostStageId, ReportCosts } from './report-costs'
 import { hasPvValueChapter } from './pv-value'
 import { seasonalSwitchReviewOf, switchPlanStageOf } from './seasonal-switch'
 import { block, ref, t, REF_PLACE, type ReportText } from './report-text'
@@ -241,6 +243,8 @@ export type SummaryWays = {
    * Dann misst sich jede Ersparnis daran (`measureWaysOf`), nicht an `costTodayEur`.
    */
   ownContractEur?: number
+  /** Der eingetragene Tarifname im Original, nur mit `ownContractEur`. */
+  ownContractName?: string | null
   /** Welcher Festpreis hinter dem Weg `fixed_storage` steht; fehlt ohne ihn. */
   fixedStorageSide?: FixedTariffSide
 }
@@ -375,7 +379,10 @@ export function summaryWaysOf(analysis: PdfReportAnalysis): SummaryWays | null {
     controlVariant: costs.controlVariant,
     comparisonSupplier: costs.comparisonSupplier,
     ...(isOwnContract(analysis) && costs.comparisonTariffEur !== null
-      ? { ownContractEur: costs.comparisonTariffEur }
+      ? {
+          ownContractEur: costs.comparisonTariffEur,
+          ownContractName: analysis.ownContractEnteredName ?? costs.comparisonSupplier,
+        }
       : {}),
     ...(fixedStorage ? { fixedStorageSide: fixedStorage.side } : {}),
   }
@@ -681,17 +688,62 @@ function withContractNote(kpis: SummaryKpi[], note: string | null): SummaryKpi[]
 }
 
 function contractNoteOf(
+  analysis: PdfReportAnalysis,
   ways: SummaryWays | null,
   front: ExecutiveSummary | null | undefined,
 ): string | null {
   if (ways?.ownContractEur === undefined) return null
+  const withoutPv = contractChangeWithoutPvOf(analysis)
+  if (withoutPv !== null) return contractPriceNote(withoutPv, 'pro Jahr')
+  const withPlannedPv = analysis.costsIncludePlannedPv === true
   const yearly = front && !front.simple ? front.ownContract?.changeEur : undefined
   return yearly == null
     ? contractPriceNote(
         ways.costTodayEur - ways.ownContractEur,
         `über die ${ways.coveredDays} gemessenen Tage`,
+        withPlannedPv,
       )
-    : contractPriceNote(yearly, 'pro Jahr')
+    : contractPriceNote(yearly, 'pro Jahr', withPlannedPv)
+}
+
+const COST_STAGE_ROW: Record<CostStageId, { first: string; next: string }> = {
+  contract: { first: 'neuem Vertragspreis', next: 'neuer Vertragspreis' },
+  pv: { first: 'PV-Anlage', next: 'PV-Anlage' },
+  tariff: { first: 'Tarifwechsel', next: 'Tarifwechsel' },
+  storage: { first: 'Speicher', next: 'Speicher' },
+}
+
+/** Die Kopfzahl mit geplanter PV: heute ohne sie, darunter der Kostenstand nach jeder Stufe des Modells. */
+function costStagesKpi(
+  analysis: PdfReportAnalysis,
+  costs: ReportCosts,
+  waterfall: NonNullable<ReportCosts['waterfall']>,
+  /** Zeitraum und Preisbasis der Zahl. */
+  period: string,
+): SummaryKpi {
+  const date = ratesAsOfDateText(analysis)
+  let level = waterfall.startShownEur
+  return {
+    id: 'cost_today',
+    value: formatEur(waterfall.startShownEur),
+    caption: [
+      date ? `Ihre Stromkosten ohne PV ${ratesAsOfLabel(date)}` : 'Ihre Stromkosten heute, ohne PV',
+      costs.peakFeeIncluded
+        ? `${period}, mit Spitzengebühr (${formatEur(costs.peakFeeEur)})`
+        : hasDemandChargeComponent(analysis.current)
+          ? `${period}, ${withoutDemandCharge(analysis.current)}`
+          : period,
+    ],
+    breakdown: waterfall.stages.map((stage, i) => {
+      level -= stage.shownEur
+      const name = COST_STAGE_ROW[stage.id]
+      return {
+        label: `${i === 0 ? `Mit ${name.first}` : `Dazu ${name.next}`}${stage.upperBound ? ' (bestenfalls)' : ''}`,
+        value: formatEur(level),
+      }
+    }),
+    tone: 'ink',
+  }
 }
 
 /**
@@ -711,13 +763,15 @@ export function buildSummaryKpis(
   gridProfileContainsPv = false,
   annualTotal: SummaryAnnualTotal | null = null,
   costYear: SummaryCostTodayYear | null = null,
+  costs: (ReportCosts & Pick<ExecutiveSummary['header'], 'basis' | 'measuredDays'>) | null = null,
 ): SummaryKpi[] {
   const price = displayedPriceLabel(analysis)
-  const days =
-    costYear && costYear.basis !== 'annual'
-      ? `pro Jahr, ${costYear.basis === 'projected' ? PROJECTED_BASIS_WORDS : 'hochgerechnet'} ` +
-        `aus ${costYear.measuredDays} gemessenen Tagen, ${price}`
+  const periodOf = (year: Pick<SummaryCostTodayYear, 'basis' | 'measuredDays'> | null) =>
+    year && year.basis !== 'annual'
+      ? `pro Jahr, ${year.basis === 'projected' ? PROJECTED_BASIS_WORDS : 'hochgerechnet'} ` +
+        `aus ${year.measuredDays} gemessenen Tagen, ${price}`
       : `über ${ways.coveredDays} gemessene Tage, ${price}`
+  const days = periodOf(costYear)
   // Nur mit Vorderseite (netto wie brutto). Die Vergütung ist ohne USt angesetzt (`einspeiseverguetungCtPerKwh`: 'other').
   const feedIn =
     costYear && costYear.feedInCreditPerYearEur > 0
@@ -728,8 +782,9 @@ export function buildSummaryKpis(
   const withoutPv = analysis.plannedPvValue?.measured.withoutPvEur
   const withoutPvFactor = costYear?.basis === 'linear' ? 365 / costYear.measuredDays : 1
   const ratesAsOfDate = ratesAsOfDateText(analysis)
+  const stages = plannedPv && costs?.waterfall ? costStagesKpi(analysis, costs, costs.waterfall, periodOf(costs)) : null
   const kpis: SummaryKpi[] = [
-    {
+    stages ?? {
       id: 'cost_today',
       value: formatEur(costYear ? costYear.eur : ways.costTodayEur),
       caption: [
@@ -931,7 +986,7 @@ function seasonalSwitchSaves(analysis: PdfReportAnalysis, ways: SummaryWays): bo
 function waysSentence(ways: SummaryWays, hasBattery: boolean, seasonalSaves = false): string {
   if (ways.ownContractEur === undefined) return measuresSentence(ways, hasBattery, seasonalSaves)
   return (
-    `Ihr laufender Vertrag bekommt einen neuen Preis: ${ways.comparisonSupplier}. Das kommt ohne ` +
+    `Ihr laufender Vertrag bekommt einen neuen Preis: ${ways.ownContractName}. Das kommt ohne ` +
     'Ihr Zutun; alle Ersparnisse sind deshalb gegenüber diesem neuen Preis gerechnet. ' +
     measuresSentence(ways, hasBattery, seasonalSaves)
   )
@@ -1469,6 +1524,14 @@ export function buildReportSummary(
   const entry = context ? context.primaryEntry : primaryEntryOf(analysis)
   const annualTotal = summaryAnnualTotalOf(analysis, context?.executiveSummary)
   const costYear = summaryCostTodayYearOf(input, context?.executiveSummary)
+  const costs =
+    context?.costs && context.executiveSummary
+      ? {
+          ...context.costs,
+          basis: context.executiveSummary.header.basis,
+          measuredDays: context.executiveSummary.header.measuredDays,
+        }
+      : null
 
   const switchReview = seasonalSwitchReviewOf(analysis, input)
 
@@ -1482,8 +1545,9 @@ export function buildReportSummary(
             input.gridProfileContainsPv === true,
             annualTotal,
             costYear,
+            costs,
           ),
-          contractNoteOf(ways, context?.executiveSummary),
+          contractNoteOf(analysis, ways, context?.executiveSummary),
         )
       : unknownWays
         ? buildUnknownTariffKpis(analysis, unknownWays)
@@ -1494,6 +1558,7 @@ export function buildReportSummary(
               input.gridProfileContainsPv === true,
               annualTotal,
               costYear,
+              costs,
             )
           : [],
     notices: buildNotices(input),

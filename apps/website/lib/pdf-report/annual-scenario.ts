@@ -8,7 +8,12 @@ import {
   isOwnContract,
   OWN_CONTRACT_NEW_PRICE_DATIVE,
 } from '@/lib/own-contract'
-import { controlledWayLabel, dynamicTariffOf, uncontrolledWayLabel } from '@/lib/report-copy'
+import {
+  controlledWayLabel,
+  currentTariffLabel,
+  dynamicTariffOf,
+  uncontrolledWayLabel,
+} from '@/lib/report-copy'
 import {
   againstBestText,
   storageEconomicsOf,
@@ -219,7 +224,7 @@ export function buildAnnualScenarioChapter(input: PdfReportInput): AnnualScenari
     title: 'Ihre Stromkosten über ein Jahr',
     amount: null,
     rows: [
-      { label: 'Ihr Tarif heute', value: formatEur(currentTariffEur), tone: 'neutral' },
+      { label: currentTariffLabel(false, ownContract), value: formatEur(currentTariffEur), tone: 'neutral' },
       ...(comparisonCostEur === null
         ? []
         : [

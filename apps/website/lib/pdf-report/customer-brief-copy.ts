@@ -324,7 +324,7 @@ function waterfallOf(b: CustomerBrief): BriefWaterfallColumn[] | null {
   if (!w) return null
   const storage = [b.measure, b.second].find((m) => m?.kind === 'storage')
   const sub: Record<CostStageId, string> = {
-    contract: 'kommt von selbst',
+    contract: b.contractStartDate ? `ab ${b.contractStartDate}` : 'kommt von selbst',
     pv:
       b.measure?.kind === 'pv'
         ? `Investition ${exactEur(b.measure.shownInvestmentEur)}`

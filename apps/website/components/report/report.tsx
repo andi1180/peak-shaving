@@ -44,7 +44,12 @@ import {
   dynamicTariffOf,
   costsIncludePlannedPv,
 } from '@/lib/report-copy'
-import { analysisWithOwnContract, contractPriceNote, isOwnContract } from '@/lib/own-contract'
+import {
+  analysisWithOwnContract,
+  contractChangeWithoutPvOf,
+  contractPriceNote,
+  isOwnContract,
+} from '@/lib/own-contract'
 import {
   againstBestText,
   analysisWithStorageEconomics,
@@ -549,12 +554,17 @@ export function Report({
     result.tariffOptimization?.computable === true
       ? result.tariffOptimization.monthlyComparison
       : undefined
+  const contractWithoutPv = contractChangeWithoutPvOf(result)
   const contractNote =
     isOwnContract(result) && monthlyComparison?.currentTariffEur
       ? contractPriceNote(
-          sumCovered(monthlyComparison.currentTariffEur) -
-            sumCovered(monthlyComparison.comparisonTariffEur!),
-          `über die ${result.dataQuality.coveredDays} gemessenen Tage`,
+          contractWithoutPv ??
+            sumCovered(monthlyComparison.currentTariffEur) -
+              sumCovered(monthlyComparison.comparisonTariffEur!),
+          contractWithoutPv !== null
+            ? 'pro Jahr'
+            : `über die ${result.dataQuality.coveredDays} gemessenen Tage`,
+          contractWithoutPv === null && plannedPv,
         )
       : null
   /*

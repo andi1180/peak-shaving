@@ -1,7 +1,7 @@
 import {
   comparisonStorageWayLabel,
+  contractChangeWithoutPvOf,
   isOwnContract,
-  OWN_CONTRACT_NEW_PRICE,
   OWN_CONTRACT_NEW_PRICE_DATIVE,
 } from '@/lib/own-contract'
 import { fixedStorageNote } from '@/lib/storage-economics'
@@ -13,6 +13,7 @@ import { ratesAsOfDateText, ratesAsOfPhrase } from '@/lib/rates-as-of-copy'
 import {
   controlledWayLabel,
   dynamicTariffOf,
+  hasDemandChargeComponent,
   monthlyBatteryRef,
   storageJudgementText,
   uncontrolledWayLabel,
@@ -35,6 +36,7 @@ import {
 } from './summary'
 import type { AnnualScenarioPvInput } from './annual-scenario'
 import { headlineStorageOf } from './headline-storage'
+import type { ReportCosts } from './report-costs'
 import {
   seasonalSwitchNoticeOf,
   seasonalSwitchWayOf,
@@ -425,18 +427,17 @@ const FIXED_STORAGE_METHOD =
   'Festpreises. Verglichen wird er mit dem Börsentarif samt Kappung; empfohlen ist der günstigere ' +
   'der beiden Wege.'
 
-/** Balken und Absatz des empfohlenen Speichers im Festpreis; `outcome` ist der Vergleich im Fliesstext. */
-function fixedStorageWayParts(
+/**
+ * Kostenzeilen des Speichers im Festpreis. Mit Spitzengebühr im Kostenmodell endet die Tabelle auf dessen
+ * Endstand; sonst steht die Kappung NACH der Summe, weil sie von Kosten ohne die Gebühr nicht abgeht.
+ */
+function fixedStorageCostRows(
   analysis: PdfReportAnalysis,
   way: FixedStorageWay,
-  days: string,
-  outcome: string,
-  pv: AnnualScenarioPvInput | undefined,
-): { bar: WaysBar; statement: ReportStatement } {
-  const device = controlledDeviceOf(analysis, pv)
+  costs: ReportCosts | null,
+): { rows: ReportRow[]; withPeakFee: boolean } {
   const { yearly } = way
   const peakEur = Math.round(yearly.peakShavingSavingPerYear)
-  const withoutEur = Math.round(yearly.costWithoutStoragePerYearEur)
   const energyEur = Math.round(yearly.energySavingPerYear)
   const row = (label: string, value: number, total = false): ReportRow => ({
     label,
@@ -444,31 +445,70 @@ function fixedStorageWayParts(
     tone: 'neutral',
     ...(total ? { total: true } : {}),
   })
+  const energyRow = row(
+    energyEur >= 0
+      ? 'Weniger Energiekosten durch den Speicher'
+      : 'Mehr Energiekosten durch den Speicher (Ladeverluste)',
+    -energyEur,
+  )
+  const peakRows =
+    peakEur !== 0 ? [row(`${peakShavingWayLabel(analysis)} (Obergrenze)`, -peakEur)] : []
+
+  const waterfall = costs?.peakFeeIncluded ? costs.waterfall : null
+  if (waterfall?.stages.at(-1)?.id === 'storage') {
+    const endEur = waterfall.endShownEur
+    return {
+      withPeakFee: true,
+      rows: [
+        row('Kosten ohne Speicher pro Jahr, mit Spitzengebühr', endEur + energyEur + peakEur),
+        energyRow,
+        ...peakRows,
+        row('Kosten mit Speicher pro Jahr, mit Spitzengebühr', endEur, true),
+      ],
+    }
+  }
+  const withoutEur = Math.round(yearly.costWithoutStoragePerYearEur)
+  const suffix = hasDemandChargeComponent(analysis.current) ? ', ohne Spitzengebühr' : ''
+  return {
+    withPeakFee: false,
+    rows: [
+      row(`Kosten ohne Speicher pro Jahr${suffix}`, withoutEur),
+      energyRow,
+      row(`Kosten mit Speicher pro Jahr${suffix}`, withoutEur - energyEur, true),
+      ...peakRows,
+    ],
+  }
+}
+
+/** Balken und Absatz des empfohlenen Speichers im Festpreis; `outcome` ist der Vergleich im Fliesstext. */
+function fixedStorageWayParts(
+  analysis: PdfReportAnalysis,
+  way: FixedStorageWay,
+  days: string,
+  outcome: string,
+  pv: AnnualScenarioPvInput | undefined,
+  costs: ReportCosts | null,
+): { bar: WaysBar; statement: ReportStatement } {
+  const device = controlledDeviceOf(analysis, pv)
+  const { rows, withPeakFee } = fixedStorageCostRows(analysis, way, costs)
+  const peakShown = Math.round(way.yearly.peakShavingSavingPerYear) !== 0
+  // Der Name im Titel sagt es nicht, die Beträge enthalten sie.
+  const withPv = way.ownContract && analysis.costsIncludePlannedPv ? ', gerechnet mit der geplanten PV' : ''
   return {
     bar: { key: 'fixed_storage', label: fixedStorageLabel(way), eur: way.costEur, model: true },
     statement: {
       id: 'ways_fixed_storage',
       title: fixedStorageLabel(way),
       amount: null,
-      rows: [
-        row('Kosten ohne Speicher pro Jahr', withoutEur),
-        row(
-          energyEur >= 0
-            ? 'Weniger Energiekosten durch den Speicher'
-            : 'Mehr Energiekosten durch den Speicher (Ladeverluste)',
-          -energyEur,
-        ),
-        ...(peakEur !== 0 ? [row(`${peakShavingWayLabel(analysis)} (Obergrenze)`, -peakEur)] : []),
-        // Summe der gezeigten Zeilen — dieselbe Zahl wie Ist-Kosten minus Ersparnis auf der Vorderseite.
-        row('Kosten mit Speicher pro Jahr', withoutEur - energyEur - peakEur, true),
-        ...(device?.rows ?? []),
-      ],
+      rows: [...rows, ...(device?.rows ?? [])],
       body:
-        `Der empfohlene Weg mit Speicher. ${fixedStorageNote(pv?.hasPv)} ` +
+        `Der empfohlene Weg mit Speicher${withPv}. ${fixedStorageNote(pv?.hasPv)} ` +
         `Über die ${days} gemessenen Tage ${outcome}` +
-        (peakEur !== 0
-          ? ' In dieser Zahl und im Balken fehlt die Kappung, weil sie eine Jahresgrösse ist.'
-          : '') +
+        (withPeakFee
+          ? ' In dieser Zahl und in den Balken fehlt die Spitzengebühr; die Tabelle enthält sie.'
+          : peakShown
+            ? ' In dieser Zahl und im Balken fehlt die Kappung, weil sie eine Jahresgrösse ist.'
+            : '') +
         (device?.text ?? ''),
     },
   }
@@ -480,13 +520,15 @@ export function buildWaysChapter(
   pv?: AnnualScenarioPvInput,
   /** Die Zusammenfassung zeigt die Jahreszahl der Vorderseite statt der Spanne (`summaryAnnualTotalOf`). */
   summaryShowsAnnualTotal = false,
+  /** Das Kostenmodell des Dokuments; ohne es stehen die Kosten mit Speicher ohne Spitzengebühr da. */
+  costs: ReportCosts | null = null,
 ): WaysChapter | null {
   const comparison = monthlyComparisonOf(analysis)
   if (!comparison) return null
   const ways = summaryWaysOf(analysis)
   if (!ways) {
     const unknown = unknownTariffWaysOf(analysis)
-    return unknown ? buildUnknownTariffWaysChapter(analysis, unknown) : null
+    return unknown ? buildUnknownTariffWaysChapter(analysis, unknown, costs) : null
   }
 
   const isExisting = analysis.existingBatteryAnalysis != null
@@ -510,7 +552,8 @@ export function buildWaysChapter(
 
   // Alle Wege rechnen mit der geplanten PV; was der Kunde heute wirklich zahlt, steht daneben.
   const plannedPv = analysis.costsIncludePlannedPv === true
-  const todayLabel = currentTariffLabel(plannedPv)
+  const todayLabel = currentTariffLabel(plannedPv, ownContract)
+  const contractWithoutPv = contractChangeWithoutPvOf(analysis)
   const todayWithoutPv = analysis.plannedPvValue?.measured.withoutPvEur
   // Mit gewähltem Stand ist Weg 1 gerechnet, nicht gezahlt.
   const ratesAsOfDate = ratesAsOfDateText(analysis)
@@ -556,6 +599,7 @@ export function buildWaysChapter(
           days,
           `hätte das ${outcome(fixedWay, 'mehr gekostet als Ihr heutiger Tarif.', 'weniger gekostet als Ihr heutiger Tarif.')}`,
           pv,
+          costs,
         )
       : null
   if (fixedParts) bars.push(fixedParts.bar)
@@ -609,23 +653,21 @@ export function buildWaysChapter(
   if (comparisonWay) {
     addWay({
       id: 'ways_comparison_tariff',
-      title: ownContract
-        ? OWN_CONTRACT_NEW_PRICE
-        : ways.comparisonSupplier
-        ? `Ihr Vergleichstarif (${ways.comparisonSupplier})`
-        : 'Ihr Vergleichstarif',
+      title: comparisonWayTitle(ways.comparisonSupplier, ownContract),
       amount: null,
       rows: [],
       body:
         (ownContract
-          ? `Kein Wechsel, sondern Ihr laufender Vertrag zum künftigen Preis: ${ways.comparisonSupplier}. ` +
+          ? `Kein Wechsel, sondern Ihr laufender Vertrag zum künftigen Preis: ${ways.ownContractName}. ` +
             'Die Änderung kommt ohne Ihr Zutun und zählt deshalb nicht als Maßnahme. '
           : 'Der Tarif, den Sie selbst gefunden und uns genannt haben. ') +
         'Gerechnet wird er mit demselben ' +
         'Lastgang wie Ihr heutiger Vertrag; getauscht sind ausschliesslich der Arbeitspreis und ' +
         'die Grundgebühr des Lieferanten — Netzentgelt, Messpreis und Abgaben bleiben, was sie ' +
         `sind. Über die ${days} gemessenen Tage hätte das ` +
-        outcome(comparisonWay, 'mehr gekostet als Ihr heutiger Tarif.', 'weniger gekostet.') +
+        (ownContract && plannedPv
+          ? contractOutcomeWithPv(comparisonWay.eur, contractWithoutPv)
+          : outcome(comparisonWay, 'mehr gekostet als Ihr heutiger Tarif.', 'weniger gekostet.')) +
         (fixedStorage?.side === 'comparison'
           ? ` Was ein Speicher in diesem Tarif zusätzlich bringt, steht unten bei „${fixedStorageLabel(fixedStorage)}".`
           : ' Ein Festpreistarif bewegt sich über den Tag nicht, Ihr Speicher kann gegen ihn also ' +
@@ -730,6 +772,21 @@ export function buildWaysChapter(
   }
 }
 
+/** Beim eigenen Vertrag ist der Name schon die ganze Überschrift („Ihr Vertrag, neuer Preis …"). */
+function comparisonWayTitle(supplier: string | null, ownContract: boolean): string {
+  if (supplier === null) return 'Ihr Vergleichstarif'
+  return ownContract ? supplier : `Ihr Vergleichstarif (${supplier})`
+}
+
+/** Was der neue Vertragspreis ändert: mit der geplanten PV wie jeder Weg des Kapitels, daneben ohne sie. */
+function contractOutcomeWithPv(withPvEur: number, withoutPvEur: number | null): string {
+  const direction = (eur: number) => (eur > 0 ? 'weniger' : 'mehr')
+  const measured = `mit der geplanten PV ${formatEur(Math.abs(withPvEur))} ${direction(withPvEur)} gekostet`
+  if (withoutPvEur === null) return `${measured}.`
+  const turned = direction(withoutPvEur) === direction(withPvEur) ? '' : ` ${direction(withoutPvEur)}`
+  return `${measured}; ohne PV, so wie heute, sind es ${formatEur(Math.abs(withoutPvEur))}${turned} pro Jahr.`
+}
+
 /** Der Absatz zu Weg 5 — `inSummarySpan`: gibt es eine Ersparnis-Spanne, von der er sich abgrenzt? */
 function peakShavingBody(
   whose: string,
@@ -777,6 +834,7 @@ const unknownTariffSwitchMethod = (tariffName: string): string =>
 function buildUnknownTariffWaysChapter(
   analysis: PdfReportAnalysis,
   ways: UnknownTariffWays,
+  costs: ReportCosts | null,
 ): WaysChapter {
   const whose = monthlyBatteryRef(analysis.existingBatteryAnalysis != null)
   const days = String(ways.coveredDays)
@@ -819,14 +877,12 @@ function buildUnknownTariffWaysChapter(
     addWay(
       {
         id: 'ways_comparison_tariff',
-        title: ownContract
-          ? OWN_CONTRACT_NEW_PRICE
-          : baseline.supplier ? `Ihr Vergleichstarif (${baseline.supplier})` : 'Ihr Vergleichstarif',
+        title: comparisonWayTitle(baseline.supplier, ownContract),
         amount: null,
         rows: [],
         body:
           (ownContract
-            ? `Ihr laufender Vertrag zum künftigen Preis: ${baseline.supplier}. Die Änderung kommt ohne Ihr Zutun. `
+            ? `Ihr laufender Vertrag zum künftigen Preis: ${analysis.ownContractEnteredName ?? baseline.supplier}. Die Änderung kommt ohne Ihr Zutun. `
             : 'Der Tarif, den Sie selbst gefunden und uns genannt haben. ') +
           'Ihren heutigen Tarif kennen wir ' +
           'nicht; dieser Tarif ist deshalb die Bezugsgrösse der folgenden Wege. Über die ' +
@@ -901,6 +957,7 @@ function buildUnknownTariffWaysChapter(
       days,
       `hätte das ${formatEur(ways.fixedStorage.costEur)} gekostet.${againstBaseline(ways.fixedStorage.costEur)}`,
       undefined,
+      costs,
     )
     bars.push(parts.bar)
     addWay(parts.statement, FIXED_STORAGE_METHOD)

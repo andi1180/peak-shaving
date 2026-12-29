@@ -1,7 +1,11 @@
 import { countryDisplay, priceBasisLabel, type BillingModel } from 'shared'
 
 import { formatEur } from '@/lib/format'
-import { comparisonStorageWayLabel, contractPriceNote } from '@/lib/own-contract'
+import {
+  comparisonStorageWayLabel,
+  contractPriceNote,
+  OWN_CONTRACT_NEW_PRICE_DATIVE,
+} from '@/lib/own-contract'
 import {
   currentTariffLabel,
   FALLBACK_DYNAMIC_TARIFF,
@@ -69,9 +73,9 @@ function wayLabel(
 ): string {
   switch (way.id) {
     case 'today':
-      return currentTariffLabel(plannedPv)
+      return currentTariffLabel(plannedPv, ownContract)
     case 'comparison':
-      // Der Name trägt den Zusatz „, Ihr eigener Vertrag" schon.
+      // Der Name ist schon „Ihr Vertrag, neuer Preis …" (`analysisWithOwnContract`).
       if (ownContract && way.supplier) return way.supplier
       return way.supplier ? `${way.supplier} (Ihr gefundener Tarif)` : 'Ihr gefundener Tarif'
     case 'spot':
@@ -216,9 +220,11 @@ function todayWithoutPvSentence(s: ExecutiveSummary): string {
 
 /**
  * Mit gewähltem Stand und ohne geplante PV steht der Tarifstand einmal in der Überschrift der Wege
- * (mit geplanter PV trägt ihn der Satz ohne PV); im Wege-Satz bräche er die zwei Zeilen.
+ * (mit geplanter PV trägt ihn der Satz ohne PV); im Wege-Satz bräche er die zwei Zeilen. Beim eigenen
+ * Vertrag nennen die Balken die geplante PV nicht, deshalb nennt sie die Überschrift.
  */
 function waysTitleOf(s: ExecutiveSummary, title: string): Pick<ExecutiveSummaryCopy, 'waysTitle'> {
+  if (s.ownContract && s.plannedPv) return { waysTitle: `${title}, mit der geplanten PV` }
   const dated = s.ratesAsOfDate && !s.plannedPv ? `${title} ${ratesAsOfLabel(s.ratesAsOfDate)}` : null
   return dated ? { waysTitle: dated } : title === DEFAULT_WAYS_TITLE ? {} : { waysTitle: title }
 }
@@ -275,7 +281,11 @@ function ownContractSentence(s: ExecutiveSummary, fee: string, peak: string): st
 const contractNoteOf = (s: ExecutiveSummary): Pick<ExecutiveSummaryCopy, 'contractNote'> =>
   s.ownContract?.changeEur == null
     ? {}
-    : { contractNote: contractPriceNote(s.ownContract.changeEur, amountBasis(s)) }
+    : { contractNote: contractPriceNote(
+          s.ownContract.changeEur,
+          amountBasis(s),
+          s.ownContract.withPlannedPv === true,
+        ) }
 
 function waysSentence(s: ExecutiveSummary): string {
   const recommended = s.ways.find((way) => way.isRecommended)
@@ -453,7 +463,7 @@ function simpleSavingBox(
   const st = s.storage
   if (st) {
     const against = st.bestWithoutStorage
-      ? `, gegenüber ${st.bestWithoutStorage.name} ohne Speicher`
+      ? `, gegenüber ${s.ownContract && st.bestWithoutStorage.side === 'comparison' ? OWN_CONTRACT_NEW_PRICE_DATIVE : st.bestWithoutStorage.name} ohne Speicher`
       : isUnknownTariff(s)
         ? `, gegenüber ${spotName(s)} ohne Speicher`
         : ''

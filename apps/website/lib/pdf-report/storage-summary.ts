@@ -1,6 +1,7 @@
 import { effectiveBillingModel, type BatteryRoiEntry, type MonthlyTariffComparison } from 'shared'
 
 import { formatEur, formatYears } from '@/lib/format'
+import { isOwnContract } from '@/lib/own-contract'
 import { dynamicTariffHintKind, dynamicTariffOf, loadControlValueOf } from '@/lib/report-copy'
 import {
   isPlainDynamic,
@@ -101,7 +102,7 @@ export function buildStorageSummary(
     ],
     body:
       (path && !isPlainDynamic(path)
-        ? `Gerechnet gegen den günstigsten Weg ohne Speicher (${tariffSideName(analysis, path.best.side)}). `
+        ? `Gerechnet ${isOwnContract(analysis) && analysis.costsIncludePlannedPv ? 'mit der geplanten PV und ' : ''}gegen den günstigsten Weg ohne Speicher (${tariffSideName(analysis, path.best.side)}). `
         : tariffSwitch && tariffSwitch.eur > 0
         ? `Der Tarifwechsel (${formatEur(tariffSwitch.eur)} über die ${summaryWays!.coveredDays} ` +
           'gemessenen Tage) ' +

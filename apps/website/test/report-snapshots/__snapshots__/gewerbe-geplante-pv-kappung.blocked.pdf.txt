@@ -140,12 +140,12 @@ Die Zahlen, um die es geht — und was sie für Sie bedeuten.
 
 
 
-€ 33.275                                                        € 5.991
-Ihre Stromkosten mit der geplanten PV                           Mögliche Ersparnis
-über 365 gemessene Tage, netto, ohne Leistungspreis,            durch einen Tarifwechsel, im selben Zeitraum
-nach Abzug Ihrer Einspeisevergütung (ca. € 1.462 pro            Dazu die geplante PV-Anlage: rund € 22.591 pro Jahr.
-Jahr)                                                           Mit Speicher und Ladesteuerung zusätzlich € 997 pro
-Heute, ohne PV (gemessen)            € 55.866                   Jahr, bei € 12.600 Investition (Synthetik 30 kWh / 15
+€ 55.866                                                        € 5.991
+Ihre Stromkosten heute, ohne PV                                 Mögliche Ersparnis
+über 365 gemessene Tage, netto, ohne Leistungspreis             durch einen Tarifwechsel, im selben Zeitraum
+Mit PV-Anlage                        € 33.275                   Dazu die geplante PV-Anlage: rund € 22.591 pro Jahr.
+Dazu Tarifwechsel                    € 27.284                   Mit Speicher und Ladesteuerung zusätzlich € 997 pro
+                                                                Jahr, bei € 12.600 Investition (Synthetik 30 kWh / 15
                                                                 kW). Im Betrachtungszeitraum von 10 Jahren rechnet er
                                                                 sich damit nicht.
 

@@ -8,6 +8,8 @@ Diagramme sind Rasterbilder und fehlen) und das Bildschirm-Markup (`react-dom/se
 ```
 pnpm --filter website report:snapshots                          # vergleichen
 REPORT_SNAPSHOT_UPDATE=1 pnpm --filter website report:snapshots # neu schreiben
+REPORT_PDF_DIR=<Ordner> pnpm --filter website report:snapshots  # PDFs des vollen Reports ablegen (ohne Diagramme)
+CUSTOMER_BRIEF_PDF_DIR=<Ordner> …                               # dasselbe für die Kurzfassung
 ```
 
 Nicht in `pnpm test` (braucht `pdftotext`/poppler); in CI läuft er als eigener Pflicht-Job
@@ -28,6 +30,7 @@ gewollten Report-Änderung, mit benannter Ursache — nie zum Grünmachen.
 | `gewerbe-leistungspreis-teiljahr-wien` | `fixtures/gewerbe-leistungspreis-teiljahr-wien/render-request.json` | anonymisierte Render-Anfrage Gewerbe, s. unten |
 | `gewerbe-leistungspreis-teiljahr-jahr-wien` | dieselbe Render-Anfrage, `analysis_result` ersetzt durch `fixtures/gewerbe-leistungspreis-teiljahr-jahr-wien/analysis-result.json` | Jahreskapitel mit Jahresreihung (E2), s. unten |
 | `gewerbe-geplante-pv-kappung.festpreis-speicher` | dieselbe Fixture mit günstigem Vergleichstarif (7 ct) und aWATTar-Konditionen | synthetisch: der empfohlene Speicher läuft im Festpreis |
+| `gewerbe-geplante-pv-kappung.eigener-vertrag-datum-geraetehinweise` | dieselbe Fixture, Vergleichstarif als neuer Preis des eigenen Vertrags mit Datum im Namen, Speicher mit Betonsockel und separatem Wechselrichter, Steuerwerte für den Speicher | synthetisch: Tarifname mit Datum, Gerätehinweise auf der Seite der Empfehlung |
 | `gewerbe-geplante-pv-kappung.measured-peaks` / `.blocked` | `packages/extractors/test/golden/gewerbe-geplante-pv-kappung/fixture.ts` (nur gelesen) | synthetisch: geplante PV mit Spitzen aus dem gemessenen Lastgang bzw. ohne Spitzenkappung |
 | `gewerbe-geplante-pv-ohne-dyn-tarif` | wie oben, `measured_peaks`, ohne Konditionen des dynamischen Tarifs, PV-Investition gesetzt | synthetisch: geplante PV im Fixvertrag, „Unser Vorschlag“ ohne Tarifvergleich, alle Bausteine |
 

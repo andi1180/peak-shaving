@@ -25,6 +25,7 @@ import {
   currentTariffLabel,
   monthlyComparisonTitle,
 } from '@/lib/report-copy'
+import { OWN_CONTRACT_TODAY_PRICE } from '@/lib/own-contract'
 import { fixedStorageNote } from '@/lib/storage-economics'
 import { sumCovered } from './monthly-tariff-chart'
 import { Num } from './num'
@@ -258,7 +259,7 @@ export function TariffOptimizationCard({
         >
           <div className="mb-2 flex items-center gap-2 text-warning">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <p className="font-semibold">{`${tariffName} wäre für Sie ${plannedPv ? 'teurer' : 'derzeit teurer'} als ${currentTariffLabel(plannedPv)}`}</p>
+            <p className="font-semibold">{`${tariffName} wäre für Sie ${plannedPv ? 'teurer' : 'derzeit teurer'} als ${monthly?.comparisonRelation === 'own_contract' ? OWN_CONTRACT_TODAY_PRICE : currentTariffLabel(plannedPv)}`}</p>
           </div>
           <p className="text-text">
             Über die <Num>{totals!.months}</Num> gemessenen Monate:{' '}

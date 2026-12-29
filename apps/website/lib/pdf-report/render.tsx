@@ -9,10 +9,10 @@ import {
 import { fitRasterToWidth, type ChartRaster } from './chart-raster'
 import { buildReportContext, type ReportBuildContext } from './context'
 import { ReportDocument } from './document'
+import { measureReport } from './fixed-storage-fit'
 import { registerReportFonts } from './fonts'
-import { buildReportLayout } from './layout'
 import { reportInputForDisplay } from './price-display'
-import { buildReportRegistry, type ReportBaukastenRegistry } from './registry'
+import type { ReportBaukastenRegistry } from './registry'
 import type { ReportLayout } from './report-text'
 import {
   createPageNumberSink,
@@ -137,7 +137,7 @@ export type RenderReportResult = {
   agendaPages: AgendaPageNumbers
   /** Gesamtseitenzahl des ausgelieferten Dokuments. */
   totalPages: number
-  /** Zahl der Renderdurchläufe: 2 im Regelfall, 3 im Wächterfall. */
+  /** Zahl der Renderdurchläufe: 2 im Regelfall, 3 im Wächterfall, je einer mehr mit der Platzregel. */
   passes: number
   /** Wo die Zeit hingegangen ist — reine Diagnose, s. `ReportRenderTimings`. */
   timings: ReportRenderTimings
@@ -214,7 +214,7 @@ export async function renderReportPdf(rawInput: PdfReportInput): Promise<RenderR
    * hier entsteht, ist EINGABE aller Durchläufe und nicht ihr Erzeugnis. Gebildet wurden diese
    * Werte bisher innerhalb des Dokumentbaums und damit je Durchlauf neu — s. `context.ts`.
    */
-  const context = buildReportContext(input)
+  const baseContext = buildReportContext(input)
 
   /*
    * Report-Baukasten B2/C — der Katalog: EINMAL, unmittelbar nach dem Kontext.
@@ -223,22 +223,21 @@ export async function renderReportPdf(rawInput: PdfReportInput): Promise<RenderR
    * liest daraus die vier abwählbaren Bausteine (`document.tsx`); die Einträge sind Closures über
    * genau diesen Kontext, ein je Durchlauf neu gebauter Katalog wäre also derselbe — aber er wäre
    * es nur, solange niemand eine Ableitung ergänzt, die nicht allein am Ergebnis hängt.
-   */
-  const registry = buildReportRegistry(input, context)
-
-  /*
+   *
    * Stufe D — die Beschreibung des zusammengestellten Dokuments: EINMAL, nach der Registry.
    *
    * ⚠ Derselbe Zeitpunkt und dieselbe Zusage wie bei Bildern, Kontext und Katalog darüber. Sie
    * MUSS über alle Durchläufe dieselbe sein: löste ein Durchlauf einen Querverweis anders auf als
    * der nächste, änderte sich die Textlänge zwischen Messung und Auslieferung — und der
    * Seitenzahl-Wächter (`measurementsAgree`) verwürfe die gemessenen Zahlen, ohne dass irgendwo
-   * stünde, warum.
+   * stünde, warum. Ausnahme ist allein die Platzregel in `measureReport`: dort wird noch einmal gemessen.
+   *
+   * 1. Durchlauf: messen. Das erzeugte PDF trägt eine leere Zahlenspalte und wird verworfen.
    */
-  const layout = buildReportLayout(input, context, registry)
-
-  // 1. Durchlauf: messen. Das erzeugte PDF trägt eine leere Zahlenspalte und wird verworfen.
-  const measure = await renderPass(input, charts, context, registry, layout, null)
+  const { report, measured: measure, attempts } = await measureReport(input, baseContext, (r) =>
+    renderPass(input, charts, r.context, r.registry, r.layout, null),
+  )
+  const { context, registry, layout } = report
 
   // 2. Durchlauf: mit den gemessenen Zahlen — und dabei erneut messen.
   const withPages = await renderPass(input, charts, context, registry, layout, measure.sink.pages)
@@ -248,12 +247,12 @@ export async function renderReportPdf(rawInput: PdfReportInput): Promise<RenderR
       blob: withPages.blob,
       agendaPages: measure.sink.pages,
       totalPages: withPages.sink.totalPages,
-      passes: 2,
+      passes: attempts.length + 1,
       timings: {
         fontsMs,
         chartsMs: charts.captureMs,
         figureMs: charts.figureMs,
-        passMs: [measure.ms, withPages.ms],
+        passMs: [...attempts.map((pass) => pass.ms), withPages.ms],
         totalMs: performance.now() - startedAt,
       },
       chartBuilds: reportChartBuildCount() - buildsBefore,
@@ -272,12 +271,12 @@ export async function renderReportPdf(rawInput: PdfReportInput): Promise<RenderR
     blob: withoutPages.blob,
     agendaPages: null,
     totalPages: withoutPages.sink.totalPages,
-    passes: 3,
+    passes: attempts.length + 2,
     timings: {
       fontsMs,
       chartsMs: charts.captureMs,
       figureMs: charts.figureMs,
-      passMs: [measure.ms, withPages.ms, withoutPages.ms],
+      passMs: [...attempts.map((pass) => pass.ms), withPages.ms, withoutPages.ms],
       totalMs: performance.now() - startedAt,
     },
     chartBuilds: reportChartBuildCount() - buildsBefore,

@@ -1,3 +1,4 @@
+import type { OwnContractMark } from '@/lib/own-contract'
 import type { PvOutageMonth } from 'engine'
 import type {
   AnalysisResult,
@@ -154,7 +155,7 @@ export type ComparisonTariffOrigin = {
  */
 export type PlannedPvCostMark = { costsIncludePlannedPv?: true }
 
-export type PdfReportAnalysis = PlannedPvCostMark & Pick<
+export type PdfReportAnalysis = PlannedPvCostMark & OwnContractMark & Pick<
   AnalysisResult,
   | 'current'
   | 'perBattery'

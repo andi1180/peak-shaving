@@ -340,6 +340,7 @@ export function buildReportRegistry(
             input.loadProfile,
             undefined,
             input,
+            context.omitFixedStorageNote,
           )
     }),
     statement('load_control', () =>
