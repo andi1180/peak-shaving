@@ -133,6 +133,8 @@ export type BriefProposal =
     }
   | { kind: 'stay-contract'; spotDearer: boolean }
   | { kind: 'stay-tariff' }
+  /** Kein Tarif verglichen: weder Wechsel noch Bleiben ist belegt. */
+  | { kind: 'compare-tariff' }
 
 /** `withSubsidy`: erst mit Förderung innerhalb des Zeitraums — dann gilt die Zeit nach Förderung. */
 export type BriefProposalPayback = { years: number; atLeast: boolean; withSubsidy: boolean }
@@ -669,6 +671,7 @@ const proposalPaybackOf = (m: BriefMeasure): BriefProposalPayback => {
 function proposalsOf(
   s: ExecutiveSummary,
   c: CustomerBriefCase,
+  hero: BriefHero,
   measures: BriefMeasure[],
   offered: BriefMeasure | null,
   tariff: BriefTariff | null,
@@ -731,8 +734,8 @@ function proposalsOf(
       kind: 'stay-contract',
       spotDearer: spot !== undefined && contract !== undefined && spot > contract,
     })
-  } else if (c === 'none' && s.todayCostPerYearEur !== null) {
-    out.push({ kind: 'stay-tariff' })
+  } else if (hero.kind === 'none' && hero.reason !== 'unknown-tariff') {
+    out.push({ kind: hero.reason === 'cheap' ? 'stay-tariff' : 'compare-tariff' })
   }
   return out.slice(0, 3)
 }
@@ -751,6 +754,7 @@ export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
   const privat = displayedPriceBasis(input.analysis) === 'gross'
   const steps = stepsOf(input, measures, privat)
   const priceTable = priceTableOf(input, measures)
+  const hero = heroOf(c, s, measure, second, tariff)
 
   return {
     case: c,
@@ -761,11 +765,11 @@ export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
     measuredDays: s.header.measuredDays,
     horizonYears: input.analysis.assumptions.horizonYears,
     ratesAsOfDate: s.ratesAsOfDate ?? null,
-    hero: heroOf(c, s, measure, second, tariff),
+    hero,
     costs: buildReportCosts(input, s, purchase !== null),
     tariff,
     ownContract: s.ownContract !== undefined,
-    proposals: proposalsOf(s, c, measures, offered, tariff, steps),
+    proposals: proposalsOf(s, c, hero, measures, offered, tariff, steps),
     measure,
     second,
     payback: measure ? paybackOf(measure) : null,

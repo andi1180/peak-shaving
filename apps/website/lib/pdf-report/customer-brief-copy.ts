@@ -550,6 +550,11 @@ function proposalItem(b: CustomerBrief, p: BriefProposal): { lead: string; text:
       }
     case 'stay-tariff':
       return { lead: 'Beim Tarif bleiben.', text: 'Sie müssen nichts tun.' }
+    case 'compare-tariff':
+      return {
+        lead: 'Tarif noch nicht wechseln.',
+        text: 'Erst ein Vergleich zeigt, ob sich ein anderer für Sie lohnt.',
+      }
   }
 }
 

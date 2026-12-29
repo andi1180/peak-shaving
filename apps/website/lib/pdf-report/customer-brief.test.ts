@@ -295,6 +295,34 @@ describe('Kurzfassung für den Kunden', () => {
     }
   })
 
+  it('keine Ersparnis: „Beim Tarif bleiben" nur nach einem Tarifvergleich', () => {
+    const STAY = 'Beim Tarif bleiben. Sie müssen nichts tun.'
+    const COMPARE =
+      'Tarif noch nicht wechseln. Erst ein Vergleich zeigt, ob sich ein anderer für Sie lohnt.'
+    // Verglichen, aber der Börsenpreis ist teurer als heute und kein Speicher zur Wahl.
+    const cheap = structuredClone(CASES['nur-tarif (Katalog leer)']!)
+    const ways = cheap.analysis.annualScenario!.ways
+    ways.spotWithoutControlEur = ways.currentTariffEur! + 1_000
+    ways.controlledEur = ways.currentTariffEur! + 500
+    const seen = { cheap: 0, 'not-compared': 0 }
+    for (const [name, input] of Object.entries({ ...CASES, 'Tarif schon günstig': cheap })) {
+      const brief = buildCustomerBrief(input)
+      if (brief.hero.kind !== 'none' || brief.hero.reason === 'unknown-tariff') continue
+      if (brief.ownContract) continue
+      const { reason } = brief.hero
+      seen[reason] += 1
+      const items = customerBriefCopy(brief)
+        .proposal.items.map((i) => `${i.lead} ${i.text}`)
+        .join(' ')
+      expect(items, name).toContain(reason === 'cheap' ? STAY : COMPARE)
+      expect(items, name).not.toContain(
+        reason === 'cheap' ? 'Tarif noch nicht wechseln' : 'Beim Tarif bleiben',
+      )
+    }
+    expect(seen.cheap).toBeGreaterThan(0)
+    expect(seen['not-compared']).toBeGreaterThan(0)
+  })
+
   it('der Gerätename steht vollständig neben der Investition', () => {
     const named = Object.entries(CASES).filter(([, i]) => buildCustomerBrief(i).measure?.device)
     expect(named.length).toBeGreaterThan(0)
