@@ -363,7 +363,7 @@ export function RecommendationCard(props: RecommendationCardProps) {
             */}
             <DeltaRow
               label="Reiner Tarifwechsel"
-              hint={`${currentTariffLabel(plannedPv)} gegenüber ${tariffName} ohne jede Steuerung`}
+              hint={`${currentTariffLabel(plannedPv, comparison?.comparisonRelation === 'own_contract')} gegenüber ${tariffName} ohne jede Steuerung`}
               value={real.tariffSwitchEur}
             />
             <DeltaRow

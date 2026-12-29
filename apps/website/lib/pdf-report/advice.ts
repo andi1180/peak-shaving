@@ -1,4 +1,4 @@
-import { OWN_CONTRACT_NEW_PRICE_DATIVE } from '@/lib/own-contract'
+import { contractChangeWithoutPvOf, OWN_CONTRACT_NEW_PRICE_DATIVE } from '@/lib/own-contract'
 import { againstBestText, isPlainDynamic, tariffSideName } from '@/lib/storage-economics'
 import { NETZBETREIBER_LABELS, displayedPriceLabel, effectiveBillingModel } from 'shared'
 
@@ -125,14 +125,20 @@ const ownContractBasis = (ways: SummaryWays): string =>
   ways.ownContractEur === undefined ? '' : ` als mit ${OWN_CONTRACT_NEW_PRICE_DATIVE}`
 
 /** Der neue Vertragspreis als Information — kein Rat, zu tun ist nichts. */
-function contractPoint(ways: SummaryWays, days: string): ReportPoint | null {
+function contractPoint(analysis: PdfReportInput['analysis'], ways: SummaryWays, days: string): ReportPoint | null {
   if (ways.ownContractEur === undefined) return null
-  const change = Math.round(ways.costTodayEur - ways.ownContractEur)
+  const withoutPv = contractChangeWithoutPvOf(analysis)
+  const change = Math.round(withoutPv ?? ways.costTodayEur - ways.ownContractEur)
+  const amount = `rund ${formatEur(Math.abs(change))}`
+  const direction = change >= 0 ? 'weniger' : 'mehr'
   return {
     title: 'Ihr neuer Vertragspreis',
     text:
-      `${ways.comparisonSupplier}: Zum neuen Preis zahlen Sie rund ${formatEur(Math.abs(change))} ` +
-      `${change >= 0 ? 'weniger' : 'mehr'} als heute, gerechnet über die ${days} gemessenen Tage. ` +
+      `${ways.ownContractName}: Zum neuen Preis zahlen Sie ` +
+      (withoutPv !== null
+        ? `${amount} pro Jahr ${direction} als heute. `
+        : `${amount} ${direction} als heute, gerechnet ` +
+          `${analysis.costsIncludePlannedPv ? 'mit der geplanten PV ' : ''}über die ${days} gemessenen Tage. `) +
       'Das kommt ohne Ihr Zutun.',
   }
 }
@@ -444,7 +450,7 @@ export function buildProposal(input: PdfReportInput): ReportStatement | null {
 
   if (ways) {
     const days = String(ways.coveredDays)
-    const contract = contractPoint(ways, days)
+    const contract = contractPoint(input.analysis, ways, days)
     if (contract) points.push(contract)
     // Die geplante PV als Hauptmaßnahme steht auch neben dem Tarifvergleich, direkt nach dem Vertragspreis.
     const pv = plannedPvFirstOf(input.analysis) ? plannedPvPoint(input) : null

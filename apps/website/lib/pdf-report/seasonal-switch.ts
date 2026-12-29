@@ -326,7 +326,7 @@ export function comparisonTariffHintsOf(
   const date = origin?.offerDate ? ` vom ${formatDateOnly(origin.offerDate)}` : ''
   const hints = [
     own
-      ? `Vergleichstarif: ${supplier}${source || date ? `,${source}${date}` : ''} — künftiger Preis des eigenen Vertrags.`
+      ? `Vergleichstarif: ${analysis.ownContractEnteredName ?? supplier}${source || date ? `,${source}${date}` : ''} — künftiger Preis des eigenen Vertrags.`
       : `Vergleichstarif: ${supplier},${source}${date}${source || date ? ',' : ''} ohne Bindung und ohne Neukundenbonus.`,
   ]
   if (origin?.enteredPriceBasis === 'gross') {

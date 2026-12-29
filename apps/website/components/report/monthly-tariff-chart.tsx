@@ -237,6 +237,7 @@ export function MonthlyTariffChart({
   const whose = monthlyBatteryRef(isExisting)
   const gross = displayedPriceBasis(comparison) === 'gross'
   const fixed = comparison.fixedCosts
+  const ownContract = comparison.comparisonRelation === 'own_contract'
   const levyNames = levyNamesOf({ levyComponents })
   const { rows, totals, hasControlled, hasCurrent } = monthlyChartData(comparison, country)
   const series = SERIES.filter(
@@ -249,7 +250,7 @@ export function MonthlyTariffChart({
         ? uncontrolledWayLabel(tariffName)
         : s.key === 'controlledEur'
           ? controlledWayLabel(tariffName)
-          : currentTariffLabel(plannedPv),
+          : currentTariffLabel(plannedPv, ownContract),
   }))
 
   return (
@@ -401,7 +402,7 @@ export function MonthlyTariffChart({
               <>
                 <Num className="text-ink">{formatEur2(fixed.supplierFeeEurPerMonth)}</Num>/Monat,
                 anteilig <Num className="text-ink">{formatEur2(fixed.supplierBaseFeeEur)}</Num> —
-                nur in „{currentTariffLabel(plannedPv)}".
+                nur in „{currentTariffLabel(plannedPv, ownContract)}".
               </>
             ) : (
               <>

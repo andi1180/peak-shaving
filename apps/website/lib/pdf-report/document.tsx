@@ -2237,6 +2237,7 @@ function WaysChapter({
     input.analysis,
     input,
     summaryAnnualTotalOf(input.analysis, context.executiveSummary) !== null,
+    context.costs,
   )
 
   return (

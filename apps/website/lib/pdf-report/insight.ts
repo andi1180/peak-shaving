@@ -1,3 +1,4 @@
+import { isOwnContract } from '@/lib/own-contract'
 import { fixedStorageNote, fixedStorageTariffName } from '@/lib/storage-economics'
 import { displayedPriceBasis, VAT_INCLUSIVE_LABEL } from 'shared'
 import type { BatteryResultEntry, MonthlyChargePrice } from 'shared'
@@ -73,6 +74,8 @@ export type InsightHourFlowPlan = {
   ownTariff?: boolean
   /** Der empfohlene Speicher läuft in diesem Festpreis. */
   fixedTariffName?: string
+  /** Der Festpreis ist der eigene Vertrag und die Kosten enthalten die geplante PV — sein Name sagt das nicht. */
+  ownContractWithPv?: true
 }
 
 export type InsightChartPlan = {
@@ -230,6 +233,9 @@ export function insightChartPlan(analysis: PdfReportAnalysis): InsightChartPlan 
             batteryName: entry.battery.name,
             ...(entry.energySavingBasis === 'own_tariff_full_price' ? { ownTariff: true } : {}),
             ...(fixedTariffName !== null ? { fixedTariffName } : {}),
+            ...(fixedTariffName !== null && isOwnContract(analysis) && analysis.costsIncludePlannedPv
+              ? { ownContractWithPv: true as const }
+              : {}),
           }
         : null,
     chargePrice: entry && price
@@ -322,7 +328,7 @@ export function buildHourFlow(
         `Gezählt ist die Menge am Netz, also das, was bezogen bzw. eingespart wurde — nicht die im ` +
         'Speicher ankommende Energie; die liegt auf der Ladeseite um den Wirkungsgrad darunter. ' +
         (plan.ownTariff
-          ? `Gesteuert wird nach den Preisen ${plan.fixedTariffName === undefined ? 'Ihres heutigen Tarifs' : `des Festpreises (${plan.fixedTariffName})`}. Die Auflösung ist bewusst ` +
+          ? `Gesteuert wird nach den Preisen ${plan.fixedTariffName === undefined ? 'Ihres heutigen Tarifs' : `des Festpreises (${plan.fixedTariffName})${plan.ownContractWithPv ? ', gerechnet mit der geplanten PV' : ''}`}. Die Auflösung ist bewusst ` +
             'stündlich und nicht viertelstündlich — eine feinere Darstellung zeigte Unterschiede, die ' +
             'aus der Last stammen und nicht aus der Steuerung.'
           : 'Wandert der Ladeschwerpunkt über die Monate, folgt die Steuerung dem Preis: im Winter ' +

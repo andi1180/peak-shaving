@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { buildAdviceChapter } from './advice'
 import { dataQualityNoticeOf } from './basis'
 import { buildReportInputFromRenderRequest, readRenderRequest } from './build-report-input'
+import { eurOf } from '@/test/report-cost-checks'
 import { buildReportContext } from './context'
 import { PLANNED_PV_SECTION, buildReportAgenda } from './content'
 import { buildExecutiveSummary } from './executive-summary'
@@ -202,13 +203,16 @@ describe('Beschriftung „heute" bei geschätzter PV', () => {
     return buildReportSummary(display, buildReportContext(display))
   }
 
-  it('nennt die Kosten mit der geplanten PV und daneben die gemessenen ohne', () => {
+  it('nennt die Kosten heute ohne PV und darunter die Kostenstände je Stufe', () => {
     const display = reportInputForDisplay(inputOf(PLANNED))
     const [cost] = summaryOf(inputOf(PLANNED)).kpis
-    expect(cost!.caption[0]).toBe('Ihre Stromkosten mit der geplanten PV')
-    expect(cost!.breakdown!.map((r) => [r.label, plain(r.value)])).toEqual([
-      ['Heute, ohne PV (gemessen)', '€ 55.866'],
-    ])
+    expect(cost!.caption[0]).toBe('Ihre Stromkosten heute, ohne PV')
+    const { waterfall, peakFeeIncluded, peakFeeEur } = buildReportContext(display).costs!
+    expect(eurOf(cost!.value)).toBe(waterfall!.startShownEur)
+    expect(waterfall!.startShownEur).toBe(Math.round(55_866.25 + (peakFeeIncluded ? peakFeeEur : 0)))
+    expect(cost!.breakdown![0]!.label).toBe('Mit PV-Anlage')
+    expect(cost!.breakdown!.slice(1).every((r) => r.label.startsWith('Dazu '))).toBe(true)
+    expect(eurOf(cost!.breakdown!.at(-1)!.value)).toBe(waterfall!.endShownEur)
     expect(buildWaysChapter(display.analysis)!.bars[0]!.label).toBe('Ihr Tarif mit der geplanten PV')
     expect(buildReportContext(display).executiveSummary!.plannedPv!.todayWithoutPvEur).toBeCloseTo(
       55_866.25, 1,

@@ -155,13 +155,13 @@ Die Zahlen, um die es geht — und was sie für Sie bedeuten.
 
 
 
-€ 26.369                                                        bis zu € 10.442
-Ihre Stromkosten mit der geplanten PV                           Mögliche Ersparnis
-über 365 gemessene Tage, netto, ohne Leistungspreis,            Tarif und Speicher, zusätzlich zur geplanten PV, pro Jahr
-nach Abzug Ihrer Einspeisevergütung (ca. € 1.462 pro            Tarifwechsel                           € 6.373
-Jahr)                                                           Speicher im Festpreis                    € 497
-Heute, ohne PV (gemessen)            € 44.575                   Netzentgelt (Leistung/Stufe)           € 3.572
-                                                                Dazu die geplante PV-Anlage: rund € 18.206 pro Jahr.
+€ 54.339                                                        bis zu € 10.442
+Ihre Stromkosten heute, ohne PV                                 Mögliche Ersparnis
+über 365 gemessene Tage, netto, mit Spitzengebühr               Tarif und Speicher, zusätzlich zur geplanten PV, pro Jahr
+(€ 9.764)                                                       Tarifwechsel                           € 6.373
+Mit PV-Anlage                        € 36.133                   Speicher im Festpreis                    € 497
+Dazu Tarifwechsel                    € 29.760                   Netzentgelt (Leistung/Stufe)           € 3.572
+Dazu Speicher (bestenfalls)          € 25.691                   Dazu die geplante PV-Anlage: rund € 18.206 pro Jahr.
 
 
 
@@ -408,13 +408,13 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 
 
 Synthetik Energie mit Speicher
- Kosten ohne Speicher pro Jahr                                                                         € 19.996
+ Kosten ohne Speicher pro Jahr, mit Spitzengebühr                                                      € 29.760
 
  Weniger Energiekosten durch den Speicher                                                                 -€ 497
 
  Kappung Ihrer Lastspitzen (Obergrenze)                                                                -€ 3.572
 
- Kosten mit Speicher pro Jahr                                                                          € 15.927
+ Kosten mit Speicher pro Jahr, mit Spitzengebühr                                                       € 25.691
 
  Gesamtinvestition                                                                                    € 32.000
 
@@ -422,7 +422,7 @@ Synthetik Energie mit Speicher
 
 Der empfohlene Weg mit Speicher. Im Festpreis lohnt Laden nach Börsenpreis nicht; der Speicher arbeitet für
 die Spitzen und für PV-Überschuss. Über die 365 gemessenen Tage hätte das € 6.870 weniger gekostet als
-Ihr heutiger Tarif. In dieser Zahl und im Balken fehlt die Kappung, weil sie eine Jahresgrösse ist. Gerechnet
+Ihr heutiger Tarif. In dieser Zahl und in den Balken fehlt die Spitzengebühr; die Tabelle enthält sie. Gerechnet
 mit diesem Speicher: Synthetik 100 kWh / 50 kW spart voraussichtlich € 4.069 pro Jahr gegenüber dem
 günstigsten Weg ohne Speicher (Synthetik Energie) und amortisiert sich nach 7,9 Jahren — Netto-Ersparnis
 über 10 Jahre: € 8.688. Im Betrachtungszeitraum von 10 Jahren rechnet er sich damit.
@@ -483,7 +483,8 @@ Unsere Empfehlung: Synthetik 100 kWh / 50 kW
         Ohne Speicher wäre Synthetik Energie mit € 19.996 pro Jahr am günstigsten; Ersparnis, Amortisation
         und Netto messen den Speicher daran. Er läuft dafür im Festpreis (Synthetik Energie) und bringt
         dort € 497 bei den Energiekosten und € 3.572 durch weniger Spitzen. Die Tarifkosten sind ohne
-        Leistungspreis angegeben.
+        Leistungspreis angegeben. Im Festpreis lohnt Laden nach Börsenpreis nicht; der Speicher arbeitet für
+        die Spitzen und für PV-Überschuss.
 
 3       Ohne Steuervorteil gerechnet
         Förderung und Steuervorteil sind in keiner dieser Zahlen enthalten — mit einer Förderung fiele die
@@ -493,10 +494,6 @@ Unsere Empfehlung: Synthetik 100 kWh / 50 kW
      Hinweis zu diesem Gerät
      Leistung des Kandidaten reicht nicht für alle Spitzen (50 kW maximale Lade-/Entladeleistung) — die
      Kappung ist leistungs-, nicht energiebegrenzt.
-
-
-Der Speicher im Festpreis (Synthetik Energie)
-Im Festpreis lohnt Laden nach Börsenpreis nicht; der Speicher arbeitet für die Spitzen und für PV-Überschuss.
 
 
 

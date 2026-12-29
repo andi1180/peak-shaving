@@ -42,7 +42,13 @@ import {
   subsidyNoteOf,
   type DynamicTariffHintKind,
 } from '@/lib/report-copy'
-import { fixedStorageNote, fixedStorageTariffName, isPlainDynamic, tariffSideName } from '@/lib/storage-economics'
+import {
+  fixedStorageNote,
+  fixedStorageTariffName,
+  isPlainDynamic,
+  tariffSideName,
+  tariffSideSubject,
+} from '@/lib/storage-economics'
 import { billedKwPerYear } from './basis'
 import {
   netOverHorizonRow,
@@ -226,6 +232,8 @@ export function buildRecommendation(
    */
   catalogMeta?: BatteryCatalogMeta,
   pv?: AnnualScenarioPvInput,
+  /** Der Festpreis-Satz passt nicht mehr auf die Seite (`ReportBuildContext.omitFixedStorageNote`). */
+  omitFixedStorageNote = false,
 ): ReportStatement {
   const b = entry.battery
   const horizonYears = analysis.assumptions.horizonYears
@@ -347,7 +355,7 @@ export function buildRecommendation(
           {
             title: 'Gegen den günstigsten Weg ohne Speicher gerechnet',
             text:
-              `Ohne Speicher wäre ${tariffSideName(analysis, path.best.side)} mit ` +
+              `Ohne Speicher wäre ${tariffSideSubject(analysis, path.best.side)} mit ` +
               `${formatEur(path.best.costPerYearEur)} pro Jahr am günstigsten; Ersparnis, Amortisation ` +
               'und Netto messen den Speicher daran. ' +
               `Er läuft dafür ${path.kind === 'fixed' ? 'im Festpreis' : 'am Börsenpreis'} ` +
@@ -361,6 +369,9 @@ export function buildRecommendation(
                 : '.') +
               (hasDemandChargeComponent(analysis.current)
                 ? ' Die Tarifkosten sind ohne Leistungspreis angegeben.'
+                : '') +
+              (path.kind === 'fixed' && !isExisting && !omitFixedStorageNote
+                ? ` ${fixedStorageNote(pv?.hasPv)}`
                 : ''),
           },
         ]
@@ -495,6 +506,14 @@ export function dynamicTariffHintStatement(kind: DynamicTariffHintKind): ReportS
   }
 }
 
+/** Trägt die Empfehlung den Punkt „Gegen den günstigsten Weg ohne Speicher gerechnet"? */
+function hasPathPoint(analysis: PdfReportAnalysis, pv?: AnnualScenarioPvInput): boolean {
+  const recommended = recommendedEntryOf(analysis)
+  if (!recommended || dynamicTariffHintKind(analysis)) return false
+  const { path } = headlineStorageOf(analysis, recommended, pv)
+  return path != null && !isPlainDynamic(path)
+}
+
 /**
  * Woher der Wert der Ladesteuerung kommt.
  *
@@ -519,6 +538,8 @@ export function buildLoadControl(
   if (!primary) return null
 
   const fixedTariff = fixedStorageTariffName(analysis)
+  // Der Satz steht am Ende des Punkts „Gegen den günstigsten Weg …", eine eigene Aussage dazu entfällt.
+  if (fixedTariff !== null && hasPathPoint(analysis, pv)) return null
   if (fixedTariff !== null) {
     return {
       id: 'load_control',
@@ -633,6 +654,7 @@ export function buildRecommendationChapter(
             loadProfile,
             catalogMeta?.[recommended.battery.id],
             pv,
+            context?.omitFixedStorageNote,
           ),
     loadControl: buildLoadControl(analysis, primary, pv),
   }

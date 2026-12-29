@@ -7,7 +7,7 @@ import type {
   StoragePathFields,
 } from 'shared'
 
-import { OWN_CONTRACT_NEW_PRICE } from '@/lib/own-contract'
+import { isOwnContract, OWN_CONTRACT_NEW_PRICE } from '@/lib/own-contract'
 import { currentTariffLabel, dynamicTariffOf } from '@/lib/report-copy'
 
 export type TariffSide = FixedTariffSide | 'dynamic'
@@ -211,9 +211,18 @@ type NamedAnalysis = Pick<AnalysisResult, 'tariffOptimization' | 'assumptions'> 
 
 /** Name eines Tarifs im Report; der Vergleichstarif mit Lieferant, sonst als „Ihr Vergleichstarif". */
 export function tariffSideName(analysis: NamedAnalysis, side: TariffSide): string {
-  if (side === 'own') return currentTariffLabel(analysis.costsIncludePlannedPv === true)
+  if (side === 'own') {
+    return currentTariffLabel(analysis.costsIncludePlannedPv === true, isOwnContract(analysis))
+  }
   if (side === 'dynamic') return dynamicTariffOf(analysis).name
   return analysis.tariffOptimization?.monthlyComparison?.comparisonSupplier ?? 'Ihr Vergleichstarif'
+}
+
+/** Derselbe Tarif als Satzglied im Nominativ: der eigene Vertrag heisst im Fliesstext anders als in Klammern. */
+export function tariffSideSubject(analysis: NamedAnalysis, side: TariffSide): string {
+  return side === 'comparison' && isOwnContract(analysis)
+    ? OWN_CONTRACT_NEW_PRICE
+    : tariffSideName(analysis, side)
 }
 
 /** Ist der günstigste Weg ohne Speicher derselbe Börsentarif wie mit Speicher? Dann gilt der bisherige Wortlaut. */

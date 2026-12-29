@@ -24,6 +24,7 @@ import {
 } from 'shared'
 
 import type { IfbEffect } from './ifb-effect'
+import { OWN_CONTRACT_TODAY_LABEL } from './own-contract'
 import { formatDateOnly, formatEur, formatKw, formatKwh1, formatPercent, formatYears } from './format'
 
 /**
@@ -284,8 +285,12 @@ export function costsIncludePlannedPv(input: {
   return input.loadProfile.pvSource === 'estimated' && input.pvStage !== 'existing'
 }
 
-/** Name der Bezugsgrösse „heutiger Vertrag" — mit abgezogener geplanter PV ist es nicht „heute". */
-export function currentTariffLabel(plannedPv: boolean): string {
+/**
+ * Name der Bezugsgrösse „heutiger Vertrag" — mit abgezogener geplanter PV ist es nicht „heute". Beim
+ * eigenen Vertrag mit neuem Preis sagt die Überschrift daneben, dass die PV enthalten ist.
+ */
+export function currentTariffLabel(plannedPv: boolean, ownContract = false): string {
+  if (ownContract) return OWN_CONTRACT_TODAY_LABEL
   return plannedPv ? 'Ihr Tarif mit der geplanten PV' : 'Ihr Tarif heute'
 }
 

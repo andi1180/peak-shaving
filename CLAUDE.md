@@ -283,8 +283,8 @@ Seitenzahl je Fall. Fachliche Tiefe: `Pflichtenheft_Kalkulator_Delta_Report-Bauk
 Entwurfsschlüssel `pvSubsidyEurNet` und `pvDepreciationYears` (nur Gewerbe), gepflegt im Investitionsformular der PV-Station, beide in
 `PLANNED_PV_ONLY_DRAFT_KEYS`. `plannedPvValue.subsidyEur`/`.tax` (`readDraftPlannedPvTax`); Amortisation auf Investition − Förderung.
 Report: `plannedPvYearOf` liefert Netto-Investition und Steuerwirkung (Engine `calculateTaxEffectForBasis`, keine zweite Formel), Steuersatz/IFB
-aus `assumptions.tax`, wenn vorhanden. Eigener Vertrag: Kopfzahl des PV-Kapitels zum neuen Vertragspreis. Weg-Name „Ihr eigener Vertrag zum neuen
-Preis, mit Speicher" (`comparisonStorageWayLabel`). Report-Schriften: Unterschneidung „7." auf 0 (`apps/website/scripts/fix-seven-kerning.py`).
+aus `assumptions.tax`, wenn vorhanden. Eigener Vertrag: Kopfzahl des PV-Kapitels zum neuen Vertragspreis. Weg-Name „Ihr Vertrag, neuer Preis,
+mit Speicher" (`comparisonStorageWayLabel`). Report-Schriften: Unterschneidung „7." auf 0 (`apps/website/scripts/fix-seven-kerning.py`).
 **⚠** `apps/web/assets/schnellreport-fonts` trägt noch die alte Unterschneidung.
 
 ### Geplante PV als Hauptmaßnahme im PDF-Report (23.12.2026)
@@ -293,7 +293,8 @@ Nur mit geplanter PV in den Kosten UND Jahreswert > 0 (`plannedPvFirstOf`, `pdf-
 Amortisation kommen aus EINER Quelle, `plannedPvYearOf` (beim eigenen Vertrag zum neuen Vertragspreis, sonst der Kapitelwert).
 Vorderseite: Boxen „Geplante PV-Anlage" und „Speicher" (ohne Speicher die Tarifwechsel-Box bzw. PV über die volle Breite), Zeile
 „Dazu der Tarifwechsel …", Ring „(ohne PV)"; Zusammenfassung mit Hinweiszeile zur PV; „Unser Vorschlag" mit PV-Punkt auch neben
-dem Tarifvergleich. **Nie eine Summe aus PV, Speicher und Tarif.** Das Lastgang-Diagramm gibt genau die Höhe her, die darüber
+dem Tarifvergleich. **Nie eine Summe aus PV, Speicher und Tarif.** Linke Kopfzahl der Zusammenfassung (29.12.2026): Start des Wasserfalls aus
+`buildReportCosts` und darunter der Kostenstand nach jeder Stufe — Stände, keine Ersparnisse. Das Lastgang-Diagramm gibt genau die Höhe her, die darüber
 dazukommt (Zusatzzeilen, zweizeilige Boxen); beim eigenen Vertrag gibt das Wege-Diagramm jede Zeile des Wege-Satzes über zwei her; die Achse lässt bei Platzmangel
 den mittleren Wert weg, „kW" steht frei. Der Snapshot-Lauf prüft jetzt je Fall, dass die Vorderseite eine Seite belegt.
 **⚠** Der Bildschirm-Report zeigt die geplante PV nicht in der Kernaussage (bewusst nicht umgebaut).
@@ -389,11 +390,14 @@ Ladesteuerung und Ladepreis entfallen. Snapshot `gewerbe-geplante-pv-kappung.fes
 Entwurfsschlüssel `tariffComparisonRelation` (`other_supplier` | `own_contract`, Tarif-Station); fehlend = `other_supplier`, dann alles bitgleich. Nur
 `own_contract` reist in den Contract (`comparisonSupplier.relation` → `monthlyComparison.comparisonRelation`). **Engine:** der heutige Preis ist kein Weg mehr —
 Festpreis-Pfad = Vergleichstarif, `bestWithoutStorage` = min(Vergleichstarif, Börse) (`storage-path.ts`). `ENGINE_VERSION` 1.9.18-mvp, kein Bündel-Sprung.
-**Report:** Name mit Zusatz „(Ihr eigener Vertrag)" und Wegfall der Wechselprüfung entstehen an EINER Stelle (`analysisWithOwnContract`,
+**Report:** Name („Ihr Vertrag, neuer Preis ab TT.MM.JJJJ", Datum nur bei genau einem „ab TT.MM.JJJJ" im eingetragenen Namen; das Original
+reist als Marke `ownContractEnteredName` mit) und Wegfall der Wechselprüfung entstehen an EINER Stelle (`analysisWithOwnContract`,
 `apps/website/lib/own-contract.ts`, an beiden Eingängen). Ersparnis zählt überall ab dem NEUEN Preis (`measureWaysOf`, `referenceEurOf`,
-`annualScenarioSavingsOf`), die Preisänderung steht nur als Informationszeile; das Wege-Kapitel misst weiter an „Ihr Tarif heute".
+`annualScenarioSavingsOf`), die Preisänderung steht nur als Informationszeile — mit geplanter PV OHNE sie gerechnet
+(`contractChangeWithoutPvOf` = Stufe „contract" im Kostenmodell); das Wege-Kapitel misst weiter am heutigen Preis, mit PV, und nennt beide Zahlen.
 **⚠** Wer eine neue Ersparnis über die Tarifwege bildet, nimmt `measureWaysOf`, nicht `ways.ways`. **⚠** Ohne dynamischen Tarif gibt es keinen
-Tarifvergleich — der Speicher rechnet dort weiter zum heutigen Preis, auch bei `own_contract`. Snapshot `….festpreis-speicher-eigener-vertrag`.
+Tarifvergleich — der Speicher rechnet dort weiter zum heutigen Preis, auch bei `own_contract`. **⚠** Ein Report-Kapitel nie allein proberendern: das verdirbt den Schrift-Cache (`fixed-storage-fit.ts`).
+Snapshots `….festpreis-speicher-eigener-vertrag`, `….eigener-vertrag-datum-geraetehinweise`.
 
 ### Speicher im Fixpreis entlädt bei Gleichstand (21.12.2026)
 

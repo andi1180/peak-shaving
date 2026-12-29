@@ -232,6 +232,7 @@ export function buildMonthly(
   /** Gewählter Tarifstand (`ratesAsOfDateText`): „heute" ist dann gerechnet, nicht gezahlt. */
   ratesAsOfDate: string | null = null,
 ): MonthlyChapter {
+  const ownContract = comparison.comparisonRelation === 'own_contract'
   const fixed = comparison.fixedCosts
   /*
    * ⚠ `tariffWayCosts` UND NICHT `sumCovered(comparison.spotWithBatteryEur)` — dieselbe Auswahl
@@ -251,8 +252,8 @@ export function buildMonthly(
       ? [
           {
             color: 'grau',
-            legend: plannedPv ? currentTariffLabel(true) : 'Ihr heutiger Tarif',
-            label: currentTariffLabel(plannedPv),
+            legend: plannedPv || ownContract ? currentTariffLabel(plannedPv, ownContract) : 'Ihr heutiger Tarif',
+            label: currentTariffLabel(plannedPv, ownContract),
             eur: sumCovered(comparison.currentTariffEur),
           },
         ]
@@ -333,7 +334,7 @@ export function buildMonthly(
     intro: !hasCurrent ? UNKNOWN_TARIFF_MONTHLY_INTRO : plannedPv ? MONTHLY_INTRO_PLANNED_PV : null,
     figure: {
       caption:
-        `Energie- und Netzkosten je Kalendermonat. ${legend}` +
+        `Energie- und Netzkosten je Kalendermonat${plannedPv && ownContract ? ', mit der geplanten PV' : ''}. ${legend}` +
         (monthsMissing ? ' Monate ohne Messwert bleiben leer.' : '') +
         (controlledEur !== null && storageNote ? ` ${storageNote}` : ''),
       note: null,

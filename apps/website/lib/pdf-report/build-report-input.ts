@@ -535,7 +535,7 @@ type Complete<T> = { [K in keyof Required<T>]: T[K] }
 function reduceAnalysis(
   result: AnalysisResult,
   pvStage: PvStage | null,
-): Complete<Omit<PdfReportAnalysis, 'plannedPvValue' | 'costsIncludePlannedPv'>> &
+): Complete<Omit<PdfReportAnalysis, 'plannedPvValue' | 'costsIncludePlannedPv' | 'ownContractEnteredName'>> &
   Pick<PdfReportAnalysis, 'plannedPvValue'> {
   return {
     ...(result.plannedPvValue && pvStage !== 'existing'

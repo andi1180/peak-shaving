@@ -20,7 +20,7 @@ import {
   storagePaysOff,
   dynamicTariffOf,
 } from '@/lib/report-copy'
-import { isOwnContract } from '@/lib/own-contract'
+import { contractChangeWithoutPvOf, isOwnContract } from '@/lib/own-contract'
 import { ratesAsOfDateText } from '@/lib/rates-as-of-copy'
 import { isPlainDynamic, tariffSideName, type StoragePath, type TariffSide } from '@/lib/storage-economics'
 import { annualScenarioSavingsOf } from './annual-scenario'
@@ -156,9 +156,10 @@ export type ExecutiveSummary = {
   /**
    * Nur, wenn der Vergleichstarif der künftige Preis des eigenen Vertrags ist: dann zählt jede
    * Ersparnis gegenüber ihm. `changeEur` = heute minus neuer Preis, in der Basis der Seite
-   * (`null` ohne bekannten heutigen Tarif) — eine Information, nie Teil der Ersparnis.
+   * (`null` ohne bekannten heutigen Tarif) — eine Information, nie Teil der Ersparnis. Mit geplanter PV
+   * die Änderung OHNE sie; `withPlannedPv`, wo nur die mit PV bekannt ist.
    */
-  ownContract?: { changeEur: number | null }
+  ownContract?: { changeEur: number | null; withPlannedPv?: true }
   /** Gewählter Tarifstand als `TT.MM.JJJJ` (`ratesAsOfDateText`): die Kosten „heute" sind dann gerechnet, nicht gezahlt. */
   ratesAsOfDate?: string
   /** Nur in Stufe 1 — steht unter den Wegen und ist keine Empfehlung (`seasonalSwitchReviewOf`). */
@@ -322,9 +323,12 @@ function ownContractOf(
   yearly: YearlyWays | null,
 ): Pick<ExecutiveSummary, 'ownContract'> {
   if (!yearly?.comparison || !isOwnContract(analysis)) return {}
+  if (yearly.todayEur === null) return { ownContract: { changeEur: null } }
+  const withoutPv = contractChangeWithoutPvOf(analysis)
   return {
     ownContract: {
-      changeEur: yearly.todayEur === null ? null : yearly.todayEur - yearly.comparison.eur,
+      changeEur: withoutPv ?? yearly.todayEur - yearly.comparison.eur,
+      ...(analysis.costsIncludePlannedPv && withoutPv === null ? { withPlannedPv: true as const } : {}),
     },
   }
 }

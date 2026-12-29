@@ -8,6 +8,7 @@ import {
   type Country,
 } from 'shared'
 
+import { contractStartDateOf } from '@/lib/own-contract'
 import { buildExecutiveSummary, type ExecutiveSummary } from './executive-summary'
 import { headlineStorageOf, taxEffectOf } from './headline-storage'
 import { monthlyPeaksOf } from './monthly-peaks'
@@ -231,6 +232,8 @@ export type CustomerBrief = {
   tariff: BriefTariff | null
   /** Der neue Preis des eigenen Vertrags ist einer der Wege. */
   ownContract: boolean
+  /** Beginn des neuen Preises, wenn der eingetragene Name genau ein Datum nennt (`contractStartDateOf`). */
+  contractStartDate: string | null
   proposals: BriefProposal[]
   measure: BriefMeasure | null
   /** Fall beide: der Speicher (Kapitel 2); `measure` ist dann die PV-Anlage. */
@@ -769,6 +772,7 @@ export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
     costs: buildReportCosts(input, s, purchase !== null),
     tariff,
     ownContract: s.ownContract !== undefined,
+    contractStartDate: contractStartDateOf(input.analysis.ownContractEnteredName),
     proposals: proposalsOf(s, c, hero, measures, offered, tariff, steps),
     measure,
     second,

@@ -8,7 +8,7 @@ import {
   unknownTariffYear,
 } from '@/test/executive-summary-cases'
 import { executiveSummaryPages } from '@/test/executive-summary-render'
-import { analysisWithOwnContract } from './own-contract'
+import { analysisWithOwnContract, contractStartDateOf, ownContractNewLabel } from './own-contract'
 import { buildAdviceChapter } from './pdf-report/advice'
 import { buildAnnualScenarioChapter } from './pdf-report/annual-scenario'
 import { buildReportContext } from './pdf-report/context'
@@ -55,12 +55,26 @@ describe('Vergleichstarif als künftiger Preis des eigenen Vertrags', () => {
     ['nur Messzeitraum', ownContract(muster(false), 0.9)],
     ['Bestandsspeicher', ownContract(existingBattery(), 0.9)],
     ['heutiger Tarif unbekannt', ownContract(unknownTariffYear(), 0.9)],
-  ])('%s: Name mit Zusatz, nirgends als gefundenes Angebot', (_, input) => {
+  ])('%s: „Ihr Vertrag, neuer Preis", nirgends als gefundenes Angebot', (_, input) => {
     const text = textOf(input)
-    expect(text).toContain('Flex Energie, Ihr eigener Vertrag')
-    expect(text).toContain('Ihr eigener Vertrag zum neuen Preis')
+    expect(text).toContain('Ihr Vertrag, neuer Preis')
+    expect(text).toContain('Flex Energie')
+    expect(text).not.toMatch(/Ihr(em)? eigener/)
     expect(text).not.toMatch(/gefunden|Ihr(em)? Vergleichstarif|Wechsel zu Flex|Tarifwechsel zu Flex/)
     expect(text).not.toContain('undefined')
+  })
+
+  it.each([
+    ['Muster Energie – Preis ab 01.01.2027', '01.01.2027'],
+    ['Muster Energie', null],
+    ['Muster ab 01.01.2027 und ab 01.07.2027', null],
+    ['Muster Energie, Bindung bis 01.01.2027', null],
+    ['Muster ab 31.13.2027', null],
+    ['Muster Rab 01.01.2027', null],
+    [null, null],
+  ])('Datum im Tarifnamen „%s": %s', (name, date) => {
+    expect(contractStartDateOf(name)).toBe(date)
+    expect(ownContractNewLabel(name)).toBe(`Ihr Vertrag, neuer Preis${date ? ` ab ${date}` : ''}`)
   })
 
   it('Preiserhöhung, Speicher am Börsentarif: Ersparnis ab dem neuen Preis, Vorderseite = Jahreskapitel', () => {

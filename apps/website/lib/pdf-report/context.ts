@@ -17,6 +17,7 @@ import { hasPlannedPvChapter } from './planned-pv'
 import { hasPvValueChapter } from './pv-value'
 import { SHOW_ANNUAL_SCENARIO_CHAPTER, SHOW_EXECUTIVE_SUMMARY } from './report-flags'
 import { buildExecutiveSummary, type ExecutiveSummary } from './executive-summary'
+import { buildReportCosts, type ReportCosts } from './report-costs'
 
 /**
  * Report-Baukasten B1 — die Zwischenwerte, die für EIN Dokument genau einmal entstehen.
@@ -50,6 +51,10 @@ import { buildExecutiveSummary, type ExecutiveSummary } from './executive-summar
 export type ReportBuildContext = {
   /** Die Vorderseite „Auf einen Blick“; `null`, wenn es sie nicht gibt oder der Schalter aus ist. */
   executiveSummary: ExecutiveSummary | null
+  /** Die Kostenstände der Vorderseite (`report-costs.ts`); `null` ohne sie. */
+  costs: ReportCosts | null
+  /** Der Festpreis-Satz fehlt in der Empfehlung, weil sonst die Gerätehinweise auf die nächste Seite rutschen (`render.tsx`). */
+  omitFixedStorageNote: boolean
   /** Der primäre Block: im Bestandsfall die Anlage des Kunden, sonst die Empfehlung. */
   primaryEntry: BatteryResultEntry | undefined
   /** Das empfohlene KATALOG-Gerät — im Bestandsfall ein anderes als `primaryEntry`. */
@@ -121,9 +126,12 @@ export function buildReportContext(input: PdfReportInput): ReportBuildContext {
   const analysis = input.analysis
   const insightPlan = insightChartPlan(analysis)
   const detailPlan = detailChartPlan(analysis, input)
+  const executiveSummary = SHOW_EXECUTIVE_SUMMARY ? buildExecutiveSummary(input) : null
 
   return {
-    executiveSummary: SHOW_EXECUTIVE_SUMMARY ? buildExecutiveSummary(input) : null,
+    executiveSummary,
+    costs: executiveSummary ? buildReportCosts(input, executiveSummary) : null,
+    omitFixedStorageNote: false,
     primaryEntry: primaryEntryOf(analysis),
     recommendedEntry: recommendedEntryOf(analysis),
     detailPlan,

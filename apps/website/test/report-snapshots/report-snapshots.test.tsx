@@ -49,6 +49,7 @@ import {
 import { EXECUTIVE_SUMMARY_CASES } from '@/test/executive-summary-cases'
 import { costInvariantErrors, shownAmountErrors } from '@/test/customer-brief-checks'
 import { renderCustomerBrief } from '@/test/customer-brief-render'
+import { reportCostErrors, shownCostsOf } from '@/test/report-cost-checks'
 import { buildCustomerBrief } from '@/lib/pdf-report/customer-brief'
 import { customerBriefCopy } from '@/lib/pdf-report/customer-brief-copy'
 import { customerBriefLayout, customerBriefPageFill } from '@/lib/pdf-report/customer-brief-document'
@@ -56,13 +57,14 @@ import { buildGeneratedPvSeriesFile } from '../../../../packages/extractors/src/
 import * as plannedPv from '../../../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung/fixture'
 import { ReportDocument } from '@/lib/pdf-report/document'
 import { dailyPeaksOf } from '@/lib/pdf-report/daily-peaks'
-import { buildReportLayout } from '@/lib/pdf-report/layout'
+import { RECOMMENDATION_SECTION } from '@/lib/pdf-report/content'
+import { measureReport, type PreparedReport } from '@/lib/pdf-report/fixed-storage-fit'
+import { buildRecommendationChapter } from '@/lib/pdf-report/recommendation'
 import { createPageNumberSink } from '@/lib/pdf-report/page-numbers'
 import { EXECUTIVE_SUMMARY_SECTION_ID } from '@/lib/pdf-report/executive-summary-layout'
 import { peakLoadProfileOf } from '@/lib/pdf-report/peak-load'
 import { peakShavingChartData } from '@/lib/pdf-report/peak-shaving-chart'
 import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
-import { buildReportRegistry } from '@/lib/pdf-report/registry'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
 
 vi.mock('server-only', () => ({}))
@@ -404,7 +406,8 @@ const CASES: SnapshotCase[] = [
         'Dazu der Tarifwechsel: rund € 6.373 pro Jahr, ohne Investition.',
         'Speicher im Festpreis € 497',
         'Sechs Wege zu weniger Stromkosten',
-        'Kosten mit Speicher pro Jahr € 15.927',
+        'Kosten ohne Speicher pro Jahr, mit Spitzengebühr € 29.760',
+        'Kosten mit Speicher pro Jahr, mit Spitzengebühr € 25.691',
         'teurer als der empfohlene „Synthetik Energie mit Speicher"',
         'im Festpreis (Synthetik Energie): € 4.069 pro Jahr gegenüber dem günstigsten Weg ohne Speicher',
         'Im Festpreis lohnt Laden nach Börsenpreis nicht',
@@ -421,9 +424,12 @@ const CASES: SnapshotCase[] = [
     pricingPatch: { dynamicTariff: AWATTAR_HOURLY_AT_DYNAMIC },
     textChecks: {
       contains: [
-        'Ihr neuer Vertragspreis: rund € 6.373 pro Jahr weniger, ohne Ihr Zutun.',
-        'Synthetik Energie, Ihr eigener Vertrag',
-        'Ihr eigener Vertrag zum neuen Preis',
+        'Ihr neuer Vertragspreis: rund € 10.420 pro Jahr weniger, ohne Ihr Zutun.',
+        'Synthetik Energie: Zum neuen Preis zahlen Sie rund € 10.420 pro Jahr weniger als heute.',
+        'mit der geplanten PV € 6.373 weniger gekostet; ohne PV, so wie heute, sind es € 10.420 pro Jahr.',
+        'Ihr laufender Vertrag bekommt einen neuen Preis: Synthetik Energie.',
+        'Ihr Vertrag, neuer Preis',
+        'Ohne Speicher wäre Ihr Vertrag zum neuen Preis mit',
       ],
       absent: ['gefunden', 'Wechseln Sie', 'Ihr Vergleichstarif', 'Wechsel im Jahreslauf'],
     },
@@ -449,13 +455,52 @@ const CASES: SnapshotCase[] = [
         'Steuerliche Wirkung der PV-Anlage (Richtwert)',
         'Abschreibungsdauer PV-Anlage',
         'zum neuen Vertragspreis',
-        'Ihr eigener Vertrag zum neuen Preis, mit Speicher',
+        'Ihr Vertrag, neuer Preis, mit Speicher',
         // Eine Kopfzahl: PV-Kapitel, Vorderseite und Vorschlag nennen denselben Wert zum neuen Vertragspreis.
         '€ 14.159 weniger Stromkosten pro Jahr zum neuen Vertragspreis',
         'pro Jahr · € 125.000 Investition nach Förderung,',
         'senkt Ihre Stromkosten um geschätzt € 14.159 pro Jahr',
       ],
       absent: ['Ihr eigener Vertrag mit Speicher'],
+    },
+  },
+  // Eigener Vertrag mit Datum im Namen; Speicher mit Betonsockel und separatem Wechselrichter, mit Steuerblock.
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.eigener-vertrag-datum-geraetehinweise',
+    inputs: async () => {
+      const inputs = await plannedPvInputs()
+      return {
+        ...inputs,
+        catalog: inputs.catalog.map((b) => ({
+          ...b,
+          requiresFoundation: true,
+          foundationCost: 1_800,
+          inverterIncluded: false,
+          extraInverterCost: 2_400,
+          installationCost: 3_000,
+        })),
+      }
+    },
+    draftPatch: {
+      ...FESTPREIS_SPEICHER_DRAFT,
+      tariffComparisonProviderName: 'Muster Energie – Preis ab 01.01.2027',
+      tariffComparisonRelation: 'own_contract',
+      taxRatePercent: 23,
+      investitionsfreibetragPercent: 15,
+      depreciationYears: 10,
+    },
+    pricingPatch: { dynamicTariff: AWATTAR_HOURLY_AT_DYNAMIC },
+    textChecks: {
+      contains: [
+        'Ihr Vertrag, neuer Preis ab 01.01.2027',
+        'Ihr Vertrag, heutiger Preis',
+        'Ihr laufender Vertrag bekommt einen neuen Preis: Muster Energie – Preis ab 01.01.2027.',
+        'Muster Energie – Preis ab 01.01.2027: Zum neuen Preis zahlen Sie rund € 10.420 pro Jahr weniger als heute.',
+        'Vergleichstarif: Muster Energie – Preis ab 01.01.2027',
+        'Ihre Stromkosten pro Jahr, mit der geplanten PV',
+      ],
+      absent: ['Der Speicher im Festpreis ('],
     },
   },
   // Baustein „Ausblick" (Standard aus) in den Fällen, die seine Bedingungen erfüllen.
@@ -763,20 +808,19 @@ function pvPeakPowerKwp(draft: Record<string, unknown>): number | null {
   return total
 }
 
-async function renderPdfText(input: PdfReportInput, file: string): Promise<string> {
+/** `keepAs`: Name, unter dem das PDF mit `REPORT_PDF_DIR` dort abgelegt wird (zum Ansehen). */
+async function renderPdfText(input: PdfReportInput, file: string, keepAs?: string): Promise<string> {
   const display = reportInputForDisplay(input)
-  const context = buildReportContext(display)
-  const registry = buildReportRegistry(display, context)
-  const layout = buildReportLayout(display, context, registry)
-  const pass = async (agenda: ReturnType<typeof createPageNumberSink>['pages'] | null) => {
+  const pass = async (
+    report: PreparedReport,
+    agenda: ReturnType<typeof createPageNumberSink>['pages'] | null,
+  ) => {
     const sink = createPageNumberSink()
     const pdf = await renderToBuffer(
       h(ReportDocument, {
         input: display,
         charts: NO_CHARTS,
-        context,
-        registry,
-        layout,
+        ...report,
         agenda,
         sink,
       }) as never,
@@ -785,11 +829,12 @@ async function renderPdfText(input: PdfReportInput, file: string): Promise<strin
     return { pdf, sink }
   }
   // Zwei Durchläufe wie `renderReportPdf`: erst messen, dann mit Seitenzahlen in der Agenda.
-  const measured = await pass(null)
+  const { report, measured } = await measureReport(display, buildReportContext(display), (r) => pass(r, null))
   const pages = measured.sink.pages
   expect(pages.agenda! - pages[EXECUTIVE_SUMMARY_SECTION_ID]!, 'Vorderseite belegt genau eine Seite').toBe(1)
-  const final = await pass(measured.sink.pages)
+  const final = await pass(report, measured.sink.pages)
   writeFileSync(file, final.pdf)
+  if (env.REPORT_PDF_DIR && keepAs) writeFileSync(path.join(env.REPORT_PDF_DIR, `${keepAs}.pdf`), final.pdf)
   return execFileSync('pdftotext', ['-layout', '-enc', 'UTF-8', file, '-'], { encoding: 'utf8' })
 }
 
@@ -860,7 +905,7 @@ export async function renderSnapshots(
 ): Promise<{ pdfText: string; screenHtml: string; result: AnalysisResult; input: PdfReportInput }> {
   const { input, run, draft, catalog, catalogMeta } = await buildCaseInput(c)
   const tmp = mkdtempSync(path.join(tmpdir(), 'report-snapshot-'))
-  const pdfText = await renderPdfText(input, path.join(tmp, `${c.name}.pdf`))
+  const pdfText = await renderPdfText(input, path.join(tmp, `${c.name}.pdf`), c.name)
 
   const screenHtml = renderToStaticMarkup(
     <Report
@@ -917,6 +962,7 @@ const BRIEF_SNAPSHOTS = new Set([
   'gewerbe-geplante-pv-kappung.eigener-vertrag-pv-foerderung-steuer',
   'gewerbe-geplante-pv-kappung.measured-peaks-ausblick',
   'gewerbe-geplante-pv-kappung.festpreis-speicher-eigener-vertrag',
+  'gewerbe-geplante-pv-kappung.eigener-vertrag-datum-geraetehinweise',
   'gewerbe-ohne-rechnung-wien.foerderung-50-horizont-15-steuer',
   'privat-bestand-pv-wien',
   'gewerbe-leistungspreis-teiljahr-wien',
@@ -1018,6 +1064,76 @@ const COST_CONTROLS: Record<string, CostControl> = {
   'gewerbe-leistungspreis-teiljahr-jahr-wien': { chain: [38_568, -8_025, -2_099, 28_444] },
   'gewerbe-leistungspreis-teiljahr-wien': { chain: [14_864, 10_681, 10_107] },
   'privat-bestand-pv-wien': { chain: [1_204, 970], parts: [704, 450, 0, 50] },
+}
+
+const PLANNED_CHAIN = [65_630, 43_039, 37_048, 31_144]
+const OWN_CONTRACT_CHAIN = [54_339, 43_919, 29_760, 25_691]
+
+/** Kopfzahl und Zeilen der Zusammenfassung mit geplanter PV (synthetische Fixture), in ganzen Euro. */
+const SUMMARY_CONTROLS: Record<string, number[]> = {
+  'gewerbe-geplante-pv-kappung.measured-peaks': PLANNED_CHAIN,
+  'gewerbe-geplante-pv-kappung.measured-peaks-monatsspitzen': PLANNED_CHAIN,
+  'gewerbe-geplante-pv-kappung.measured-peaks-ausblick': PLANNED_CHAIN,
+  'gewerbe-geplante-pv-ohne-dyn-tarif': [65_630, 43_039, 35_704],
+  'gewerbe-geplante-pv-kappung.festpreis-speicher': [54_339, 36_133, 29_760, 25_691],
+  'gewerbe-geplante-pv-kappung.festpreis-speicher-eigener-vertrag': OWN_CONTRACT_CHAIN,
+  'gewerbe-geplante-pv-kappung.festpreis-speicher-eigener-vertrag-ausblick': OWN_CONTRACT_CHAIN,
+  'gewerbe-geplante-pv-kappung.eigener-vertrag-pv-foerderung-steuer': OWN_CONTRACT_CHAIN,
+  'gewerbe-geplante-pv-kappung.eigener-vertrag-datum-geraetehinweise': OWN_CONTRACT_CHAIN,
+  'gewerbe-geplante-pv-kappung.measured-peaks-tarifstand': [62_189, 39_549, 33_558, 28_467],
+  'gewerbe-geplante-pv-kappung.blocked': [55_866, 33_275, 27_284],
+}
+
+/** Die Speicher-Tabelle im Wege-Kapitel: vorher endete sie auf 15.927 (19.996 ohne die Gebühr). */
+const FIXED_STORAGE_TABLE = [29_760, -497, -3_572, 25_691]
+
+/** Kostenstände des vollen Reports: Kontrollwerte, Kostenmodell und der gedruckte Text. */
+function checkReportCosts(name: string, raw: PdfReportInput, pdfText: string): void {
+  const input = reportInputForDisplay(raw)
+  const shown = shownCostsOf(input)
+  expect(reportCostErrors(input), name).toEqual([])
+  expect(shown.summary?.chain, `${name}: Zusammenfassung`).toEqual(SUMMARY_CONTROLS[name])
+  if (shown.summary) {
+    const flat = pdfText.replace(/\s+/g, ' ')
+    shown.summary.labels.forEach((label, i) => {
+      const eur = shown.summary!.chain[i + 1]!.toLocaleString('de-DE')
+      expect(flat, `${name}: ${label}`).toContain(`${label} € ${eur}`)
+    })
+  }
+  if (!SUMMARY_CONTROLS[name] || !shown.storage) return
+  expect(shown.storage.values, `${name}: Speicher-Tabelle`).toEqual(FIXED_STORAGE_TABLE)
+  // Positivkontrolle: die früheren Zahlen fallen auf.
+  const old = { ...shown.storage, values: [19_996, -497, -3_572, 15_927] }
+  expect(reportCostErrors(input, { ...shown, storage: old })).not.toEqual([])
+  if (shown.contractChangeEur !== null) {
+    expect(shown.contractChangeEur, `${name}: neuer Vertragspreis`).toBe(10_420)
+    expect(reportCostErrors(input, { ...shown, contractChangeEur: 6_373 })).not.toEqual([])
+  }
+}
+
+/** Die Gerätehinweise stehen auf der Seite der Empfehlung. */
+function checkDeviceNotes(name: string, pdfText: string): void {
+  const pages = pdfText.split('\f')
+  const notes = pages.find((page) => /Hinweise? zu diesem Gerät/.test(page))
+  expect(notes, `${name}: Gerätehinweise`).toContain('Gegen den günstigsten Weg ohne Speicher gerechnet')
+}
+
+/** Platzregel der Empfehlung: der Festpreis-Satz entfällt nur, wenn er die Gerätehinweise umbrechen lässt. */
+async function checkFitRule(input: PdfReportInput): Promise<void> {
+  const context = buildReportContext(input)
+  const start = 11
+  const measureWith = (pagesWithNote: number, pagesWithout: number) =>
+    measureReport(input, context, async (report) => {
+      const pages = report.context.omitFixedStorageNote ? pagesWithout : pagesWithNote
+      return { sink: { pages: { [RECOMMENDATION_SECTION.id]: start, danach: start + pages }, totalPages: 19 + pages } }
+    })
+  const noteIn = ({ report }: { report: PreparedReport }) =>
+    JSON.stringify(
+      buildRecommendationChapter(input.analysis, input.loadProfile, report.context, undefined, input),
+    ).includes('Im Festpreis lohnt Laden')
+  const [fits, tooLong, noGain] = [await measureWith(1, 1), await measureWith(2, 1), await measureWith(2, 2)]
+  expect([fits, tooLong, noGain].map(noteIn)).toEqual([true, false, true])
+  expect([fits, tooLong, noGain].map((m) => m.attempts.length)).toEqual([1, 2, 2])
 }
 
 /** Kostenmodell je Fall: Kontrollwerte exakt, Wasserfall und Ring treffen die Wege des Reports. */
@@ -1169,6 +1285,12 @@ describe('Report-Snapshots der Referenzfälle', () => {
       for (const text of c.textChecks?.absent ?? []) expect(flat, text).not.toContain(text)
       checkSnapshot(`${c.screenSnapshot ?? c.snapshot ?? c.name}.screen.html`, screenHtml)
       checkCosts(c.name, input)
+      checkReportCosts(c.name, input, pdfText)
+      if (shownCostsOf(shown).storage) checkDeviceNotes(c.name, pdfText)
+      if (c.name.endsWith('geraetehinweise')) await checkFitRule(shown)
+      // Fehlt „U“ im Text, ist der Schrift-Cache verdorben und der Umbruch bricht mitten im Wort.
+      expect(flat, c.name).toContain('Unterpunkte sind eingerückt')
+      for (const text of [pdfText, screenHtml]) expect(text, c.name).not.toMatch(/Ihr\s+eigener\s+Vertrag/)
       if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
     })
   }
@@ -1205,7 +1327,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
         c.executiveSummary ?? c.analysisResultFile !== undefined,
       )
       const tmp = mkdtempSync(path.join(tmpdir(), 'report-snapshot-'))
-      const pdfText = await renderPdfText(input, path.join(tmp, `${c.name}.pdf`))
+      const pdfText = await renderPdfText(input, path.join(tmp, `${c.name}.pdf`), c.name)
       checkSnapshot(`${c.name}.pdf.txt`, pdfText)
       checkCosts(c.name, input)
       if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
@@ -1254,6 +1376,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
   }
 
   it('Kontrollwerte des Kostenmodells: jeder gehört zu einem Fall dieser Datei', () => {
+    expect(CASES.map((c) => c.name)).toEqual(expect.arrayContaining(Object.keys(SUMMARY_CONTROLS)))
     const names = [...CASES, ...RENDER_REQUEST_CASES, ...BRIEF_ONLY_CASES].map((c) => c.name)
     expect(names).toEqual(expect.arrayContaining(Object.keys(COST_CONTROLS)))
   })
