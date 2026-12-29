@@ -1,28 +1,40 @@
-COOLiN ENERGY                                                             Kurzfassung für Muster Gastro GmbH
+      COOLiN ENERGY                                                          Kurzfassung für Muster Gastro GmbH
 
 
 
 
-     Mit den heutigen Daten finden wir für Sie keine
-     Ersparnis.
+Ihr Stromverbrauch im Überblick
+
+     Mit den heutigen Daten finden wir für Sie keine Ersparnis.
+     Einen Tarifvergleich konnten wir nicht rechnen.
+
+
+Unser Vorschlag
+ 1   Tarif noch nicht wechseln. Erst ein Vergleich zeigt, ob sich ein anderer für Sie lohnt.
 
 
 Ihre Stromspitzen
-Jeder Balken ist ein Tag. Je höher die höchste Spitze im Monat, desto mehr Netzgebühr
-zahlen Sie.
-    50
-   kW
+Die höchste Viertelstunde eines Monats bestimmt die Gebühr für den ganzen Monat.
+Zahl: höchste Leistung im Monat in kW
+                                               44                 45
+        43                 42                                                         42
+                                                                                                             40
 
 
 
 
-     0
-         Mär      Apr                  Mai                 Jun                  Jul                Aug
+       Mär                 Apr                Mai                 Jun                 Jul                   Aug
+
+
+
+             Ihr Ansprechpartner                                                               +43 676 76 30456
+             Martin Neubauer, CEO                                                               energy@coolin.at
 
 
 
 
-Alle Beträge netto und gerundet, vor Steuern, bei gleichbleibenden Preisen. Stromkosten ohne       Seite 1 von 1
-Leistungspreis. Grundlage sind 157 gemessene Tage, nicht hochgerechnet. Schätzung, keine Zusage.
-Rechenweg und Annahmen stehen im ausführlichen Bericht.
+Alle Beträge netto, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Gerechnet mit Ihren Messwerten von 157
+Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                               www.coolin.at · Seite 1 von 1
 

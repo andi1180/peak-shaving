@@ -47,6 +47,7 @@ import {
   type ExecutiveSummaryVariant,
 } from '@/lib/pdf-report/executive-summary'
 import { EXECUTIVE_SUMMARY_CASES } from '@/test/executive-summary-cases'
+import { costInvariantErrors, shownAmountErrors } from '@/test/customer-brief-checks'
 import { renderCustomerBrief } from '@/test/customer-brief-render'
 import { buildCustomerBrief } from '@/lib/pdf-report/customer-brief'
 import { customerBriefCopy } from '@/lib/pdf-report/customer-brief-copy'
@@ -915,6 +916,8 @@ function checkSnapshot(file: string, actual: string): void {
 const BRIEF_SNAPSHOTS = new Set([
   'gewerbe-geplante-pv-kappung.eigener-vertrag-pv-foerderung-steuer',
   'gewerbe-geplante-pv-kappung.measured-peaks-ausblick',
+  'gewerbe-geplante-pv-kappung.festpreis-speicher-eigener-vertrag',
+  'gewerbe-ohne-rechnung-wien.foerderung-50-horizont-15-steuer',
   'privat-bestand-pv-wien',
   'gewerbe-leistungspreis-teiljahr-wien',
   'gewerbe-leistungspreis-teiljahr-jahr-wien',
@@ -966,7 +969,80 @@ const BRIEF_ONLY_CASES: SnapshotCase[] = [
     optionalSections: [...ALL_SECTIONS_AS_OF_2026_12, 'outlook'],
     outlookOn: OUTLOOK_ON,
   },
+  {
+    ...PLANNED_PV,
+    name: 'gewerbe-geplante-pv-kappung.speicher-und-tarif-ohne-pv',
+    // Derselbe Betrieb ohne jede PV-Angabe.
+    inputs: async () => {
+      const base = await plannedPvInputs()
+      const { 'pv-erzeugung': _pv, ...documents } = base.documents
+      void _pv
+      return { ...base, documents, draft: plannedPv.BASE_DRAFT }
+    },
+    draftPatch: { taxRatePercent: 23, investitionsfreibetragPercent: 15, depreciationYears: 10 },
+    optionalSections: [...ALL_SECTIONS_AS_OF_2026_12, 'outlook'],
+    outlookOn: OUTLOOK_ON,
+  },
 ]
+
+type CostControl = {
+  /** Start, Stufen, Endwert — bzw. die Balken über die gemessenen Tage. */
+  chain: number[]
+  /** Energie, Netz, Stromspitzen, Abgaben (0 = Teil fehlt); `null` = kein Ring. */
+  parts?: number[] | null
+}
+
+/** Kontrollwerte des Kostenmodells in ganzen Euro (Eingaben: die Fixtures dieser Datei). */
+const COST_CONTROLS: Record<string, CostControl> = {
+  'gewerbe-geplante-pv-kappung.beide-ausblick-foerderung-steuer': {
+    chain: [65_630, -22_591, -5_991, -5_904, 31_144],
+    parts: [43_628, 8_281, 9_764, 3_957],
+  },
+  'gewerbe-geplante-pv-kappung.eigener-vertrag-pv-foerderung-steuer': {
+    chain: [54_339, -10_420, -14_159, -4_069, 25_691],
+    parts: [32_337, 8_281, 9_764, 3_957],
+  },
+  'gewerbe-geplante-pv-kappung.nur-solaranlage': { chain: [65_630, -22_591, -5_991, 37_048] },
+  'gewerbe-geplante-pv-kappung.festpreis-speicher-eigener-vertrag': {
+    chain: [54_339, -10_420, -14_159, 29_760],
+  },
+  'gewerbe-geplante-pv-kappung.blocked': { chain: [55_866, -22_591, -5_991, 27_284] },
+  'gewerbe-geplante-pv-kappung.speicher-und-tarif-ohne-pv': {
+    chain: [65_630, -12_476, -4_652, 48_502],
+  },
+  'gewerbe-bestand-pv-nur-bezug-wien.ausblick': {
+    chain: [2_976, -102, 2_874],
+    parts: [1_667, 1_030, 0, 279],
+  },
+  'de-gewerbe-benutzungsdauer-stufe1': { chain: [40_455, -11_815, -663, 27_977], parts: null },
+  'gewerbe-leistungspreis-teiljahr-jahr-wien': { chain: [38_568, -8_025, -2_099, 28_444] },
+  'gewerbe-leistungspreis-teiljahr-wien': { chain: [14_864, 10_681, 10_107] },
+  'privat-bestand-pv-wien': { chain: [1_204, 970], parts: [704, 450, 0, 50] },
+}
+
+/** Kostenmodell je Fall: Kontrollwerte exakt, Wasserfall und Ring treffen die Wege des Reports. */
+function checkCosts(name: string, raw: PdfReportInput): void {
+  const input = reportInputForDisplay(raw)
+  const brief = buildCustomerBrief(input)
+  const { waterfall, bars, composition } = brief.costs
+  expect(costInvariantErrors(input, brief.costs), name).toEqual([])
+  expect(shownAmountErrors(brief, customerBriefCopy(brief)), name).toEqual([])
+  const control = COST_CONTROLS[name]
+  if (!control) return
+  const chain = waterfall
+    ? [
+        waterfall.startShownEur,
+        ...waterfall.stages.map((stage) => -stage.shownEur),
+        waterfall.endShownEur,
+      ]
+    : bars!.bars.map((bar) => bar.shownEur)
+  expect(chain, `${name}: Kosten`).toEqual(control.chain)
+  if (control.parts === undefined) return
+  const part = (key: string) => composition!.parts.find((p) => p.key === key)?.shownEur ?? 0
+  expect(composition && ['energy', 'grid', 'peaks', 'levies'].map(part), `${name}: Teile`).toEqual(
+    control.parts,
+  )
+}
 
 /** Synthetische Fälle der Vorderseite, die es als Wizard-Lauf nicht gibt. */
 const BRIEF_SYNTHETIC: Record<string, string> = {
@@ -1092,6 +1168,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
       for (const text of c.textChecks?.contains ?? []) expect(flat, text).toContain(text)
       for (const text of c.textChecks?.absent ?? []) expect(flat, text).not.toContain(text)
       checkSnapshot(`${c.screenSnapshot ?? c.snapshot ?? c.name}.screen.html`, screenHtml)
+      checkCosts(c.name, input)
       if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
     })
   }
@@ -1130,6 +1207,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
       const tmp = mkdtempSync(path.join(tmpdir(), 'report-snapshot-'))
       const pdfText = await renderPdfText(input, path.join(tmp, `${c.name}.pdf`))
       checkSnapshot(`${c.name}.pdf.txt`, pdfText)
+      checkCosts(c.name, input)
       if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
       for (const text of c.textChecks?.contains ?? []) expect(pdfText, text).toContain(text)
       for (const text of c.textChecks?.absent ?? []) expect(pdfText, text).not.toContain(text)
@@ -1170,9 +1248,15 @@ describe('Report-Snapshots der Referenzfälle', () => {
     it(`Kurzfassung ${c.name}: PDF-Text unverändert`, async () => {
       vi.useFakeTimers({ toFake: ['Date'], now: new Date(c.runAt) })
       const { input } = await buildCaseInput(c)
+      checkCosts(c.name, input)
       await checkBriefSnapshot(c.name, input)
     })
   }
+
+  it('Kontrollwerte des Kostenmodells: jeder gehört zu einem Fall dieser Datei', () => {
+    const names = [...CASES, ...RENDER_REQUEST_CASES, ...BRIEF_ONLY_CASES].map((c) => c.name)
+    expect(names).toEqual(expect.arrayContaining(Object.keys(COST_CONTROLS)))
+  })
 
   for (const [source, name] of Object.entries(BRIEF_SYNTHETIC)) {
     it(`Kurzfassung ${name}: PDF-Text unverändert`, async () => {

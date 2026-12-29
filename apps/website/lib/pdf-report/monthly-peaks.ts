@@ -38,6 +38,38 @@ export function hasMonthlyPeaksChapter(input: PdfReportInput): boolean {
   )
 }
 
+export type MonthlyPeak = {
+  year: number
+  /** 1–12. */
+  month: number
+  /** Anteil des Monats an seinem Kalendermonat (`chronologicalMonths`). */
+  share: number
+  /** `2026-03` — der Schlüssel von `monthlyCapsChrono`. */
+  yearMonth: string
+  /** Höchste Viertelstunde des Monats; `ts` ist `null` ohne Bezug. */
+  peak: { kw: number; ts: string | null }
+}
+
+/** Je chronologischem Monat die höchste Viertelstunde. */
+export function monthlyPeaksOf(profile: PdfReportInput['loadProfile']): MonthlyPeak[] {
+  const { months, monthOfInterval } = chronologicalMonths(profile)
+  const peaks = months.map(() => ({ kw: 0, ts: null as string | null }))
+  profile.readings.forEach((reading, i) => {
+    const peak = peaks[monthOfInterval[i]!]!
+    if (reading.gridPowerKw > peak.kw) {
+      peak.kw = reading.gridPowerKw
+      peak.ts = reading.ts
+    }
+  })
+  return months.map(({ year, month, share }, i) => ({
+    year,
+    month,
+    share,
+    yearMonth: `${year}-${String(month).padStart(2, '0')}`,
+    peak: peaks[i]!,
+  }))
+}
+
 /** Der Baustein unabhängig von der Auswahl; `null` ohne monatlich abgerechneten Leistungspreis. */
 export function buildMonthlyPeaksChapter(input: PdfReportInput): MonthlyPeaksChapter | null {
   const { analysis } = input
@@ -54,15 +86,7 @@ export function buildMonthlyPeaksChapter(input: PdfReportInput): MonthlyPeaksCha
   const timeZone = profile.timezoneMeta
   const { locale } = countryDisplay(input.country)
 
-  const { months, monthOfInterval } = chronologicalMonths(profile)
-  const peaks = months.map(() => ({ kw: 0, ts: null as string | null }))
-  profile.readings.forEach((reading, i) => {
-    const peak = peaks[monthOfInterval[i]!]!
-    if (reading.gridPowerKw > peak.kw) {
-      peak.kw = reading.gridPowerKw
-      peak.ts = reading.ts
-    }
-  })
+  const months = monthlyPeaksOf(profile)
 
   const entry = primaryEntryOf(analysis)
   const capByMonth = new Map(
@@ -90,9 +114,7 @@ export function buildMonthlyPeaksChapter(input: PdfReportInput): MonthlyPeaksCha
 
   let todayEur = 0
   let storageEur = 0
-  const rows: ReportTableRow[] = months.map(({ year, month, share }, i) => {
-    const yearMonth = `${year}-${String(month).padStart(2, '0')}`
-    const peak = peaks[i]!
+  const rows: ReportTableRow[] = months.map(({ year, month, share, yearMonth, peak }) => {
     const capKw = capByMonth.get(yearMonth)
     const monthEur = (kw: number) => (kw * rate * share) / MONTHS_PER_YEAR
     todayEur += monthEur(peak.kw)

@@ -36,14 +36,21 @@ export type OutlookRates = {
   agingStorage: number
 }
 
+type OutlookPlant = {
+  amortizationYears: number | null
+  /** Dieselbe Rechnung auf die Investition VOR Förderung (Kurzfassung). */
+  amortizationYearsBeforeSubsidy: number | null
+  netEur: number
+}
+
 export type OutlookScenario = {
   key: OutlookScenarioKey
   rates: OutlookRates
   /** Jahr 1 bis Horizont. */
   years: { year: number; withoutEur: number; withEur: number }[]
   /** `null` ohne PV oder ohne Investition; Amortisation `null`, wenn sie nicht bis Jahr 40 erreicht ist. */
-  pv: { amortizationYears: number | null; netEur: number } | null
-  storage: { amortizationYears: number | null; netEur: number } | null
+  pv: OutlookPlant | null
+  storage: OutlookPlant | null
   /** `null`, wenn die Tarifwahl nichts bringt. */
   tariff: { netEur: number } | null
   /** Summe der Netto-Werte; `null`, wenn eine Investition fehlt. */
@@ -109,13 +116,14 @@ type Base = {
   basis: 'annual' | 'linear'
   ausgang: OutlookVector
   leistung: OutlookVector
-  pv: { vector: OutlookVector; investmentEur: number | null } | null
+  pv: { vector: OutlookVector; investmentEur: number | null; grossInvestmentEur: number | null } | null
   tariff: OutlookVector
   storage: {
     vector: OutlookVector
     gap: OutlookVector
     path: 'dynamic' | 'fixed' | null
     investmentEur: number
+    grossInvestmentEur: number
   } | null
   ownContract: boolean
 }
@@ -159,7 +167,12 @@ function buildBase(input: PdfReportInput): Base | null {
       : planned.annualValueComponents
     if (!components) return null
     // Investition nach Förderung, dieselbe Zahl wie im PV-Kapitel.
-    pv = { vector: savingVector(components), investmentEur: plannedPvYearOf(analysis)?.netInvestmentEur ?? null }
+    const year = plannedPvYearOf(analysis)
+    pv = {
+      vector: savingVector(components),
+      investmentEur: year?.netInvestmentEur ?? null,
+      grossInvestmentEur: year?.investmentEur ?? null,
+    }
   }
 
   // Die Pfadwahl gilt für alle Geräte gleich; ohne Gerät gibt es keinen Pfad und keine Tarifwahl.
@@ -205,7 +218,13 @@ function buildBase(input: PdfReportInput): Base | null {
         gap = sub(wayVector(best), wayVector(own))
       }
     }
-    storage = { vector, gap, path, investmentEur: entry.netInvestment }
+    storage = {
+      vector,
+      gap,
+      path,
+      investmentEur: entry.netInvestment,
+      grossInvestmentEur: entry.totalInvestment,
+    }
   }
 
   if (!pv && !storage) return null
@@ -301,12 +320,17 @@ function scenarioOf(
     base.pv && pvInvestment !== null
       ? {
           amortizationYears: amortizationOf(pvInvestment, pvOf),
+          amortizationYearsBeforeSubsidy: amortizationOf(
+            base.pv.grossInvestmentEur ?? pvInvestment,
+            pvOf,
+          ),
           netEur: sumOver(pvOf) - pvInvestment,
         }
       : null
   const storage = base.storage
     ? {
         amortizationYears: amortizationOf(base.storage.investmentEur, storageOf),
+        amortizationYearsBeforeSubsidy: amortizationOf(base.storage.grossInvestmentEur, storageOf),
         netEur: sumOver(storageOf) - base.storage.investmentEur,
       }
     : null

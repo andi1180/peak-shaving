@@ -11,6 +11,7 @@ import {
 } from '@/lib/pdf-report/customer-brief-document'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
 
+const EMBLEM = path.resolve(import.meta.dirname, '../public/brand/coolin-emblem.png')
 const FONT_DIR = path.resolve(import.meta.dirname, '../public/report-fonts')
 Font.register({
   family: 'Inter',
@@ -33,7 +34,7 @@ export async function renderCustomerBrief(
   const brief = buildCustomerBrief(input)
   const copy = customerBriefCopy(brief)
   const layout = customerBriefLayout(brief, copy)
-  const pdf = await renderToBuffer(h(CustomerBriefDocument, { brief, copy, layout }) as never)
+  const pdf = await renderToBuffer(h(CustomerBriefDocument, { brief, copy, layout, emblem: EMBLEM }) as never)
   const dir = process.env.CUSTOMER_BRIEF_PDF_DIR
   if (dir) writeFileSync(path.join(dir, `${name.replace(/[^a-z0-9.-]+/gi, '_')}.pdf`), pdf)
   const pages = (pdf.toString('latin1').match(/\/Type \/Page\b(?!s)/g) ?? []).length
