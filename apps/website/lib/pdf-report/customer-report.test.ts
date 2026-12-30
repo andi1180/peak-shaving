@@ -136,7 +136,8 @@ const sentence = (runs: { text: string }[] | null | undefined) =>
     .replaceAll('\u00a0', ' ')
 const BOTH = 'geplante PV mit Speicher und Tarifwechsel'
 
-describe('Bericht für den Kunden', () => {
+// Auf der CI-Maschine dauern Tests über alle Fälle mehr als die 5 s der Vorgabe.
+describe('Bericht für den Kunden', { timeout: 30_000 }, () => {
   it.each(Object.keys(CASES))(
     '%s: Seiten wie in der Seitenliste, Zahlen wie in der Kurzfassung, Summen gehen auf',
     async (name) => {

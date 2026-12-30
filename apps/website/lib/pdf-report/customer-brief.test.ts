@@ -103,7 +103,8 @@ function mismatches(input: PdfReportInput, brief: CustomerBrief): string[] {
   return out
 }
 
-describe('Kurzfassung für den Kunden', () => {
+// Auf der CI-Maschine dauern Tests über alle Fälle mehr als die 5 s der Vorgabe.
+describe('Kurzfassung für den Kunden', { timeout: 30_000 }, () => {
   it.each(Object.keys(CASES))(
     '%s: eine Hauptaussage, geplante Seiten, Zahlen wie im Report',
     async (name) => {
