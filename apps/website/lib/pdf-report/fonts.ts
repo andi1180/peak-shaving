@@ -57,3 +57,24 @@ export function registerReportFonts(): void {
 
   Font.registerHyphenationCallback((word) => [word])
 }
+
+/** Buchstaben, aus denen fontkit Umlaute und Satzzeichen zusammensetzt. */
+const BASE_LETTERS = 'AOUaou.'
+
+/**
+ * Setzt ein PDF „ü" in einem Schnitt ohne „u", merkt sich fontkit das „u" ohne Zeichen, und das
+ * nächste PDF derselben Sitzung verliert Buchstaben. Deshalb kennen alle Schnitte sie vorher.
+ */
+export async function prepareBaseLetters(): Promise<void> {
+  for (const { fontWeight } of PDF_FONT_SOURCES) {
+    const descriptor = { fontFamily: PDF_TYPE.family, fontWeight }
+    await Font.load(descriptor)
+    const font = Font.getFont(descriptor)?.data
+    if (!font) continue
+    for (const letter of BASE_LETTERS) {
+      const codePoint = letter.codePointAt(0)!
+      const glyph = font.glyphForCodePoint(codePoint)
+      if (glyph.codePoints.length === 0) glyph.codePoints = [codePoint]
+    }
+  }
+}

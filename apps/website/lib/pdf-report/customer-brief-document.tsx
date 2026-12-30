@@ -1,21 +1,19 @@
-import { Document, Image, Page, Text, View } from '@react-pdf/renderer'
-
-import { PRINT_COMPANY } from '@/lib/company'
+import { Document, Page, View } from '@react-pdf/renderer'
 
 import type { CustomerBrief } from './customer-brief'
 import type { CustomerBriefCopy } from './customer-brief-copy'
 import { CostsBlock, costsH, PaybackBlock, paybackH, PeaksBlock, peaksH } from './customer-brief-charts'
 import {
-  BRIEF_CONTENT_WIDTH,
-  fitText,
-  FOOT_PT,
-  GRID,
-  linesOf,
-  MARGIN,
-  muted,
-  PAGE_H,
-  SMALL_PT,
-} from './customer-brief-style'
+  available,
+  BRIEF_EMBLEM_SRC,
+  CONTENT_TOP,
+  contentBottom,
+  FOOT_CLEARANCE,
+  Footer,
+  growSpacing,
+  Header,
+} from './customer-brief-page'
+import { BRIEF_CONTENT_WIDTH, MARGIN, PAGE_H } from './customer-brief-style'
 import {
   ChapterHead,
   chapterH,
@@ -47,26 +45,6 @@ import { PDF_COLORS, PDF_TYPE } from './theme'
  * Zeichnung (Svg) mit Beschriftung als Text in der Report-Schrift; nichts unter 9 pt. Welche Blöcke
  * auf welcher Seite stehen, entscheidet `customerBriefLayout` vor dem Rendern.
  */
-
-export const BRIEF_EMBLEM_SRC = '/brand/coolin-emblem.png'
-
-// ── Seite: Kopf, Inhalt, Fuss ───────────────────────────────────────────────────────────────────
-
-const HEADER_TOP = 24
-const HEADER_H = 29
-const CONTENT_TOP = 71
-/** Trennlinie über der Firmenzeile. */
-const FOOT_RULE_Y = 803
-const FOOT_LINE = FOOT_PT * 1.35
-const FOOT_GAP = 7
-/** Abstand zwischen dem letzten Block und den Fussnoten. */
-const FOOT_CLEARANCE = 10
-
-const footLines = (lines: string[]) =>
-  linesOf(lines.join(' '), FOOT_PT, BRIEF_CONTENT_WIDTH) * FOOT_LINE
-const contentBottom = (lines: string[]) =>
-  FOOT_RULE_Y - FOOT_GAP - footLines(lines) - FOOT_CLEARANCE
-const available = (lines: string[]) => contentBottom(lines) - CONTENT_TOP
 
 // ── Blöcke ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -244,19 +222,9 @@ function spacingFor(blocks: BlockId[], ctx: Context, footnotes: string[]): Spaci
     ['peaksChart', blocks.includes('peaks')],
     ['totalChart', blocks.includes('totalPayback')],
   ]
-  const grow = (goal: Spacing, limit: number) => {
-    for (const [key, used] of users) {
-      if (!used || sp[key] >= goal[key]) continue
-      const before = pageH(blocks, ctx, sp)
-      const full = pageH(blocks, ctx, { ...sp, [key]: goal[key] })
-      if (before >= limit) return
-      // Die Höhe wächst linear mit jedem Mass, solange es überhaupt wirkt.
-      const share = full > before ? Math.min(1, (limit - before) / (full - before)) : 1
-      sp[key] += (goal[key] - sp[key]) * share
-      // Ein Rückfluss kleiner als die Kennzahlen daneben wirkt erst ab deren Höhe.
-      if (pageH(blocks, ctx, sp) > limit) sp[key] = MIN[key]
-    }
-  }
+  const keys = users.flatMap(([key, used]) => (used ? [key] : []))
+  const grow = (goal: Spacing, limit: number) =>
+    growSpacing({ sp, goal, min: MIN, keys, limit, heightOf: (x) => pageH(blocks, ctx, x) })
   grow(NORMAL, room)
   // Ohne Ersparnis bleibt das eine Diagramm klein — es trägt dort keine Aussage zur Empfehlung.
   if (ctx.brief.case !== 'none') grow(WIDE, room)
@@ -341,71 +309,6 @@ export function customerBriefPageFill(
   layout: CustomerBriefLayout,
 ): number[] {
   return layout.pages.map((page) => fillOf(page, { brief, copy }))
-}
-
-// ── Kopf und Fuss ───────────────────────────────────────────────────────────────────────────────
-
-const HEADER_PT = SMALL_PT
-
-function Header({ right, emblem }: { right: string; emblem: string }) {
-  return (
-    <View
-      style={{
-        position: 'absolute',
-        top: HEADER_TOP,
-        left: MARGIN,
-        right: MARGIN,
-        height: HEADER_H,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingBottom: 6,
-        borderBottomWidth: 1.5,
-        borderBottomColor: PDF_COLORS.accent,
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Image src={emblem} style={{ width: 21, height: 21, marginRight: 7 }} />
-        <Text style={{ fontSize: 12, lineHeight: 1.2, fontWeight: 700, color: PDF_COLORS.text }}>
-          COOLiN <Text style={{ color: PDF_COLORS.accent }}>ENERGY</Text>
-        </Text>
-      </View>
-      <Text style={{ fontSize: HEADER_PT, lineHeight: 1.2, color: muted }}>
-        {fitText(right, BRIEF_CONTENT_WIDTH - 150, HEADER_PT)}
-      </Text>
-    </View>
-  )
-}
-
-function Footer({ lines, page, total }: { lines: string[]; page: number; total: number }) {
-  const small = { fontSize: FOOT_PT, lineHeight: 1.35, color: muted }
-  return (
-    <View
-      fixed
-      style={{
-        position: 'absolute',
-        left: MARGIN,
-        right: MARGIN,
-        bottom: PAGE_H - FOOT_RULE_Y - 6 - FOOT_LINE,
-      }}
-    >
-      <Text style={{ ...small, marginBottom: FOOT_GAP }}>{lines.join(' ')}</Text>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          borderTopWidth: 0.8,
-          borderTopColor: GRID,
-          paddingTop: 5,
-        }}
-      >
-        <Text style={small}>
-          {`${PRINT_COMPANY.name} · ${PRINT_COMPANY.street} · ${PRINT_COMPANY.city}`}
-        </Text>
-        <Text style={small}>{`${PRINT_COMPANY.web} · Seite ${page} von ${total}`}</Text>
-      </View>
-    </View>
-  )
 }
 
 // ── Dokument ────────────────────────────────────────────────────────────────────────────────────

@@ -194,8 +194,14 @@ const HB_PT = 11.25
 
 const NOTE_H = SMALL_PT * 1.3 + 2
 
-export const costsH = (costs: BriefCostsCopy, waterfallH: number, rowH: number): number =>
-  SECTION_H +
+/** `showTitle: false`: der Seitentitel trägt die Überschrift schon (Bericht). */
+export const costsH = (
+  costs: BriefCostsCopy,
+  waterfallH: number,
+  rowH: number,
+  showTitle = true,
+): number =>
+  (showTitle ? SECTION_H : 0) +
   (costs.note ? NOTE_H : 0) +
   8 +
   (costs.waterfall
@@ -206,15 +212,17 @@ export function CostsBlock({
   costs,
   waterfallH,
   rowH,
+  showTitle = true,
 }: {
   costs: BriefCostsCopy
   waterfallH: number
   rowH: number
+  showTitle?: boolean
 }) {
   const max = Math.max(1, ...(costs.bars ?? []).map((bar) => bar.eur))
   return (
     <View>
-      <Text style={sectionTitle}>{costs.title}</Text>
+      {showTitle && <Text style={sectionTitle}>{costs.title}</Text>}
       {costs.note && (
         <Text style={{ fontSize: SMALL_PT, lineHeight: 1.3, color: muted, marginTop: 2 }}>
           {costs.note}
@@ -575,25 +583,26 @@ export function peaksChartOf(
   return { bars, labels }
 }
 
-export const peaksH = (copy: NonNullable<CustomerBriefCopy['peaks']>, chartH: number) =>
-  SECTION_H +
-  5 +
-  linesOf(copy.sentence, TEXT_PT, W) * TEXT_PT * 1.4 +
-  4 +
-  PK_LEGEND_H +
-  2 +
-  chartH +
-  PK_MONTH_H
+type PeaksCopy = NonNullable<CustomerBriefCopy['peaks']>
 
-export function PeaksBlock({
-  peaks,
-  copy,
-  chartH,
-}: {
-  peaks: BriefPeaks
-  copy: NonNullable<CustomerBriefCopy['peaks']>
-  chartH: number
-}) {
+/** Satz, Legende und Diagramm ohne die Überschrift. */
+export const peaksBodyH = (copy: PeaksCopy, chartH: number) =>
+  linesOf(copy.sentence, TEXT_PT, W) * TEXT_PT * 1.4 + 4 + PK_LEGEND_H + 2 + chartH + PK_MONTH_H
+
+export const peaksH = (copy: PeaksCopy, chartH: number) => SECTION_H + 5 + peaksBodyH(copy, chartH)
+
+type PeaksProps = { peaks: BriefPeaks; copy: PeaksCopy; chartH: number }
+
+export function PeaksBlock(props: PeaksProps) {
+  return (
+    <View>
+      <Text style={{ ...sectionTitle, marginBottom: 5 }}>{props.copy.title}</Text>
+      <PeaksBody {...props} />
+    </View>
+  )
+}
+
+export function PeaksBody({ peaks, copy, chartH }: PeaksProps) {
   const l = peaksChartOf(peaks, copy.months.map((m) => m.value), W, chartH)
   const slot = W / copy.months.length
   const legend = [
@@ -603,8 +612,7 @@ export function PeaksBlock({
   ]
   return (
     <View>
-      <Text style={sectionTitle}>{copy.title}</Text>
-      <Text style={text(TEXT_PT, { marginTop: 5 })}>{copy.sentence}</Text>
+      <Text style={text(TEXT_PT)}>{copy.sentence}</Text>
       <View style={{ flexDirection: 'row', height: PK_LEGEND_H, marginTop: 4, marginBottom: 2 }}>
         {legend.map((item) => (
           <View
@@ -648,7 +656,8 @@ export function PeaksBlock({
           <Label key={i} label={label} />
         ))}
       </View>
-      <View style={{ flexDirection: 'row', height: PK_MONTH_H, paddingTop: 3 }}>
+      {/* 1 pt Luft: fehlt der Zeile beim Runden ein Bruchteil, lässt react-pdf die Monate weg. */}
+      <View style={{ flexDirection: 'row', height: PK_MONTH_H + 1, marginBottom: -1, paddingTop: 3 }}>
         {copy.months.map((month, i) => (
           <Text
             key={i}
