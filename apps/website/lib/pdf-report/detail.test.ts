@@ -283,6 +283,46 @@ describe('Monatsvergleich als eigenes Kapitel (D7)', () => {
   })
 })
 
+describe('Kostenverlauf — Unterschrift', () => {
+  const costOf = (entry: object, leistungspreisCostPerYear = 3980.16) => {
+    const analysis = analysisFor(false)
+    analysis.current = { ...analysis.current, leistungspreisCostPerYear }
+    analysis.perBattery = [{ ...ENTRY, ...entry }]
+    const { caption, note } = buildDetailChapter(analysis).cost!.figure
+    const text = `${caption} ${note}`.replace(/\u00a0/g, ' ')
+    expect(text).not.toMatch(/Beide Linien beginnen|Aufsummierte Kosten/)
+    return text
+  }
+  const amortizing = { amortizationYears: 8.5 }
+
+  it('mit Leistungspreis: ganzer Wortlaut, Satz darunter im Dativ', () => {
+    expect(costOf(amortizing)).toBe(
+      'Nicht die ganzen Stromkosten, sondern nur was der Speicher daran ändert, aufsummiert über 10 Jahre. ' +
+        'Gestrichelt: ohne Speicher, also der Leistungspreis von € 3.980 pro Jahr. Durchgezogen: mit ' +
+        'Speicher; die Linie beginnt bei der Investition, und jedes Jahr ist die Ersparnis abgezogen. Wo ' +
+        'sich die Linien schneiden, hat sich der Speicher bezahlt gemacht; die Fläche dazwischen ist bis ' +
+        'dahin rot und danach grün. Der Schnittpunkt liegt bei 8,5 Jahren — dieselbe Zahl wie bei der ' +
+        'Empfehlung, hier als Verlauf. Danach ist der Abstand der beiden Linien Geld, das Ihnen bleibt.',
+    )
+    expect(costOf({ amortizationYears: 1 })).toContain('liegt bei 1 Jahr —')
+  })
+
+  it('ohne Leistungspreis und mit Netzentgelt-Stufen entfällt der Betrag', () => {
+    for (const text of [costOf(amortizing, 0), costOf({ ...amortizing, networkTier: {} })]) {
+      expect(text).toContain('Gestrichelt: ohne Speicher. Durchgezogen: mit Speicher;')
+    }
+  })
+
+  it('mit Förderung und ohne Schnittpunkt im Zeitraum', () => {
+    expect(costOf({ ...amortizing, subsidyAmount: 500 })).toContain(
+      'die Linie beginnt bei der Investition nach Förderung, und',
+    )
+    expect(costOf({})).toContain(
+      'Die Linien schneiden sich in diesem Zeitraum nicht — die Fläche dazwischen bleibt deshalb durchgehend rot.',
+    )
+  })
+})
+
 /** Der Tages-Energiefluss nennt PV nur, wenn der gezeichnete Eintrag PV-Erzeugung trägt. */
 describe('Tages-Energiefluss — Bildunterschrift mit und ohne PV', () => {
   const withDay = (pvKw: number) => {

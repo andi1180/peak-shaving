@@ -213,9 +213,9 @@ Voraussetzungen für diese Auswertung
 
 
 Ihr Verbrauch mit der geplanten PV
- Kosten heute, ohne PV (gemessen)                                                          € 55.866 (netto)
+ Kosten heute, ohne PV (gemessen)                                  € 55.866 (netto, ohne Spitzengebühr)
 
- Kosten mit der geplanten PV (geschätzt)                                                   € 33.275 (netto)
+ Kosten mit der geplanten PV (geschätzt)                            € 33.275 (netto, ohne Spitzengebühr)
 
  Zeitraum                                                                           365 gemessene Tage
 
@@ -278,24 +278,24 @@ denselben Lastgang mit der geschätzten Erzeugung.
 
 Was die geplante Anlage bringt
 € 22.591 weniger Stromkosten pro Jahr, geschätzt, netto
- Geschätzte Erzeugung                                                                            150 055 kWh
+ Geschätzte Erzeugung                                                                              150 055 kWh
  über 365 gemessene Tage
 
- Davon direkt im Betrieb verbraucht                                                  120 809 kWh (80,5 %)
+ Davon direkt im Betrieb verbraucht                                                    120 809 kWh (80,5 %)
 
- Einspeisung ins Netz                                                      29 246 kWh, Vergütung € 1.462
+ Einspeisung ins Netz                                                        29 246 kWh, Vergütung € 1.462
 
- Stromkosten heute, ohne PV (gemessen)                                                                € 55.866
- über 365 gemessene Tage
+ Stromkosten heute, ohne PV (gemessen)                                                                  € 55.866
+ über 365 gemessene Tage, ohne Spitzengebühr
 
- Stromkosten mit der geplanten PV (geschätzt)                                                         € 33.275
- derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen
+ Stromkosten mit der geplanten PV (geschätzt)                                                           € 33.275
+ derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen, ohne Spitzengebühr
 
- Wert der PV pro Jahr                                                                                 € 22.591
+ Wert der PV pro Jahr                                                                                   € 22.591
 
- Investition PV-Anlage                                                                     € 145.000 (netto)
+ Investition PV-Anlage                                                                       € 145.000 (netto)
 
- Amortisation der PV-Anlage                                                                          6,4 Jahre
+ Amortisation der PV-Anlage                                                                            6,4 Jahre
 
 
 
@@ -315,7 +315,7 @@ Was die geplante Anlage bringt
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 7 von 18
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 7 von 18
     COOLiN ENERGY          Referenzfall geplante PV
 
 

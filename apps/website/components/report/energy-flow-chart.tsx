@@ -45,9 +45,23 @@ type FlowPoint = {
   soc: number
 }
 
-const dayTabLabel: Record<DayLabel, string> = {
-  worst_caught_peak: 'Teuerste abgefangene Spitze',
-  pv_strong: 'Starke PV-Einspeisung',
+/**
+ * Mit `measuredPeaks` wählt die Engine den Tag aus dem Lastgang nach PV-Abzug, die Spitzengebühr rechnet
+ * aber ohne PV — der Tag muss dann nicht der mit der teuersten Spitze sein.
+ */
+export function flowDayName(label: DayLabel, measuredPeaks: boolean): string {
+  if (label === 'pv_strong') return 'Starke PV-Einspeisung'
+  return measuredPeaks ? 'Beispiel für eine abgefangene Spitze' : 'Teuerste abgefangene Spitze'
+}
+
+/** Messpunkte zu 00:00, 03:00, … 21:00 Ortszeit — aus den Punkten selbst, damit Zeitumstellungstage stimmen. */
+export function threeHourTicks(points: readonly { x: number }[], timeZone: string): number[] {
+  return points
+    .map((point) => point.x)
+    .filter((ms) => {
+      const [hour, minute] = formatTimeLabel(ms, timeZone).split(':').map(Number)
+      return minute === 0 && hour! % 3 === 0
+    })
 }
 
 function buildPoints(day: RepresentativeDay): FlowPoint[] {
@@ -149,6 +163,7 @@ export function EnergyFlowChart({
   timeZone,
   disableAnimation = false,
   country,
+  measuredPeaks = false,
 }: {
   perBattery: Entry[]
   selectedBatteryId: string
@@ -160,6 +175,8 @@ export function EnergyFlowChart({
   disableAnimation?: boolean
   /** Wählt den Monatsnamen der Tagesangabe; fehlt = Vorgabeland. */
   country?: Country
+  /** Modus `measured_peaks` (`assumptions.estimatedPvPeakMode`), s. `flowDayName`. */
+  measuredPeaks?: boolean
 }) {
   const [preferredTab, setPreferredTab] = useState<DayLabel | null>(null)
 
@@ -188,6 +205,7 @@ export function EnergyFlowChart({
     if (points.length === 0) return [0, 1]
     return [points[0]!.x, points[points.length - 1]!.x]
   }, [points])
+  const ticks = useMemo(() => threeHourTicks(points, timeZone), [points, timeZone])
 
   /* Leeres Objekt im Bildschirmfall: dort wird nachweislich kein zusätzlicher Prop gereicht. */
   const animationProps = disableAnimation ? ({ isAnimationActive: false } as const) : {}
@@ -272,7 +290,7 @@ export function EnergyFlowChart({
                   : 'rounded-full border border-border px-3 py-1 text-text-muted transition-colors hover:text-ink'
               }
             >
-              {dayTabLabel[label]}
+              {flowDayName(label, measuredPeaks)}
             </button>
           ))}
         </div>
@@ -282,7 +300,7 @@ export function EnergyFlowChart({
         <>
           <p className="text-xs text-text-muted">
             {formatDayLabel(minMs, timeZone, country)}
-            {activeLabel && <span className="hidden print:inline"> ({dayTabLabel[activeLabel]})</span>}
+            {activeLabel && <span className="hidden print:inline"> ({flowDayName(activeLabel, measuredPeaks)})</span>}
           </p>
           <div key={activeDay.date} className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -302,10 +320,12 @@ export function EnergyFlowChart({
                   dataKey="x"
                   type="number"
                   domain={[minMs, maxMs]}
+                  ticks={ticks}
                   tickFormatter={(ms: number) => formatTimeLabel(ms, timeZone)}
                   stroke="var(--color-text-muted)"
                   tick={{ fontSize: 11 }}
-                  minTickGap={32}
+                  interval="equidistantPreserveStart"
+                  minTickGap={8}
                 />
                 <YAxis
                   tickFormatter={(kw: number) => formatKw(kw)}

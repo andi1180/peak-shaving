@@ -307,6 +307,8 @@ dem Tarifvergleich. **Nie eine Summe aus PV, Speicher und Tarif.** Linke Kopfzah
 `buildReportCosts` und darunter der Kostenstand nach jeder Stufe — Stände, keine Ersparnisse. Das Lastgang-Diagramm gibt genau die Höhe her, die darüber
 dazukommt (Zusatzzeilen, zweizeilige Boxen); beim eigenen Vertrag gibt das Wege-Diagramm jede Zeile des Wege-Satzes über zwei her; die Achse lässt bei Platzmangel
 den mittleren Wert weg, „kW" steht frei. Der Snapshot-Lauf prüft jetzt je Fall, dass die Vorderseite eine Seite belegt.
+Kosten ohne Leistungsteil tragen im vollen Report den Zusatz aus `withoutPeakFeeSuffix` (`report-copy.ts`, 30.12.2026); wer dort eine solche Zahl neu
+zeigt, nimmt ihn. Der Hinweiskasten der Empfehlung steht nie allein auf einer Seite (Prüfung `deviceNotesError`).
 **⚠** Der Bildschirm-Report zeigt die geplante PV nicht in der Kernaussage (bewusst nicht umgebaut).
 
 ### Wählbarer Tarifstand für Netz und Abgaben — `ratesAsOfDate` (22.12.2026)

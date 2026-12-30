@@ -256,9 +256,9 @@ Voraussetzungen für diese Auswertung
 
 
 Ihr Verbrauch mit der geplanten PV
- Kosten heute, ohne PV (gemessen)                                                         € 44.575 (netto)
+ Kosten heute, ohne PV (gemessen)                                   € 44.575 (netto, ohne Spitzengebühr)
 
- Kosten mit der geplanten PV (geschätzt)                                                  € 26.369 (netto)
+ Kosten mit der geplanten PV (geschätzt)                           € 26.369 (netto, ohne Spitzengebühr)
 
  Zeitraum                                                                           365 gemessene Tage
 
@@ -321,22 +321,22 @@ denselben Lastgang mit der geschätzten Erzeugung.
 
 Was die geplante Anlage bringt
 € 14.159 weniger Stromkosten pro Jahr zum neuen Vertragspreis, geschätzt, netto
- Geschätzte Erzeugung                                                                           150 055 kWh
+ Geschätzte Erzeugung                                                                              150 055 kWh
  über 365 gemessene Tage
 
- Davon direkt im Betrieb verbraucht                                                  120 809 kWh (80,5 %)
+ Davon direkt im Betrieb verbraucht                                                     120 809 kWh (80,5 %)
 
- Einspeisung ins Netz                                                      29 246 kWh, Vergütung € 1.462
+ Einspeisung ins Netz                                                        29 246 kWh, Vergütung € 1.462
 
- Stromkosten zum heutigen Preis, ohne PV (gemessen)                                                  € 44.575
- über 365 gemessene Tage
+ Stromkosten zum heutigen Preis, ohne PV (gemessen)                                                     € 44.575
+ über 365 gemessene Tage, ohne Spitzengebühr
 
- Stromkosten mit der geplanten PV, zum heutigen Preis (geschätzt)                                    € 26.369
- derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen
+ Stromkosten mit der geplanten PV, zum heutigen Preis (geschätzt)                                       € 26.369
+ derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen, ohne Spitzengebühr
 
- Wert der PV pro Jahr zum heutigen Preis                                                             € 18.206
+ Wert der PV pro Jahr zum heutigen Preis                                                                € 18.206
 
- Wert der PV pro Jahr zum neuen Vertragspreis                                                         € 14.159
+ Wert der PV pro Jahr zum neuen Vertragspreis                                                            € 14.159
 
 
 
@@ -356,7 +356,7 @@ Was die geplante Anlage bringt
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                       www.coolin.at · Seite 8 von 24
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 8 von 24
     COOLiN ENERGY          Referenzfall geplante PV
 
 
@@ -372,11 +372,11 @@ Was Ihr Strom mit der geplanten PV kostet — und was jeder der geprüften Wege 
 
 
 Ihr Vertrag, heutiger Preis
-Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag und der geplanten PV hätten Sie über die
-365 gemessenen Tage geschätzt € 26.369 für Energie, Netz und Abgaben gezahlt. Jeder der folgenden
-Wege wird gegen genau diesen Betrag gerechnet — mit demselben Lastgang, denselben Netzentgelten
-und denselben gesetzlichen Abgaben. Tatsächlich gezahlt, ohne PV, haben Sie in diesem Zeitraum € 44.575
-(gemessen).
+Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag und der geplanten PV hätten Sie über die 365
+gemessenen Tage geschätzt € 26.369 für Energie, Netz und Abgaben gezahlt, ohne Spitzengebühr. Jeder
+der folgenden Wege wird gegen genau diesen Betrag gerechnet — mit demselben Lastgang, denselben
+Netzentgelten und denselben gesetzlichen Abgaben. Ohne PV, so wie heute, sind es € 44.575 (gemessen).
+Mit Spitzengebühr kostet Ihr Strom heute € 54.339 pro Jahr.
 
 Ihr Vertrag, neuer Preis
 Kein Wechsel, sondern Ihr laufender Vertrag zum künftigen Preis: Synthetik Energie. Die Änderung kommt
@@ -565,10 +565,10 @@ Was Ihre Stromkosten und die Maßnahmen über die Jahre bedeuten, wenn Energiepr
 anders laufen als heute.
 Im mittleren Szenario (Energiepreis +2 %, Netzentgelt +2,5 % pro Jahr) liegen Ihre Stromkosten im Jahr 10
 bei rund € 52.501 ohne Maßnahmen und bei rund € 32.426 mit der geplanten PV-Anlage und dem Speicher
-(netto). Im ersten Jahr sind es rund € 43.919 ohne und rund € 25.691 mit Maßnahmen. Der Leistungspreis
-ist hier eingerechnet, anders als in den Kapiteln davor. Der Speicher allein bringt über 10 Jahre nach Abzug
-seiner Investition rund € 9.644. Gerechnet ist ab Ihrem Vertrag zum neuen Preis; auch der Wert der PV startet
-mit diesem Preis.
+(netto). Im ersten Jahr sind es rund € 43.919 ohne und rund € 25.691 mit Maßnahmen. Der Leistungspreis ist
+hier eingerechnet, anders als bei den Tarifvergleichen davor. Der Speicher allein bringt über 10 Jahre nach
+Abzug seiner Investition rund € 9.644. Gerechnet ist ab Ihrem Vertrag zum neuen Preis; auch der Wert der
+PV startet mit diesem Preis.
 
               Niedrig                               Mittel                                 Hoch
               Energie −2 %, Netz 0 %                Energie +2 %, Netz +2,5 %              Energie +4 %, Netz +5 %

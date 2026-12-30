@@ -9,6 +9,7 @@ import {
   levySideLabel,
   recommendationRationaleText,
   displayedInvestmentOf,
+  withoutPeakFeeSuffix,
 } from './report-copy'
 
 // `Intl` setzt geschützte Leerzeichen.
@@ -47,6 +48,17 @@ describe('Engine-Gründe als Satz in der Anzeigebasis', () => {
     expect(dynamicTariffHintKind({ ...base, tariffOptimization: { computable: true } } as unknown as AnalysisResult)).toBeNull()
     expect(dynamicTariffHintKind({ ...base, perBattery: [entry({ totalSavingPerYear: 12 })] })).toBeNull()
     expect(dynamicTariffHintKind({ ...base, perBattery: [entry({ battery: { class: 'commercial' } } as never)] })).toBeNull()
+  })
+})
+
+describe('withoutPeakFeeSuffix', () => {
+  it('leer ohne Leistungsteil, sonst nach Spitzengebühr oder Netzentgelt-Stufen benannt', () => {
+    const networkTier = {} as AnalysisResult['current']['networkTier']
+    expect(withoutPeakFeeSuffix({ leistungspreisCostPerYear: 0 })).toBe('')
+    expect(withoutPeakFeeSuffix({ leistungspreisCostPerYear: 100 })).toBe(', ohne Spitzengebühr')
+    expect(withoutPeakFeeSuffix({ leistungspreisCostPerYear: -5, networkTier })).toBe(
+      ', ohne Netzentgelt aus Leistung und Stufe',
+    )
   })
 })
 

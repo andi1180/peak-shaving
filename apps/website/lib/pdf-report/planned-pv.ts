@@ -6,7 +6,7 @@ import { formatEur, formatKwh, formatPercent, formatYears } from '@/lib/format'
 import { ifbEffectForBasis, type IfbEffect } from '@/lib/ifb-effect'
 import { isOwnContract } from '@/lib/own-contract'
 import { ratesAsOfDateText, ratesAsOfLabel } from '@/lib/rates-as-of-copy'
-import { hasDemandChargeComponent } from '@/lib/report-copy'
+import { hasDemandChargeComponent, withoutPeakFeeSuffix } from '@/lib/report-copy'
 import { taxEffectBlock } from './investment-rows'
 import type { ReportFigure, ReportRow, ReportStatement } from './statement'
 import type { PdfReportAnalysis, PdfReportInput } from './types'
@@ -167,6 +167,7 @@ export function buildPlannedPvChapter(
   const { measured, annual } = pv
   const days = `${pv.coveredDays} gemessene Tage`
   const price = displayedPriceLabel(analysis)
+  const withoutPeakFee = withoutPeakFeeSuffix(analysis.current)
   const ratesAsOfDate = ratesAsOfDateText(analysis)
   const site = selfConsumptionSite(analysis)
   const row = (label: string, value: string, extra: Partial<ReportRow> = {}): ReportRow => ({
@@ -212,10 +213,10 @@ export function buildPlannedPvChapter(
         `${formatKwh(measured.feedInKwh)}, Vergütung ${formatEur(measured.feedInRevenueEur)}`,
       ),
       row(`Stromkosten ${today}, ohne PV ${ratesAsOfDate ? ratesAsOfLabel(ratesAsOfDate) : '(gemessen)'}`, formatEur(measured.withoutPvEur), {
-        hint: `über ${days}`,
+        hint: `über ${days}${withoutPeakFee}`,
       }),
       row(`Stromkosten mit der geplanten PV${atToday} (geschätzt)`, formatEur(measured.withPvEur), {
-        hint: 'derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen',
+        hint: `derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen${withoutPeakFee}`,
       }),
       row(`${annual ? 'Wert der PV pro Jahr' : `Wert der PV über ${days}`}${contract ? ' zum heutigen Preis' : ''}`, formatEur(todayValue), {
         total: !contract,

@@ -87,6 +87,8 @@ type SnapshotCase = {
   customerLabel: string
   priceDisplay: DisplayPriceBasis
   catalogMetaFile: string | null
+  /** Preisherkunft je Gerät aus dem gerechneten Katalog, statt aus `catalogMetaFile`. */
+  catalogMetaOf?: (battery: BatteryCandidate) => BatteryCatalogMeta
   /** Zusätzliche Entwurfsfelder über dem eingefrorenen Entwurf (Varianten). */
   draftPatch?: Record<string, unknown>
   /** Felder über jedem eingefrorenen Preisstand (Varianten). */
@@ -494,6 +496,14 @@ const CASES: SnapshotCase[] = [
         })),
       }
     },
+    // Wie im echten Katalog: ohne Preisherkunft fehlt der Punkt „Woher Preis und Wirkungsgrad stammen".
+    catalogMetaOf: (b) => ({
+      memodoId: null,
+      priceAsOf: '2026-09-22',
+      rteSource: 'datenblatt',
+      listPriceNet: b.usableCapacityKwh * b.pricePerKwh,
+      installationPriceAsOf: '2026-09-24',
+    }),
     draftPatch: {
       ...FESTPREIS_SPEICHER_DRAFT,
       tariffComparisonProviderName: 'Muster Energie – Preis ab 01.01.2027',
@@ -854,9 +864,12 @@ async function renderPdfText(input: PdfReportInput, file: string, keepAs?: strin
 async function buildCaseInput(c: SnapshotCase) {
   const { run, draft, catalog, lastPricing } = await runCase(c)
   await yieldToEventLoop()
-  const catalogMeta: Record<string, BatteryCatalogMeta> = c.catalogMetaFile
-    ? readJson(c, c.catalogMetaFile)
-    : {}
+  const { catalogMetaOf } = c
+  const catalogMeta: Record<string, BatteryCatalogMeta> = catalogMetaOf
+    ? Object.fromEntries(catalog.map((b) => [b.id, catalogMetaOf(b)]))
+    : c.catalogMetaFile
+      ? readJson(c, c.catalogMetaFile)
+      : {}
 
   // Die Übergabe so, wie `report-render-actions.ts` sie schreibt und die Report-Seite sie liest (jsonb-Rundreise).
   const gridTariffValidFrom = [
@@ -1096,6 +1109,30 @@ const SUMMARY_CONTROLS: Record<string, number[]> = {
   'gewerbe-geplante-pv-kappung.blocked': [55_866, 33_275, 27_284],
 }
 
+/** Satz in Weg 1 mit geplanter PV: Kosten ohne Spitzengebühr, danach der Startwert des Wasserfalls. */
+const PEAK_FEE_SENTENCES: Record<string, [number, number | null]> = {
+  'gewerbe-geplante-pv-kappung.festpreis-speicher-eigener-vertrag': [44_575, 54_339],
+  'gewerbe-geplante-pv-kappung.festpreis-speicher-eigener-vertrag-ausblick': [44_575, 54_339],
+  'gewerbe-geplante-pv-kappung.eigener-vertrag-datum-geraetehinweise': [44_575, 54_339],
+  'gewerbe-geplante-pv-kappung.measured-peaks-tarifstand': [54_671, 62_189],
+  'gewerbe-geplante-pv-kappung.blocked': [55_866, null],
+}
+
+function checkPeakFeeSentence(name: string, flat: string): void {
+  const control = PEAK_FEE_SENTENCES[name]
+  if (!control) return
+  const [without, withFee] = control.map((eur) => eur?.toLocaleString('de-DE'))
+  const dated = name.endsWith('tarifstand')
+  expect(flat, name).toContain(
+    dated ? `Ohne PV wären es € ${without}.` : `Ohne PV, so wie heute, sind es € ${without} (gemessen).`,
+  )
+  if (!withFee) return expect(flat, name).not.toMatch(/Mit Spitzengebühr (kostet|wären)/)
+  expect(flat, name).toContain(
+    `Mit Spitzengebühr ${dated ? 'wären es' : 'kostet Ihr Strom heute'} € ${withFee} pro Jahr.`,
+  )
+  expect(control[1], `${name}: Kopfzahl der Zusammenfassung`).toBe(SUMMARY_CONTROLS[name]![0])
+}
+
 /** Die Speicher-Tabelle im Wege-Kapitel: vorher endete sie auf 15.927 (19.996 ohne die Gebühr). */
 const FIXED_STORAGE_TABLE = [29_760, -497, -3_572, 25_691]
 
@@ -1105,6 +1142,7 @@ function checkReportCosts(name: string, raw: PdfReportInput, pdfText: string): v
   const shown = shownCostsOf(input)
   expect(reportCostErrors(input), name).toEqual([])
   expect(shown.summary?.chain, `${name}: Zusammenfassung`).toEqual(SUMMARY_CONTROLS[name])
+  checkPeakFeeSentence(name, pdfText.replace(/\s+/g, ' '))
   if (shown.summary) {
     const flat = pdfText.replace(/\s+/g, ' ')
     shown.summary.labels.forEach((label, i) => {
@@ -1123,11 +1161,24 @@ function checkReportCosts(name: string, raw: PdfReportInput, pdfText: string): v
   }
 }
 
-/** Die Gerätehinweise stehen auf der Seite der Empfehlung. */
-function checkDeviceNotes(name: string, pdfText: string): void {
-  const pages = pdfText.split('\f')
-  const notes = pages.find((page) => /Hinweise? zu diesem Gerät/.test(page))
-  expect(notes, `${name}: Gerätehinweise`).toContain('Gegen den günstigsten Weg ohne Speicher gerechnet')
+const TAX_BLOCK_TITLE = 'Steuerliche Wirkung (Richtwert)'
+const DEVICE_NOTES = /Hinweise? zu diesem Gerät/
+
+/** Fehler, wenn der Hinweiskasten ohne Punkt und ohne Steuerblock der Empfehlung auf einer Seite steht. */
+function deviceNotesError(input: PdfReportInput, pdfText: string): string | null {
+  const pages = pdfText.split('\f').map((page) => page.replace(/\s+/g, ' '))
+  const { recommendation } = buildRecommendationChapter(
+    input.analysis,
+    input.loadProfile,
+    buildReportContext(input),
+    input.batteryCatalogMeta,
+    input,
+  )
+  const boxes = pages.filter((page) => DEVICE_NOTES.test(page))
+  const titles = [TAX_BLOCK_TITLE, ...(recommendation?.points ?? []).map((point) => point.title)]
+  return boxes.every((page) => titles.some((title) => page.includes(title)))
+    ? null
+    : 'Der Hinweiskasten steht allein'
 }
 
 /** Platzregel der Empfehlung: der Festpreis-Satz entfällt nur, wenn er die Gerätehinweise umbrechen lässt. */
@@ -1298,7 +1349,8 @@ describe('Report-Snapshots der Referenzfälle', () => {
       checkSnapshot(`${c.screenSnapshot ?? c.snapshot ?? c.name}.screen.html`, screenHtml)
       checkCosts(c.name, input)
       checkReportCosts(c.name, input, pdfText)
-      if (shownCostsOf(shown).storage) checkDeviceNotes(c.name, pdfText)
+      expect(deviceNotesError(shown, pdfText), c.name).toBeNull()
+      if (shownCostsOf(shown).storage) expect(pdfText, c.name).toMatch(DEVICE_NOTES)
       if (c.name.endsWith('geraetehinweise')) await checkFitRule(shown)
       // Fehlt „U“ im Text, ist der Schrift-Cache verdorben und der Umbruch bricht mitten im Wort.
       expect(flat, c.name).toContain('Unterpunkte sind eingerückt')
@@ -1341,6 +1393,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
       const tmp = mkdtempSync(path.join(tmpdir(), 'report-snapshot-'))
       const pdfText = await renderPdfText(input, path.join(tmp, `${c.name}.pdf`), c.name)
       checkSnapshot(`${c.name}.pdf.txt`, pdfText)
+      expect(deviceNotesError(reportInputForDisplay(input), pdfText), c.name).toBeNull()
       checkCosts(c.name, input)
       if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
       for (const text of c.textChecks?.contains ?? []) expect(pdfText, text).toContain(text)
@@ -1393,6 +1446,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
     const shown = reportInputForDisplay(input)
     expect(costInvariantErrors(shown)).toEqual([])
     expect(reportCostErrors(shown)).toEqual([])
+    expect(deviceNotesError(shown, pdfText)).toBeNull()
     const hint =
       'Ihr Lastgang umfasst 396 Tage (31.10.2025–30.11.2026). Ausgewertet sind die letzten 365 Tage ' +
       '(01.12.2025–30.11.2026), damit „pro Jahr“ genau ein Jahr ist.'
@@ -1400,8 +1454,30 @@ describe('Report-Snapshots der Referenzfälle', () => {
     expect(screenHtml).toContain(hint)
   })
 
+  it('Hinweiskasten: rutscht mit dem Steuerblock auf die nächste Seite, statt allein zu stehen', async () => {
+    const base = CASES.find((c) => c.name.endsWith('eigener-vertrag-datum-geraetehinweise'))!
+    const c = {
+      ...base,
+      name: 'geraetehinweise-mit-foerderung',
+      draftPatch: { ...base.draftPatch, fixedSubsidyEur: 3_000 },
+    }
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(c.runAt) })
+    const { pdfText, input } = await renderSnapshots(c)
+    const shown = reportInputForDisplay(input)
+    const pages = pdfText.split('\f')
+    const box = pages.find((page) => DEVICE_NOTES.test(page))!
+    expect(pages.length - 1).toBe(22)
+    expect(box).toContain(TAX_BLOCK_TITLE)
+    expect(deviceNotesError(shown, pdfText)).toBeNull()
+    // Positivkontrolle: derselbe Kasten auf einer eigenen Seite fällt auf.
+    const alone = pdfText.replace(DEVICE_NOTES, (title) => `\f${title}`)
+    expect(deviceNotesError(shown, alone)).toBe('Der Hinweiskasten steht allein')
+  })
+
   it('Kontrollwerte des Kostenmodells: jeder gehört zu einem Fall dieser Datei', () => {
-    expect(CASES.map((c) => c.name)).toEqual(expect.arrayContaining(Object.keys(SUMMARY_CONTROLS)))
+    expect(CASES.map((c) => c.name)).toEqual(
+      expect.arrayContaining([...Object.keys(SUMMARY_CONTROLS), ...Object.keys(PEAK_FEE_SENTENCES)]),
+    )
     const names = [...CASES, ...RENDER_REQUEST_CASES, ...BRIEF_ONLY_CASES].map((c) => c.name)
     expect(names).toEqual(expect.arrayContaining(Object.keys(COST_CONTROLS)))
   })

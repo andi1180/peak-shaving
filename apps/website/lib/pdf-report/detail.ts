@@ -1,7 +1,7 @@
 import type { BatteryResultEntry, BatteryRoiEntry, MonthlyTariffComparison } from 'shared'
 import { sumCovered, tariffWayCosts } from 'shared'
 
-import { formatEur, formatEur2, formatYears } from '@/lib/format'
+import { formatEur, formatEur2, formatYearsDative } from '@/lib/format'
 import { ratesAsOfDateText, ratesAsOfLabel } from '@/lib/rates-as-of-copy'
 import {
   catalogStorageNote,
@@ -10,6 +10,7 @@ import {
   dynamicTariffOf,
   FALLBACK_DYNAMIC_TARIFF,
   hasDemandChargeComponent,
+  hasEnteredSubsidy,
   levyNamesOf,
   type LevyNames,
   uncontrolledWayLabel,
@@ -381,32 +382,31 @@ function buildCumulative(plan: Extract<DetailCostPlan, { kind: 'cumulative' }>):
   figure: DetailFigure
   statement: null
 } {
-  const { entry, horizonYears } = plan
+  const { entry, horizonYears, currentLeistungspreisCostPerYear } = plan
   const amortizes =
     Number.isFinite(entry.amortizationYears) && entry.amortizationYears <= horizonYears
-
-  /*
-   * ⚠ Die Farbe der Fläche wird nur beschrieben, wie sie im Bild TATSÄCHLICH vorkommt. Schneiden
-   * sich die Linien im Betrachtungszeitraum nicht, bleibt das Band durchgehend rot — „rot bis
-   * dahin, grün danach" schickte den Leser dann eine grüne Fläche suchen, die es nicht gibt.
-   */
-  const base =
-    `Aufsummierte Kosten über ${horizonYears} Jahre: gestrichelt ohne Speicher, durchgezogen mit. ` +
-    'Beide Linien beginnen bei der Nettoinvestition. '
+  // Mit Netzentgelt-Stufen ist der Wert eine Stufenkorrektur und kein Leistungspreis.
+  const demandCharge =
+    currentLeistungspreisCostPerYear > 0 && !entry.networkTier
+      ? `, also der Leistungspreis von ${formatEur(currentLeistungspreisCostPerYear)} pro Jahr`
+      : ''
+  const start = hasEnteredSubsidy(entry) ? 'der Investition nach Förderung' : 'der Investition'
 
   return {
     figure: {
-      caption: amortizes
-        ? base +
-          'Wo sie sich schneiden, hat sich der Speicher bezahlt gemacht; die Fläche dazwischen ist ' +
-          'bis dahin rot und danach grün.'
-        : base +
-          'Sie schneiden sich in diesem Zeitraum nicht — die Fläche dazwischen bleibt deshalb ' +
-          'durchgehend rot.',
+      caption:
+        'Nicht die ganzen Stromkosten, sondern nur was der Speicher daran ändert, aufsummiert über ' +
+        `${horizonYears} Jahre. Gestrichelt: ohne Speicher${demandCharge}. Durchgezogen: mit Speicher; ` +
+        `die Linie beginnt bei ${start}, und jedes Jahr ist die Ersparnis abgezogen. ` +
+        (amortizes
+          ? 'Wo sich die Linien schneiden, hat sich der Speicher bezahlt gemacht; die Fläche ' +
+            'dazwischen ist bis dahin rot und danach grün.'
+          : 'Die Linien schneiden sich in diesem Zeitraum nicht — die Fläche dazwischen bleibt ' +
+            'deshalb durchgehend rot.'),
       note: amortizes
-        ? `Der Schnittpunkt liegt bei ${formatYears(entry.amortizationYears)} — dieselbe Zahl wie ` +
-          'im Kapitel davor, hier als Verlauf. Danach ist die Differenz der beiden Linien Geld, ' +
-          'das nicht mehr an den Netzbetreiber geht.'
+        ? `Der Schnittpunkt liegt bei ${formatYearsDative(entry.amortizationYears)} — dieselbe Zahl ` +
+          'wie bei der Empfehlung, hier als Verlauf. Danach ist der Abstand der beiden Linien Geld, ' +
+          'das Ihnen bleibt.'
         : 'Der Speicher spielt seine Anschaffung in diesem Zeitraum nicht ein. Der Abstand ' +
           'zwischen den Linien wird kleiner, er wird aber nicht null.',
     },

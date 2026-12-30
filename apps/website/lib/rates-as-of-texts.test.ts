@@ -108,7 +108,7 @@ describe('Wege-Kapitel mit gewähltem Tarifstand', () => {
   it('ohne geplante PV: Konjunktiv mit Tarifstand, „tatsächlich" entfällt', () => {
     const dated = current(analysisOf(true, false))
     expect(dated.body).toMatch(
-      /mit Ihrem heutigen Vertrag hätten Sie über die \d+ gemessenen Tage mit den Netzentgelten und Abgaben ab 01\.01\.2027 € [\d.]+ für Energie, Netz und Abgaben gezahlt\./,
+      /mit Ihrem heutigen Vertrag hätten Sie über die \d+ gemessenen Tage mit den Netzentgelten und Abgaben ab 01\.01\.2027 € [\d.]+ für Energie, Netz und Abgaben gezahlt, ohne Spitzengebühr\./,
     )
     expect(dated.caption).not.toContain('tatsächlich')
     const plain = current(analysisOf(false, false))
@@ -116,7 +116,7 @@ describe('Wege-Kapitel mit gewähltem Tarifstand', () => {
     expect(plain.caption).toContain('tatsächlich gezahlt hätten')
   })
 
-  it('geplante PV: „Ohne PV wären es …" statt „Tatsächlich gezahlt"', () => {
+  it('geplante PV: „Ohne PV wären es …" statt „Ohne PV, so wie heute, sind es …"', () => {
     const dated = current(analysisOf(true, true))
     expect(dated.body).toMatch(
       /gemessenen Tage mit den Netzentgelten und Abgaben ab 01\.01\.2027 geschätzt € /,
@@ -124,7 +124,7 @@ describe('Wege-Kapitel mit gewähltem Tarifstand', () => {
     expect(dated.body).toMatch(/ Ohne PV wären es € 54\.671\.$/)
     expect(dated.body).not.toContain('atsächlich gezahlt')
     expect(current(analysisOf(false, true)).body).toContain(
-      'Tatsächlich gezahlt, ohne PV, haben Sie in diesem Zeitraum € 54.671 (gemessen).',
+      'Ohne PV, so wie heute, sind es € 54.671 (gemessen).',
     )
   })
 })

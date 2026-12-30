@@ -118,7 +118,7 @@ describe('Ausblick: Seite', () => {
     const summary = chapter.summary.replace(/\u00a0/g, ' ')
     expect(summary).toContain(
       `Im ersten Jahr sind es rund ${formatEur(first.withoutEur).replace(/\u00a0/g, ' ')} ohne und rund ` +
-        `${formatEur(first.withEur).replace(/\u00a0/g, ' ')} mit Maßnahmen. Der Leistungspreis ist hier eingerechnet, anders als in den Kapiteln davor.`,
+        `${formatEur(first.withEur).replace(/\u00a0/g, ' ')} mit Maßnahmen. Der Leistungspreis ist hier eingerechnet, anders als bei den Tarifvergleichen davor.`,
     )
   })
 

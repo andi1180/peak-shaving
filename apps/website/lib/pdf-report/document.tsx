@@ -1565,14 +1565,14 @@ function Statement({
   statement: ReportStatement
   layout: ReportLayout
   /**
-   * Die Aussage darf an zwei Stellen umbrechen: nach Kopfzahl und Zeilen und vor dem Hinweiskasten
-   * — jeder der drei Teile bleibt für sich `wrap={false}`. Für Aussagen, die als Ganzes fast eine
-   * Seite füllen (Kaufaussage), sonst schiebt ein Überhang von wenigen pt alles auf die Folgeseite.
+   * Die Aussage darf nach Kopfzahl und Zeilen umbrechen; der Rest bleibt samt Hinweiskasten zusammen,
+   * damit der Kasten nie allein auf einer Seite steht. Für Aussagen, die als Ganzes fast eine Seite
+   * füllen (Kaufaussage), sonst schiebt ein Überhang von wenigen pt alles auf die Folgeseite.
    */
   breakBetweenParts?: boolean
   /** Ein Bild direkt unter den Zeilen — nur zusammen mit `breakBetweenParts`. */
   figure?: ReactNode
-  /** Ein Absatz vor dem Hinweiskasten, der mit ihm zusammen umbricht — nur mit `breakBetweenParts`. */
+  /** Ein Absatz vor dem Hinweiskasten — nur mit `breakBetweenParts`. */
   tail?: ReactNode
 }) {
   /*
@@ -1685,11 +1685,7 @@ function Statement({
       )}
     </>
   )
-  /*
-    Die §3.8-Warnungen als Hinweiskasten. Sie stehen NEBEN der Investition und nicht in ihr:
-    „Betonsockel nötig (+€1800)" ist bereits in der Gesamtsumme enthalten — wer den Satz
-    überliest, hält die Summe für zu hoch. Fehlt der Kasten, gibt es keine Warnung.
-  */
+  /* Die §3.8-Warnungen als Hinweiskasten. Fehlt der Kasten, gibt es keine Warnung. */
   const noticePart = statement.notice && <Notice notice={statement.notice} />
   const style = aside ? [styles.statement, styles.statementAside] : styles.statement
 
@@ -1699,9 +1695,9 @@ function Statement({
       <View style={style}>
         <View wrap={false}>{headPart}</View>
         {figure}
-        {hasDetail && <View wrap={false}>{detailPart}</View>}
-        {(tail || noticePart) && (
+        {(hasDetail || tail || noticePart) && (
           <View wrap={false}>
+            {hasDetail && detailPart}
             {tail}
             {noticePart}
           </View>

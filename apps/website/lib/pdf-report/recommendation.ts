@@ -265,6 +265,13 @@ export function buildRecommendation(
   rows.push(netOverHorizonRow({ netSavingOverHorizon: headline.netSavingOverHorizonEur }, horizonYears))
   rows.push(...capRows(analysis, entry, loadProfile))
 
+  // Was oben schon als Kostenzeile steht, wiederholt der Hinweiskasten nicht.
+  const notices = (entry.notices ?? []).filter(
+    ({ code }) =>
+      !(code === 'foundation_required' && foundation > 0) &&
+      !(code === 'separate_inverter' && inverter > 0),
+  )
+
   /*
    * ⚠ Die Amortisation ist die Kopfzahl und nicht die Ersparnis: Letztere steht als Zeile in der
    * Aufschlüsselung darunter, die Amortisation nirgends sonst. `formatYears(Infinity)` liefert „∞ Jahre" —
@@ -471,12 +478,7 @@ export function buildRecommendation(
       ...taxes,
       ...ratesAsOfPoint(analysis),
     ],
-    /*
-     * Die §3.8-Warnungen des Kandidaten, unverändert. Sie stehen NEBEN der Investition und nicht
-     * hinter ihr: „Betonsockel nötig (+€1800)" ist eine Kostenaussage, und sie ist in
-     * `totalInvestment` bereits enthalten — wer sie überliest, hält die Gesamtsumme für zu hoch.
-     */
-    notice: deviceNoticeOf(batteryNoteTexts(entry)),
+    notice: deviceNoticeOf(batteryNoteTexts({ warnings: entry.warnings, notices })),
     ...(taxBlock ? { subBlock: taxBlock } : {}),
   }
 }

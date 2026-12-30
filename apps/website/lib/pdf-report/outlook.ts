@@ -143,7 +143,7 @@ function summaryOf(model: OutlookModel, price: string, hasDemandCharge: boolean)
       `${listOf(measures)} (${price}).`,
     `Im ersten Jahr sind es rund ${formatEur(first.withoutEur)} ohne und rund ` +
       `${formatEur(first.withEur)} mit Maßnahmen.` +
-      (hasDemandCharge ? ' Der Leistungspreis ist hier eingerechnet, anders als in den Kapiteln davor.' : ''),
+      (hasDemandCharge ? ' Der Leistungspreis ist hier eingerechnet, anders als bei den Tarifvergleichen davor.' : ''),
   ]
   const investments = (model.hasPv ? 1 : 0) + (model.hasStorage ? 1 : 0)
   if (mid.totalNetEur !== null) {
