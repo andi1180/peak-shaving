@@ -27,6 +27,10 @@ Ihr Batteriespeicher                             4
 Ihr Stromtarif                                   5
 
 Die Rechnung                                     6
+
+Ausblick: Wenn sich die Preise ändern            7
+
+Annahmen und Grenzen                             8
       COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
 
 
@@ -77,7 +81,7 @@ Unser Vorschlag
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
 Zusage. Stromkosten mit Gebühr für Stromspitzen. Gerechnet mit Ihren Messwerten von 365 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 7
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 9
         COOLiN ENERGY                                                           Bericht für Referenzfall geplante PV
 
 
@@ -134,7 +138,7 @@ Teil kann der Speicher bestenfalls abfangen.
 
 Rot ist der bestmögliche Fall im Rückblick. Alle Beträge netto.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                               www.coolin.at · Seite 3 von 7
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                               www.coolin.at · Seite 3 von 9
       COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
 
 
@@ -173,7 +177,7 @@ Verglichen mit anderen Geräten
                                                                           spart pro Jahr         bezahlt    bleibt nach
  Gerät                                           Größe          Kosten            bis zu           nach            10 J.
 
- Synthetik 100 kWh / 50 kW                   100 kWh        32.000 €            4.652 €           6,9 J.        14.522 €
+ Synthetik 100 kWh / 50 kW                   100 kWh        32.000 €            4.652 €            6,9 J.       14.522 €
 
  Synthetik 60 kWh / 30 kW                      60 kWh        21.600 €              3.180 €         6,8 J.       10.196 €
 
@@ -193,7 +197,7 @@ Verglichen mit anderen Geräten
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
 Zusage. Ohne Wartung und Versicherung.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 4 von 7
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 4 von 9
       COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
 
 
@@ -250,7 +254,7 @@ Der Preis ändert sich jede Stunde. Im gemessenen Jahr wäre er ohne Speicher zu
 Alle Beträge netto. Stromkosten mit Gebühr für Stromspitzen. Speicher: Höchstwert. Börsenpreise aus der Vergangenheit,
 keine Vorhersage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 5 von 7
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 5 von 9
       COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
 
 
@@ -312,7 +316,137 @@ nach Steuer
 Steuer: Richtwert mit 23 % Steuersatz, 15 % Freibetrag, Abschreibung 10 Jahre (Speicher). Gilt, wenn der Betrieb Gewinn
 macht. Keine Steuerberatung. Gleichbleibende Preise. Ohne Wartung und Versicherung. Schätzung, keine Zusage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 6 von 7
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 6 von 9
+      COOLiN ENERGY                                                                  Bericht für Referenzfall geplante PV
+
+
+
+
+Ausblick: Wenn sich die Preise ändern
+So kommt Ihr Geld zurück, vor Förderung und Steuer.
+
+
+ 20.000 €
+                                                                                           viel teurer          +17.753 €
+  10.000 €                                                                                 bleibt gleich        +14.522 €
+                                                                                           billiger              +9.606 €
+        0€
+
+−10.000 €
+
+−20.000 €
+
+−30.000 €
+
+−40.000 €
+             Start   1    2      3      4       5         6   7       8          9    10
+
+
+
+                                               billiger       bleibt gleich            etwas teurer            viel teurer
+
+ Energiepreis pro Jahr                           −2 %                     0%                    +2 %                +4 %
+
+ Netzpreise pro Jahr                                0%                    0%                  +2,5 %                 +5 %
+
+ Alterung eingerechnet                               ja                   nein                     ja                   ja
+
+ Speicher bezahlt nach                      7,5 Jahren            6,9 Jahren               6,9 Jahren          6,6 Jahren
+
+ Das bleibt nach 10 Jahren                    9.606 €              14.522 €                  13.917 €            17.753 €
+
+
+
+Warum diese Werte
+ Energie, billiger         Annahme. Am Terminmarkt kostet Strom für 2028 und 2029 derzeit weniger als für
+ −2 % pro Jahr             2027 (Stand November 2026). Die Höhe des Rückgangs ist unsere Annahme.
+
+ Energie, etwas teurer Annahme. Der Energiepreis steigt mit dem Inflationsziel der Europäischen
+ +2 % pro Jahr         Zentralbank von 2 % und bleibt damit real gleich.
+
+ Energie, viel teurer      Annahme. Doppelte Inflation als obere Bandbreite. Das ist unsere Annahme.
+ +4 % pro Jahr
+
+ Netz, billiger            Belegt. Eine Branchenstudie (Juli 2025) erwartet bei stark steigendem Stromabsatz
+ 0 % pro Jahr              bis 2040 nahezu gleichbleibende Netzentgelte (+0,2 % pro Jahr), gerundet.
+
+
+ Netz, etwas teurer        Belegt. Mitte aus der Entwicklung des Leistungspreises in Wien, Netzebene 6, von
+ +2,5 % pro Jahr           2018 bis 2027 (+1,8 % pro Jahr) und einer Branchenstudie bis 2040 (+2,7 % pro
+                           Jahr), auf halbe Prozent aufgerundet.
+
+ Netz, viel teurer         Belegt. Dieselbe Branchenstudie für den Fall, dass der Stromabsatz nicht wächst
+ +5 % pro Jahr             (+5,3 % pro Jahr), gerundet.
+
+ Alterung Speicher         Annahme. Hersteller sichern nach zehn Jahren meist 70 bis 80 % der Kapazität
+ −2 % pro Jahr             zu. Die Ersparnis sinkt schwächer als die Kapazität; 2 % pro Jahr sind unsere
+                           vorsichtige Annahme.
+
+Szenarien, keine Vorhersage. „Bleibt gleich“ sind die Zahlen dieses Berichts, ohne Alterung der Anlagen. Stand der
+Annahmen: 22.12.2026.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                  www.coolin.at · Seite 7 von 9
+        COOLiN ENERGY                                                           Bericht für Referenzfall geplante PV
+
+
+
+
+Annahmen und Grenzen
+Womit wir gerechnet haben und woher jeder Wert stammt.
+
+ Wert                                Größe                                       Herkunft
+
+ Stromverbrauch                      311.049 kWh in 365 Tagen, ohne              gemessen, jede Viertelstunde
+                                     Lücken
+
+ Stromspitzen                        höchste Viertelstunde je Monat              gemessen
+
+ Energiepreis heute                  11,50 ct/kWh                                Ihre Angabe
+
+ Aufschlag des Lieferanten           2,48 ct/kWh                                 Ihre Angabe
+
+ Grundgebühr des Lieferanten         12,00 € im Monat                            Ihre Angabe
+
+ Gebühr für Stromspitzen             66,00 € je kW und Jahr                      Preisblatt Netz
+                                                                                 Niederösterreich
+
+ Netzpreise und Abgaben              Preisblatt gültig ab 01.01.2025             Netzbetreiber und Gesetz
+
+ Börsenpreis-Tarif                   aWATTar: Stundenpreis +                     hinterlegter Tarif, Stand
+                                     1,50 ct/kWh + 4,79 € im Monat               01.01.2025
+
+ Einspeisevergütung                  5,00 ct/kWh                                 Ihre Angabe
+
+ Preis des Speichers                 32.000 €                                    Gerätekatalog
+
+ Wirkungsgrad des Speichers          90 %                                        Gerätekatalog
+
+ Zeitraum der Rechnung               10 Jahre                                    Annahme
+
+ Steuer                              23 % Steuersatz, 15 % Freibetrag            Angabe, bitte mit Steuerberater
+                                                                                 prüfen
+
+ Abschreibung                        10 Jahre (Speicher)                         Angabe im Projekt
+
+
+Nicht eingerechnet                                     Was Sie dazu wissen sollten
+• Förderungen, sie sind noch offen                     • Die Ersparnis des Speichers ist ein Höchstwert:
+• Wartung, Versicherung und                              Er müsste jede Spitze rechtzeitig erkennen.
+  Reparaturen                                          • Börsenpreise sind erst im Nachhinein bekannt.
+• Zinsen für eine Finanzierung                           In anderen Jahren kann der Vergleich anders
+• Alterung der Batterie (nur im Ausblick)                ausgehen.
+• Künftige Preisänderungen (nur im                     • Ändert sich Ihr Verbrauch, ändern sich auch
+  Ausblick)                                              diese Zahlen.
+                                                       • Beträge sind auf ganze Euro gerundet, deshalb
+                                                         sind kleine Abweichungen möglich.
+
+
+
+
+Alle Preise netto, wenn nicht anders genannt. Rechenweg und Datenquellen im Einzelnen stehen im Detailbericht, den Sie
+auf Wunsch bekommen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 8 von 9
            COOLiN ENERGY
 
 

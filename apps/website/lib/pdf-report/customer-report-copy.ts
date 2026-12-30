@@ -1,7 +1,9 @@
+import { countryDisplay } from 'shared'
+
 import { PRINT_COMPANY, REPORT_CONTACT } from '@/lib/company'
 import { formatTimeLabel, localDateKey } from '@/lib/local-time'
 
-import type { CustomerBrief } from './customer-brief'
+import type { BriefPeaks, CustomerBrief } from './customer-brief'
 import {
   customerBriefCopy,
   exactEur,
@@ -28,6 +30,7 @@ import {
   type ReportHeadline,
   type ReportToday,
 } from './customer-report'
+import { reportAssumptionsCopy, type ReportAssumptionsCopy } from './customer-report-assumptions'
 import {
   chapterFootnotesOf,
   reportPvCopy,
@@ -37,6 +40,7 @@ import {
   type ReportStorageCopy,
   type ReportTariffCopy,
 } from './customer-report-chapters-copy'
+import { reportOutlookCopy, type ReportOutlookCopy } from './customer-report-outlook'
 import { fixed1, upTo, type ReportTableCopy, type ReportTile } from './customer-report-text'
 import type { CostPartKey } from './report-costs'
 
@@ -72,6 +76,12 @@ export type CustomerReportCopy = {
     table: ReportTableCopy
   } | null
   tiles: ReportTile[]
+  consumption: {
+    tiles: ReportTile[]
+    chart: NonNullable<CustomerBriefCopy['peaks']>
+    /** Die Säulen für den Baustein der Stromspitzen. */
+    bars: BriefPeaks
+  } | null
   pv: ReportPvCopy | null
   storage: ReportStorageCopy | null
   tariff: ReportTariffCopy | null
@@ -81,6 +91,8 @@ export type CustomerReportCopy = {
     payback: BriefPaybackCopy | null
     noChart: string | null
   } | null
+  outlook: ReportOutlookCopy | null
+  assumptions: ReportAssumptionsCopy
   closing: {
     title: string
     text: string
@@ -321,16 +333,72 @@ function todayOf(report: CustomerReport): CustomerReportCopy['today'] {
 
 const kwText = (kw: number) => `${fixed1(kw)}\u00a0kW`
 
+function momentText({ utcMs, timeZone }: { utcMs: number; timeZone: string }): string {
+  const [year, month, day] = localDateKey(utcMs, timeZone).split('-')
+  return `am ${day}.${month}.${year} um ${formatTimeLabel(utcMs, timeZone)} Uhr`
+}
+
+function consumptionOf(report: CustomerReport): CustomerReportCopy['consumption'] {
+  const c = report.consumption
+  if (!c) return null
+  const { monthsLong, monthsShort } = countryDisplay(report.country)
+  const kwh = (value: number) => `${number(value)}\u00a0kWh`
+  const what = c.gridOnly ? 'Bezug aus dem Netz' : 'Verbrauch'
+  return {
+    tiles: [
+      {
+        label: `${what} ${c.fullYear ? 'im Jahr' : `in ${c.measuredDays} Tagen`}`,
+        value: kwh(c.totalKwh),
+        sub: 'alle 15 Minuten gemessen',
+        accent: false,
+      },
+      {
+        label: 'Im Schnitt pro Tag',
+        value: kwh(c.perDayKwh),
+        sub: `aus ${c.measuredDays} gemessenen Tagen`,
+        accent: false,
+      },
+      {
+        label: 'Höchste Leistung',
+        value: kwText(c.highest.kw),
+        sub: momentText(c.highest),
+        accent: false,
+      },
+    ],
+    chart: {
+      title: c.gridOnly ? 'Ihr Strom aus dem Netz' : 'Ihr Stromverbrauch',
+      sentence: c.extremes
+        ? `Am meisten Strom${c.gridOnly ? ' aus dem Netz' : ''} brauchen Sie im ` +
+          `${monthsLong[c.extremes.most - 1]}, am wenigsten im ${monthsLong[c.extremes.least - 1]}.`
+        : 'Gezeigt sind die gemessenen Monate, am Rand auch angefangene.',
+      legendBase: null,
+      legendAbove: null,
+      legendNumber: `Zahl: ${c.gridOnly ? 'Strom aus dem Netz' : 'Verbrauch'} im Monat in kWh`,
+      months: c.months.map((m) => ({ label: monthsShort[m.month - 1]!, value: number(m.kwh) })),
+    },
+    bars: {
+      country: report.country,
+      fee: 'month',
+      hasAbove: false,
+      months: c.months.map((m) => ({
+        yearMonth: String(m.month),
+        month: m.month,
+        kw: m.kwh,
+        aboveKw: 0,
+      })),
+    },
+  }
+}
+
 function tilesOf(report: CustomerReport): ReportTile[] {
   const t = report.peakTiles
   if (!t) return []
   const withPv = report.peaksWithPv === 'after-pv'
-  const [year, month, day] = localDateKey(t.highest.utcMs, t.highest.timeZone).split('-')
   return [
     {
       label: withPv ? 'Höchste Spitze mit PV-Anlage' : 'Höchste Spitze',
       value: kwText(t.highest.kw),
-      sub: `am ${day}.${month}.${year} um ${formatTimeLabel(t.highest.utcMs, t.highest.timeZone)} Uhr`,
+      sub: momentText(t.highest),
       accent: false,
     },
     ...(t.monthlyMeanKw !== null
@@ -389,7 +457,7 @@ function calculationOf(report: CustomerReport): CustomerReportCopy['calculation'
 function footnotesOf(
   report: CustomerReport,
   copy: CustomerBriefCopy,
-): CustomerReportCopy['footnotes'] {
+): Omit<CustomerReportCopy['footnotes'], 'outlook' | 'assumptions'> {
   const f = copy.footnotes
   const { brief } = report
   const shown = (lines: (string | null)[]) => lines.filter((line) => line !== null)
@@ -428,6 +496,8 @@ export function customerReportCopy(report: CustomerReport): CustomerReportCopy {
   const { brief: b, cover } = report
   const brief = customerBriefCopy(b)
   const today = todayOf(report)
+  const outlook = report.outlook && reportOutlookCopy(report.outlook)
+  const assumptions = reportAssumptionsCopy(report.assumptions, b.priceLabel)
   const subtitle = SUBTITLE[report.subject]
   const titles: Record<CustomerReportChapterId, string> = {
     summary: 'Das Wichtigste auf einer Seite',
@@ -436,6 +506,8 @@ export function customerReportCopy(report: CustomerReport): CustomerReportCopy {
     storage: 'Ihr Batteriespeicher',
     tariff: 'Ihr Stromtarif',
     calculation: (b.steps?.plants.length ?? 0) > 1 ? 'Die Gesamtrechnung' : 'Die Rechnung',
+    outlook: 'Ausblick: Wenn sich die Preise ändern',
+    assumptions: 'Annahmen und Grenzen',
   }
   const created = `Erstellt am ${cover.printedAt}`
   return {
@@ -459,10 +531,13 @@ export function customerReportCopy(report: CustomerReport): CustomerReportCopy {
     keyFigures: keyFiguresOf(report),
     today,
     tiles: tilesOf(report),
+    consumption: consumptionOf(report),
     pv: reportPvCopy(report, brief),
     storage: reportStorageCopy(report, brief),
     tariff: reportTariffCopy(report),
     calculation: calculationOf(report),
+    outlook,
+    assumptions,
     closing: {
       title: 'Sprechen wir über Ihre Zahlen.',
       text: 'Diese Auswertung ist der Ausgangspunkt, nicht das Angebot. Wir gehen sie mit Ihnen durch und prüfen die Annahmen gemeinsam.',
@@ -476,6 +551,10 @@ export function customerReportCopy(report: CustomerReport): CustomerReportCopy {
         cover.period ? `Messzeitraum ${cover.period} · ${created}` : created,
       ],
     },
-    footnotes: footnotesOf(report, brief),
+    footnotes: {
+      ...footnotesOf(report, brief),
+      outlook: outlook?.footnotes ?? [],
+      assumptions: assumptions.footnotes,
+    },
   }
 }

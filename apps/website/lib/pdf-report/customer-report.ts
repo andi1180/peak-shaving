@@ -1,8 +1,15 @@
 import { effectiveBillingModel, type Country } from 'shared'
 
 import { costsIncludePlannedPv } from '@/lib/report-copy'
-import { buildCustomerBrief, resultPaybackOf } from './customer-brief'
+import { buildCustomerBrief, remainingOf, resultPaybackOf } from './customer-brief'
 import type { BriefMeasure, BriefPaybackChart, BriefSteps, CustomerBrief } from './customer-brief'
+import { reportAssumptionsOf, type ReportAssumptions } from './customer-report-assumptions'
+import {
+  measuredUseOf,
+  reportConsumptionOf,
+  type ReportConsumption,
+} from './customer-report-consumption'
+import { reportOutlookOf, type ReportOutlook } from './customer-report-outlook'
 import {
   reportPvOf,
   reportStorageOf,
@@ -11,7 +18,6 @@ import {
 } from './customer-report-plants'
 import { reportTariffOf, type ReportTariff } from './customer-report-tariff'
 import { buildExecutiveSummary, type ExecutiveSummary } from './executive-summary'
-import { totalGridImportKwh } from './load'
 import { monthlyPeaksOf } from './monthly-peaks'
 import { peakLoadProfileOf, peaksAreMeasured } from './peak-load'
 import type { CostPartKey } from './report-costs'
@@ -26,7 +32,16 @@ import type { PdfReportInput } from './types'
  */
 
 /** Alle Kapitel in der Reihenfolge des Berichts; welche davon entstehen, sagt `customerReportPages`. */
-const CHAPTER_ORDER = ['summary', 'costs', 'pv', 'storage', 'tariff', 'calculation'] as const
+const CHAPTER_ORDER = [
+  'summary',
+  'costs',
+  'pv',
+  'storage',
+  'tariff',
+  'calculation',
+  'outlook',
+  'assumptions',
+] as const
 export type CustomerReportChapterId = (typeof CHAPTER_ORDER)[number]
 export type CustomerReportPageId = 'cover' | CustomerReportChapterId | 'closing'
 
@@ -114,6 +129,10 @@ export type CustomerReport = {
   pv: ReportPv | null
   storage: ReportStorage | null
   tariff: ReportTariff | null
+  /** „Ihr Stromverbrauch" auf Seite 2, wenn es weder Kosten noch Spitzen zu zeigen gibt. */
+  consumption: ReportConsumption | null
+  outlook: ReportOutlook | null
+  assumptions: ReportAssumptions
   pages: CustomerReportPageId[]
 }
 
@@ -184,9 +203,7 @@ function keyFiguresOf(b: CustomerBrief): ReportKeyFigures | null {
     saving: st.saving,
     upperBound: st.upperBound,
     payback: st.grossPayback,
-    remaining: measuresOf(b).map((m) =>
-      round(m.savingPerYearEur * b.horizonYears - m.investmentEur),
-    ),
+    remaining: measuresOf(b).map(remainingOf),
   }
 }
 
@@ -202,10 +219,8 @@ function sharesOf(shownEur: number[]): number[] {
 /** Verbrauch zum Zeitraum der gezeigten Kosten; `null` bei ergänzten Monaten. */
 function consumptionKwhOf(input: PdfReportInput, b: CustomerBrief): number | null {
   if (b.basis === 'projected') return null
-  const { analysis } = input
-  const kwh =
-    totalGridImportKwh(input.loadProfile) +
-    (analysis.costsIncludePlannedPv ? analysis.plannedPvValue!.measured.selfConsumptionKwh : 0)
+  const { kwh, kind } = measuredUseOf(input)
+  if (kind === 'after-pv') return null
   return b.basis === 'linear' ? (kwh * DAYS_PER_YEAR) / b.measuredDays : kwh
 }
 
@@ -221,9 +236,9 @@ function todayOf(input: PdfReportInput, b: CustomerBrief, s: ExecutiveSummary): 
     purchaseOf(b, 'storage') !== null || b.storageAside?.kind === 'offer' ? s.storage : null
   const pv = b.case === 'pv' || b.case === 'both'
   const { waterfall } = b.costs
-  const tariff = waterfall
-    ? waterfall.stages.some((stage) => stage.id === 'tariff')
-    : b.tariff !== null
+  const tariff =
+    b.fixedStorage?.purchase !== true &&
+    (waterfall ? waterfall.stages.some((stage) => stage.id === 'tariff') : b.tariff !== null)
   const leversOf = (key: CostPartKey): ReportCostLever[] =>
     key === 'peaks'
       ? storage && storage.peakEur > 0
@@ -300,12 +315,12 @@ function peakTilesOf(
 }
 
 const subjectOf = (b: CustomerBrief): CustomerReport['subject'] =>
-  b.case === 'none' ? 'tariff' : b.case
+  b.case === 'none' ? 'tariff' : b.offered ? 'both' : b.case
 
 /** Die Seiten des Berichts, vor dem Rendern fest: jedes Kapitel ist genau eine Seite. */
 function pagesOf(
   b: CustomerBrief,
-  chapters: Pick<CustomerReport, 'pv' | 'storage' | 'tariff'>,
+  chapters: Pick<CustomerReport, 'pv' | 'storage' | 'tariff' | 'outlook'>,
 ): CustomerReportPageId[] {
   const purchase = b.case === 'both' || b.case === 'pv' || b.case === 'storage'
   const st = b.steps
@@ -318,6 +333,8 @@ function pagesOf(
     calculation:
       st !== null &&
       (st.plants.length > 1 || st.tax !== null || st.subsidy.payback !== null || st.note !== null),
+    outlook: chapters.outlook !== null,
+    assumptions: true,
   }
   return ['cover', ...CHAPTER_ORDER.filter((id) => included[id]), 'closing']
 }
@@ -336,10 +353,21 @@ export function buildCustomerReport(input: PdfReportInput): CustomerReport {
   const summary = buildExecutiveSummary(input)
   const chapters = {
     pv: reportPvOf(input, brief, purchaseOf(brief, 'pv'), consumptionKwhOf(input, brief)),
-    storage: reportStorageOf(input, brief, summary, purchaseOf(brief, 'storage')),
+    storage: reportStorageOf(
+      input,
+      brief,
+      summary,
+      purchaseOf(brief, 'storage') ?? brief.offered,
+    ),
     tariff: reportTariffOf(input, brief, summary, purchaseOf(brief, 'storage')),
+    outlook: reportOutlookOf(input, brief, measuresOf(brief)),
   }
   const { customer, analysis } = input
+  const peaksWithPv = !costsIncludePlannedPv(input)
+    ? null
+    : peaksAreMeasured(analysis)
+      ? 'not-credited'
+      : 'after-pv'
   return {
     brief,
     subject: subjectOf(brief),
@@ -358,13 +386,16 @@ export function buildCustomerReport(input: PdfReportInput): CustomerReport {
     keyFigures: keyFiguresOf(brief),
     today: todayOf(input, brief, summary),
     peakTiles: peakTilesOf(input, brief, summary),
-    peaksWithPv: !costsIncludePlannedPv(input)
-      ? null
-      : peaksAreMeasured(analysis)
-        ? 'not-credited'
-        : 'after-pv',
+    peaksWithPv,
     resultPayback: brief.steps ? resultPaybackOf(measuresOf(brief), brief.steps) : null,
     ...chapters,
+    consumption: reportConsumptionOf(input, brief),
+    assumptions: reportAssumptionsOf(input, {
+      brief,
+      ...chapters,
+      hasOutlook: chapters.outlook !== null,
+      peaksAfterPv: peaksWithPv === 'after-pv',
+    }),
     pages: pagesOf(brief, chapters),
   }
 }

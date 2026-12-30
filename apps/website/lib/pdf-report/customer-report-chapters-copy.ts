@@ -1,13 +1,15 @@
 import { countryDisplay } from 'shared'
 
-import type { CustomerBrief } from './customer-brief'
+import type { BriefMeasure, CustomerBrief } from './customer-brief'
 import {
   exactEur,
   horizonDative,
-  NEEDS_SPOT_TARIFF,
   number,
   paybackText,
   plain,
+  plantOf,
+  PV_SUBTITLE,
+  storageTariffSentence,
   strong,
   WITHOUT_FEE,
   yearsDative,
@@ -47,6 +49,8 @@ export type ReportPvCopy = PlantPageCopy & {
   partsTitle: string
   parts: ReportTableCopy
   perKwh: BriefRun[] | null
+  /** Ohne Preis statt des Rückflusses. */
+  limits: { title: string; table: ReportTableCopy; text: string } | null
   notice: ReportNotice
 }
 
@@ -103,10 +107,18 @@ function plantPageOf(
   savingSub: string | null,
   lastStep: ReportLastStep | null,
 ): PlantPageCopy {
-  const plant = brief.plants[report.brief.measure!.kind === kind ? 0 : 1]!
+  const { offered, offeredPayback, measure } = report.brief
+  const plant =
+    kind === 'storage' && offered
+      ? plantOf(offered, offeredPayback, 1)
+      : brief.plants[measure!.kind === kind ? 0 : 1]!
   const subs = [null, savingSub, lastStepText(lastStep, report.brief.privat)]
   return { plant, tiles: plant.figures.map((f, i) => ({ ...f, sub: subs[i] ?? f.sub })) }
 }
+
+/** Der Speicher des Kapitels: Anschaffung oder Vorschlag neben einer PV-Anlage ohne Preis. */
+const storageMeasureOf = (b: CustomerBrief): BriefMeasure =>
+  [b.measure, b.second].find((m) => m?.kind === 'storage') ?? b.offered!
 
 // ── Ihre PV-Anlage ──────────────────────────────────────────────────────────────────────────────
 
@@ -120,6 +132,62 @@ const PV_PART: Record<ReportPvPart, string> = {
 /** Ab diesem Anteil heisst es „den Rest speisen Sie ein". */
 const FEED_IN_SHARE = 0.01
 
+const before = (b: CustomerBrief) => (b.privat ? 'vor Förderung' : 'vor Förderung und Steuer')
+
+/** Kacheln und Höchstpreise einer PV-Anlage ohne Preis. */
+function openPvOf(
+  { brief: b, pv }: CustomerReport,
+  savingSub: string,
+): PlantPageCopy & { limits: NonNullable<ReportPvCopy['limits']> } {
+  const { kwp, limits } = pv!.open!
+  const last = limits.at(-1)!
+  return {
+    plant: {
+      chapter: { number: 1, title: 'Ihre PV-Anlage', subtitle: PV_SUBTITLE },
+      figures: [],
+      paybackTitle: '',
+      payback: null,
+      noChart: null,
+    },
+    tiles: [
+      {
+        ...(kwp === null
+          ? { label: 'Strom pro Jahr', value: `${number(pv!.generationKwh)}\u00a0kWh` }
+          : { label: 'Größe der Anlage', value: `${number(kwp, 1)}\u00a0kWp` }),
+        sub: 'Preis noch offen',
+        accent: false,
+      },
+      {
+        label: 'Sie sparen jedes Jahr rund',
+        value: exactEur(pv!.savingEur),
+        sub: savingSub,
+        accent: true,
+      },
+      {
+        label: 'Sie darf höchstens kosten',
+        value: exactEur(last.priceEur),
+        sub: `damit in ${yearsDative(last.years)} bezahlt`,
+        accent: false,
+      },
+    ],
+    limits: {
+      title: 'Was darf die Anlage kosten?',
+      table: {
+        columns: ['Bezahlt nach', 'Preis höchstens', ...(kwp === null ? [] : ['je kWp'])],
+        rows: limits.map((limit) => ({
+          cells: [
+            yearsDative(limit.years),
+            exactEur(limit.priceEur),
+            ...(limit.perKwpEur === null ? [] : [exactEur(limit.perKwpEur)]),
+          ].map((text) => ({ text })),
+          emphasis: limit === last,
+        })),
+      },
+      text: `Ersparnis mal Jahre, ${before(b)}. Damit können Sie Angebote direkt vergleichen.`,
+    },
+  }
+}
+
 export function reportPvCopy(
   report: CustomerReport,
   brief: CustomerBriefCopy,
@@ -130,14 +198,11 @@ export function reportPvCopy(
   const weather = pv.weather
     ? `aus Wetterdaten der Jahre ${pv.weather.from} bis ${pv.weather.to}`
     : 'aus Wetterdaten mehrerer Jahre'
+  const savingSub = pv.atContractPrice ? 'zum neuen Vertragspreis' : 'zu Ihrem heutigen Tarif'
   return {
-    ...plantPageOf(
-      report,
-      brief,
-      'pv',
-      pv.atContractPrice ? 'zum neuen Vertragspreis' : 'zu Ihrem heutigen Tarif',
-      pv.lastStep,
-    ),
+    ...(pv.open
+      ? openPvOf(report, savingSub)
+      : { ...plantPageOf(report, brief, 'pv', savingSub, pv.lastStep), limits: null }),
     yieldTitle: 'So viel Strom kommt von Ihrer PV-Anlage',
     yield: [
       plain(`Die Anlage erzeugt rund ${number(pv.generationKwh)}\u00a0kWh im Jahr`),
@@ -179,6 +244,7 @@ export function reportPvCopy(
           ? [`Zwischen den Jahren schwankt sie um rund ${number(pv.spreadPercent, 1)}\u00a0%.`]
           : []),
         'Die Schätzung ist eher etwas günstig als vorsichtig.',
+        ...(pv.open ? ['Lassen Sie beim Preis deshalb etwas Luft.'] : []),
       ].join(' '),
     },
   }
@@ -197,7 +263,18 @@ function costLabel(key: ReportStorageCost, { device }: ReportStorage): string {
   }[key]
 }
 
-function benefitLabel(key: ReportStorageBenefit, eur: number, st: ReportStorage): string {
+/** „gegenüber …" zu einem Tarif, der ohne den Speicher günstiger wäre. */
+function againstText({ cheaper }: NonNullable<CustomerBrief['fixedStorage']>): string {
+  if (cheaper.side === 'dynamic') return 'dem Börsenpreis-Tarif'
+  return cheaper.side === 'own' ? 'Ihrem heutigen Tarif' : cheaper.name
+}
+
+function benefitLabel(
+  key: ReportStorageBenefit,
+  eur: number,
+  st: ReportStorage,
+  fixed: CustomerBrief['fixedStorage'],
+): string {
   switch (key) {
     case 'peaks':
       return 'Weniger Spitzengebühr'
@@ -208,6 +285,7 @@ function benefitLabel(key: ReportStorageBenefit, eur: number, st: ReportStorage)
       }
       return st.withPv ? 'Mehr eigener PV-Strom' : 'Günstiger laden'
     case 'tariff-gap':
+      if (fixed) return `Mehrkosten gegenüber ${againstText(fixed)}`
       return st.gapTariff!.side === 'dynamic'
         ? 'Mehrkosten durch den Börsenpreis-Tarif'
         : `Mehrkosten durch ${st.gapTariff!.name}`
@@ -219,7 +297,7 @@ const TIGHT_SHARE = 0.75
 
 function storageNotice(report: CustomerReport, st: ReportStorage): ReportNotice {
   const { brief: b } = report
-  const measure = [b.measure, b.second].find((m) => m?.kind === 'storage')!
+  const measure = storageMeasureOf(b)
   const h = b.horizonYears
   return {
     title: 'Was Sie wissen sollten',
@@ -232,7 +310,7 @@ function storageNotice(report: CustomerReport, st: ReportStorage): ReportNotice 
       measure.needsPeaks
         ? 'Der Speicher rechnet sich nur, wenn er die Spitzen rechtzeitig abfängt.'
         : null,
-      b.needsSpotTariff ? NEEDS_SPOT_TARIFF : null,
+      storageTariffSentence(b),
       'Die Alterung der Batterie ist nicht eingerechnet.',
       st.smaller
         ? `Der kleinere Speicher mit ${kwhText(st.smaller.kwh)} ist nach ${yearsDative(st.smaller.years)} bezahlt, bringt über ${h} ${h === 1 ? 'Jahr' : 'Jahre'} aber weniger.`
@@ -286,7 +364,7 @@ export function reportStorageCopy(
   const st = report.storage
   if (!st) return null
   const { brief: b } = report
-  const measure = [b.measure, b.second].find((m) => m?.kind === 'storage')!
+  const measure = storageMeasureOf(b)
   return {
     ...plantPageOf(
       report,
@@ -311,7 +389,7 @@ export function reportStorageCopy(
       columns: [],
       rows: [
         ...st.benefits.map((part) =>
-          row(benefitLabel(part.key, part.eur, st), upTo(part.key === 'peaks', part.eur)),
+          row(benefitLabel(part.key, part.eur, st, b.fixedStorage), upTo(part.key === 'peaks', part.eur)),
         ),
         row('Ersparnis pro Jahr', upTo(measure.upperBound, st.savingEur), true),
       ],
@@ -426,6 +504,8 @@ function adviceText(b: CustomerBrief, advice: ReportTariffAdvice): string {
     }
     case 'spot-with-storage':
       return 'Der Börsenpreis-Tarif lohnt sich bei Ihnen nur zusammen mit dem Speicher: Er lädt, wenn der Strom billig ist.'
+    case 'fixed-with-storage':
+      return storageTariffSentence(b)!
     case 'spot':
       return 'Der Börsenpreis-Tarif war im gemessenen Zeitraum günstiger. Er lohnt sich, wenn Sie mit wechselnden Preisen leben können: In teuren Monaten zahlen Sie mehr, in günstigen weniger.'
     case 'supplier':

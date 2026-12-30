@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { resolveOutlookAssumptions, type AnalysisResult } from 'shared'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -13,8 +16,11 @@ import {
 import {
   adviceErrors,
   briefMismatches,
+  consumptionBarErrors,
   consumptionErrors,
   deviceErrors,
+  limitErrors,
+  outlookErrors,
   pageReferenceErrors,
   printedErrors,
   reportErrors,
@@ -24,9 +30,17 @@ import {
   yieldErrors,
 } from '@/test/customer-report-checks'
 import { renderCustomerReport } from '@/test/customer-report-render'
-import { ownContractOnSpot, yearCase, YEARS } from '@/test/year-case'
+import {
+  FIXED_STORAGE_CONTRACT,
+  FIXED_STORAGE_SUPPLIER,
+  FIXED_STORAGE_YEAR,
+  ownContractOnSpot,
+  yearCase,
+  YEARS,
+} from '@/test/year-case'
 import { textsIn } from './customer-brief-copy'
 import { buildCustomerReport, type CustomerReport } from './customer-report'
+import { comparisonPriceOf } from './customer-report-assumptions'
 import { customerReportCopy, type CustomerReportCopy } from './customer-report-copy'
 import { customerReportPageFill } from './customer-report-document'
 import { buildExecutiveSummary } from './executive-summary'
@@ -52,6 +66,48 @@ function withCostParts(raw: PdfReportInput, feedInCostPerYear = 0): PdfReportInp
   return input
 }
 
+// Synthetischer Golden-Fall (Wizard-Pfad): der einzige mit allen Feldern, die der Ausblick braucht.
+const GOLDEN = (
+  JSON.parse(
+    readFileSync(
+      path.resolve(
+        import.meta.dirname,
+        '../../../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung/expected-measured-peaks.json',
+      ),
+      'utf8',
+    ),
+  ) as { result: AnalysisResult }
+).result
+
+function withOutlook(edit: (result: AnalysisResult) => void = () => {}): PdfReportInput {
+  const analysis = structuredClone(GOLDEN)
+  const pv = analysis.plannedPvValue!
+  pv.investmentEur = 145_000
+  pv.amortizationYears = 145_000 / pv.annual!.valueEur
+  edit(analysis)
+  const base = fullYear()
+  const start = Date.UTC(2025, 11, 1)
+  return reportInputForDisplay({
+    ...base,
+    analysis,
+    hasPv: true,
+    pvStage: 'planned',
+    optionalSections: ['outlook'],
+    outlookAssumptions: resolveOutlookAssumptions('AT', '2026-12-22', {})!,
+    loadProfile: {
+      ...base.loadProfile,
+      pvSource: 'estimated',
+      readings: Array.from({ length: 365 * 96 }, (_, i) => ({
+        ts: new Date(start + i * 900_000).toISOString(),
+        gridPowerKw: 9,
+      })),
+    },
+  })
+}
+
+const PV_OPEN = withPlannedPv(fullYear(), { investmentEur: null })
+const UNKNOWN_TARIFF = EXECUTIVE_SUMMARY_CASES['tarif-unbekannt-ohne-speicher']!
+
 const CASES: Record<string, PdfReportInput> = {
   ...EXECUTIVE_SUMMARY_CASES,
   ...PLANNED_PV_SUMMARY_CASES,
@@ -63,6 +119,11 @@ const CASES: Record<string, PdfReportInput> = {
   '14 ct': yearCase(YEARS[1]),
   '18 ct': yearCase(YEARS[2]),
   'eigener Vertrag, Speicher nur am Börsenpreis': ownContractOnSpot(),
+  'Speicher im Festpreis': yearCase(FIXED_STORAGE_YEAR),
+  'Speicher im neuen Vertrag': reportInputForDisplay(yearCase(FIXED_STORAGE_CONTRACT)),
+  'Speicher im Tarif eines anderen Lieferanten': yearCase(FIXED_STORAGE_SUPPLIER),
+  'PV ohne Preis, Speicher daneben': PV_OPEN,
+  'mit Ausblick': withOutlook(),
 }
 const build = (input: PdfReportInput) => {
   const report = buildCustomerReport(input)
@@ -226,6 +287,7 @@ describe('Bericht für den Kunden', () => {
       supplier: comparison(0.5, false),
       'own-contract': comparison(0.5, true),
       stay: cheapToday,
+      'fixed-with-storage': CASES['Speicher im Festpreis']!,
     }
     for (const [kind, input] of Object.entries(inputs)) {
       const { report, copy } = build(input)
@@ -391,6 +453,7 @@ describe('Bericht für den Kunden', () => {
   it('Inhaltsverzeichnis: falsche Seite und fehlendes Wort fallen auf', () => {
     const { report, copy } = build(EXECUTIVE_SUMMARY_CASES['nur-kosten']!)
     const [entry] = copy.cover.contents
+    copy.cover.contents = [entry!]
     const page = [
       ...textsIn([copy.titles.summary, copy.headline, copy.brief.proposal]),
       ...copy.footnotes.summary,
@@ -430,13 +493,169 @@ describe('Bericht für den Kunden', () => {
     expect(textsIn(copy).join(' ')).not.toMatch(/Steuer/)
   })
 
-  /** Erlaubt nur „Leistungspreis" in der Tabelle der Kostenteile und der Tarifname unter einem Balken. */
+  it('Ausblick: „bleibt gleich" = Seite 2, Linien enden auf der Tabelle (Positivkontrolle)', () => {
+    const { report, copy } = build(CASES['mit Ausblick']!)
+    expect(report.outlook!.plants).toEqual(['pv', 'storage'])
+    expect(outlookErrors(report, copy)).toEqual([])
+    const unchanged = (r: CustomerReport) => r.outlook!.scenarios.find((s) => s.key === 'unchanged')!
+    const tampered = (edit: (r: CustomerReport, c: CustomerReportCopy) => void) => {
+      const r = structuredClone(report)
+      const c = structuredClone(copy)
+      edit(r, c)
+      return outlookErrors(r, c).length
+    }
+    expect(tampered((r) => (unchanged(r).points[10]! += 1))).toBeGreaterThan(0)
+    expect(tampered((r) => (r.outlook!.unchangedModelEur += 3))).toBe(1)
+    for (const row of [3, 4, 5]) {
+      expect(
+        tampered((_, c) => (c.outlook!.table.rows[row]!.cells[2]!.text = '1 Jahren')),
+      ).toBeGreaterThan(0)
+    }
+  })
+
+  it('Ausblick: Förderung und Tarifwechsel ändern nichts (Positivkontrolle: die Investition schon)', () => {
+    const scenariosOf = (edit?: (result: AnalysisResult) => void) =>
+      build(withOutlook(edit)).report.outlook!.scenarios
+    const base = scenariosOf()
+    const recommended = (a: AnalysisResult) =>
+      a.perBattery.find((e) => e.battery.id === a.recommendation!.batteryId)!
+    const subsidized = scenariosOf((a) => {
+      const entry = recommended(a)
+      entry.subsidyAmount = 2_000
+      entry.netInvestment = entry.totalInvestment - 2_000
+      a.plannedPvValue!.subsidyEur = 20_000
+    })
+    expect(subsidized).toEqual(base)
+    const dearerToday = scenariosOf((a) => {
+      const monthly = a.tariffOptimization!.monthlyComparison!
+      monthly.currentTariffEur = monthly.currentTariffEur!.map((v) => v && v + 500)
+      a.annualCosts!.ways.own!.energyCostPerYear += 6_000
+      a.annualCosts!.ways.own!.totalCostPerYear += 6_000
+    })
+    expect(dearerToday).toEqual(base)
+    expect(scenariosOf((a) => (a.plannedPvValue!.investmentEur = 150_000))).not.toEqual(base)
+  })
+
+  it('PV-Anlage ohne Preis: Preis ÷ Ersparnis = Jahre, je kWp abgerundet (Positivkontrolle)', () => {
+    const { report, copy } = build({ ...PV_OPEN, pvPeakPowerKwp: 145 })
+    expect(copy.pv!.limits!.table.rows).toHaveLength(3)
+    expect(limitErrors(report, copy)).toEqual([])
+    const tampered = (cell: number, text: string) => {
+      const c = structuredClone(copy)
+      c.pv!.limits!.table.rows[1]!.cells[cell]!.text = text
+      return limitErrors(report, c).length
+    }
+    const eur = (text: string) => Number(text.replace(/\D/g, ''))
+    const cells = copy.pv!.limits!.table.rows[1]!.cells
+    expect(tampered(1, `${eur(cells[1]!.text) + 1} €`)).toBeGreaterThan(0)
+    expect(tampered(2, `${eur(cells[2]!.text) + 1} €`)).toBe(1)
+    const unsized = build({ ...PV_OPEN, pvPeakPowerKwp: undefined }).copy
+    expect(unsized.pv!.limits!.table.columns).toHaveLength(2)
+  })
+
+  it('zurückgerechneter Preis des Vergleichstarifs auf 0,01 ct, mit und ohne Gebrauchsabgabe', () => {
+    const IMPORT_KWH = 9 * 0.25 * 365 * 96
+    for (const levyFactor of [1, 1.06, 1.07]) {
+      for (const [price, surcharge] of [
+        [7, 2.35],
+        [14.5, 0],
+      ] as const) {
+        const input = withOutlook((a) => {
+          a.assumptions.energyPriceCtPerKwh = 8
+          a.assumptions.supplierSurchargeCtPerKwh = surcharge
+          const fees = a.tariffOptimization!.monthlyComparison!.fixedCosts!
+          fees.supplierBaseFeeEur = 144
+          fees.comparisonSupplierBaseFeeEur = 60
+          const cost = (ct: number, feeEur: number) =>
+            ((ct / 100) * IMPORT_KWH + feeEur) * levyFactor
+          const { ways } = a.annualCosts!
+          ways.own!.energyCostPerYear = cost(8 + surcharge, 144)
+          ways.comparison = { ...ways.own!, energyCostPerYear: cost(price, 60) }
+        })
+        expect(Math.abs(comparisonPriceOf(input)! - price)).toBeLessThanOrEqual(0.01)
+      }
+    }
+  })
+
+  it('altes Ergebnis ohne die neueren Felder: der Bericht entsteht, die Angaben entfallen', async () => {
+    const input = withOutlook((a) => {
+      delete a.annualCosts
+    })
+    delete input.tariffProvenance
+    delete input.batteryCatalogMeta
+    delete input.estimatedPv
+    delete input.outlookAssumptions
+    const { pages, report } = await renderCustomerReport(input, 'altes Ergebnis')
+    expect(pages).toBe(report.pages.length)
+    expect(report.pages).not.toContain('outlook')
+    expect(report.pages).toContain('assumptions')
+    for (const row of report.assumptions.rows) {
+      expect(`${row.value} ${row.source}`).not.toMatch(/undefined|null|NaN/)
+    }
+  })
+
+  it('Zeitraum 15 Jahre: Ausblick, Preistabelle und Annahmen folgen (Positivkontrolle: 10)', () => {
+    const TEN = /(nach|in) 10\s+Jahren|^10\s+Jahre$/
+    const textsAt = (years: number) => {
+      const outlook = build(
+        withOutlook((a) => {
+          a.assumptions.horizonYears = years
+        }),
+      )
+      const open = structuredClone(PV_OPEN)
+      open.analysis.assumptions.horizonYears = years
+      const pv = build(open)
+      expect(outlookErrors(outlook.report, outlook.copy)).toEqual([])
+      expect(limitErrors(pv.report, pv.copy)).toEqual([])
+      expect(outlook.report.outlook!.scenarios[0]!.points).toHaveLength(years + 1)
+      const rows = outlook.report.assumptions.rows.map((row) => row.value)
+      return textsIn([outlook.copy.outlook, pv.copy.pv!.limits, pv.copy.pv!.tiles, rows])
+    }
+    expect(textsAt(10).some((text) => TEN.test(text))).toBe(true)
+    const fifteen = textsAt(15)
+    expect(fifteen.filter((text) => TEN.test(text))).toEqual([])
+    expect(fifteen.join(' ')).toMatch(/9\s+Jahren.*12\s+Jahren.*15\s+Jahren/)
+  })
+
+  it('unbekannter Tarif: Verbrauch auf Seite 2, die Säulen ergeben ihn (Positivkontrolle)', () => {
+    const input = structuredClone(UNKNOWN_TARIFF)
+    input.analysis.current = { ...input.analysis.current, leistungspreisCostPerYear: 0 }
+    const { copy } = build(input)
+    expect(copy.consumption).not.toBeNull()
+    expect(consumptionBarErrors(copy)).toEqual([])
+    copy.consumption!.chart.months[0]!.value = '1'
+    expect(consumptionBarErrors(copy)).toHaveLength(1)
+  })
+
+  it('Speicher im Festpreis: Zahlen, Balken und der Satz zum Tarif', () => {
+    const { report, copy } = build(CASES['Speicher im Festpreis']!)
+    expect(report.storage!.benefits.map((row) => row.eur)).toEqual([1_244, 1_500, -302])
+    expect(report.storage!.savingEur).toBe(2_442)
+    expect(copy.storage!.benefits.rows[2]!.cells[0]!.text).toBe(
+      'Mehrkosten gegenüber dem Börsenpreis-Tarif',
+    )
+    expect(report.tariff!.bars.map((bar) => bar.shownEur)).toEqual([25_030, 26_130, 27_472, 27_774])
+    const S = 'Mit dem Speicher bleiben Sie bei Ihrem Tarif.'
+    for (const part of [copy.brief.proposal, copy.storage!.notice, copy.tariff!.advice]) {
+      expect(textsIn(part).join(' ')).toContain(S)
+    }
+    for (const name of ['9 ct', '14 ct', '18 ct']) {
+      expect(textsIn(build(CASES[name]!).copy).join(' ')).not.toContain(S)
+    }
+    const contract = textsIn(build(CASES['Speicher im neuen Vertrag']!).copy).join(' ')
+    expect(contract).toContain('Mit dem Speicher bleiben Sie bei Ihrem Vertrag.')
+  })
+
+  /**
+   * Erlaubt sind nur „Leistungspreis" in der Tabelle der Kostenteile, der Tarifname (unter einem Balken
+   * und in den Annahmen) und die wörtlichen Begründungen des Ausblicks.
+   */
   const FORBIDDEN = /Amortisation|Lastgang|Leistungspreis|Kappung|Dispatch|EPEX|HOURLY/i
   it('kein Fachbegriff ausser „Leistungspreis" bei den Kostenteilen und dem Tarifnamen', () => {
     expect(FORBIDDEN.test('der Leistungspreis')).toBe(true)
     let allowed = 0
     for (const [name, input] of Object.entries(CASES)) {
-      const { copy } = build(input)
+      const { report, copy } = build(input)
       for (const row of copy.today?.table.rows ?? []) {
         if (row.cells[0]!.part !== 'peaks') continue
         expect(row.cells[1]!.text).toMatch(/^Leistungspreis (und Förderbeitrag )?auf die höchste/)
@@ -444,6 +663,12 @@ describe('Bericht für den Kunden', () => {
         allowed += 1
       }
       for (const bar of copy.tariff?.bars ?? []) bar.sub = null
+      if (copy.outlook) copy.outlook.reasons = []
+      const { rows } = report.assumptions
+      expect(
+        textsIn(rows.filter((row) => row.id !== 'spot-tariff')).join(' ').match(FORBIDDEN),
+        name,
+      ).toBeNull()
       expect(textsIn(copy).join(' ').match(FORBIDDEN), name).toBeNull()
       expect(textsIn(copy).join(' '), name).not.toMatch(/Solaranlage/)
     }

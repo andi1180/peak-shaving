@@ -75,12 +75,20 @@ import { peakLoadProfileOf } from '@/lib/pdf-report/peak-load'
 import { peakShavingChartData } from '@/lib/pdf-report/peak-shaving-chart'
 import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
+import type { ReportAssumptionId } from '@/lib/pdf-report/customer-report-assumptions'
 import {
+  ASSUMPTION_CONTROLS,
   CHAPTER_CONTROLS,
+  CONSUMPTION_CONTROL,
+  LIMIT_CONTROLS,
+  LIMITS_UNDECIDED,
+  OUTLOOK_CONTROLS,
+  OUTLOOK_RATES,
   REPORT_CONTROLS,
   REPORT_PAGES,
   shownChapters,
   shownControl,
+  shownNewPages,
 } from './customer-report-controls'
 
 vi.mock('server-only', () => ({}))
@@ -1281,6 +1289,11 @@ async function checkCustomerReport(name: string, raw: PdfReportInput): Promise<v
     encoding: 'utf8',
   })
   expect(printedErrors(report, copy, pdfText), name).toEqual([])
+  // Positivkontrolle: fehlt auf den neuen Seiten ein Wort, fällt es auf.
+  const LOST = report.outlook ? ['Herkunft', 'Szenarien'] : ['Herkunft']
+  for (const word of LOST) {
+    expect(printedErrors(report, copy, pdfText.replace(word, '')), `${name}: ${word}`).toHaveLength(1)
+  }
   expect(briefMismatches(copy, report.brief), name).toEqual([])
   expect(consumptionErrors(input, report), name).toEqual([])
   expect(reportErrors(report, copy), name).toEqual([])
@@ -1288,6 +1301,23 @@ async function checkCustomerReport(name: string, raw: PdfReportInput): Promise<v
   if (control) expect(shownControl(copy), name).toMatchObject(control)
   const chapters = CHAPTER_CONTROLS[name]
   if (chapters) expect(shownChapters(report, copy), name).toMatchObject(chapters)
+  const shown = shownNewPages(report, copy)
+  if (name === LIMITS_UNDECIDED) expect(shown.limits, name).toHaveLength(3)
+  else expect(shown.limits, `${name}: Höchstpreise`).toEqual(LIMIT_CONTROLS[name])
+  expect(shown.consumption, `${name}: Verbrauch`).toEqual(
+    name.startsWith('gewerbe-ohne-rechnung-wien') ? CONSUMPTION_CONTROL : undefined,
+  )
+  expect(shown.outlook, `${name}: Ausblick`).toEqual(OUTLOOK_CONTROLS[name])
+  if (shown.outlook) expect(shown.rates, name).toEqual(OUTLOOK_RATES)
+  const assumptions = ASSUMPTION_CONTROLS[name]
+  if (assumptions) {
+    if (assumptions.rows !== undefined) {
+      expect(Object.keys(shown.assumptions), `${name}: Annahmen`).toHaveLength(assumptions.rows)
+    }
+    for (const [id, text] of Object.entries(assumptions.values ?? {})) {
+      expect(shown.assumptions[id as ReportAssumptionId], `${name}: ${id}`).toContain(text)
+    }
+  }
   if (REPORT_PAGES[name] === undefined) return
   expect(pages, name).toBe(REPORT_PAGES[name])
   checkSnapshot(`${name}.bericht.txt`, pdfText)

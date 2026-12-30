@@ -56,7 +56,9 @@ import {
   type Context,
   type Spacing,
 } from './customer-report-layout'
+import { assumptionsBlocks } from './customer-report-assumptions-page'
 import { pvBlocks, storageBlocks, tariffBlocks } from './customer-report-chapters'
+import { outlookBlocks } from './customer-report-outlook-page'
 import { NavyLockup } from './navy-lockup'
 import { PDF_COLORS, PDF_TYPE } from './theme'
 
@@ -122,6 +124,28 @@ function peaksBlocks({ report, copy }: Context, withTitle: boolean, withTiles = 
   ]
 }
 
+/** Kacheln und Säulen des Verbrauchs, im Baustein der Stromspitzen. */
+function consumptionBlocks({ copy }: Context): Block[] {
+  const c = copy.consumption
+  if (!c) return []
+  return [
+    sectionBlock(c.chart.title),
+    {
+      id: 'consumption-tiles',
+      tight: 8,
+      h: () => tilesH(c.tiles),
+      view: () => <Tiles tiles={c.tiles} />,
+    },
+    {
+      id: 'consumption',
+      tight: 9,
+      uses: ['peaks'],
+      h: (sp) => peaksBodyH(c.chart, sp.peaks),
+      view: (sp) => <PeaksBody peaks={c.bars} copy={c.chart} chartH={sp.peaks} />,
+    },
+  ]
+}
+
 function summaryBlocks(ctx: Context): Block[] {
   const { report, copy } = ctx
   const { costs } = copy.brief
@@ -177,6 +201,7 @@ function summaryBlocks(ctx: Context): Block[] {
         ]
       : []),
     ...(ownCostsPage ? [] : todayBlocks(ctx, true)),
+    ...consumptionBlocks(ctx),
   ]
   const proposal: Block = {
     id: 'proposal',
@@ -261,6 +286,8 @@ const CHAPTERS: Record<CustomerReportChapterId, (ctx: Context) => Block[]> = {
   storage: storageBlocks,
   tariff: tariffBlocks,
   calculation: calculationBlocks,
+  outlook: outlookBlocks,
+  assumptions: assumptionsBlocks,
 }
 
 // ── Seitenaufteilung ────────────────────────────────────────────────────────────────────────────

@@ -22,7 +22,11 @@ Das Wichtigste auf einer Seite                 2
 
 Ihre Stromkosten heute                         3
 
-Ihr Stromtarif                                 4
+Ihre PV-Anlage                                 4
+
+Ihr Stromtarif                                 5
+
+Annahmen und Grenzen                           6
       COOLiN ENERGY                                                            Bericht für Referenzfall geplante PV
 
 
@@ -67,7 +71,7 @@ Unser Vorschlag
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt.
 Schätzung, keine Zusage. Gerechnet mit Ihren Messwerten von 365 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 7
         COOLiN ENERGY                                                        Bericht für Referenzfall geplante PV
 
 
@@ -125,7 +129,69 @@ Zahl: höchste Leistung im Monat in kW
 
 Alle Beträge netto. Spitzen nach Abzug der geschätzten PV-Erzeugung.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 3 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 3 von 7
+      COOLiN ENERGY                                                               Bericht für Referenzfall geplante PV
+
+
+
+
+Ihre PV-Anlage
+Sie kaufen weniger Strom, weil Sie ihn selbst erzeugen.
+
+
+  Größe der Anlage                        Sie sparen jedes Jahr rund                Sie darf höchstens kosten
+
+  145 kWp                                 22.591 €                                  225.910 €
+  Preis noch offen                        zu Ihrem heutigen Tarif                   damit in 10 Jahren bezahlt
+
+
+
+So viel Strom kommt von Ihrer PV-Anlage
+Die Anlage erzeugt rund 150.055 kWh im Jahr und deckt damit 39 % Ihres Verbrauchs. 81 %
+davon verbrauchen Sie selbst, den Rest speisen Sie ein.
+   eigener PV-Strom         weiter aus dem Netz        in kWh je Monat
+  30.000
+
+
+
+  20.000
+
+
+
+   10.000
+
+
+
+        0
+             Dez      Jän      Feb      Mär      Apr      Mai       Jun     Jul       Aug       Sep      Okt      Nov
+
+
+Woher die Ersparnis kommt                                       Was darf die Anlage kosten?
+ Weniger Energie vom                          16.889 €          Bezahlt nach          Preis höchstens           je kWp
+ Lieferanten
+                                                                6 Jahren                     135.546 €           934 €
+ Weniger Netzkosten                           2.960 €
+                                                                8 Jahren                     180.728 €         1.246 €
+ Weniger Abgaben                               1.280 €
+                                                                10 Jahren                   225.910 €          1.558 €
+ Einspeisevergütung                            1.462 €
+                                                                Ersparnis mal Jahre, vor Förderung und
+ Zusammen pro Jahr                            22.591 €          Steuer. Damit können Sie Angebote direkt
+Jede selbst verbrauchte Kilowattstunde spart                    vergleichen.
+17,5 Cent.
+
+
+
+  Wie sicher ist die Schätzung?
+  Die Erzeugung ist aus Wetterdaten der Jahre 2014 bis 2023 berechnet, nicht gemessen. Die
+  Schätzung ist eher etwas günstig als vorsichtig. Lassen Sie beim Preis deshalb etwas Luft.
+
+
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt.
+Schätzung, keine Zusage. Ohne Wartung und Versicherung.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                               www.coolin.at · Seite 4 von 7
       COOLiN ENERGY                                                          Bericht für Referenzfall geplante PV
 
 
@@ -141,7 +207,7 @@ aWATTar
                                                                                            27.284 €
 
 
-Ihr Tarif heute                                                                                     33.275 €
+Ihr Tarif heute                                                                                      33.275 €
 
 
 
@@ -159,11 +225,11 @@ billiger gewesen als Ihr heutiger Tarif. Er war in jedem Monat billiger.
                                         −454
 
                      −515                                                             −509
-                               −544                                                                      −538
+                               −544                                                                       −538
 
  −598                                                                                           −588
            −642
-  Dez       Jän       Feb       Mär       Apr       Mai      Jun       Jul    Aug      Sep       Okt      Nov
+  Dez       Jän       Feb       Mär       Apr       Mai      Jun       Jul    Aug      Sep        Okt      Nov
 
 
 
@@ -177,7 +243,64 @@ billiger gewesen als Ihr heutiger Tarif. Er war in jedem Monat billiger.
 
 Alle Beträge netto. Börsenpreise aus der Vergangenheit, keine Vorhersage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 4 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                         www.coolin.at · Seite 5 von 7
+        COOLiN ENERGY                                                           Bericht für Referenzfall geplante PV
+
+
+
+
+Annahmen und Grenzen
+Womit wir gerechnet haben und woher jeder Wert stammt.
+
+ Wert                                Größe                                       Herkunft
+
+ Stromverbrauch                      311.049 kWh in 365 Tagen, ohne              gemessen, jede Viertelstunde
+                                     Lücken
+
+ Stromspitzen                        höchste Viertelstunde je Monat              gemessen, geschätzte
+                                                                                 PV-Erzeugung abgezogen
+
+ Energiepreis heute                  11,50 ct/kWh                                Ihre Angabe
+
+ Aufschlag des Lieferanten           2,48 ct/kWh                                 Ihre Angabe
+
+ Grundgebühr des Lieferanten         12,00 € im Monat                            Ihre Angabe
+
+ Gebühr für Stromspitzen             66,00 € je kW und Jahr                      Preisblatt Netz
+                                                                                 Niederösterreich
+
+ Netzpreise und Abgaben              Preisblatt gültig ab 01.01.2025             Netzbetreiber und Gesetz
+
+ Börsenpreis-Tarif                   aWATTar: Stundenpreis +                     hinterlegter Tarif, Stand
+                                     1,50 ct/kWh + 4,79 € im Monat               01.01.2025
+
+ Einspeisevergütung                  5,00 ct/kWh                                 Ihre Angabe
+
+ Erzeugung der PV-Anlage             150.055 kWh im Jahr                         geschätzt, EU-Dienst PVGIS
+
+ Preis der PV-Anlage                 noch offen                                  fehlt
+
+ Zeitraum der Rechnung               10 Jahre                                    Annahme
+
+
+
+Nicht eingerechnet                                     Was Sie dazu wissen sollten
+• Förderungen, sie sind noch offen                     • Die PV-Erzeugung schwankt mit dem Wetter.
+• Steuer                                               • Börsenpreise sind erst im Nachhinein bekannt.
+• Wartung, Versicherung und                              In anderen Jahren kann der Vergleich anders
+  Reparaturen                                            ausgehen.
+• Zinsen für eine Finanzierung                         • Ändert sich Ihr Verbrauch, ändern sich auch
+• Alterung der PV-Anlage                                 diese Zahlen.
+• Künftige Preisänderungen                             • Beträge sind auf ganze Euro gerundet, deshalb
+                                                         sind kleine Abweichungen möglich.
+
+
+
+
+Alle Preise netto, wenn nicht anders genannt. Rechenweg und Datenquellen im Einzelnen stehen im Detailbericht, den Sie
+auf Wunsch bekommen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 6 von 7
            COOLiN ENERGY
 
 

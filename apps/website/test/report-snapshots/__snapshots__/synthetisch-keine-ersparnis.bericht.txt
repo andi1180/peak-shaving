@@ -19,6 +19,8 @@ Erstellt am          30.09.2026
 Inhalt
 
 Das Wichtigste auf einer Seite                 2
+
+Annahmen und Grenzen                           3
         COOLiN ENERGY                                                             Bericht für Muster Gastro GmbH
 
 
@@ -59,7 +61,50 @@ Unser Vorschlag
 Alle Beträge netto, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Gerechnet mit Ihren Messwerten von 157
 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 2 von 3
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 2 von 4
+        COOLiN ENERGY                                                              Bericht für Muster Gastro GmbH
+
+
+
+
+Annahmen und Grenzen
+Womit wir gerechnet haben und woher jeder Wert stammt.
+
+
+ Wert                                Größe                                       Herkunft
+
+ Stromverbrauch                      63.164 kWh in 157 Tagen, ohne               gemessen, jede Viertelstunde
+                                     Lücken
+
+ Stromspitzen                        höchste Viertelstunde je Monat              gemessen
+
+ Energiepreis heute                  16,20 ct/kWh                                Ihre Rechnungen
+
+ Grundgebühr des Lieferanten         3,99 € im Monat                             Ihre Rechnungen
+
+ Gebühr für Stromspitzen             82,92 € je kW und Jahr                      Preisblatt Wiener Netze
+
+ Netzpreise und Abgaben              Preisblatt gültig ab 01.01.2026             Netzbetreiber und Gesetz
+
+ Zeitraum der Rechnung               10 Jahre                                    Annahme
+
+
+
+
+Nicht eingerechnet                                     Was Sie dazu wissen sollten
+• Künftige Preisänderungen                             • Gemessen sind 157 Tage, kein ganzes Jahr.
+                                                       • Ändert sich Ihr Verbrauch, ändern sich auch
+                                                         diese Zahlen.
+                                                       • Beträge sind auf ganze Euro gerundet, deshalb
+                                                         sind kleine Abweichungen möglich.
+
+
+
+
+Alle Preise netto, wenn nicht anders genannt. Rechenweg und Datenquellen im Einzelnen stehen im Detailbericht, den Sie
+auf Wunsch bekommen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 3 von 4
            COOLiN ENERGY
 
 

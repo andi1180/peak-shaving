@@ -1,4 +1,4 @@
-import { customerBriefCopy, exactEur, textsIn } from '@/lib/pdf-report/customer-brief-copy'
+import { customerBriefCopy, exactEur, PLANT_NAME, textsIn } from '@/lib/pdf-report/customer-brief-copy'
 import type { CustomerBrief } from '@/lib/pdf-report/customer-brief'
 import { totalGridImportKwh } from '@/lib/pdf-report/load'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
@@ -167,12 +167,17 @@ export function adviceErrors({ brief, tariff }: CustomerReport): string[] {
   const has = (kind: string) => brief.proposals.some((p) => p.kind === kind)
   const fits = {
     'existing-storage': change?.existingStorage === true && change.supplier === null,
+    'fixed-with-storage':
+      brief.fixedStorage !== null && !(brief.fixedStorage.purchase && change !== undefined),
     'spot-with-storage': brief.needsSpotTariff && !has('stay-contract') && !has('stay-tariff'),
     spot: change?.supplier === null && !change.existingStorage && !brief.needsSpotTariff,
     supplier: change !== undefined && change.supplier !== null,
     'own-contract': change === undefined && !brief.needsSpotTariff && brief.ownContract,
     stay: change === undefined && !brief.needsSpotTariff && !has('stay-contract'),
   }[advice.kind]
+  if (brief.fixedStorage && !['fixed-with-storage', 'existing-storage'].includes(advice.kind)) {
+    return [`Rat „${advice.kind}" gegen Speicher im Festpreis`]
+  }
   return fits ? [] : [`Rat „${advice.kind}" gegen Vorschlag`]
 }
 
@@ -200,6 +205,69 @@ export function resultChartErrors({ brief, resultPayback }: CustomerReport): str
   return end === netEur ? [] : [`Diagramm endet auf ${end}, Endergebnis ${netEur}`]
 }
 
+const yearsIn = (text: string) => /[\d.]+(,\d)?/.exec(text)?.[0] ?? null
+
+/** So weit darf das Modell des Ausblicks bei gleichen Preisen von Seite 2 abweichen (Rundung). */
+const OUTLOOK_TOLERANCE_EUR = 2
+
+/** „bleibt gleich" = die Zahlen von Seite 2, und jede Linie endet auf dem Betrag ihrer Spalte. */
+export function outlookErrors(report: CustomerReport, copy: CustomerReportCopy): string[] {
+  const { outlook, keyFigures } = report
+  if (!outlook) return []
+  const out: string[] = []
+  if (!keyFigures) return ['Ausblick ohne Seite 2']
+  const same = (label: string, a: unknown, b: unknown) => {
+    if (a !== b) out.push(`${label}: ${a} ≠ ${b}`)
+  }
+  const shown = rowsOf(copy.outlook!.table)
+  const unchanged = outlook.scenarios.findIndex((s) => s.key === 'unchanged')
+  const page2 = rowsOf(copy.keyFigures!.table)
+  outlook.plants.forEach((kind, i) => {
+    const row = shown.find((cells) => cells[0]!.startsWith(PLANT_NAME[kind]))!
+    same(`${kind} bezahlt nach`, yearsIn(row[unchanged + 1]!), yearsIn(page2[2]![i + 1]!))
+  })
+  same('bleibt gleich', eurIn(shown.at(-1)![unchanged + 1]!), eurIn(page2[3]!.at(-1)!))
+  outlook.scenarios.forEach((s, i) => {
+    same(`Ende der Linie ${s.key}`, s.points.at(-1), eurIn(shown.at(-1)![i + 1]!))
+    same(`Jahre ${s.key}`, s.points.length, outlook.horizonYears + 1)
+    same(`Start ${s.key}`, Math.round(s.points[0]!), -sum(keyFigures.investment))
+  })
+  for (const line of copy.outlook!.lines) {
+    const s = outlook.scenarios.find((scenario) => scenario.key === line.key)!
+    same(`Name ${line.key}`, eurIn(line.amount), s.points.at(-1))
+  }
+  const deviation = Math.abs(outlook.unchangedModelEur - eurIn(page2[3]!.at(-1)!)!)
+  if (deviation > OUTLOOK_TOLERANCE_EUR) out.push(`Modell weicht um ${deviation} € ab`)
+  return out
+}
+
+/** Preis höchstens ÷ Ersparnis = Jahre, und je kWp × kWp liegt nie über dem Preis. */
+export function limitErrors({ pv }: CustomerReport, copy: CustomerReportCopy): string[] {
+  if (!pv?.open) return []
+  const { kwp } = pv.open
+  return rowsOf(copy.pv!.limits!.table).flatMap(([years, price, perKwp]) => {
+    const eur = eurIn(price!)!
+    const out: string[] = []
+    if (eur / pv.savingEur !== Number(yearsIn(years!))) out.push(`${years}: ${price}`)
+    if (kwp !== null) {
+      const each = eurIn(perKwp!)!
+      if (each * kwp > eur || (each + 1) * kwp <= eur) out.push(`${price}: ${perKwp} je kWp`)
+    }
+    return out
+  })
+}
+
+/** Die Säulen des Verbrauchs ergeben den gezeigten Verbrauch. */
+export function consumptionBarErrors(copy: CustomerReportCopy): string[] {
+  const c = copy.consumption
+  if (!c) return []
+  const kwh = (text: string) => Number(yearsIn(text)!.replaceAll('.', ''))
+  const months = sum(c.chart.months.map((m) => kwh(m.value)))
+  return months === kwh(c.tiles[0]!.value)
+    ? []
+    : [`Säulen ${months} ≠ Verbrauch ${c.tiles[0]!.value}`]
+}
+
 /** Alle Prüfungen, die ein Bericht für sich allein bestehen muss. */
 export const reportErrors = (report: CustomerReport, copy: CustomerReportCopy): string[] => [
   ...tableSumErrors(copy),
@@ -209,6 +277,9 @@ export const reportErrors = (report: CustomerReport, copy: CustomerReportCopy): 
   ...yieldErrors(report),
   ...adviceErrors(report),
   ...pageReferenceErrors(copy),
+  ...outlookErrors(report, copy),
+  ...limitErrors(report, copy),
+  ...consumptionBarErrors(copy),
 ]
 
 /** Was auf jeder Kapitelseite gedruckt sein muss. */
@@ -252,6 +323,7 @@ function chapterTexts(
           sentence(pv.yield),
           ...table(pv.parts),
           sentence(pv.perKwh),
+          ...(pv.limits ? [pv.limits.title, ...table(pv.limits.table), pv.limits.text] : []),
           ...copy.footnotes.pv,
         ]
       : [],
@@ -283,7 +355,33 @@ function chapterTexts(
       ...table(copy.keyFigures?.table),
       ...textsIn(brief.proposal),
       ...(own ? [] : todayTexts),
+      ...(copy.consumption ? textsIn([copy.consumption.tiles, copy.consumption.chart]) : []),
       ...copy.footnotes.summary,
+    ],
+    outlook: copy.outlook
+      ? [
+          copy.titles.outlook,
+          ...textsIn([
+            copy.outlook.subtitle,
+            copy.outlook.lines.map(({ name, amount }) => [name, amount]),
+            copy.outlook.start,
+            copy.outlook.reasonsTitle,
+            copy.outlook.reasons,
+          ]),
+          ...table(copy.outlook.table),
+          ...copy.footnotes.outlook,
+        ]
+      : [],
+    assumptions: [
+      copy.titles.assumptions,
+      ...textsIn([
+        copy.assumptions.subtitle,
+        copy.assumptions.columns,
+        report.assumptions.rows.map(({ label, value, source }) => [label, value, source]),
+        copy.assumptions.notIncluded,
+        copy.assumptions.goodToKnow,
+      ]),
+      ...copy.footnotes.assumptions,
     ],
     costs: [copy.titles.costs, ...todayTexts, ...peakTexts, ...copy.footnotes.costs],
     calculation: [
@@ -299,7 +397,9 @@ function chapterTexts(
   }
 }
 
-const wordsOf = (text: string) => text.split(/[\s,.;:]+/).filter((word) => word !== '')
+/** `pdftotext` zieht „0 %“ und „0 €“ in rechtsbündigen Spalten zusammen. */
+const wordsOf = (text: string) =>
+  text.replace(/(\d)(?=[%€])/g, '$1 ').split(/[\s,.;:]+/).filter((word) => word !== '')
 
 /**
  * Das gedruckte PDF (Text von `pdftotext`) gegen Seitenliste und Texte: das Inhaltsverzeichnis zeigt
@@ -313,7 +413,8 @@ export function printedErrors(
   const out: string[] = []
   const pages = pdfText.split('\f').map(wordsOf)
   const flat = pages.map((words) => words.join(' '))
-  for (const { title, page } of copy.cover.contents) {
+  for (const { title: printedTitle, page } of copy.cover.contents) {
+    const title = wordsOf(printedTitle).join(' ')
     if (!flat[0]!.includes(`${title} ${page}`)) out.push(`Inhalt ohne „${title} ${page}"`)
     if (!flat[Number(page) - 1]?.includes(title))
       out.push(`„${title}" steht nicht auf Seite ${page}`)

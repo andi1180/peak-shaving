@@ -8,8 +8,20 @@ import {
 } from '@/test/executive-summary-cases'
 import { costInvariantErrors, shownAmountErrors } from '@/test/customer-brief-checks'
 import { renderCustomerBrief } from '@/test/customer-brief-render'
-import { ownContractOnSpot, yearCase, YEARS } from '@/test/year-case'
-import { buildCustomerBrief, splitHeroApplies, type CustomerBrief } from './customer-brief'
+import {
+  FIXED_STORAGE_CONTRACT,
+  FIXED_STORAGE_SUPPLIER,
+  FIXED_STORAGE_YEAR,
+  ownContractOnSpot,
+  yearCase,
+  YEARS,
+} from '@/test/year-case'
+import {
+  buildCustomerBrief,
+  remainingOf,
+  splitHeroApplies,
+  type CustomerBrief,
+} from './customer-brief'
 import {
   customerBriefCopy,
   customerBriefTexts,
@@ -27,6 +39,7 @@ import type { ChartLabel } from './customer-brief-style'
 import { buildExecutiveSummary } from './executive-summary'
 import { headlineStorageOf, taxEffectOf } from './headline-storage'
 import { plannedPvFirstOf } from './planned-pv'
+import { reportInputForDisplay } from './price-display'
 import { recommendedEntryOf } from './summary'
 import type { PdfReportInput } from './types'
 
@@ -286,6 +299,40 @@ describe('Kurzfassung für den Kunden', () => {
     const fixed = at(ownContractOnSpot('fixed'))
     expect(fixed.proposal).not.toContain(SENTENCE)
     expect(fixed.proposal).toContain('Beim Stromvertrag bleiben.')
+  })
+
+  it('Speicher im Festpreis, ohne ihn wäre der Börsenpreis günstiger: ein Vorschlag, keine geänderte Zahl', () => {
+    const STAY = 'Nur ohne ihn wäre ein Börsenpreis-Tarif günstiger.'
+    const at = (input: PdfReportInput) => {
+      const brief = buildCustomerBrief(reportInputForDisplay(input))
+      return { brief, copy: customerBriefCopy(brief) }
+    }
+    const { brief, copy } = at(yearCase(FIXED_STORAGE_YEAR))
+    const w = brief.costs.waterfall!
+    expect([w.startShownEur, ...w.stages.map((s) => -s.shownEur), w.endShownEur]).toEqual([
+      27_774, -302, -2_442, 25_030,
+    ])
+    const titles = copy.proposal.items.map((item) => item.lead)
+    expect(titles).toEqual(['Speicher einplanen.'])
+    expect(textsOf(copy.proposal)).toContain(`Mit dem Speicher bleiben Sie bei Ihrem Tarif. ${STAY}`)
+    expect(textsOf(copy.costs!.waterfall!)).toContain('Tarifwechsel allein')
+    expect(textsOf(copy.costs!.waterfall!)).toContain('mit Speicher, Tarif wie heute')
+    expect(costInvariantErrors(reportInputForDisplay(yearCase(FIXED_STORAGE_YEAR)))).toEqual([])
+
+    const contract = at(yearCase(FIXED_STORAGE_CONTRACT))
+    expect(contract.copy.proposal.items.map((item) => item.lead)).not.toContain('Tarif wechseln.')
+    expect(textsOf(contract.copy.proposal)).toContain(
+      `Mit dem Speicher bleiben Sie bei Ihrem Vertrag. ${STAY}`,
+    )
+    expect(textsOf(contract.copy.costs!.waterfall!)).not.toContain('Tarif wie heute')
+    const supplier = at(yearCase(FIXED_STORAGE_SUPPLIER))
+    expect(textsOf(supplier.copy.proposal)).toContain(
+      'Diese Rechnung gilt nur mit dem Tarif von Synthetik Energie.',
+    )
+
+    // Positivkontrolle: Speicher und günstigster Weg im selben Tarif, der Satz fehlt.
+    for (const year of YEARS) expect(textsOf(at(yearCase(year)).copy.proposal)).not.toContain(STAY)
+    expect(textsOf(at(ownContractOnSpot('fixed')).copy.proposal)).not.toContain(STAY)
   })
 
   it('„Solaranlage" kommt nirgends vor', () => {
@@ -608,7 +655,11 @@ describe('Kurzfassung für den Kunden', () => {
         })),
         st.result.horizonYears,
       )
-      expect(st.result.netEur, name).toBe(engine.netSavingOverHorizon)
+      // Vor Förderung und Steuer die Summe der gezeigten Beträge, sonst die gerechnete Gesamtanlage.
+      const shownTotal = measures.reduce((sum, m) => sum + remainingOf(m), 0)
+      const net = st.result.includes === 'none' ? shownTotal : engine.netSavingOverHorizon
+      expect(st.result.netEur, name).toBe(net)
+      expect(Math.abs(net - engine.netSavingOverHorizon), name).toBeLessThanOrEqual(measures.length)
       expect(st.result.years, name).toBe(engine.amortizationYears)
     }
   })

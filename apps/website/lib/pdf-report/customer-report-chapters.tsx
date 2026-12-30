@@ -3,7 +3,7 @@ import { Text, View } from '@react-pdf/renderer'
 
 import type { BriefPaybackChart } from './customer-brief'
 import { PaybackBlock, paybackH, PaybackTitle, PB_TITLE_H } from './customer-brief-charts'
-import type { BriefPlantCopy } from './customer-brief-copy'
+import type { BriefPlantCopy, BriefRun } from './customer-brief-copy'
 import {
   BRIEF_CONTENT_WIDTH,
   GRAY,
@@ -13,9 +13,11 @@ import {
   text,
   TEXT_PT,
 } from './customer-brief-style'
+import type { ReportPvCopy } from './customer-report-chapters-copy'
 import {
   DEVICE_COLUMNS,
   HALF_W,
+  limitColumns,
   PAIR_COLUMNS,
   ReportTable,
   SmallNote,
@@ -137,7 +139,55 @@ function paybackRow({
 }
 
 const paybackChartOf = ({ report: { brief } }: Context, kind: 'pv' | 'storage') =>
-  brief.measure!.kind === kind ? brief.payback : brief.secondPayback
+  kind === 'storage' && brief.offered
+    ? brief.offeredPayback
+    : brief.measure!.kind === kind
+      ? brief.payback
+      : brief.secondPayback
+
+/** Ohne Preis: links die Ersparnis, rechts die Höchstpreise statt des Rückflusses. */
+function limitsRow(c: ReportPvCopy, limits: NonNullable<ReportPvCopy['limits']>): Block {
+  const parts = { title: c.partsTitle, table: c.parts }
+  const columns = limitColumns(limits.table.columns.length)
+  const after = (runs: BriefRun[] | null, width: number) => (runs ? runsH(runs, width) + 6 : 0)
+  const hint: BriefRun[] = [{ text: limits.text, bold: false }]
+  return {
+    id: 'limits',
+    uses: ['row'],
+    h: (sp) =>
+      Math.max(
+        titledH(parts, sp.row) + after(c.perKwh, HALF_W),
+        PB_TITLE_H +
+          HEAD_GAP +
+          tableH({ table: limits.table, columns, rowH: sp.row }) +
+          after(hint, CHART_W),
+      ),
+    view: (sp) => (
+      <View style={{ flexDirection: 'row' }}>
+        <View style={{ width: HALF_W, marginRight: HALF_GAP }}>
+          <PaybackTitle title={parts.title} />
+          <View style={{ marginTop: HEAD_GAP }}>
+            <ReportTable table={parts.table} columns={PAIR_COLUMNS} rowH={sp.row} />
+          </View>
+          {c.perKwh && (
+            <View style={{ marginTop: 6 }}>
+              <Runs runs={c.perKwh} />
+            </View>
+          )}
+        </View>
+        <View style={{ width: CHART_W }}>
+          <PaybackTitle title={limits.title} />
+          <View style={{ marginTop: HEAD_GAP }}>
+            <ReportTable table={limits.table} columns={columns} rowH={sp.row} />
+          </View>
+          <View style={{ marginTop: 6 }}>
+            <Runs runs={hint} />
+          </View>
+        </View>
+      </View>
+    ),
+  }
+}
 
 // ── Ihre PV-Anlage ──────────────────────────────────────────────────────────────────────────────
 
@@ -175,13 +225,15 @@ export function pvBlocks(ctx: Context): Block[] {
         </View>
       ),
     },
-    paybackRow({
-      kind: 'pv',
-      plant: c.plant,
-      chart: paybackChartOf(ctx, 'pv'),
-      tables: [{ title: c.partsTitle, table: c.parts }],
-      after: c.perKwh && { h: runsH(c.perKwh, HALF_W), view: <Runs runs={c.perKwh} /> },
-    }),
+    c.limits
+      ? limitsRow(c, c.limits)
+      : paybackRow({
+          kind: 'pv',
+          plant: c.plant,
+          chart: paybackChartOf(ctx, 'pv'),
+          tables: [{ title: c.partsTitle, table: c.parts }],
+          after: c.perKwh && { h: runsH(c.perKwh, HALF_W), view: <Runs runs={c.perKwh} /> },
+        }),
     noticeBlock(c.notice),
   ]
 }

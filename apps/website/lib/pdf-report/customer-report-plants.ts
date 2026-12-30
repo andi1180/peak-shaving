@@ -44,6 +44,14 @@ export function shownPartsOf<K extends string>(
 export type ReportLastStep = { years: number; subsidy: boolean; tax: boolean }
 
 export function lastStepOf(b: CustomerBrief, kind: BriefMeasure['kind']): ReportLastStep | null {
+  // Der Speicher neben einer PV-Anlage ohne Preis steht in keiner Schritt-Tabelle.
+  if (kind === 'storage' && b.offered) {
+    const { hasSubsidy: subsidy, taxEffect, paybackYears } = b.offered
+    if (taxEffect && !b.privat) {
+      return { years: taxEffect.amortizationYearsAfterTax, subsidy, tax: true }
+    }
+    return subsidy ? { years: paybackYears, subsidy, tax: false } : null
+  }
   const st = b.steps
   const i = st?.plants.indexOf(kind) ?? -1
   if (!st || i < 0) return null
@@ -63,6 +71,9 @@ export type ReportPvMonth = {
   gridKwh: number
 }
 
+/** „Was darf die Anlage kosten?": Ersparnis × Jahre, je kWp abgerundet. */
+export type ReportPvLimit = { years: number; priceEur: number; perKwpEur: number | null }
+
 export type ReportPv = {
   atContractPrice: boolean
   lastStep: ReportLastStep | null
@@ -79,6 +90,24 @@ export type ReportPv = {
   weather: { from: number; to: number } | null
   locationName: string | null
   spreadPercent: number | null
+  /** Nur ohne Preis: Nennleistung (falls bekannt) und die Höchstpreise. */
+  open: { kwp: number | null; limits: ReportPvLimit[] } | null
+}
+
+/** Rückzahlzeiten der Höchstpreise als Anteil des Betrachtungszeitraums. */
+const LIMIT_SHARES = [0.6, 0.8, 1]
+
+export function pvLimitsOf(
+  savingEur: number,
+  horizonYears: number,
+  kwp: number | null,
+): ReportPvLimit[] {
+  const years = LIMIT_SHARES.map((share) => Math.max(1, Math.round(share * horizonYears)))
+  return [...new Set(years)].map((y) => ({
+    years: y,
+    priceEur: savingEur * y,
+    perKwpEur: kwp === null ? null : Math.floor((savingEur * y) / kwp),
+  }))
 }
 
 /**
@@ -111,13 +140,22 @@ export function reportPvOf(
 ): ReportPv | null {
   const pv = input.analysis.plannedPvValue
   const year = plannedPvYearOf(input.analysis)
-  if (!measure || !pv?.annual || !year) return null
+  if (!pv?.annual || !year) return null
+  // Ohne Preis gibt es keine Anschaffung, aber dieselbe Ersparnis.
+  const saving = measure
+    ? { shownEur: measure.shownSavingEur, rawEur: measure.savingPerYearEur }
+    : b.hero.kind === 'pv-open'
+      ? { shownEur: b.hero.savingEur, rawEur: year.rawValueEur }
+      : null
+  if (!saving) return null
   const components = year.atContractPrice
     ? pv.annualAtContractPrice!.valueComponents
     : pv.annualValueComponents
   if (!components) return null
   const { generationKwh, selfConsumptionKwh } = pv.annual
   const estimate = input.estimatedPv
+  const kwp = input.pvPeakPowerKwp ?? estimate?.totalPeakPowerKwp ?? null
+  const knownKwp = kwp !== null && kwp > 0 ? kwp : null
   return {
     atContractPrice: year.atContractPrice,
     lastStep: lastStepOf(b, 'pv'),
@@ -132,16 +170,19 @@ export function reportPvOf(
         { key: 'levies', eur: components.leviesPartPerYear },
         { key: 'feed-in', eur: components.feedInPartPerYear },
       ],
-      measure.shownSavingEur,
+      saving.shownEur,
     ),
-    savingEur: measure.shownSavingEur,
+    savingEur: saving.shownEur,
     centPerKwh:
       selfConsumptionKwh > 0
-        ? ((measure.savingPerYearEur - components.feedInPartPerYear) / selfConsumptionKwh) * 100
+        ? ((saving.rawEur - components.feedInPartPerYear) / selfConsumptionKwh) * 100
         : null,
     weather: estimate?.weatherYears ?? null,
     locationName: estimate?.locationName || null,
     spreadPercent: estimate?.spread?.spreadPercent ?? null,
+    open: measure
+      ? null
+      : { kwp: knownKwp, limits: pvLimitsOf(saving.shownEur, b.horizonYears, knownKwp) },
   }
 }
 

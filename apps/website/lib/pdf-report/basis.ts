@@ -1032,7 +1032,7 @@ function supplierVintage(
  * Die Vorbelegung des Projektlands, wenn der Vergleichstarif GENAU deren Konditionen trägt; ohne Land
  * die AT-Vorgabe. `validFrom` ist der Stand der Vorgabe (aWATTar: der der Grundgebühr), sonst `null`.
  */
-function matchingDynamicPreset(
+export function matchingDynamicPreset(
   dynamicTariff: DynamicTariffView,
   country: Country | undefined,
 ): { country: Country; validFrom: string | null } | null {

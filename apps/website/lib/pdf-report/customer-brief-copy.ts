@@ -345,7 +345,9 @@ function waterfallOf(b: CustomerBrief): BriefWaterfallColumn[] | null {
       name:
         stage.id === 'tariff' && b.tariff?.existingStorage
           ? 'Tarif und Speicher'
-          : STAGE_NAME[stage.id],
+          : stage.id === 'tariff' && b.fixedStorage?.purchase
+            ? 'Tarifwechsel allein'
+            : STAGE_NAME[stage.id],
       sub: sub[stage.id],
     }
   })
@@ -353,11 +355,15 @@ function waterfallOf(b: CustomerBrief): BriefWaterfallColumn[] | null {
     stage.id === 'pv'
       ? ['PV-Anlage']
       : stage.id === 'tariff'
-        ? ['neuem Tarif']
+        ? b.fixedStorage?.purchase
+          ? []
+          : ['neuem Tarif']
         : stage.id === 'storage'
           ? [...(b.needsSpotTariff ? ['neuem Tarif'] : []), 'Speicher']
           : [],
   )
+  const keepsTariff =
+    b.fixedStorage?.purchase && b.fixedStorage.runsOn === 'today' ? ', Tarif wie heute' : ''
   return [
     {
       id: 'today',
@@ -376,7 +382,7 @@ function waterfallOf(b: CustomerBrief): BriefWaterfallColumn[] | null {
       qualifier: w.upperBound ? 'bestenfalls' : null,
       amount: exactEur(w.endShownEur),
       name: 'Künftig',
-      sub: with_.length > 0 ? `mit ${joinAnd(with_)}` : 'zum neuen Vertragspreis',
+      sub: with_.length > 0 ? `mit ${joinAnd(with_)}${keepsTariff}` : 'zum neuen Vertragspreis',
     },
   ]
 }
@@ -392,7 +398,9 @@ function barLabel(b: CustomerBrief, id: CostBarId, supplier: string | null): str
     case 'spot':
       return 'Mit Börsenpreis'
     case 'storage':
-      return b.costs.bars!.bars.some((bar) => bar.id === 'spot') && supplier === null
+      return !b.fixedStorage &&
+        b.costs.bars!.bars.some((bar) => bar.id === 'spot') &&
+        supplier === null
         ? 'Mit Börsenpreis und Speicher'
         : 'Mit Speicher'
     case 'existing-storage':
@@ -496,7 +504,20 @@ const paidSentence = (pronoun: 'Sie' | 'Er', p: BriefProposalPayback) =>
     : `${pronoun} ist nach${atLeastSuffix(p.atLeast)} ${yearsDative(p.years)} bezahlt.`
 
 const NEEDS_PEAKS = 'Er rechnet sich nur, wenn er die Spitzen rechtzeitig abfängt.'
-export const NEEDS_SPOT_TARIFF = 'Diese Rechnung gilt nur mit einem Börsenpreis-Tarif.'
+const NEEDS_SPOT_TARIFF = 'Diese Rechnung gilt nur mit einem Börsenpreis-Tarif.'
+
+/** In welchem Tarif der Speicher gerechnet ist, wenn es ohne ihn ein anderer wäre. */
+export function storageTariffSentence(b: CustomerBrief): string | null {
+  if (b.needsSpotTariff) return NEEDS_SPOT_TARIFF
+  const f = b.fixedStorage
+  if (!f) return null
+  if (f.runsOn === 'supplier') return `Diese Rechnung gilt nur mit dem Tarif von ${f.tariffName}.`
+  const cheaper = f.cheaper.side === 'dynamic' ? 'ein Börsenpreis-Tarif' : f.cheaper.name
+  return (
+    `Mit dem Speicher bleiben Sie bei Ihrem ${f.runsOn === 'contract' ? 'Vertrag' : 'Tarif'}. ` +
+    `Nur ohne ihn wäre ${cheaper} günstiger.`
+  )
+}
 
 function proposalItem(b: CustomerBrief, p: BriefProposal): { lead: string; text: string } {
   switch (p.kind) {
@@ -534,6 +555,7 @@ function proposalItem(b: CustomerBrief, p: BriefProposal): { lead: string; text:
         plan: 'Speicher einplanen.',
         check: 'Speicher prüfen.',
       }[p.action]
+      const tariffSentence = storageTariffSentence(b)
       const first =
         p.action === 'later'
           ? 'Mit echten Messwerten, sobald die PV-Anlage läuft.'
@@ -545,7 +567,7 @@ function proposalItem(b: CustomerBrief, p: BriefProposal): { lead: string; text:
         text: [
           first,
           ...(p.needsPeaks ? [NEEDS_PEAKS] : []),
-          ...(b.needsSpotTariff ? [NEEDS_SPOT_TARIFF] : []),
+          ...(tariffSentence ? [tariffSentence] : []),
         ].join(' '),
       }
     }
@@ -594,7 +616,9 @@ const savingSource = (m: BriefMeasure) =>
 const deviceText = (d: { name: string; usableKwh: number }) =>
   /kWh/i.test(d.name) ? d.name : `${d.name}, ${number(d.usableKwh)}\u00a0kWh`
 
-function plantOf(
+export const PV_SUBTITLE = 'Sie kaufen weniger Strom, weil Sie ihn selbst erzeugen.'
+
+export function plantOf(
   m: BriefMeasure,
   chart: CustomerBrief['payback'],
   index: number,
@@ -605,7 +629,7 @@ function plantOf(
       number: index + 1,
       title: pv ? 'Ihre PV-Anlage' : 'Ihr Batteriespeicher',
       subtitle: pv
-        ? 'Sie kaufen weniger Strom, weil Sie ihn selbst erzeugen.'
+        ? PV_SUBTITLE
         : STORAGE_SUBTITLE[m.mainly],
     },
     figures: [

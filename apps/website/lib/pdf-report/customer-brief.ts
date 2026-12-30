@@ -9,6 +9,7 @@ import {
 } from 'shared'
 
 import { contractStartDateOf } from '@/lib/own-contract'
+import { tariffSideName, type TariffSide } from '@/lib/storage-economics'
 import { buildExecutiveSummary, type ExecutiveSummary } from './executive-summary'
 import { headlineStorageOf, taxEffectOf } from './headline-storage'
 import { monthlyPeaksOf } from './monthly-peaks'
@@ -217,6 +218,17 @@ export type BriefPeaks = {
   fee: 'month' | 'year'
 }
 
+/** Der Speicher rechnet im Festpreis, ohne ihn wäre aber ein anderer Tarif günstiger. */
+export type BriefFixedStorage = {
+  /** Heutiger Tarif, neuer Preis des eigenen Vertrags oder Tarif eines anderen Lieferanten. */
+  runsOn: 'today' | 'contract' | 'supplier'
+  /** Name des Festpreis-Tarifs, in dem er läuft. */
+  tariffName: string
+  cheaper: { side: TariffSide; name: string }
+  /** Er ist eine Anschaffung, nicht nur der Hinweis neben einer PV-Anlage ohne Preis. */
+  purchase: boolean
+}
+
 export type CustomerBrief = {
   case: CustomerBriefCase
   customerName: string | null
@@ -237,12 +249,16 @@ export type CustomerBrief = {
   proposals: BriefProposal[]
   /** Der vorgeschlagene Speicher rechnet sich nur am Börsenpreis, ohne ihn wäre ein Festpreis günstiger. */
   needsSpotTariff: boolean
+  fixedStorage: BriefFixedStorage | null
   measure: BriefMeasure | null
   /** Fall beide: der Speicher (Kapitel 2); `measure` ist dann die PV-Anlage. */
   second: BriefMeasure | null
   /** „So kommt das Geld zurück"; `null`, wenn es länger als `PAYBACK_CHART_LIMIT_YEARS` dauert. */
   payback: BriefPaybackChart | null
   secondPayback: BriefPaybackChart | null
+  /** Der Speicher, der neben einer PV-Anlage ohne Preis vorgeschlagen wird — keine Anschaffung dieses Berichts. */
+  offered: BriefMeasure | null
+  offeredPayback: BriefPaybackChart | null
   /** Beide Anlagen zusammen, auf der Basis des Endergebnisses. */
   totalPayback: BriefPaybackChart | null
   peaks: BriefPeaks | null
@@ -264,6 +280,10 @@ export type BriefPaybackChart = {
 export const PAYBACK_CHART_LIMIT_YEARS = 18
 
 const round = (eur: number) => Math.round(eur) + 0
+
+/** „Das bleibt nach H Jahren": Ersparnis × Zeitraum − Investition, vor Förderung und Steuer. */
+export const remainingOf = (m: BriefMeasure): number =>
+  round(m.savingPerYearEur * m.horizonYears - m.investmentEur)
 
 function pvMeasure(input: PdfReportInput, s: ExecutiveSummary): BriefMeasure | null {
   const pv = s.plannedPvFirst
@@ -593,6 +613,7 @@ function stepsOf(
   const taxed = showTax ? total(measures.map((m) => plant(m, m.netInvestmentEur, m.tax))) : null
   const before = anySubsidy ? subsidized : gross
   const last = taxed ?? before
+  const includes = taxed ? (anySubsidy ? 'subsidy-tax' : 'tax') : anySubsidy ? 'subsidy' : 'none'
   return {
     plants: measures.map((m) => m.kind),
     upperBound: measures.map((m) => m.upperBound),
@@ -630,10 +651,14 @@ function stepsOf(
     note: input.subsidyNote ?? null,
     result: {
       years: last.amortizationYears,
-      netEur: last.netSavingOverHorizon,
+      // Ohne Förderung und Steuer stehen die Beträge je Anlage daneben: ihre Summe gilt.
+      netEur:
+        includes === 'none'
+          ? measures.reduce((sum, m) => sum + remainingOf(m), 0)
+          : last.netSavingOverHorizon,
       upperBound: measures.some((m) => m.upperBound),
       horizonYears,
-      includes: taxed ? (anySubsidy ? 'subsidy-tax' : 'tax') : anySubsidy ? 'subsidy' : 'none',
+      includes,
     },
   }
 }
@@ -658,7 +683,9 @@ export function resultPaybackOf(
       eur:
         year === 0
           ? -plants.reduce((sum, p) => sum + p.basis, 0)
-          : combinedPayback(plants, year).netSavingOverHorizon,
+          : year === steps.result.horizonYears && steps.result.includes === 'none'
+            ? steps.result.netEur
+            : combinedPayback(plants, year).netSavingOverHorizon,
     })),
   }
 }
@@ -684,6 +711,8 @@ function proposalsOf(
   tariff: BriefTariff | null,
   steps: BriefSteps | null,
   needsSpotTariff: boolean,
+  /** Der Speicher ist eine Anschaffung und bleibt im Festpreis: kein Rat zum Tarif daneben. */
+  storageKeepsTariff: boolean,
 ): BriefProposal[] {
   const pv = measures.find((m) => m.kind === 'pv') ?? null
   const storage = measures.find((m) => m.kind === 'storage') ?? null
@@ -707,7 +736,7 @@ function proposalsOf(
       payback: pv ? proposalPaybackOf(pv) : null,
     })
   }
-  if (tariff) out.push({ kind: 'tariff', tariff })
+  if (tariff && !storageKeepsTariff) out.push({ kind: 'tariff', tariff })
   if (storage) {
     out.push({
       kind: 'storage',
@@ -734,7 +763,7 @@ function proposalsOf(
   } else if (s.storageVerdict) {
     out.push({ kind: 'storage', action: 'skip', investEur: null, payback: null, needsPeaks: false })
   }
-  if (needsSpotTariff) return out.slice(0, 3)
+  if (needsSpotTariff || storageKeepsTariff) return out.slice(0, 3)
   if (s.ownContract && !tariff && s.todayCostPerYearEur !== null) {
     const cost = (id: string) => s.ways.find((way) => way.id === id)?.costPerYearEur
     const spot = cost('spot')
@@ -747,6 +776,22 @@ function proposalsOf(
     out.push({ kind: hero.reason === 'cheap' ? 'stay-tariff' : 'compare-tariff' })
   }
   return out.slice(0, 3)
+}
+
+function fixedStorageOf(
+  input: PdfReportInput,
+  s: ExecutiveSummary,
+  purchase: boolean,
+): BriefFixedStorage | null {
+  const side = s.storage?.fixedSide
+  const cheaper = s.storage?.bestWithoutStorage
+  if (!side || !cheaper || cheaper.side === side) return null
+  return {
+    runsOn: side === 'own' ? 'today' : s.ownContract ? 'contract' : 'supplier',
+    tariffName: tariffSideName(input.analysis, side),
+    cheaper,
+    purchase,
+  }
 }
 
 export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
@@ -763,7 +808,10 @@ export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
   const privat = displayedPriceBasis(input.analysis) === 'gross'
   const steps = stepsOf(input, measures, privat)
   const priceTable = priceTableOf(input, measures)
-  const hero = heroOf(c, s, measure, second, tariff)
+  const fixedStorage =
+    purchase || offered ? fixedStorageOf(input, s, purchase !== null) : null
+  const storageKeepsTariff = fixedStorage?.purchase === true
+  const hero = heroOf(c, s, measure, second, storageKeepsTariff ? null : tariff)
   const needsSpotTariff =
     (purchase ?? offered) !== null &&
     s.storage?.fixedSide === null &&
@@ -783,12 +831,25 @@ export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
     tariff,
     ownContract: s.ownContract !== undefined,
     contractStartDate: contractStartDateOf(input.analysis.ownContractEnteredName),
-    proposals: proposalsOf(s, c, hero, measures, offered, tariff, steps, needsSpotTariff),
+    proposals: proposalsOf(
+      s,
+      c,
+      hero,
+      measures,
+      offered,
+      tariff,
+      steps,
+      needsSpotTariff,
+      storageKeepsTariff,
+    ),
     needsSpotTariff,
+    fixedStorage,
     measure,
     second,
     payback: measure ? paybackOf(measure) : null,
     secondPayback: second ? paybackOf(second) : null,
+    offered,
+    offeredPayback: offered ? paybackOf(offered) : null,
     totalPayback: steps && measures.length > 1 ? resultPaybackOf(measures, steps) : null,
     peaks: peaksOf(input, s, purchase),
     ring: c === 'both' && priceTable ? bothRingOf(pv!, storage!) : null,

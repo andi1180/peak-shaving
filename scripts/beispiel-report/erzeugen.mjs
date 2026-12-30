@@ -84,7 +84,7 @@ try {
       await new Promise((r) => setTimeout(r, 1000))
     }
   }
-  const button = page.getByRole('button', { name: 'Report als PDF herunterladen' })
+  const button = page.getByRole('button', { name: 'Detailbericht (PDF)' })
   await button.waitFor({ timeout: 60_000 })
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 300_000 }),

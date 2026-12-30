@@ -48,6 +48,8 @@ export type OutlookScenario = {
   rates: OutlookRates
   /** Jahr 1 bis Horizont. */
   years: { year: number; withoutEur: number; withEur: number }[]
+  /** Wert je Anlage in Jahr 1 bis Horizont, ohne die Tarifwahl; leer ohne die Anlage. */
+  plantYears: { pv: number[]; storage: number[] }
   /** `null` ohne PV oder ohne Investition; Amortisation `null`, wenn sie nicht bis Jahr 40 erreicht ist. */
   pv: OutlookPlant | null
   storage: OutlookPlant | null
@@ -340,7 +342,11 @@ function scenarioOf(
       ? null
       : (pv?.netEur ?? 0) + (storage?.netEur ?? 0) + (tariff?.netEur ?? 0)
 
-  return { key, rates, years, pv, storage, tariff, totalNetEur }
+  const plantYears = {
+    pv: base.pv ? years.map(({ year }) => pvOf(year)) : [],
+    storage: base.storage ? years.map(({ year }) => storageOf(year)) : [],
+  }
+  return { key, rates, years, plantYears, pv, storage, tariff, totalNetEur }
 }
 
 /** Das Modell, oder `null`, wenn eine Voraussetzung fehlt (s. Kopf). */

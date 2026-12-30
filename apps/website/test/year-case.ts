@@ -21,7 +21,41 @@ export const YEARS = [
   },
 ] as const
 
-export function yearCase(c: (typeof YEARS)[number]): PdfReportInput {
+export interface YearCase {
+  today: number
+  energy: number
+  path: 'fixed' | 'dynamic'
+  best: 'own' | 'dynamic'
+  saving: number
+  /** Kosten mit gesteuertem Speicher am Börsenpreis; fehlt = `SPOT.controlled`. */
+  controlled?: number
+  /** Der Festpreis des Speichers ist dieser Tarif (`today` gilt dann nur bis zum Wechsel). */
+  comparison?: { costEur: number; relation: 'own_contract' | 'other_supplier' }
+}
+
+/** Der Börsenpreis ist ohne Speicher der günstigste Weg, der Speicher rechnet trotzdem im heutigen Tarif. */
+export const FIXED_STORAGE_YEAR: YearCase = {
+  today: 24_000,
+  energy: 1_500,
+  path: 'fixed',
+  best: 'dynamic',
+  saving: 1_244 + 1_500 - (24_000 - SPOT.spot),
+  controlled: 23_600,
+}
+
+const COMPARISON = { costEur: 24_000 }
+export const FIXED_STORAGE_CONTRACT: YearCase = {
+  ...FIXED_STORAGE_YEAR,
+  today: 22_000,
+  comparison: { ...COMPARISON, relation: 'own_contract' },
+}
+export const FIXED_STORAGE_SUPPLIER: YearCase = {
+  ...FIXED_STORAGE_YEAR,
+  today: 26_000,
+  comparison: { ...COMPARISON, relation: 'other_supplier' },
+}
+
+export function yearCase(c: YearCase): PdfReportInput {
   return variant(({ analysis }) => {
     const id = analysis.recommendation!.batteryId
     const scenario = analysis.annualScenario!
@@ -29,7 +63,9 @@ export function yearCase(c: (typeof YEARS)[number]): PdfReportInput {
     const roi = calculateRoi(entry.battery, c.saving, analysis.assumptions.horizonYears, undefined)
     const fields: StoragePathFields = {
       storagePath: c.path,
-      ...(c.path === 'fixed' ? { fixedTariffSide: 'own' as const } : {}),
+      ...(c.path === 'fixed'
+        ? { fixedTariffSide: c.comparison ? ('comparison' as const) : ('own' as const) }
+        : {}),
       bestWithoutStorage: { side: c.best, costPerYearEur: c.best === 'own' ? c.today : SPOT.spot },
       savingVsBestWithoutStoragePerYear: c.saving,
       amortizationVsBestYears: roi.amortizationYears,
@@ -52,9 +88,20 @@ export function yearCase(c: (typeof YEARS)[number]): PdfReportInput {
     Object.assign(scenario.ways, {
       currentTariffEur: c.today,
       spotWithoutControlEur: SPOT.spot,
-      controlledEur: SPOT.controlled,
+      controlledEur: c.controlled ?? SPOT.controlled,
       peakShavingSavingEur: 1244,
+      ...(c.comparison && {
+        comparisonTariffEur: c.comparison.costEur,
+        comparisonSupplier: 'Synthetik Energie',
+      }),
     })
+    if (c.comparison) {
+      const monthly = analysis.tariffOptimization!.monthlyComparison!
+      const factor = c.comparison.costEur / c.today
+      monthly.comparisonTariffEur = monthly.currentTariffEur!.map((v) => v && v * factor)
+      monthly.comparisonSupplier = 'Synthetik Energie'
+      if (c.comparison.relation === 'own_contract') monthly.comparisonRelation = 'own_contract'
+    }
   })
 }
 

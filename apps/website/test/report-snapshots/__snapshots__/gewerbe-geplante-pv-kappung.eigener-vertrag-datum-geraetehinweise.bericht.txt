@@ -4,25 +4,31 @@
 
 
 Wirtschaftlichkeitsanalyse
-PV-Anlage
+PV-Anlage und Batteriespeicher
 
    Erstellt für
 
    Referenzfall geplante PV
 
-Messzeitraum         01.12.2025 – 30.11.2026
-Erstellt am          18.12.2026
+Messzeitraum           01.12.2025 – 30.11.2026
+Erstellt am            18.12.2026
 
 
 
 
 Inhalt
 
-Das Wichtigste auf einer Seite                 2
+Das Wichtigste auf einer Seite                   2
 
-Ihre Stromkosten heute                         3
+Ihre Stromkosten heute                           3
 
-Ihr Stromtarif                                 4
+Ihre PV-Anlage                                   4
+
+Ihr Batteriespeicher                             5
+
+Ihr Stromtarif                                   6
+
+Annahmen und Grenzen                             7
       COOLiN ENERGY                                                              Bericht für Referenzfall geplante PV
 
 
@@ -69,7 +75,7 @@ Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Er
 Höchstwert. Schätzung, keine Zusage. Stromkosten mit Gebühr für Stromspitzen. Gerechnet mit Ihren Messwerten von
 365 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 2 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 2 von 8
         COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
 
 
@@ -126,7 +132,131 @@ Zahl: höchste Leistung im Monat in kW
 Alle Beträge netto. Die PV-Anlage ist bei den Spitzen nicht angerechnet, weil die Sonne nicht verlässlich scheint, wenn
 die Spitze kommt.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 3 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 3 von 8
+      COOLiN ENERGY                                                               Bericht für Referenzfall geplante PV
+
+
+
+
+Ihre PV-Anlage
+Sie kaufen weniger Strom, weil Sie ihn selbst erzeugen.
+
+
+  Größe der Anlage                        Sie sparen jedes Jahr rund                Sie darf höchstens kosten
+
+  145 kWp                                 14.159 €                                  141.590 €
+  Preis noch offen                        zum neuen Vertragspreis                   damit in 10 Jahren bezahlt
+
+
+
+So viel Strom kommt von Ihrer PV-Anlage
+Die Anlage erzeugt rund 150.055 kWh im Jahr und deckt damit 39 % Ihres Verbrauchs. 81 %
+davon verbrauchen Sie selbst, den Rest speisen Sie ein.
+   eigener PV-Strom         weiter aus dem Netz        in kWh je Monat
+  30.000
+
+
+
+  20.000
+
+
+
+   10.000
+
+
+
+        0
+             Dez      Jän      Feb      Mär      Apr      Mai      Jun      Jul       Aug       Sep      Okt      Nov
+
+
+Woher die Ersparnis kommt                                       Was darf die Anlage kosten?
+ Weniger Energie vom                          8.457 €           Bezahlt nach          Preis höchstens           je kWp
+ Lieferanten
+                                                                6 Jahren                      84.954 €           585 €
+ Weniger Netzkosten                           2.960 €
+                                                                8 Jahren                     113.272 €           781 €
+ Weniger Abgaben                              1.280 €
+                                                                10 Jahren                    141.590 €           976 €
+ Einspeisevergütung                           1.462 €
+                                                                Ersparnis mal Jahre, vor Förderung und
+ Zusammen pro Jahr                            14.159 €          Steuer. Damit können Sie Angebote direkt
+Jede selbst verbrauchte Kilowattstunde spart                    vergleichen.
+10,5 Cent.
+
+
+
+  Wie sicher ist die Schätzung?
+  Die Erzeugung ist aus Wetterdaten der Jahre 2014 bis 2023 berechnet, nicht gemessen. Die
+  Schätzung ist eher etwas günstig als vorsichtig. Lassen Sie beim Preis deshalb etwas Luft.
+
+
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt.
+Schätzung, keine Zusage. Ohne Wartung und Versicherung.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                               www.coolin.at · Seite 4 von 8
+      COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
+
+
+
+
+Ihr Batteriespeicher
+Er senkt nicht Ihren Verbrauch, sondern Ihre teuren Stromspitzen.
+
+
+  Sie investieren einmalig                Sie sparen jedes Jahr bis zu             Bezahlt nach frühestens
+
+  39.200 €                                4.069 €                                  9,6 Jahren
+  Synthetik 100 kWh / 50 kW               wenn er alle Spitzen abfängt             mit Steuer nach 9,4 Jahren
+
+
+
+Was er kostet                                                 So kommt das Geld zurück
+                                                                                                bezahlt        +1.488 €
+ Speicher (100 kWh, 50 kW)                   32.000 €
+                                                              Start 1     2    3    4      5    6    7     8     9
+ Eigener Wechselrichter                       2.400 €                                                                10 J.
+ Betonsockel                                   1.800 €
+
+ Installation (Richtwert)                     3.000 €
+
+ Zusammen                                   39.200 €
+
+Was er bringt
+ Weniger Spitzengebühr                  bis zu 3.572 €
+
+ Mehr eigener PV-Strom                           497 €
+
+ Ersparnis pro Jahr                    bis zu 4.069 €
+                                                               −39.200 €
+
+
+Verglichen mit anderen Geräten
+4 Geräte geprüft, 1 ist in 10 Jahren bezahlt. Oben das empfohlene, dann gereiht nach dem Betrag, der bleibt.
+                                                                          spart pro Jahr       bezahlt     bleibt nach
+ Gerät                                           Größe          Kosten            bis zu         nach             10 J.
+
+ Synthetik 100 kWh / 50 kW                   100 kWh        39.200 €           4.069 €           9,6 J.         1.488 €
+
+ Synthetik 200 kWh / 100 kW                  200 kWh         63.200 €           6.235 €          10,1 J.        −854 €
+
+ Synthetik 60 kWh / 30 kW                      60 kWh        28.800 €           2.551 €         11,3 J.        −3.289 €
+
+ Synthetik 30 kWh / 15 kW                      30 kWh        19.800 €           1.333 €         14,9 J.        −6.474 €
+
+
+
+   Was Sie wissen sollten
+   Das Ergebnis ist knapp. Der Speicher rechnet sich nur, wenn er die Spitzen rechtzeitig
+   abfängt. Die Alterung der Batterie ist nicht eingerechnet.
+
+
+
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
+Zusage. Ohne Wartung und Versicherung. Gerätepreise: Stand September 2026.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 5 von 8
       COOLiN ENERGY                                                            Bericht für Referenzfall geplante PV
 
 
@@ -187,7 +317,59 @@ erspart Ihnen dort also weniger.
 
 Alle Beträge netto. Stromkosten mit Gebühr für Stromspitzen. Börsenpreise aus der Vergangenheit, keine Vorhersage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 4 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 6 von 8
+        COOLiN ENERGY                                                           Bericht für Referenzfall geplante PV
+
+
+
+
+Annahmen und Grenzen
+Womit wir gerechnet haben und woher jeder Wert stammt.
+
+ Wert                                Größe                                       Herkunft
+
+ Stromverbrauch                      311.049 kWh in 365 Tagen, ohne              gemessen, jede Viertelstunde
+                                     Lücken
+ Stromspitzen                        höchste Viertelstunde je Monat              gemessen
+ Energiepreis heute                  8,00 ct/kWh                                 Ihre Angabe
+ Aufschlag des Lieferanten           2,35 ct/kWh                                 Ihre Angabe
+ Grundgebühr des Lieferanten         12,00 € im Monat                            Ihre Angabe
+ Neuer Vertragspreis                 rund 7,00 ct/kWh, ohne weiteren             berechnet aus Ihrer Angabe
+                                     Aufschlag, ab 01.01.2027
+ Gebühr für Stromspitzen             66,00 € je kW und Jahr                      Preisblatt Netz
+                                                                                 Niederösterreich
+ Netzpreise und Abgaben              Preisblatt gültig ab 01.01.2025             Netzbetreiber und Gesetz
+ Börsenpreis-Tarif                   aWATTar HOURLY: Stundenpreis +              hinterlegter Tarif, Stand
+                                     1,50 ct/kWh + 4,79 € im Monat               01.01.2025
+ Einspeisevergütung                  5,00 ct/kWh                                 Ihre Angabe
+ Erzeugung der PV-Anlage             150.055 kWh im Jahr                         geschätzt, EU-Dienst PVGIS
+ Preis der PV-Anlage                 noch offen                                  fehlt
+ Preis des Speichers                 39.200 € mit Einbau                         Gerätekatalog, September
+                                                                                 2026
+ Wirkungsgrad des Speichers          90 %                                        Datenblatt des Herstellers
+ Zeitraum der Rechnung               10 Jahre                                    Annahme
+ Steuer                              23 % Steuersatz, 15 % Freibetrag            Angabe, bitte mit Steuerberater
+                                                                                 prüfen
+ Abschreibung                        10 Jahre (Speicher)                         Angabe im Projekt
+
+
+Nicht eingerechnet                                     Was Sie dazu wissen sollten
+• Förderungen, sie sind noch offen                     • Die Ersparnis des Speichers ist ein Höchstwert:
+• Wartung, Versicherung und                              Er müsste jede Spitze rechtzeitig erkennen.
+  Reparaturen                                          • Die PV-Erzeugung schwankt mit dem Wetter.
+• Zinsen für eine Finanzierung                         • Börsenpreise sind erst im Nachhinein bekannt.
+• Alterung der Anlagen                                   In anderen Jahren kann der Vergleich anders
+• Künftige Preisänderungen                               ausgehen.
+                                                       • Ändert sich Ihr Verbrauch, ändern sich auch
+                                                         diese Zahlen.
+                                                       • Beträge sind auf ganze Euro gerundet, deshalb
+                                                         sind kleine Abweichungen möglich.
+
+
+Alle Preise netto, wenn nicht anders genannt. Rechenweg und Datenquellen im Einzelnen stehen im Detailbericht, den Sie
+auf Wunsch bekommen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 7 von 8
            COOLiN ENERGY
 
 
@@ -210,6 +392,6 @@ gehen sie mit Ihnen durch und prüfen die Annahmen gemeinsam.
 
 
 COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich · www.coolin.at
-Wirtschaftlichkeitsanalyse PV-Anlage
+Wirtschaftlichkeitsanalyse PV-Anlage und Batteriespeicher
 Messzeitraum 01.12.2025 – 30.11.2026 · Erstellt am 18.12.2026
 

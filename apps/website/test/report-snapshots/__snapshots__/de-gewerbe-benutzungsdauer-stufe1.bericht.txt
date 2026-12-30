@@ -25,6 +25,8 @@ Ihre Stromspitzen                                3
 Ihr Batteriespeicher                             4
 
 Ihr Stromtarif                                   5
+
+Annahmen und Grenzen                             6
       COOLiN ENERGY                                                            Bericht für Referenzfall DE Gewerbe
 
 
@@ -74,7 +76,7 @@ Unser Vorschlag
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
 Zusage. Stromkosten mit Gebühr für Stromspitzen. Gerechnet mit Ihren Messwerten von 365 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 6
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 7
          COOLiN ENERGY                                                            Bericht für Referenzfall DE Gewerbe
 
 
@@ -100,14 +102,14 @@ der Speicher bestenfalls abfangen.
 
 
 
-   Jul       Aug         Sep      Okt       Nov       Dez         Jan     Feb       Mär         Apr      Mai       Jun
+   Jul       Aug         Sep      Okt       Nov       Dez         Jan     Feb       Mär         Apr     Mai       Jun
 
 
 
 
 Rot ist der bestmögliche Fall im Rückblick. Alle Beträge netto.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 3 von 6
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 3 von 7
       COOLiN ENERGY                                                            Bericht für Referenzfall DE Gewerbe
 
 
@@ -147,7 +149,7 @@ Verglichen mit anderen Geräten
                                                                           spart pro Jahr       bezahlt      bleibt nach
  Gerät                                           Größe          Kosten            bis zu         nach              10 J.
 
- Testspeicher mittel                           10 kWh         5.000 €              663 €         7,5 J.          1.627 €
+ Testspeicher mittel                           10 kWh         5.000 €              663 €        7,5 J.           1.627 €
 
  Testspeicher klein                             4 kWh         2.000 €              105 €            19 J.        −947 €
 
@@ -163,7 +165,7 @@ Verglichen mit anderen Geräten
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
 Zusage. Ohne Wartung und Versicherung.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 4 von 6
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 4 von 7
          COOLiN ENERGY                                                         Bericht für Referenzfall DE Gewerbe
 
 
@@ -212,7 +214,62 @@ billiger gewesen als Ihr heutiger Tarif. Er war in jedem Monat billiger.
 Alle Beträge netto. Stromkosten mit Gebühr für Stromspitzen. Speicher: Höchstwert. Börsenpreise aus der Vergangenheit,
 keine Vorhersage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 5 von 6
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 5 von 7
+        COOLiN ENERGY                                                          Bericht für Referenzfall DE Gewerbe
+
+
+
+
+Annahmen und Grenzen
+Womit wir gerechnet haben und woher jeder Wert stammt.
+
+ Wert                                Größe                                       Herkunft
+
+ Stromverbrauch                      117.823 kWh in 365 Tagen, ohne              gemessen, jede Viertelstunde
+                                     Lücken
+
+ Stromspitzen                        höchste Viertelstunde im Jahr               gemessen
+
+ Energiepreis heute                  20,00 ct/kWh                                Ihre Angabe
+
+ Grundgebühr des Lieferanten         keine Angabe                                fehlt, mit 0 € gerechnet
+
+ Gebühr für Stromspitzen             Netzentgelt nach Benutzungsdauer,           Preisblatt Netz Test GmbH
+                                     Stufe 1
+
+ Netzpreise und Abgaben              Preisblatt gültig ab 01.01.2025 und         Netzbetreiber und Gesetz
+                                     01.01.2026
+
+ Börsenpreis-Tarif                   Spot-Test: Stundenpreis +                   Annahme
+                                     1,20 ct/kWh + 9,90 € im Monat
+
+ Preis des Speichers                 5.000 €                                     Gerätekatalog
+
+ Wirkungsgrad des Speichers          90 %                                        Gerätekatalog
+
+ Zeitraum der Rechnung               10 Jahre                                    Annahme
+
+
+
+
+Nicht eingerechnet                                     Was Sie dazu wissen sollten
+• Förderungen, sie sind noch offen                     • Die Ersparnis des Speichers ist ein Höchstwert:
+• Steuer                                                 Er müsste jede Spitze rechtzeitig erkennen.
+• Wartung, Versicherung und                            • Börsenpreise sind erst im Nachhinein bekannt.
+  Reparaturen                                            In anderen Jahren kann der Vergleich anders
+• Zinsen für eine Finanzierung                           ausgehen.
+• Alterung der Batterie                                • Ändert sich Ihr Verbrauch, ändern sich auch
+• Künftige Preisänderungen                               diese Zahlen.
+                                                       • Beträge sind auf ganze Euro gerundet, deshalb
+                                                         sind kleine Abweichungen möglich.
+
+
+
+
+Alle Preise netto, wenn nicht anders genannt. Rechenweg und Datenquellen im Einzelnen stehen im Detailbericht, den Sie
+auf Wunsch bekommen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 6 von 7
            COOLiN ENERGY
 
 

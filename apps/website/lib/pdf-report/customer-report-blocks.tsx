@@ -262,6 +262,20 @@ export const PAIR_COLUMNS: TableColumn[] = [
   { width: 156, align: 'left', wrap: true },
   { width: HALF_W - 156, align: 'right' },
 ]
+/** „Bezahlt nach", Höchstpreis und, bei bekannter Größe, je kWp; rechte Seitenhälfte. */
+export const limitColumns = (count: number): TableColumn[] => {
+  const width = W - HALF_W - 24
+  return count === 3
+    ? [
+        { width: 82, align: 'left' },
+        { width: 94, align: 'right' },
+        { width: width - 176, align: 'right' },
+      ]
+    : [
+        { width: width / 2, align: 'left' },
+        { width: width / 2, align: 'right' },
+      ]
+}
 /** Gerät, Größe, Kosten, Ersparnis, Rückzahlzeit, was bleibt. */
 export const DEVICE_COLUMNS: TableColumn[] = [
   { width: 186, align: 'left', wrap: true },
