@@ -355,7 +355,7 @@ function waterfallOf(b: CustomerBrief): BriefWaterfallColumn[] | null {
       : stage.id === 'tariff'
         ? ['neuem Tarif']
         : stage.id === 'storage'
-          ? ['Speicher']
+          ? [...(b.needsSpotTariff ? ['neuem Tarif'] : []), 'Speicher']
           : [],
   )
   return [
@@ -496,6 +496,7 @@ const paidSentence = (pronoun: 'Sie' | 'Er', p: BriefProposalPayback) =>
     : `${pronoun} ist nach${atLeastSuffix(p.atLeast)} ${yearsDative(p.years)} bezahlt.`
 
 const NEEDS_PEAKS = 'Er rechnet sich nur, wenn er die Spitzen rechtzeitig abfängt.'
+export const NEEDS_SPOT_TARIFF = 'Diese Rechnung gilt nur mit einem Börsenpreis-Tarif.'
 
 function proposalItem(b: CustomerBrief, p: BriefProposal): { lead: string; text: string } {
   switch (p.kind) {
@@ -539,7 +540,14 @@ function proposalItem(b: CustomerBrief, p: BriefProposal): { lead: string; text:
           : p.investEur === null
             ? paidSentence('Er', p.payback!)
             : offerSentence(p.investEur, p.payback!)
-      return { lead, text: p.needsPeaks ? `${first} ${NEEDS_PEAKS}` : first }
+      return {
+        lead,
+        text: [
+          first,
+          ...(p.needsPeaks ? [NEEDS_PEAKS] : []),
+          ...(b.needsSpotTariff ? [NEEDS_SPOT_TARIFF] : []),
+        ].join(' '),
+      }
     }
     case 'stay-contract':
       return {

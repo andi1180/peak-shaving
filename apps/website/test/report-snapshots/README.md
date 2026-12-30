@@ -107,5 +107,6 @@ Fusszeile sich nicht in der Länge geändert hat, ist trotzdem einen Blick wert.
 
 **Bericht (`*.bericht.txt`):** wird für ALLE Fälle erzeugt und geprüft (Seiten wie in der Seitenliste, nichts läuft
 über, Inhaltsverzeichnis, gleiche Zahlen wie in der Kurzfassung); einen Text-Snapshot haben die 19 Fälle aus
-`REPORT_PAGES` (`customer-report-controls.ts`). Dort stehen auch die Kontrollwerte — eine Abweichung ist ein Befund,
+`REPORT_PAGES` (`customer-report-controls.ts`). Dort stehen auch die Kontrollwerte
+(`REPORT_CONTROLS`, je Kapitel `CHAPTER_CONTROLS`) — eine Abweichung ist ein Befund,
 kein Anlass, sie anzupassen.

@@ -1,5 +1,3 @@
-import { calculateRoi } from 'engine'
-import type { AnnualScenarioDevice, StoragePathFields } from 'shared'
 import { describe, expect, it } from 'vitest'
 
 import { analysisWithStorageEconomics, storageEconomicsOf } from '@/lib/storage-economics'
@@ -10,60 +8,8 @@ import { executiveSummaryCopy } from '@/lib/pdf-report/executive-summary-copy'
 import { headlineStorageOf } from '@/lib/pdf-report/headline-storage'
 import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
-import { muster, variant } from '@/test/executive-summary-cases'
-
-/** Jahreslauf mit 9/14/18 ct eigenem Arbeitspreis (synthetisch, gemessen in `annual-scenario.test.ts`, extractors). */
-const SPOT = { spot: 23698, controlled: 19913 }
-const YEARS = [
-  { ct: 9, today: 15829, energy: -99, path: 'fixed', best: 'own', saving: 1145, total: 1145 },
-  { ct: 14, today: 20574, energy: 3785, path: 'dynamic', best: 'own', saving: 1905, total: 1905 },
-  {
-    ct: 18,
-    today: 24370,
-    energy: 3785,
-    path: 'dynamic',
-    best: 'dynamic',
-    saving: 5029,
-    total: 5701,
-  },
-] as const
-
-function yearCase(c: (typeof YEARS)[number]): PdfReportInput {
-  return variant(({ analysis }) => {
-    const id = analysis.recommendation!.batteryId
-    const scenario = analysis.annualScenario!
-    const entry = analysis.perBattery.find((e) => e.battery.id === id)!
-    const roi = calculateRoi(entry.battery, c.saving, analysis.assumptions.horizonYears, undefined)
-    const fields: StoragePathFields = {
-      storagePath: c.path,
-      ...(c.path === 'fixed' ? { fixedTariffSide: 'own' as const } : {}),
-      bestWithoutStorage: { side: c.best, costPerYearEur: c.best === 'own' ? c.today : SPOT.spot },
-      savingVsBestWithoutStoragePerYear: c.saving,
-      amortizationVsBestYears: roi.amortizationYears,
-      netVsBestOverHorizon: roi.netSavingOverHorizon,
-    }
-    // Der gemessene Lauf wählt absichtlich anders: gelesen werden darf er im Jahresfall nicht.
-    Object.assign(entry, {
-      ...fields,
-      storagePath: 'dynamic',
-      fixedTariffSide: undefined,
-      savingVsBestWithoutStoragePerYear: 99_999,
-    })
-    const device: AnnualScenarioDevice = {
-      batteryId: id,
-      energySavingPerYear: c.energy,
-      peakShavingSavingEur: 1244,
-      ...fields,
-    }
-    scenario.devices = [device]
-    Object.assign(scenario.ways, {
-      currentTariffEur: c.today,
-      spotWithoutControlEur: SPOT.spot,
-      controlledEur: SPOT.controlled,
-      peakShavingSavingEur: 1244,
-    })
-  })
-}
+import { muster } from '@/test/executive-summary-cases'
+import { SPOT, yearCase, YEARS } from '@/test/year-case'
 
 describe('storageEconomicsOf', () => {
   it.each(YEARS)(

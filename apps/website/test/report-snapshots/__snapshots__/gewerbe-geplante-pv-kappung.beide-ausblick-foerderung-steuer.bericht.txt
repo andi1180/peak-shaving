@@ -10,19 +10,25 @@ PV-Anlage und Batteriespeicher
 
    Referenzfall geplante PV
 
-Messzeitraum         01.12.2025 – 30.11.2026
-Erstellt am          18.12.2026
+Messzeitraum           01.12.2025 – 30.11.2026
+Erstellt am            18.12.2026
 
 
 
 
 Inhalt
 
-Das Wichtigste auf einer Seite                 2
+Das Wichtigste auf einer Seite                   2
 
-Ihre Stromkosten heute                         3
+Ihre Stromkosten heute                           3
 
-Die Gesamtrechnung                             4
+Ihre PV-Anlage                                   4
+
+Ihr Batteriespeicher                             5
+
+Ihr Stromtarif                                   6
+
+Die Gesamtrechnung                               7
         COOLiN ENERGY                                                            Bericht für Referenzfall geplante PV
 
 
@@ -62,7 +68,7 @@ Was Sie zahlen und was Sie bekommen
 
  Das bleibt nach 10 Jahren                          80.911 €             bis zu 27.041 €             bis zu 107.952 €
 
-Vor Förderung und Steuer. Die ganze Rechnung steht auf Seite 4.
+Vor Förderung und Steuer. Die ganze Rechnung steht auf Seite 7.
 
 
 Unser Vorschlag
@@ -79,7 +85,7 @@ Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Er
 Höchstwert. Schätzung, keine Zusage. Stromkosten mit Gebühr für Stromspitzen. Gerechnet mit Ihren Messwerten von
 365 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 2 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 2 von 8
         COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
 
 
@@ -138,7 +144,190 @@ Teil kann der Speicher bestenfalls abfangen.
 Rot ist der bestmögliche Fall im Rückblick. Alle Beträge netto. Die PV-Anlage ist bei den Spitzen nicht angerechnet, weil
 die Sonne nicht verlässlich scheint, wenn die Spitze kommt.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 3 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 3 von 8
+      COOLiN ENERGY                                                                 Bericht für Referenzfall geplante PV
+
+
+
+
+Ihre PV-Anlage
+Sie kaufen weniger Strom, weil Sie ihn selbst erzeugen.
+
+
+  Sie investieren einmalig                Sie sparen jedes Jahr rund                  Bezahlt nach
+
+  145.000 €                               22.591 €                                    6,4 Jahren
+  PV-Anlage mit 145 kWp                   zu Ihrem heutigen Tarif                     mit Förderung und Steuer nach
+                                                                                      6,4 Jahren
+
+
+
+
+So viel Strom kommt von Ihrer PV-Anlage
+Die Anlage erzeugt rund 150.055 kWh im Jahr und deckt damit 39 % Ihres Verbrauchs. 81 %
+davon verbrauchen Sie selbst, den Rest speisen Sie ein.
+   eigener PV-Strom          weiter aus dem Netz       in kWh je Monat
+  30.000
+
+
+
+
+  20.000
+
+
+
+
+   10.000
+
+
+
+
+        0
+             Dez      Jän      Feb      Mär      Apr      Mai       Jun       Jul       Aug       Sep       Okt     Nov
+
+
+Woher die Ersparnis kommt                                       So kommt das Geld zurück
+                                                                                                  bezahlt    +80.911 €
+ Weniger Energie vom                          16.889 €
+ Lieferanten
+
+ Weniger Netzkosten                           2.960 €
+                                                                Start 1   2     3       4     5    6
+ Weniger Abgaben                               1.280 €                                                  7    8    9 10 J.
+
+ Einspeisevergütung                            1.462 €
+
+ Zusammen pro Jahr                            22.591 €
+
+Jede selbst verbrauchte Kilowattstunde spart
+17,5 Cent.                                                       −145.000 €
+
+
+
+  Wie sicher ist die Schätzung?
+  Die Erzeugung ist aus Wetterdaten der Jahre 2014 bis 2023 berechnet, nicht gemessen. Die
+  Schätzung ist eher etwas günstig als vorsichtig.
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt.
+Schätzung, keine Zusage. Ohne Wartung und Versicherung.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                 www.coolin.at · Seite 4 von 8
+      COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
+
+
+
+
+Ihr Batteriespeicher
+Er lädt günstig und fängt teure Stromspitzen ab.
+
+
+  Sie investieren einmalig                Sie sparen jedes Jahr bis zu              Bezahlt nach frühestens
+
+  32.000 €                                5.904 €                                   5,4 Jahren
+  Synthetik 100 kWh / 50 kW               wenn er alle Spitzen abfängt              mit Förderung und Steuer nach
+                                                                                    5,5 Jahren
+
+
+
+Was er kostet                                                 So kommt das Geld zurück
+                                                                                          bezahlt           +27.041 €
+ Speicher (100 kWh, 50 kW)                  32.000 €
+
+Was er bringt
+ Weniger Spitzengebühr                  bis zu 3.572 €
+
+ Günstiger laden, mehr eigener                 2.332 €
+ PV-Strom                                                     Start 1     2    3      4      5
+                                                                                                  6    7    8     9 10 J.
+ Ersparnis pro Jahr                    bis zu 5.904 €
+
+
+
+
+                                                               −32.000 €
+
+
+Verglichen mit anderen Geräten
+4 Geräte geprüft, 4 sind in 10 Jahren bezahlt. Oben das empfohlene, dann gereiht nach dem Betrag, der bleibt.
+                                                                          spart pro Jahr         bezahlt    bleibt nach
+ Gerät                                           Größe          Kosten            bis zu           nach            10 J.
+
+ Synthetik 100 kWh / 50 kW                   100 kWh        32.000 €           5.904 €            5,4 J.        27.041 €
+
+ Synthetik 200 kWh / 100 kW                  200 kWh         56.000 €              8.142 €         6,9 J.       25.421 €
+
+ Synthetik 60 kWh / 30 kW                      60 kWh        21.600 €           3.933 €            5,5 J.       17.733 €
+
+ Synthetik 30 kWh / 15 kW                      30 kWh        12.600 €           2.040 €            6,2 J.       7.802 €
+
+
+
+   Was Sie wissen sollten
+   Der Speicher rechnet sich nur, wenn er die Spitzen rechtzeitig abfängt. Die Alterung der
+   Batterie ist nicht eingerechnet.
+
+
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
+Zusage. Ohne Wartung und Versicherung.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 5 von 8
+      COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
+
+
+
+
+Ihr Stromtarif
+Was Ihr Strom pro Jahr kostet, je nach Tarif. Alle Wege sind mit der PV-Anlage gerechnet.
+
+
+Börsenpreis mit Speicher
+aWATTar
+                                                                                       bestenfalls 31.144 €
+
+Börsenpreis ohne Speicher
+aWATTar
+                                                                                             37.048 €
+
+
+Ihr Tarif heute                                                                                     43.039 €
+
+
+
+Was wäre mit einem Börsenpreis-Tarif?
+Der Preis ändert sich jede Stunde. Im gemessenen Jahr wäre er ohne Speicher zusammen 5.991 €
+billiger gewesen als Ihr heutiger Tarif. Er war in jedem Monat billiger.
+   Börsenpreis teurer        Börsenpreis billiger    in € je Monat
+
+
+
+
+                                                            −380
+                                                                      −395
+                                                    −413                        −415
+                                         −454
+
+                     −515                                                                 −509
+                               −544                                                                           −538
+
+ −598                                                                                               −588
+           −642
+  Dez       Jän       Feb       Mär       Apr       Mai      Jun        Jul      Aug       Sep       Okt      Nov
+
+
+
+   Unser Rat
+   Der Börsenpreis-Tarif war im gemessenen Zeitraum günstiger. Er lohnt sich, wenn Sie
+   mit wechselnden Preisen leben können: In teuren Monaten zahlen Sie mehr, in günstigen
+   weniger.
+
+
+
+
+Alle Beträge netto. Stromkosten mit Gebühr für Stromspitzen. Speicher: Höchstwert. Börsenpreise aus der Vergangenheit,
+keine Vorhersage.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 6 von 8
       COOLiN ENERGY                                                           Bericht für Referenzfall geplante PV
 
 
@@ -147,7 +336,7 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 Die Gesamtrechnung
 Erst die Anlage, dann die Förderung, dann die Steuer.
 
- Schritt 1: Was die Anlage selbst verdient                      PV-Anlage           Speicher       Gesamtanlage
+ Schritt 1: Was die Anlage selbst verdient                      PV-Anlage           Speicher        Gesamtanlage
 
  Investition                                                    145.000 €          32.000 €             177.000 €
 
@@ -163,11 +352,11 @@ Erst die Anlage, dann die Förderung, dann die Steuer.
 
  Schritt 3: Danach kommt die Steuer
 
- Steuerbonus im 1. Jahr                                          +4.313 €           +1.035 €            +5.348 €
+ Steuerbonus im 1. Jahr                                          +4.313 €           +1.035 €             +5.348 €
 
- Weniger Steuer durch Abschreibung, pro Jahr                     +1.438 €            +690 €              +2.128 €
+ Weniger Steuer durch Abschreibung, pro Jahr                     +1.438 €            +690 €               +2.128 €
 
- Mehr Steuer durch höheren Gewinn, pro Jahr                      −5.196 €           −1.358 €            −6.554 €
+ Mehr Steuer durch höheren Gewinn, pro Jahr                      −5.196 €           −1.358 €             −6.554 €
 
  Bezahlt nach, mit Steuer                                     6,4 Jahren          5,5 Jahren           6,2 Jahren
 
@@ -191,7 +380,7 @@ PV-Anlage und Speicher zusammen, nach Förderung und Steuer
 
 
   Start        1         2          3         4          5         6
-                                                                              7         8          9        10 J.
+                                                                              7         8          9         10 J.
 
 
 
@@ -202,7 +391,7 @@ Steuer: Richtwert mit 23 % Steuersatz, 15 % Freibetrag, Abschreibung 20 Jahre (P
 Gilt, wenn der Betrieb Gewinn macht. Keine Steuerberatung. Gleichbleibende Preise. Ohne Wartung und Versicherung.
 Schätzung, keine Zusage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 4 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 7 von 8
            COOLiN ENERGY
 
 

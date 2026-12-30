@@ -8,12 +8,14 @@ import {
 } from '@/test/executive-summary-cases'
 import { costInvariantErrors, shownAmountErrors } from '@/test/customer-brief-checks'
 import { renderCustomerBrief } from '@/test/customer-brief-render'
+import { ownContractOnSpot, yearCase, YEARS } from '@/test/year-case'
 import { buildCustomerBrief, splitHeroApplies, type CustomerBrief } from './customer-brief'
 import {
   customerBriefCopy,
   customerBriefTexts,
   exactEur,
   factorPhrase,
+  textsIn,
   yearsDative,
   yearsNumber,
   type BriefWaterfallColumn,
@@ -32,6 +34,8 @@ const CASES: Record<string, PdfReportInput> = {
   ...EXECUTIVE_SUMMARY_CASES,
   ...PLANNED_PV_SUMMARY_CASES,
 }
+
+const textsOf = (value: unknown) => textsIn(value).join(' ').replaceAll('\u00a0', ' ')
 
 /** Abweichungen der Kurzfassung von den ungerundeten Zahlen des vollen Reports. */
 function mismatches(input: PdfReportInput, brief: CustomerBrief): string[] {
@@ -261,6 +265,28 @@ describe('Kurzfassung für den Kunden', () => {
     const { body, footnotes } = customerBriefTexts(customerBriefCopy(buildCustomerBrief(input)))
     return { body, footnotes, all: `${body} ${footnotes}` }
   }
+
+  it('Speicher nur am Börsenpreis: der Vorschlag nennt den nötigen Tarif, „Künftig" auch', () => {
+    const SENTENCE = 'Diese Rechnung gilt nur mit einem Börsenpreis-Tarif.'
+    const at = (input: PdfReportInput) => {
+      const brief = buildCustomerBrief(input)
+      const copy = customerBriefCopy(brief)
+      return { brief, proposal: textsOf(copy.proposal), copy }
+    }
+    const [nine, fourteen, eighteen] = YEARS.map((year) => at(yearCase(year)))
+    expect(fourteen!.proposal).toContain(SENTENCE)
+    const { waterfall } = fourteen!.brief.costs
+    expect([waterfall!.startShownEur, waterfall!.endShownEur]).toEqual([24_348, 22_443])
+    expect(textsOf(fourteen!.copy.costs!.waterfall!.at(-1))).toContain('mit neuem Tarif und Speicher')
+    for (const other of [nine!, eighteen!]) expect(other.proposal).not.toContain(SENTENCE)
+
+    const own = at(ownContractOnSpot())
+    expect(own.proposal).toContain(SENTENCE)
+    expect(own.proposal).not.toContain('Beim Stromvertrag bleiben.')
+    const fixed = at(ownContractOnSpot('fixed'))
+    expect(fixed.proposal).not.toContain(SENTENCE)
+    expect(fixed.proposal).toContain('Beim Stromvertrag bleiben.')
+  })
 
   it('„Solaranlage" kommt nirgends vor', () => {
     expect(/Solaranlage/.test('Ihre Solaranlage')).toBe(true)

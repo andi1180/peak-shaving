@@ -235,6 +235,8 @@ export type CustomerBrief = {
   /** Beginn des neuen Preises, wenn der eingetragene Name genau ein Datum nennt (`contractStartDateOf`). */
   contractStartDate: string | null
   proposals: BriefProposal[]
+  /** Der vorgeschlagene Speicher rechnet sich nur am Börsenpreis, ohne ihn wäre ein Festpreis günstiger. */
+  needsSpotTariff: boolean
   measure: BriefMeasure | null
   /** Fall beide: der Speicher (Kapitel 2); `measure` ist dann die PV-Anlage. */
   second: BriefMeasure | null
@@ -681,6 +683,7 @@ function proposalsOf(
   offered: BriefMeasure | null,
   tariff: BriefTariff | null,
   steps: BriefSteps | null,
+  needsSpotTariff: boolean,
 ): BriefProposal[] {
   const pv = measures.find((m) => m.kind === 'pv') ?? null
   const storage = measures.find((m) => m.kind === 'storage') ?? null
@@ -731,6 +734,7 @@ function proposalsOf(
   } else if (s.storageVerdict) {
     out.push({ kind: 'storage', action: 'skip', investEur: null, payback: null, needsPeaks: false })
   }
+  if (needsSpotTariff) return out.slice(0, 3)
   if (s.ownContract && !tariff && s.todayCostPerYearEur !== null) {
     const cost = (id: string) => s.ways.find((way) => way.id === id)?.costPerYearEur
     const spot = cost('spot')
@@ -760,6 +764,10 @@ export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
   const steps = stepsOf(input, measures, privat)
   const priceTable = priceTableOf(input, measures)
   const hero = heroOf(c, s, measure, second, tariff)
+  const needsSpotTariff =
+    (purchase ?? offered) !== null &&
+    s.storage?.fixedSide === null &&
+    s.storage.bestWithoutStorage !== null
 
   return {
     case: c,
@@ -775,7 +783,8 @@ export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
     tariff,
     ownContract: s.ownContract !== undefined,
     contractStartDate: contractStartDateOf(input.analysis.ownContractEnteredName),
-    proposals: proposalsOf(s, c, hero, measures, offered, tariff, steps),
+    proposals: proposalsOf(s, c, hero, measures, offered, tariff, steps, needsSpotTariff),
+    needsSpotTariff,
     measure,
     second,
     payback: measure ? paybackOf(measure) : null,

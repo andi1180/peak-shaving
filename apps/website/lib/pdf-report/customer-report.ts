@@ -3,7 +3,14 @@ import { effectiveBillingModel, type Country } from 'shared'
 import { costsIncludePlannedPv } from '@/lib/report-copy'
 import { buildCustomerBrief, resultPaybackOf } from './customer-brief'
 import type { BriefMeasure, BriefPaybackChart, BriefSteps, CustomerBrief } from './customer-brief'
-import { buildExecutiveSummary } from './executive-summary'
+import {
+  reportPvOf,
+  reportStorageOf,
+  type ReportPv,
+  type ReportStorage,
+} from './customer-report-plants'
+import { reportTariffOf, type ReportTariff } from './customer-report-tariff'
+import { buildExecutiveSummary, type ExecutiveSummary } from './executive-summary'
 import { totalGridImportKwh } from './load'
 import { monthlyPeaksOf } from './monthly-peaks'
 import { peakLoadProfileOf, peaksAreMeasured } from './peak-load'
@@ -19,7 +26,7 @@ import type { PdfReportInput } from './types'
  */
 
 /** Alle Kapitel in der Reihenfolge des Berichts; welche davon entstehen, sagt `customerReportPages`. */
-const CHAPTER_ORDER = ['summary', 'costs', 'calculation'] as const
+const CHAPTER_ORDER = ['summary', 'costs', 'pv', 'storage', 'tariff', 'calculation'] as const
 export type CustomerReportChapterId = (typeof CHAPTER_ORDER)[number]
 export type CustomerReportPageId = 'cover' | CustomerReportChapterId | 'closing'
 
@@ -104,6 +111,9 @@ export type CustomerReport = {
   peaksWithPv: 'not-credited' | 'after-pv' | null
   /** Rückfluss auf der Basis des Endergebnisses, auch bei einer Anlage. */
   resultPayback: BriefPaybackChart | null
+  pv: ReportPv | null
+  storage: ReportStorage | null
+  tariff: ReportTariff | null
   pages: CustomerReportPageId[]
 }
 
@@ -113,6 +123,8 @@ const sum = (values: number[]) => values.reduce((total, v) => total + v, 0)
 
 const measuresOf = (b: CustomerBrief) =>
   [b.measure, b.second].filter((m): m is BriefMeasure => m !== null)
+const purchaseOf = (b: CustomerBrief, kind: BriefMeasure['kind']) =>
+  measuresOf(b).find((m) => m.kind === kind) ?? null
 
 function headlineOf(b: CustomerBrief): ReportHeadline {
   if (b.hero.kind === 'none') return { kind: 'none', reason: b.hero.reason }
@@ -197,14 +209,16 @@ function consumptionKwhOf(input: PdfReportInput, b: CustomerBrief): number | nul
   return b.basis === 'linear' ? (kwh * DAYS_PER_YEAR) / b.measuredDays : kwh
 }
 
-function todayOf(input: PdfReportInput, b: CustomerBrief): ReportToday | null {
+function todayOf(input: PdfReportInput, b: CustomerBrief, s: ExecutiveSummary): ReportToday | null {
   const c = b.costs.composition
   if (!c) return null
   const { analysis } = input
   const shown = c.parts.map((part) => part.shownEur)
   const shares = sharesOf(shown)
   const kwh = consumptionKwhOf(input, b)
-  const storage = measuresOf(b).find((m) => m.kind === 'storage')
+  // Auch der Speicher, den der Bericht neben einer PV-Anlage ohne Preis vorschlägt.
+  const storage =
+    purchaseOf(b, 'storage') !== null || b.storageAside?.kind === 'offer' ? s.storage : null
   const pv = b.case === 'pv' || b.case === 'both'
   const { waterfall } = b.costs
   const tariff = waterfall
@@ -212,13 +226,15 @@ function todayOf(input: PdfReportInput, b: CustomerBrief): ReportToday | null {
     : b.tariff !== null
   const leversOf = (key: CostPartKey): ReportCostLever[] =>
     key === 'peaks'
-      ? storage?.parts.peaks
+      ? storage && storage.peakEur > 0
         ? ['storage']
         : []
       : [
           ...(pv ? (['pv'] as const) : []),
           ...(key === 'energy' && tariff ? (['tariff'] as const) : []),
-          ...(key === 'energy' && storage?.parts.loadShift ? (['storage'] as const) : []),
+          ...(key === 'energy' && storage && storage.loadShiftEur > 0
+            ? (['storage'] as const)
+            : []),
         ]
   return {
     measuredDays: c.measuredDays,
@@ -248,7 +264,11 @@ function todayOf(input: PdfReportInput, b: CustomerBrief): ReportToday | null {
   }
 }
 
-function peakTilesOf(input: PdfReportInput, b: CustomerBrief): ReportPeakTiles | null {
+function peakTilesOf(
+  input: PdfReportInput,
+  b: CustomerBrief,
+  s: ExecutiveSummary,
+): ReportPeakTiles | null {
   if (!b.peaks) return null
   const { analysis } = input
   const profile = peakLoadProfileOf(input)
@@ -261,7 +281,7 @@ function peakTilesOf(input: PdfReportInput, b: CustomerBrief): ReportPeakTiles |
   // Die Summe der Monatsspitzen ist keine Leistung — gezeigt wird ihr Mittel, wie im vollen Report.
   const perMonth = (billedKw: number) =>
     billingModel === 'monthly_max_sum' && coveredMonths > 0 ? billedKw / coveredMonths : billedKw
-  const purchase = measuresOf(b).find((m) => m.kind === 'storage')
+  const purchase = purchaseOf(b, 'storage')
   const entry = purchase?.parts.peaks ? recommendedEntryOf(analysis) : null
   return {
     highest: {
@@ -273,7 +293,7 @@ function peakTilesOf(input: PdfReportInput, b: CustomerBrief): ReportPeakTiles |
     withStorage: entry
       ? {
           kw: perMonth(entry.newBilledKw),
-          savingEur: round(buildExecutiveSummary(input).storage!.peakEur),
+          savingEur: round(s.storage!.peakEur),
         }
       : null,
   }
@@ -283,12 +303,18 @@ const subjectOf = (b: CustomerBrief): CustomerReport['subject'] =>
   b.case === 'none' ? 'tariff' : b.case
 
 /** Die Seiten des Berichts, vor dem Rendern fest: jedes Kapitel ist genau eine Seite. */
-function pagesOf(b: CustomerBrief): CustomerReportPageId[] {
+function pagesOf(
+  b: CustomerBrief,
+  chapters: Pick<CustomerReport, 'pv' | 'storage' | 'tariff'>,
+): CustomerReportPageId[] {
   const purchase = b.case === 'both' || b.case === 'pv' || b.case === 'storage'
   const st = b.steps
   const included: Record<CustomerReportChapterId, boolean> = {
     summary: true,
     costs: purchase && (b.costs.composition !== null || b.peaks !== null),
+    pv: chapters.pv !== null,
+    storage: chapters.storage !== null,
+    tariff: chapters.tariff !== null,
     calculation:
       st !== null &&
       (st.plants.length > 1 || st.tax !== null || st.subsidy.payback !== null || st.note !== null),
@@ -307,6 +333,12 @@ export function customerReportPageNumber(
 
 export function buildCustomerReport(input: PdfReportInput): CustomerReport {
   const brief = buildCustomerBrief(input)
+  const summary = buildExecutiveSummary(input)
+  const chapters = {
+    pv: reportPvOf(input, brief, purchaseOf(brief, 'pv'), consumptionKwhOf(input, brief)),
+    storage: reportStorageOf(input, brief, summary, purchaseOf(brief, 'storage')),
+    tariff: reportTariffOf(input, brief, summary, purchaseOf(brief, 'storage')),
+  }
   const { customer, analysis } = input
   return {
     brief,
@@ -324,14 +356,15 @@ export function buildCustomerReport(input: PdfReportInput): CustomerReport {
     },
     headline: headlineOf(brief),
     keyFigures: keyFiguresOf(brief),
-    today: todayOf(input, brief),
-    peakTiles: peakTilesOf(input, brief),
+    today: todayOf(input, brief, summary),
+    peakTiles: peakTilesOf(input, brief, summary),
     peaksWithPv: !costsIncludePlannedPv(input)
       ? null
       : peaksAreMeasured(analysis)
         ? 'not-credited'
         : 'after-pv',
     resultPayback: brief.steps ? resultPaybackOf(measuresOf(brief), brief.steps) : null,
-    pages: pagesOf(brief),
+    ...chapters,
+    pages: pagesOf(brief, chapters),
   }
 }

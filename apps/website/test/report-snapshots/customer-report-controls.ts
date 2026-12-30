@@ -1,4 +1,6 @@
-import type { CustomerReportCopy } from '@/lib/pdf-report/customer-report-copy'
+import type { CustomerReport } from '@/lib/pdf-report/customer-report'
+import type { CustomerReportCopy, ReportTableCopy } from '@/lib/pdf-report/customer-report-copy'
+import { eurIn } from '@/test/customer-report-checks'
 
 /**
  * Kontrollwerte des Berichts (Eingaben: die Fixtures der Report-Snapshots, keine Kundendaten).
@@ -10,25 +12,25 @@ const PART_YEAR = 'gewerbe-leistungspreis-teiljahr'
 
 /** Die Fälle mit `<Fall>.bericht.txt` und ihre Seitenzahl. */
 export const REPORT_PAGES: Record<string, number> = {
-  'privat-bestand-pv-wien': 3,
-  'synthetisch-nur-tarif': 3,
+  'privat-bestand-pv-wien': 4,
+  'synthetisch-nur-tarif': 4,
   'synthetisch-keine-ersparnis': 3,
-  [`${PLANNED}.festpreis-speicher-eigener-vertrag`]: 4,
-  [`${PLANNED}.eigener-vertrag-datum-geraetehinweise`]: 4,
-  [`${PART_YEAR}-wien`]: 4,
-  [`${PART_YEAR}-jahr-wien`]: 4,
-  'de-gewerbe-benutzungsdauer-stufe1': 4,
-  'gewerbe-ohne-rechnung-wien.foerderung-50-horizont-15-steuer': 4,
-  [`${PLANNED}.beide-ausblick-foerderung-steuer`]: 5,
-  [`${PLANNED}.beide-ohne-steuer`]: 5,
-  [`${PLANNED}.beide-steuer-ohne-foerderung`]: 5,
-  [`${PLANNED}.eigener-vertrag-pv-foerderung-steuer`]: 5,
-  [`${PLANNED}.measured-peaks-ausblick`]: 5,
-  [`${PLANNED}.nur-solaranlage`]: 5,
-  [`${PLANNED}.speicher-und-tarif-ohne-pv`]: 5,
-  [`${PART_YEAR}-jahr-steuer-wien`]: 5,
-  [`${PLANNED}.blocked`]: 4,
-  [`${PLANNED}.measured-peaks-tarifstand`]: 5,
+  [`${PLANNED}.festpreis-speicher-eigener-vertrag`]: 5,
+  [`${PLANNED}.eigener-vertrag-datum-geraetehinweise`]: 5,
+  [`${PART_YEAR}-wien`]: 6,
+  [`${PART_YEAR}-jahr-wien`]: 6,
+  'de-gewerbe-benutzungsdauer-stufe1': 6,
+  'gewerbe-ohne-rechnung-wien.foerderung-50-horizont-15-steuer': 5,
+  [`${PLANNED}.beide-ausblick-foerderung-steuer`]: 8,
+  [`${PLANNED}.beide-ohne-steuer`]: 8,
+  [`${PLANNED}.beide-steuer-ohne-foerderung`]: 8,
+  [`${PLANNED}.eigener-vertrag-pv-foerderung-steuer`]: 8,
+  [`${PLANNED}.measured-peaks-ausblick`]: 8,
+  [`${PLANNED}.nur-solaranlage`]: 7,
+  [`${PLANNED}.speicher-und-tarif-ohne-pv`]: 7,
+  [`${PART_YEAR}-jahr-steuer-wien`]: 7,
+  [`${PLANNED}.blocked`]: 5,
+  [`${PLANNED}.measured-peaks-tarifstand`]: 8,
 }
 
 type ReportControl = {
@@ -140,7 +142,7 @@ export const REPORT_CONTROLS: Record<string, ReportControl> = {
     headline:
       'Ihren heutigen Stromtarif kennen wir nicht. Deshalb zeigen wir, was die Anlage spart, aber nicht Ihre Stromkosten.',
     table: [['7.691 €', '352 €', '21,9 Jahren', '−2.415 €']],
-    tableNote: 'Vor Förderung und Steuer. Die ganze Rechnung steht auf Seite 3.',
+    tableNote: 'Vor Förderung und Steuer. Die ganze Rechnung steht auf Seite 4.',
   },
   'synthetisch-nur-tarif': {
     headline:
@@ -175,5 +177,309 @@ export function shownControl(copy: CustomerReportCopy): ReportControl {
     ...(copy.tiles.length > 0
       ? { tiles: copy.tiles.map((tile) => plainSpaces(`${tile.value} ${tile.sub}`)) }
       : {}),
+  }
+}
+
+/** Kontrollwerte der Kapitel PV-Anlage, Speicher und Stromtarif; `null` = kein Kapitel. */
+type ChapterControl = {
+  pv?: {
+    generation: string
+    coverage: string
+    selfShare: string
+    /** Energie, Netz, Abgaben, Einspeisung, zusammen. */
+    parts: number[]
+    cent: string
+    /** Eigener Strom und Netzbezug in kWh. */
+    july: number[]
+    december: number[]
+    lastStep?: string
+  } | null
+  storage?: {
+    costs?: number[]
+    benefits: [label: string, eur: number][]
+    saving: number
+    /** Geprüft, in H Jahren bezahlt (`0` = keines). */
+    devices: number[]
+    /** Was je Gerät bleibt, das empfohlene zuerst. */
+    remaining: number[]
+    lastStep?: string
+    /** Muss im Kasten stehen bzw. darf es nicht. */
+    tight?: boolean
+    smaller?: string
+  } | null
+  tariff?: {
+    bars: number[]
+    names?: string[]
+    subs?: string[]
+    note?: string
+    spot: string
+    /** „teurer in Monaten". */
+    dearer: [months: number, of: number]
+  } | null
+}
+
+const PEAKS = 'Weniger Spitzengebühr'
+const CHARGING = 'Günstiger laden'
+const CHARGING_PV = 'Günstiger laden, mehr eigener PV-Strom'
+const PV_YIELD = {
+  generation: '150.055 kWh',
+  coverage: '39 % Ihres Verbrauchs',
+  selfShare: '81 % davon verbrauchen Sie selbst',
+  july: [14_906, 11_902],
+  december: [4_844, 21_841],
+}
+const PV_TODAY = { ...PV_YIELD, parts: [16_889, 2_960, 1_280, 1_462, 22_591], cent: '17,5 Cent' }
+const STORAGE_BOTH = {
+  benefits: [
+    [PEAKS, 3_572],
+    [CHARGING_PV, 2_332],
+  ] as [string, number][],
+  saving: 5_904,
+  devices: [4, 4],
+  remaining: [27_041, 25_421, 17_733, 7_802],
+}
+const TARIFF_BOTH = {
+  bars: [31_144, 37_048, 43_039],
+  spot: '5.991 € billiger',
+  dearer: [0, 12] as [number, number],
+}
+const OWN_CONTRACT_WAYS = {
+  bars: [29_760, 36_133, 39_902],
+  spot: '10.142 € teurer',
+  dearer: [12, 12] as [number, number],
+}
+const BOTH = { pv: PV_TODAY, storage: STORAGE_BOTH, tariff: TARIFF_BOTH }
+
+export const CHAPTER_CONTROLS: Record<string, ChapterControl> = {
+  [`${PLANNED}.beide-ausblick-foerderung-steuer`]: {
+    ...BOTH,
+    pv: { ...PV_TODAY, lastStep: 'mit Förderung und Steuer nach 6,4 Jahren' },
+  },
+  [`${PLANNED}.beide-steuer-ohne-foerderung`]: {
+    ...BOTH,
+    pv: { ...PV_TODAY, lastStep: 'mit Steuer nach 7,3 Jahren' },
+  },
+  [`${PLANNED}.beide-ohne-steuer`]: BOTH,
+  [`${PLANNED}.measured-peaks-ausblick`]: BOTH,
+  [`${PLANNED}.measured-peaks-tarifstand`]: {
+    pv: { ...PV_YIELD, parts: [16_889, 2_477, 1_812, 1_462, 22_640], cent: PV_TODAY.cent },
+    storage: {
+      benefits: [
+        [PEAKS, 2_750],
+        [CHARGING_PV, 2_341],
+      ],
+      saving: 5_091,
+      devices: [4, 4],
+      remaining: [18_906, 12_861, 12_751, 5_370],
+    },
+    tariff: { bars: [28_467, 33_558, 39_549], spot: '5.991 € billiger', dearer: [0, 12] },
+  },
+  [`${PLANNED}.eigener-vertrag-pv-foerderung-steuer`]: {
+    pv: {
+      ...PV_YIELD,
+      parts: [8_457, 2_960, 1_280, 1_462, 14_159],
+      cent: '10,5 Cent',
+      lastStep: 'mit Förderung nach 8,8 Jahren',
+    },
+    storage: {
+      benefits: [
+        [PEAKS, 3_572],
+        ['Mehr eigener PV-Strom', 497],
+      ],
+      saving: 4_069,
+      devices: [4, 4],
+      remaining: [8_688, 6_346, 3_911, 726],
+      tight: true,
+    },
+    tariff: {
+      bars: [25_691, 29_760, 33_870, 36_133, 39_902],
+      names: [
+        'Ihr Vertrag, neuer Preis, mit Speicher',
+        'Ihr Vertrag, neuer Preis',
+        'Börsenpreis mit Speicher',
+        'Ihr Vertrag, heutiger Preis',
+        'Börsenpreis ohne Speicher',
+      ],
+      spot: '10.142 € teurer',
+      dearer: [12, 12],
+    },
+  },
+  [`${PLANNED}.festpreis-speicher-eigener-vertrag`]: {
+    pv: null,
+    storage: null,
+    tariff: OWN_CONTRACT_WAYS,
+  },
+  [`${PLANNED}.eigener-vertrag-datum-geraetehinweise`]: {
+    pv: null,
+    storage: null,
+    tariff: {
+      ...OWN_CONTRACT_WAYS,
+      subs: ['ab 01.01.2027', 'gilt nur noch bis 31.12.2026', 'aWATTar HOURLY'],
+    },
+  },
+  [`${PLANNED}.festpreis-speicher`]: {
+    tariff: {
+      bars: [29_760, 36_133, 39_902],
+      names: ['Synthetik Energie', 'Ihr Tarif heute', 'Börsenpreis-Tarif'],
+      spot: '3.769 € teurer',
+      dearer: [12, 12],
+    },
+  },
+  [`${PLANNED}.nur-solaranlage`]: {
+    pv: { ...PV_TODAY, lastStep: 'mit Steuer nach 7,3 Jahren' },
+    storage: null,
+    tariff: { bars: [37_048, 43_039], spot: '5.991 € billiger', dearer: [0, 12] },
+  },
+  [`${PLANNED}.blocked`]: {
+    pv: null,
+    storage: null,
+    tariff: {
+      bars: [27_284, 33_275],
+      note: 'ohne Gebühr für Stromspitzen',
+      spot: '5.991 € billiger',
+      dearer: [0, 12],
+    },
+  },
+  [`${PLANNED}.speicher-und-tarif-ohne-pv`]: {
+    pv: null,
+    storage: {
+      benefits: [
+        [PEAKS, 3_572],
+        [CHARGING, 1_080],
+      ],
+      saving: 4_652,
+      devices: [4, 3],
+      remaining: [14_522, 10_196, 3_697, -1_724],
+      smaller: 'Der kleinere Speicher mit 60 kWh ist nach 6,8 Jahren bezahlt',
+    },
+    tariff: { bars: [48_502, 53_154, 65_630], spot: '12.476 € billiger', dearer: [0, 12] },
+  },
+  [`${PART_YEAR}-wien`]: {
+    pv: null,
+    storage: {
+      costs: [6_650, 1_900, 8_550],
+      benefits: [
+        [PEAKS, 1_160],
+        [CHARGING, 1_335],
+      ],
+      saving: 2_495,
+      devices: [34, 7],
+      remaining: [16_398, 15_155, 7_655, 7_415],
+    },
+    tariff: { bars: [10_107, 10_681, 14_864], spot: '4.183 € billiger', dearer: [0, 6] },
+  },
+  [`${PART_YEAR}-jahr-wien`]: {
+    pv: null,
+    storage: {
+      costs: [5_791, 1_900, 7_691],
+      benefits: [
+        [PEAKS, 1_415],
+        [CHARGING, 684],
+      ],
+      saving: 2_099,
+      devices: [34, 10],
+      remaining: [13_299, 12_700, 9_151, 7_252],
+    },
+    tariff: { bars: [28_444, 30_543, 38_568], spot: '4.183 € billiger', dearer: [0, 6] },
+  },
+  'synthetisch-nur-tarif': {
+    pv: null,
+    storage: null,
+    tariff: { bars: [30_543, 38_568], spot: '4.183 € billiger', dearer: [0, 6] },
+  },
+  'de-gewerbe-benutzungsdauer-stufe1': {
+    pv: null,
+    storage: {
+      benefits: [
+        [PEAKS, 454],
+        [CHARGING, 209],
+      ],
+      saving: 663,
+      devices: [2, 1],
+      remaining: [1_627, -947],
+      tight: true,
+    },
+    tariff: { bars: [27_977, 28_640, 40_455], spot: '11.815 € billiger', dearer: [0, 12] },
+  },
+  'gewerbe-ohne-rechnung-wien.foerderung-50-horizont-15-steuer': {
+    pv: null,
+    storage: {
+      benefits: [[CHARGING, 352]],
+      saving: 352,
+      devices: [34, 0],
+      remaining: [-2_415, -3_323, -3_755, -5_666],
+      lastStep: 'mit Förderung und Steuer nach 10,3 Jahren',
+    },
+    tariff: null,
+  },
+  'privat-bestand-pv-wien': {
+    pv: null,
+    storage: null,
+    tariff: {
+      bars: [970, 1_204, 1_212, 1_268],
+      names: [
+        'Börsenpreis mit Ihrem Speicher',
+        'Ihr Tarif heute',
+        'Börsenpreis ohne Speicher',
+        'gogreenenergy',
+      ],
+      spot: '8 € teurer',
+      dearer: [6, 8],
+    },
+  },
+  'synthetisch-keine-ersparnis': { pv: null, storage: null, tariff: null },
+  'gewerbe-ohne-rechnung-wien': { tariff: null },
+  'gewerbe-geplante-pv-ohne-dyn-tarif': { tariff: null },
+}
+
+const eur = (text: string) => eurIn(text.replaceAll(' ', '\u00a0'))!
+const rows = (table: ReportTableCopy) =>
+  table.rows.map((row) => row.cells.map((cell) => plainSpaces(cell.text)))
+
+/** Was die drei Kapitel zeigen, in der Form der Kontrollwerte. */
+export function shownChapters(report: CustomerReport, copy: CustomerReportCopy) {
+  const { pv, storage, tariff } = copy
+  const month = (index: number) => {
+    const m = report.pv!.months.find((entry) => entry.month === index)!
+    return [Math.round(m.ownKwh), Math.round(m.gridKwh)]
+  }
+  const text = (runs: { text: string }[]) => plainSpaces(runs.map((run) => run.text).join(''))
+  const comparison = storage?.comparison
+  const checked = /^(\d+) Geräte geprüft, (?:(\d+) )?/.exec(comparison?.sentence ?? '')
+  const spot = tariff?.spot
+  return {
+    pv: pv && {
+      generation: /[\d.]+ kWh/.exec(text(pv.yield))![0],
+      coverage: /\d+ % Ihres Verbrauchs/.exec(text(pv.yield))![0],
+      selfShare: /\d+ % davon verbrauchen Sie selbst/.exec(text(pv.yield))?.[0],
+      parts: rows(pv.parts).map((row) => eur(row[1]!)),
+      cent: /[\d,]+ Cent/.exec(text(pv.perKwh!))![0],
+      july: month(7),
+      december: month(12),
+      lastStep: pv.tiles[2]!.sub,
+    },
+    storage: storage && {
+      costs: rows(storage.costs).map((row) => eur(row[1]!)),
+      benefits: rows(storage.benefits)
+        .slice(0, -1)
+        .map((row) => [row[0], eur(row[1]!)]),
+      saving: eur(rows(storage.benefits).at(-1)![1]!),
+      devices: checked ? [Number(checked[1]), Number(checked[2] ?? 0)] : [],
+      remaining: comparison ? rows(comparison.table).map((row) => eur(row[5]!)) : [],
+      lastStep: storage.tiles[2]!.sub,
+      tight: storage.notice.text.startsWith('Das Ergebnis ist knapp.'),
+      smaller: plainSpaces(/Der kleinere .* bezahlt/.exec(storage.notice.text)?.[0] ?? ''),
+    },
+    tariff: tariff && {
+      bars: tariff.bars.map((bar) => eur(bar.amount)),
+      names: tariff.bars.map((bar) => bar.name),
+      subs: tariff.bars.map((bar) => bar.sub),
+      note: tariff.note,
+      spot: plainSpaces(spot?.sentence.find((run) => run.bold)?.text ?? ''),
+      dearer: [
+        spot?.months.filter((m) => m.value.startsWith('+')).length ?? 0,
+        spot?.months.length ?? 0,
+      ],
+    },
   }
 }
