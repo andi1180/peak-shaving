@@ -1,0 +1,152 @@
+              COOLiN ENERGY
+
+
+
+
+Wirtschaftlichkeitsanalyse
+PV-Anlage
+
+   Erstellt für
+
+   Referenzfall geplante PV
+
+Messzeitraum         01.12.2025 – 30.11.2026
+Erstellt am          18.12.2026
+
+
+
+
+Inhalt
+
+Das Wichtigste auf einer Seite                 2
+
+Ihre Stromkosten heute                         3
+      COOLiN ENERGY                                                              Bericht für Referenzfall geplante PV
+
+
+
+
+Das Wichtigste auf einer Seite
+Ihre Stromkosten sinken von 54.339 € auf 29.760 € pro Jahr. 10.420 € davon bringt Ihr
+neuer Vertragspreis von selbst, ohne Investition.
+
+
+
+       54.339 €                      −10.420 €
+
+
+                                                                    −14.159 €
+
+
+
+
+                                                                                                 29.760 €
+
+
+
+
+           Heute               Neuer Vertragspreis                  PV-Anlage                       Künftig
+     gemessenes Jahr                 ab 01.01.2027                Preis noch offen               mit PV-Anlage
+
+
+
+Unser Vorschlag
+ 1    PV-Anlage anbieten lassen. Sie spart rund 14.159 € pro Jahr. Mit dem Preis der Anlage
+      rechnen wir die Rückzahlzeit.
+
+ 2    Speicher mitplanen. Er kostet 39.200 € und ist nach frühestens 9,6 Jahren bezahlt. Er
+      rechnet sich nur, wenn er die Spitzen rechtzeitig abfängt.
+
+ 3    Beim Stromvertrag bleiben. Ihr neuer Preis kommt von selbst. Ein Börsenpreis-Tarif wäre im
+      gemessenen Jahr teurer gewesen.
+
+
+
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt. Speicher:
+Höchstwert. Schätzung, keine Zusage. Stromkosten mit Gebühr für Stromspitzen. Gerechnet mit Ihren Messwerten von
+365 Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 2 von 4
+        COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
+
+
+
+
+Ihre Stromkosten heute
+
+
+         54.339 €               Umgerechnet zahlen Sie heute 17,5 Cent je Kilowattstunde, alles
+          pro Jahr              eingerechnet. Ihr Verbrauch: 311.049 kWh im Jahr.
+
+
+
+
+ Teil                    Was Sie damit bezahlen                             pro Jahr        Anteil   Das senkt
+
+    Energie              Preis Ihres Lieferanten, mit                     32.337 €        59,5 % PV-Anlage
+                         Aufschlag und Grundgebühr
+
+    Netz                 Transport des Stroms,                              8.281 €       15,2 % PV-Anlage
+                         Netzverluste, Zähler
+
+    Stromspitzen         Leistungspreis und Förderbeitrag                   9.764 €       18,0 % –
+                         auf die höchste Viertelstunde im
+                         Monat
+
+    Abgaben              Gesetzliche Abgaben, zum                           3.957 €        7,3 % PV-Anlage
+                         Beispiel Elektrizitätsabgabe und
+                         Beiträge für Ökostrom
+
+ Zusammen                                                                 54.339 €       100,0 %
+
+
+Ihre Stromspitzen
+
+  Höchste Spitze                                                Schnitt der Monatsspitzen
+
+  188,7 kW                                                      136,7 kW
+  am 18.03.2026 um 12:15 Uhr                                    Grundlage der Gebühr heute
+
+
+Die höchste Viertelstunde eines Monats bestimmt die Gebühr für den ganzen Monat.
+Zahl: höchste Leistung im Monat in kW
+                                 189                           183
+
+             142                                                                             140
+   120                 124                 123       124                 125       123                 122        125
+
+
+
+
+  Dez        Jän       Feb       Mär       Apr       Mai       Jun        Jul      Aug       Sep        Okt      Nov
+
+Alle Beträge netto. Die PV-Anlage ist bei den Spitzen nicht angerechnet, weil die Sonne nicht verlässlich scheint, wenn
+die Spitze kommt.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 3 von 4
+           COOLiN ENERGY
+
+
+
+
+Sprechen wir über Ihre Zahlen.
+Diese Auswertung ist der Ausgangspunkt, nicht das Angebot. Wir
+gehen sie mit Ihnen durch und prüfen die Annahmen gemeinsam.
+
+
+   Ihr Ansprechpartner
+
+   Martin Neubauer
+   CEO
+
+   +43 676 76 30456
+   energy@coolin.at
+
+
+
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich · www.coolin.at
+Wirtschaftlichkeitsanalyse PV-Anlage
+Messzeitraum 01.12.2025 – 30.11.2026 · Erstellt am 18.12.2026
+

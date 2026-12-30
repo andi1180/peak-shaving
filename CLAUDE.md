@@ -248,6 +248,15 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Bericht: drittes PDF, Grundgerüst ohne Knopf (30.12.2026)
+
+`renderCustomerReportPdf` (`apps/website/lib/pdf-report/customer-report*.ts(x)`): Deckblatt, „Das Wichtigste auf einer Seite", „Ihre Stromkosten heute",
+„Die Gesamtrechnung", Schlussseite; PV-Anlage, Speicher, Stromtarif, Ausblick, Annahmen und der Knopf fehlen noch. Alle Zahlen aus `buildCustomerBrief` und
+`buildReportCosts`, Bausteine geteilt mit der Kurzfassung (`customer-brief-page.tsx`, `customer-brief-proposal.tsx`, `customer-brief-charts.tsx`) — wer dort etwas
+ändert, ändert beide PDFs. Ein Kapitel ist eine Seite: Eintrag in `report.pages` und in `CHAPTERS`. **⚠** Vor dem Rendern `prepareBaseLetters` (`fonts.ts`), sonst
+fehlt ab dem zweiten PDF einer Sitzung ein Buchstabe („usammen"). **⚠** Feste Höhen in react-pdf brauchen 1 pt Luft, sonst verschwindet der Text der Zeile.
+Fachliche Tiefe: `Pflichtenheft_Kalkulator_Delta_Report-Baukasten.md`, „Bericht (30.12.2026)".
+
 ### Lastgang über 365 Tage: gerechnet werden die letzten 365 Tage (30.12.2026)
 
 EINE Regel, `lastYearPeriod` (`shared/analysis-window.ts`, halboffener Zeitraum + Zeitzone), gelesen von Rechnung und Admin; gekürzt wird mit

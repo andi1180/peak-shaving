@@ -49,10 +49,19 @@ import {
 import { EXECUTIVE_SUMMARY_CASES } from '@/test/executive-summary-cases'
 import { costInvariantErrors, shownAmountErrors } from '@/test/customer-brief-checks'
 import { renderCustomerBrief } from '@/test/customer-brief-render'
+import {
+  briefMismatches,
+  consumptionErrors,
+  printedErrors,
+  resultChartErrors,
+  tableSumErrors,
+} from '@/test/customer-report-checks'
+import { renderCustomerReport } from '@/test/customer-report-render'
 import { reportCostErrors, shownCostsOf } from '@/test/report-cost-checks'
 import { buildCustomerBrief } from '@/lib/pdf-report/customer-brief'
 import { customerBriefCopy } from '@/lib/pdf-report/customer-brief-copy'
 import { customerBriefLayout, customerBriefPageFill } from '@/lib/pdf-report/customer-brief-document'
+import { customerReportPageFill } from '@/lib/pdf-report/customer-report-document'
 import { buildGeneratedPvSeriesFile } from '../../../../packages/extractors/src/pv-reference/generated-series'
 import * as plannedPv from '../../../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung/fixture'
 import * as lastYear from '../../../../packages/extractors/test/last-year/fixture'
@@ -67,6 +76,7 @@ import { peakLoadProfileOf } from '@/lib/pdf-report/peak-load'
 import { peakShavingChartData } from '@/lib/pdf-report/peak-shaving-chart'
 import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
+import { REPORT_CONTROLS, REPORT_PAGES, shownControl } from './customer-report-controls'
 
 vi.mock('server-only', () => ({}))
 
@@ -1248,6 +1258,35 @@ async function checkBriefSnapshot(name: string, input: PdfReportInput): Promise<
   )
 }
 
+/**
+ * Der Bericht: Seiten wie in der Seitenliste, höchstens zehn, keine läuft über, alles gedruckt,
+ * Zahlen wie in der Kurzfassung. Text-Snapshot und Kontrollwerte nur für die Fälle in `REPORT_PAGES`.
+ */
+async function checkCustomerReport(name: string, raw: PdfReportInput): Promise<void> {
+  const input = reportInputForDisplay(raw)
+  const { pdf, pages, report, copy } = await renderCustomerReport(input, name)
+  expect(pages, `${name}: Seiten des Berichts`).toBe(report.pages.length)
+  expect(pages, name).toBeLessThanOrEqual(10)
+  for (const { id, fill } of customerReportPageFill(report, copy)) {
+    expect(fill, `${name}: Seite „${id}" nicht überfüllt`).toBeLessThanOrEqual(1.0001)
+  }
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'customer-report-')), `${name}.pdf`)
+  writeFileSync(file, pdf)
+  const pdfText = execFileSync('pdftotext', ['-layout', '-enc', 'UTF-8', file, '-'], {
+    encoding: 'utf8',
+  })
+  expect(printedErrors(report, copy, pdfText), name).toEqual([])
+  expect(briefMismatches(copy, report.brief), name).toEqual([])
+  expect(tableSumErrors(copy), name).toEqual([])
+  expect(consumptionErrors(input, report), name).toEqual([])
+  expect(resultChartErrors(report), name).toEqual([])
+  const control = REPORT_CONTROLS[name]
+  if (control) expect(shownControl(copy), name).toMatchObject(control)
+  if (REPORT_PAGES[name] === undefined) return
+  expect(pages, name).toBe(REPORT_PAGES[name])
+  checkSnapshot(`${name}.bericht.txt`, pdfText)
+}
+
 /** „Preise unverändert" trägt exakt die Zahlen des Reports (im Jahresfall auf den Euro wegen der Rundung dort). */
 function checkOutlookUnchanged(input: PdfReportInput, model: OutlookModel): void {
   const s = model.scenarios.unchanged
@@ -1356,6 +1395,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
       expect(flat, c.name).toContain('Unterpunkte sind eingerückt')
       for (const text of [pdfText, screenHtml]) expect(text, c.name).not.toMatch(/Ihr\s+eigener\s+Vertrag/)
       if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
+      await checkCustomerReport(c.name, input)
     })
   }
 
@@ -1396,6 +1436,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
       expect(deviceNotesError(reportInputForDisplay(input), pdfText), c.name).toBeNull()
       checkCosts(c.name, input)
       if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
+      await checkCustomerReport(c.name, input)
       for (const text of c.textChecks?.contains ?? []) expect(pdfText, text).toContain(text)
       for (const text of c.textChecks?.absent ?? []) expect(pdfText, text).not.toContain(text)
       // Ein Leistungspreis-Satz mit negativem Betrag wäre ein zurückgerechneter Stufenwert.
@@ -1432,11 +1473,12 @@ describe('Report-Snapshots der Referenzfälle', () => {
   }
 
   for (const c of BRIEF_ONLY_CASES) {
-    it(`Kurzfassung ${c.name}: PDF-Text unverändert`, async () => {
+    it(`Kurzfassung und Bericht ${c.name}: PDF-Text unverändert`, async () => {
       vi.useFakeTimers({ toFake: ['Date'], now: new Date(c.runAt) })
       const { input } = await buildCaseInput(c)
       checkCosts(c.name, input)
       await checkBriefSnapshot(c.name, input)
+      await checkCustomerReport(c.name, input)
     })
   }
 
@@ -1474,17 +1516,38 @@ describe('Report-Snapshots der Referenzfälle', () => {
     expect(deviceNotesError(shown, alone)).toBe('Der Hinweiskasten steht allein')
   })
 
+  it('Hinweiskasten: rutscht mit den Punkten der Empfehlung auf die nächste Seite', async () => {
+    const c = CASES.find((x) => x.name.endsWith('eigener-vertrag-datum-geraetehinweise'))!
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(c.runAt) })
+    const { input } = await buildCaseInput(c)
+    const { analysis } = input
+    const entry = analysis.perBattery.find((e) => e.battery.id === analysis.recommendation!.batteryId)!
+    entry.warnings = [...entry.warnings, 'Zusätzlicher Hinweis eins.', 'Zusätzlicher Hinweis zwei.']
+    const file = path.join(mkdtempSync(path.join(tmpdir(), 'report-snapshot-')), 'hinweise.pdf')
+    const pdfText = await renderPdfText(input, file, 'geraetehinweise-zwei-mehr')
+    const pages = pdfText.split('\f')
+    const at = pages.findIndex((page) => DEVICE_NOTES.test(page))
+    expect(pages[at]).toContain('Zusätzlicher Hinweis zwei.')
+    expect(deviceNotesError(reportInputForDisplay(input), pdfText)).toBeNull()
+    // Der Kasten passt nicht mehr auf die erste Seite des Kapitels: er steht mit den Punkten dahinter.
+    expect(pages[at]).not.toContain(RECOMMENDATION_SECTION.title)
+  })
+
   it('Kontrollwerte des Kostenmodells: jeder gehört zu einem Fall dieser Datei', () => {
     expect(CASES.map((c) => c.name)).toEqual(
       expect.arrayContaining([...Object.keys(SUMMARY_CONTROLS), ...Object.keys(PEAK_FEE_SENTENCES)]),
     )
     const names = [...CASES, ...RENDER_REQUEST_CASES, ...BRIEF_ONLY_CASES].map((c) => c.name)
     expect(names).toEqual(expect.arrayContaining(Object.keys(COST_CONTROLS)))
+    const all = [...names, ...Object.values(BRIEF_SYNTHETIC)]
+    expect(all).toEqual(expect.arrayContaining(Object.keys(REPORT_PAGES)))
+    expect(Object.keys(REPORT_PAGES)).toEqual(expect.arrayContaining(Object.keys(REPORT_CONTROLS)))
   })
 
   for (const [source, name] of Object.entries(BRIEF_SYNTHETIC)) {
-    it(`Kurzfassung ${name}: PDF-Text unverändert`, async () => {
+    it(`Kurzfassung und Bericht ${name}: PDF-Text unverändert`, async () => {
       await checkBriefSnapshot(name, EXECUTIVE_SUMMARY_CASES[source]!)
+      await checkCustomerReport(name, EXECUTIVE_SUMMARY_CASES[source]!)
     })
   }
 

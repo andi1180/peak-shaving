@@ -10,6 +10,7 @@ pnpm --filter website report:snapshots                          # vergleichen
 REPORT_SNAPSHOT_UPDATE=1 pnpm --filter website report:snapshots # neu schreiben
 REPORT_PDF_DIR=<Ordner> pnpm --filter website report:snapshots  # PDFs des vollen Reports ablegen (ohne Diagramme)
 CUSTOMER_BRIEF_PDF_DIR=<Ordner> …                               # dasselbe für die Kurzfassung
+CUSTOMER_REPORT_PDF_DIR=<Ordner> …                              # dasselbe für den Bericht
 ```
 
 Nicht in `pnpm test` (braucht `pdftotext`/poppler); in CI läuft er als eigener Pflicht-Job
@@ -103,3 +104,8 @@ unbekannten Muster ist ein Fehler. `.screen.html` ist von PDF-Seiten nicht betro
 Die Zeile `Info: N Zeile(n) nur im Leerraum verschoben` zählt, was roh abweicht und nur normalisiert
 gleich ist (mit den ersten 10 Fundstellen). Sie ist kein Fehler; eine hohe Zahl auf Seiten, deren
 Fusszeile sich nicht in der Länge geändert hat, ist trotzdem einen Blick wert.
+
+**Bericht (`*.bericht.txt`):** wird für ALLE Fälle erzeugt und geprüft (Seiten wie in der Seitenliste, nichts läuft
+über, Inhaltsverzeichnis, gleiche Zahlen wie in der Kurzfassung); einen Text-Snapshot haben die 19 Fälle aus
+`REPORT_PAGES` (`customer-report-controls.ts`). Dort stehen auch die Kontrollwerte — eine Abweichung ist ein Befund,
+kein Anlass, sie anzupassen.

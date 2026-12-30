@@ -976,3 +976,14 @@ Gilt für alle Reports. Nur Text und Umbruch, keine Zahl ändert sich; Vordersei
 - **Kostenverlauf:** Die Unterschrift sagt, dass nur steht, was der Speicher ändert — gestrichelt der Leistungspreis, durchgezogen ab der Investition (mit Förderung „nach Förderung").
 - **Tagesbild:** Im Modus `measured_peaks` heisst der Tag „Beispiel für eine abgefangene Spitze", weil die Engine ihn aus dem Lastgang nach PV-Abzug wählt. Achse alle drei vollen Stunden Ortszeit, auf schmalem Bildschirm alle sechs.
 - **Prüfung:** `deviceNotesError` und `PEAK_FEE_SENTENCES` in den Report-Snapshots; Diagrammtexte in `detail.test.ts`, `ways.test.ts`, `energy-flow-day.test.ts` (die Snapshots rendern ohne Diagramme).
+
+### Bericht (30.12.2026) — Grundgerüst
+
+Drittes PDF neben Kurzfassung und vollem Report, für alle Reports, höchstens 10 Seiten. **Stand PR 3a: ohne Knopf, nur in Tests erreichbar.** Es fehlen PV-Anlage, Speicher, Stromtarif, Ausblick, Annahmen und der Knopf (PR 3b). Kurzfassung und voller Report sind unverändert.
+- **Keine zweite Rechnung:** `customer-report.ts` liest `buildCustomerBrief` und das Kostenmodell auf dem Eingang nach `reportInputForDisplay`. Derselbe Betrag sieht in Kurzfassung und Bericht gleich aus, Summen sind die der gezeigten Zahlen.
+- **Aufbau:** Jedes Kapitel ist genau eine Seite. Die Seitenliste (`report.pages`) steht vor dem Rendern fest, das Inhaltsverzeichnis liest sie. Ein neues Kapitel ist ein Eintrag in der Seitenliste und einer in `CHAPTERS` (`customer-report-document.tsx`). Abstände und Diagramme wachsen in Stufen, bis die Seite gefüllt ist (`customerReportPageFill`).
+- **„Das Wichtigste auf einer Seite" (immer):** ein Satz, Wasserfall oder Balken der Kurzfassung, die Tabelle „Was Sie zahlen und was Sie bekommen" (nur mit Anschaffung, vor Förderung und Steuer), „Unser Vorschlag"; ohne eigene Kostenseite auch der Ring.
+- **„Ihre Stromkosten heute"** (geplante PV oder Speicher, und Kostenteile oder Stromspitzen): Ring, Cent je Kilowattstunde, Tabelle „was Sie damit bezahlen / das senkt", Stromspitzen. Ohne Kostenteile heisst die Seite „Ihre Stromspitzen". Der Verbrauch ist Netzbezug plus Eigenverbrauch der geplanten PV; bei hochgerechnetem Jahr entfällt der Satz, weil der Verbrauch der ergänzten Monate nicht im Ergebnis steht.
+- **„Die Gesamtrechnung"** (eine Anlage: „Die Rechnung"; mit zwei Anlagen, Steuer, Förderung oder Förderhinweis): Schritt-Tabelle und Endergebnis der Kurzfassung, darunter der Rückfluss auf der Basis des Endergebnisses, auch bei einer Anlage.
+- **Wortschatz** wie in der Kurzfassung; einzige Ausnahme ist „Leistungspreis" in der Tabelle der Kostenteile.
+- **Prüfung:** `customer-report.test.ts`, `test/customer-report-checks.ts` und die Report-Snapshots (`*.bericht.txt`, Kontrollwerte in `customer-report-controls.ts`).

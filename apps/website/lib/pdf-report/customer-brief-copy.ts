@@ -153,7 +153,7 @@ export type CustomerBriefCopy = {
   }
 }
 
-const number = (value: number, digits = 0) =>
+export const number = (value: number, digits = 0) =>
   new Intl.NumberFormat('de-DE', { maximumFractionDigits: digits }).format(value)
 
 /** „27.137 €" — auf den Euro, Minus als „−". */
@@ -172,13 +172,13 @@ const isOne = (years: number) => yearsNumber(years) === '1'
 export const yearsDative = (years: number) =>
   `${yearsNumber(years)} ${isOne(years) ? 'Jahr' : 'Jahren'}`
 /** „+5.986 €" bzw. „−6.242 €" — auf den Euro, mit Vorzeichen. */
-const signedEur = (eur: number) => (Math.round(eur) > 0 ? `+${exactEur(eur)}` : exactEur(eur))
+export const signedEur = (eur: number) => (Math.round(eur) > 0 ? `+${exactEur(eur)}` : exactEur(eur))
 
 const qualifierOf = (upperBound: boolean) => (upperBound ? 'bis zu' : 'rund')
 const atLeastSuffix = (atLeast: boolean) => (atLeast ? ' frühestens' : '')
 const unitOf = (years: number) => (isOne(years) ? 'Jahr' : 'Jahren')
 /** „innerhalb von 10 Jahren", „nach 1 Jahr". */
-const horizonDative = (years: number) => `${years} ${years === 1 ? 'Jahr' : 'Jahren'}`
+export const horizonDative = (years: number) => `${years} ${years === 1 ? 'Jahr' : 'Jahren'}`
 const joinAnd = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} und ${items.at(-1)}`
 
@@ -208,10 +208,10 @@ function pageTitleOf(b: CustomerBrief): string {
 }
 
 const AFTER_LINE = 'Danach bleibt die Ersparnis Ihnen, Jahr für Jahr.'
-const plain = (text: string): BriefRun => ({ text, bold: false })
-const strong = (text: string): BriefRun => ({ text, bold: true })
+export const plain = (text: string): BriefRun => ({ text, bold: false })
+export const strong = (text: string): BriefRun => ({ text, bold: true })
 
-const NONE_SENTENCE = {
+export const NONE_SENTENCE = {
   cheap: 'Ihr Tarif ist schon günstig. Wir haben keine Maßnahme gefunden, die sich lohnt.',
   'not-compared':
     'Mit den heutigen Daten finden wir für Sie keine Ersparnis. Einen Tarifvergleich konnten wir nicht rechnen.',
@@ -310,7 +310,7 @@ function heroOf(b: CustomerBrief): BriefHeroCopy {
 
 // ── Stromkosten ─────────────────────────────────────────────────────────────────────────────────
 
-const WITHOUT_FEE = 'ohne Gebühr für Stromspitzen'
+export const WITHOUT_FEE = 'ohne Gebühr für Stromspitzen'
 
 const STAGE_NAME: Record<CostStageId, string> = {
   contract: 'Neuer Vertragspreis',
@@ -424,7 +424,7 @@ function costsOf(b: CustomerBrief): BriefCostsCopy | null {
   }
 }
 
-const PART_LABEL: Record<CostPartKey, string> = {
+export const PART_LABEL: Record<CostPartKey, string> = {
   energy: 'Energie',
   grid: 'Netz',
   peaks: 'Stromspitzen',
@@ -628,13 +628,16 @@ function plantOf(
     payback: chart ? paybackCopyOf(chart, m.shownInvestmentEur, null) : null,
     noChart: chart
       ? null
-      : `Die Rückzahlung dauert länger als ${Math.max(PAYBACK_CHART_LIMIT_YEARS, m.horizonYears)} Jahre. Deshalb zeigen wir hier kein Diagramm.`,
+      : noPaybackChart(m.horizonYears),
   }
 }
 
-const PAYBACK_TITLE = 'So kommt das Geld zurück'
+export const noPaybackChart = (horizonYears: number) =>
+  `Die Rückzahlung dauert länger als ${Math.max(PAYBACK_CHART_LIMIT_YEARS, horizonYears)} Jahre. Deshalb zeigen wir hier kein Diagramm.`
 
-function paybackCopyOf(
+export const PAYBACK_TITLE = 'So kommt das Geld zurück'
+
+export function paybackCopyOf(
   p: NonNullable<CustomerBrief['payback']>,
   shownInvestmentEur: number,
   subtitle: string | null,
@@ -688,7 +691,7 @@ function asideOf(b: CustomerBrief): CustomerBriefCopy['aside'] {
   }
 }
 
-const PLANT_NAME = { pv: 'PV-Anlage', storage: 'Speicher' } as const
+export const PLANT_NAME = { pv: 'PV-Anlage', storage: 'Speicher' } as const
 
 function ringOf(b: CustomerBrief): CustomerBriefCopy['ring'] {
   const r = b.ring
@@ -750,7 +753,7 @@ function noteSentence(note: string): string {
   return /[.!?…]$/.test(note) ? note : `${note}.`
 }
 
-const paybackText = (years: number) =>
+export const paybackText = (years: number) =>
   Number.isFinite(years) ? yearsDative(years) : 'rechnet sich nicht'
 const sum = (values: number[]) => values.reduce((a, v) => a + v, 0)
 
@@ -1025,16 +1028,18 @@ export function customerBriefCopy(b: CustomerBrief): CustomerBriefCopy {
   }
 }
 
+/** Alle Zeichenketten eines Textmodells. */
+export const textsIn = (value: unknown): string[] =>
+  typeof value === 'string'
+    ? [value]
+    : Array.isArray(value)
+      ? value.flatMap(textsIn)
+      : value !== null && typeof value === 'object'
+        ? Object.values(value).flatMap(textsIn)
+        : []
+
 /** Jeder Text der Kurzfassung als eine Zeichenkette — für den Wortschatz-Test. */
 export function customerBriefTexts(copy: CustomerBriefCopy): { body: string; footnotes: string } {
   const { footnotes, ...body } = copy
-  const collect = (value: unknown): string[] =>
-    typeof value === 'string'
-      ? [value]
-      : Array.isArray(value)
-        ? value.flatMap(collect)
-        : value !== null && typeof value === 'object'
-          ? Object.values(value).flatMap(collect)
-          : []
-  return { body: collect(body).join(' '), footnotes: collect(footnotes).join(' ') }
+  return { body: textsIn(body).join(' '), footnotes: textsIn(footnotes).join(' ') }
 }

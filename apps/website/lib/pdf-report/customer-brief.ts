@@ -636,9 +636,11 @@ function stepsOf(
   }
 }
 
-/** Beide Anlagen zusammen auf der Basis des Endergebnisses; jeder Punkt ist das Netto bis zu diesem Jahr. */
-function totalPaybackOf(measures: BriefMeasure[], steps: BriefSteps): BriefPaybackChart | null {
-  if (measures.length < 2) return null
+/** Alle Anlagen zusammen auf der Basis des Endergebnisses; jeder Punkt ist das Netto bis zu diesem Jahr. */
+export function resultPaybackOf(
+  measures: BriefMeasure[],
+  steps: BriefSteps,
+): BriefPaybackChart | null {
   const years = chartYearsOf(steps.result.years, steps.result.horizonYears)
   if (years === null) return null
   const plants = measures.map((m) => ({
@@ -778,7 +780,7 @@ export function buildCustomerBrief(input: PdfReportInput): CustomerBrief {
     second,
     payback: measure ? paybackOf(measure) : null,
     secondPayback: second ? paybackOf(second) : null,
-    totalPayback: steps ? totalPaybackOf(measures, steps) : null,
+    totalPayback: steps && measures.length > 1 ? resultPaybackOf(measures, steps) : null,
     peaks: peaksOf(input, s, purchase),
     ring: c === 'both' && priceTable ? bothRingOf(pv!, storage!) : null,
     storageAside: offered

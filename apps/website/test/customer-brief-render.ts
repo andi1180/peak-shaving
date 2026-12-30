@@ -11,7 +11,7 @@ import {
 } from '@/lib/pdf-report/customer-brief-document'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
 
-const EMBLEM = path.resolve(import.meta.dirname, '../public/brand/coolin-emblem.png')
+export const EMBLEM = path.resolve(import.meta.dirname, '../public/brand/coolin-emblem.png')
 const FONT_DIR = path.resolve(import.meta.dirname, '../public/report-fonts')
 Font.register({
   family: 'Inter',

@@ -84,6 +84,7 @@ import {
   type SavingsDonut,
 } from './savings-donut'
 import { buildMonthlyPeaksChapter, MONTHLY_PEAKS_TABLE_ID } from './monthly-peaks'
+import { NavyLockup } from './navy-lockup'
 import { buildOutlookChapter, OUTLOOK_TABLE_ID } from './outlook'
 import { OutlookChart } from './outlook-chart'
 import { buildPlannedPvChapter } from './planned-pv'
@@ -314,38 +315,6 @@ const styles = StyleSheet.create({
     paddingBottom: 52,
     paddingLeft: PDF_LAYOUT.pageHorizontal,
     paddingRight: PDF_LAYOUT.pageHorizontal,
-  },
-
-  /*
-   * Die Wortmarke oben auf Navy — das Gegenstück zur Kopfzeile der Inhaltsseiten, nur grösser.
-   *
-   * ⚠ DAS EMBLEM SITZT AUF EINER WEISSEN KACHEL, und das ist kein Dekor: seine eigene Fläche ist
-   * gemessen `#112555` und damit fast dieselbe Farbe wie `navy` (#18336f). Direkt aufgelegt löste
-   * sich seine Kontur auf, und übrig blieben schwebende weisse Striche. Die Kachel macht daraus
-   * eine Bildmarke mit Rand.
-   */
-  navyLockup: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  navyTile: {
-    width: 64,
-    height: 64,
-    backgroundColor: PDF_COLORS.onNavy,
-    borderRadius: 12,
-    padding: 7,
-  },
-  navyMark: { width: '100%', height: '100%' },
-  navyWordmark: {
-    ...LEADING,
-    fontSize: 17,
-    fontWeight: 700,
-    color: PDF_COLORS.onNavy,
-    letterSpacing: 1.6,
-  },
-  navyWordmarkSub: {
-    ...LEADING,
-    marginTop: 3,
-    fontSize: PDF_TYPE.small,
-    color: PDF_COLORS.onNavyMuted,
-    letterSpacing: 0.6,
   },
 
   /* Deckblatt */
@@ -1182,29 +1151,7 @@ function PageFurniture({ sink, docLabel }: { sink: PageNumberSink; docLabel: str
   )
 }
 
-/**
- * Die Wortmarke auf den zwei navyfarbenen Seiten — Emblem auf weisser Kachel plus Schriftzug.
- *
- * EIN Baustein für Deck- UND Abschlussseite: zwei Fassungen derselben Marke auf zwei Seiten
- * desselben Dokuments wären der Unterschied, den niemand beabsichtigt und jeder sieht.
- */
-function NavyLockup() {
-  return (
-    <View style={styles.navyLockup}>
-      {/*
-        Die BESTEHENDE Emblem-Datei aus `public/brand/` — dieselbe, die Kopfzeile und CSS-Druck
-        benutzen, kein zweites Bild.
-      */}
-      <View style={styles.navyTile}>
-        <Image src="/brand/coolin-emblem.png" style={styles.navyMark} />
-      </View>
-      <View>
-        <Text style={styles.navyWordmark}>{PRINT_COMPANY.name}</Text>
-        <Text style={styles.navyWordmarkSub}>Peak Shaving &amp; Speicher-Wirtschaftlichkeit</Text>
-      </View>
-    </View>
-  )
-}
+const REPORT_TAGLINE = 'Peak Shaving & Speicher-Wirtschaftlichkeit'
 
 /**
  * Das Deckblatt — vollflächig Navy, weisse Typografie.
@@ -1234,7 +1181,7 @@ function Cover({ input }: { input: PdfReportInput }) {
 
   return (
     <>
-      <NavyLockup />
+      <NavyLockup tagline={REPORT_TAGLINE} />
       <View style={styles.coverBody}>
         <View style={styles.coverRule} />
         <Text style={styles.coverTitle}>{input.title}</Text>
@@ -1317,7 +1264,7 @@ function Cover({ input }: { input: PdfReportInput }) {
 function Outro({ input }: { input: PdfReportInput }) {
   return (
     <>
-      <NavyLockup />
+      <NavyLockup tagline={REPORT_TAGLINE} />
       <View style={styles.outroBody}>
         <View style={styles.coverRule} />
         <Text style={styles.outroHeadline}>Sprechen wir über Ihre Zahlen.</Text>

@@ -21,6 +21,7 @@ import {
   Ring,
   Swatch,
 } from './customer-brief-charts'
+import { ProposalList, proposalListH } from './customer-brief-proposal'
 import {
   BOX_TINT,
   BRIEF_CONTENT_WIDTH,
@@ -240,29 +241,12 @@ export function Hero({ hero }: { hero: BriefHeroCopy }) {
 const RING_TODAY = 98
 const TODAY_W = 246
 const PROPOSAL_X = 268
-const NUMBER_W = 26
-const NUMBER_CIRCLE = 18
-const ITEM_GAP = 8
 const LEGEND_PT = 10.5
 const LEGEND_ROW = 19.5
 
 const proposalWidth = (withRing: boolean) => (withRing ? W - PROPOSAL_X : W)
-const itemH = (item: { lead: string; text: string }, width: number) =>
-  Math.max(
-    NUMBER_CIRCLE,
-    linesOf(`${item.lead} ${item.text}`, TEXT_PT, width - NUMBER_W) * TEXT_PT * 1.4,
-  )
-
-function proposalH(copy: CustomerBriefCopy): number {
-  const width = proposalWidth(copy.composition !== null)
-  const { items } = copy.proposal
-  return (
-    SECTION_H +
-    8 +
-    items.reduce((sum, item) => sum + itemH(item, width), 0) +
-    (items.length - 1) * ITEM_GAP
-  )
-}
+const proposalH = (copy: CustomerBriefCopy) =>
+  proposalListH(copy.proposal, proposalWidth(copy.composition !== null))
 
 const compositionH = (c: NonNullable<CustomerBriefCopy['composition']>) =>
   SECTION_H +
@@ -348,38 +332,7 @@ export function TodayBlock({ copy, brief }: { copy: CustomerBriefCopy; brief: Cu
         </View>
       )}
       <View style={{ width }}>
-        <Text style={{ ...sectionTitle, marginBottom: 8 }}>{copy.proposal.title}</Text>
-        {copy.proposal.items.map((item, i) => (
-          <View
-            key={item.lead}
-            style={{
-              flexDirection: 'row',
-              marginBottom: i < copy.proposal.items.length - 1 ? ITEM_GAP : 0,
-            }}
-          >
-            <View
-              style={{
-                width: NUMBER_CIRCLE,
-                height: NUMBER_CIRCLE,
-                borderRadius: NUMBER_CIRCLE / 2,
-                backgroundColor: ROW_TINT,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginRight: NUMBER_W - NUMBER_CIRCLE,
-              }}
-            >
-              <Text
-                style={{ fontSize: 10, lineHeight: 1, fontWeight: 700, color: PDF_COLORS.accent }}
-              >
-                {String(i + 1)}
-              </Text>
-            </View>
-            <Text style={{ ...text(TEXT_PT), width: width - NUMBER_W }}>
-              <Text style={{ fontWeight: 700, color: PDF_COLORS.ink }}>{item.lead}</Text>{' '}
-              {item.text}
-            </Text>
-          </View>
-        ))}
+        <ProposalList proposal={copy.proposal} width={width} />
       </View>
     </View>
   )
