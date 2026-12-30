@@ -30,6 +30,7 @@ import {
   readPriceBasisField,
   readStoredInvoiceExtractions,
 } from './invoice-extractions'
+import { evaluatedFrom } from './evaluated-period'
 import { mergeInvoiceDraft } from './invoice-field-choices'
 import { consumptionForInvoiceMerge } from './invoice-field-choices-server'
 import { readKnownOperatorIdsForProject } from './grid-operators'
@@ -338,6 +339,8 @@ function austriaCalendarDate(value: Date): string {
  * aus — es stünde eine plausible Zahl im Feld. Dieselbe Fehlerklasse, die `analysis-window.ts`
  * (Regel B) für den Rechner beschreibt.
  *
+ * `coveredFrom` ist der Beginn des AUSGEWERTETEN Zeitraums (`evaluatedFrom`), nicht der Datei.
+ *
  * Ohne Lastgang-Zeitraum gilt HEUTE. Das ist die ehrlichere Annahme als ein erfundenes Datum: wer
  * ohne Verbrauchsgrundlage Tarifwerte einträgt, meint den heute gültigen Stand.
  */
@@ -462,7 +465,7 @@ export async function lookupGridTariffDefaultsAction(
   )
   if (!point) return { formError: MANUAL_TARIFF_NOT_FOUND }
 
-  const stichtag = tariffStichtag(point.coveredFrom, new Date())
+  const stichtag = tariffStichtag(evaluatedFrom(point), new Date())
 
   // Ohne lesbares Projektland kein Vorschlag: ein AT-Satz für ein DE-Projekt wäre schlimmer als keiner.
   const projectRes = await supabase.rpc('admin_get_project', { p_id: projectId })

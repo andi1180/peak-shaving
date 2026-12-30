@@ -18,6 +18,8 @@ export type { OwnTariffContext, OwnTariffStorageField } from './own-tariff-stora
 // Paket-Index nicht erreichbar (Bestandsaufnahme §5.2) — hier ohne Verhaltensänderung nachgezogen.
 // `estimateAnnualConsumption` ist die zweite, GENAUERE Rechnung daneben, nicht ihr Ersatz.
 export { DAYS_PER_YEAR, annualizationFactor, coveredDaysOf } from './annualization'
+// Mehr als 365 Tage: vor der Rechnung auf die letzten 365 Tage kürzen.
+export { evaluationPeriodOf, loadInPeriod, loadOfLastYear, readingsInPeriod } from './last-year'
 export { WINTER_REFERENCE_MONTHS, estimateAnnualConsumption } from './annual-consumption'
 export type {
   AnnualConsumptionEstimate,

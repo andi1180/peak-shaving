@@ -159,3 +159,70 @@ export function standardProfileYear(now: Date): number {
    */
   return Math.max(anchorYear, now.getUTCFullYear() - 1)
 }
+
+/** Bezugslänge „ein Jahr" in Tagen; Schaltjahre werden bewusst nicht unterschieden. */
+export const DAYS_PER_YEAR = 365
+
+const DAY_MS = 86_400_000
+const HOUR_MS = 3_600_000
+
+/** Zeitraum eines Lastgangs, HALBOFFEN: `toIso` ist das Ende des letzten Intervalls. */
+export type MeasuredPeriod = { fromIso: string; toIso: string }
+
+/** Abgedeckte Tage, gerundet — bei lückenlosem Raster dieselbe Zahl wie `coveredDaysOf` (engine). */
+export function measuredPeriodDays({ fromIso, toIso }: MeasuredPeriod): number {
+  return Math.round((Date.parse(toIso) - Date.parse(fromIso)) / DAY_MS)
+}
+
+/**
+ * Die letzten 365 Tage eines Zeitraums, oder `null`, wenn er gerundet höchstens 365 Tage abdeckt.
+ * Neuer Beginn ist die späteste lokale Mitternacht, ab der bis zum Ende gerundet noch 365 Tage
+ * bleiben. EINE Regel für den Analyse-Lauf, den öffentlichen Rechner und die Admin-Anzeige.
+ */
+export function lastYearPeriod(period: MeasuredPeriod, timeZone: string): MeasuredPeriod | null {
+  if (!(measuredPeriodDays(period) > DAYS_PER_YEAR)) return null
+  const latestStartMs = Date.parse(period.toIso) - (DAYS_PER_YEAR - 0.5) * DAY_MS
+  const from = (ms: number) => ({ fromIso: new Date(ms).toISOString(), toIso: period.toIso })
+  const fromMs = localMidnightMs(latestStartMs, timeZone)
+  /*
+   * Beginnt das Jahr am 25-Stunden-Tag der Herbstumstellung und endet es zwischen 11 und 12 Uhr,
+   * ergibt keine Mitternacht 365 Tage (diese 366, die nächste 364). Dann zählt das volle Jahr mehr
+   * als der ganze Tag: Beginn eine Stunde später.
+   */
+  return measuredPeriodDays(from(fromMs)) > DAYS_PER_YEAR ? from(fromMs + HOUR_MS) : from(fromMs)
+}
+
+/** Erster und letzter lokaler Kalendertag eines Zeitraums als `TT.MM.JJJJ`. */
+export function measuredPeriodDates(
+  { fromIso, toIso }: MeasuredPeriod,
+  timeZone: string,
+): { from: string; to: string } {
+  const german = (iso: string) => localDate(iso, timeZone).split('-').reverse().join('.')
+  return { from: german(fromIso), to: german(new Date(Date.parse(toIso) - 1).toISOString()) }
+}
+
+/** Beginn des lokalen Kalendertags, in dem `ms` liegt. */
+function localMidnightMs(ms: number, timeZone: string): number {
+  const wall = Date.parse(`${localDate(new Date(ms).toISOString(), timeZone)}T00:00:00Z`)
+  // Zwei Schritte, damit der Versatz auch nahe einer Zeitumstellung der der Mitternacht ist.
+  const guess = wall - utcOffsetMs(wall, timeZone)
+  return wall - utcOffsetMs(guess, timeZone)
+}
+
+function utcOffsetMs(ms: number, timeZone: string): number {
+  const fields: Record<string, number> = {}
+  for (const { type, value } of new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+  }).formatToParts(new Date(ms))) {
+    if (type !== 'literal') fields[type] = Number(value)
+  }
+  const { year, month, day, hour, minute, second } = fields
+  return Date.UTC(year!, month! - 1, day!, hour!, minute!, second!) - ms
+}

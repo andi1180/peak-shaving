@@ -1,4 +1,4 @@
-import type { LoadProfile } from 'shared'
+import { DAYS_PER_YEAR, type LoadProfile } from 'shared'
 
 /**
  * Jahres-Hochrechnung der ENERGIE-Ersparnis bei Teilzeitraum-Lastgängen (§3.7).
@@ -42,8 +42,8 @@ import type { LoadProfile } from 'shared'
  * Ableitung nicht still auseinanderlaufen kann.
  */
 
-/** Bezugslänge der Hochrechnung. Kalendarische Schaltjahre werden bewusst nicht unterschieden — s. `annualizationFactor`. */
-export const DAYS_PER_YEAR = 365
+/** Bezugslänge der Hochrechnung (`shared`) — dieselbe Zahl, auf die ein längerer Lastgang gekürzt wird. */
+export { DAYS_PER_YEAR }
 
 /**
  * Abgedeckte Tage, abgeleitet aus dem lückenlosen Intervall-Gitter des Profils — dieselbe Formel
@@ -63,9 +63,9 @@ export function coveredDaysOf(loadProfile: LoadProfile): number {
  *    ab (`standard-profile/h0.ts`); eine Hochrechnung wäre dort entweder wirkungslos oder sie
  *    verstärkte einen Erzeugungsfehler. Der Fall wird deshalb an der HERKUNFT ausgeschlossen und
  *    nicht bloss über die Tageszahl — dieselbe Trennlinie, an der `peakShavingBlockers` entscheidet.
- *  • `coveredDays >= 365` — es wird nie nach UNTEN skaliert. Ein 366-Tage-Lastgang (Schaltjahr,
- *    oder ein Export mit Überhang) trägt eher etwas zu viel als zu wenig; ihn zu schrumpfen wäre
- *    eine Korrektur an einer Zahl, die auf echter Messung beruht, zugunsten einer Konvention.
+ *  • `coveredDays >= 365` — es wird nie nach UNTEN skaliert. Mehr als 365 Tage kommen hier nicht an:
+ *    ein längerer Lastgang wird vor der Rechnung auf die letzten 365 Tage gekürzt (`last-year.ts`),
+ *    also auf echte Messwerte eines Jahres statt auf eine heruntergerechnete Summe.
  *  • `coveredDays <= 0` — leeres/unbrauchbares Profil; die Division ergäbe `Infinity`.
  */
 export function annualizationFactor(loadProfile: LoadProfile): number {

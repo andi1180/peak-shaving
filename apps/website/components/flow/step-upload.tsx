@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { AlertTriangle, ArrowRight, ShieldCheck, XCircle } from 'lucide-react'
-import { parseLoadProfile } from 'engine'
 import type { ColumnMapping, Detection, Unit, ValueColumnInfo } from 'engine'
 import { parseErrorMessage } from 'shared'
 
@@ -11,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { rejectIfBeforeAnchor } from '@/lib/anchor-rule'
 import { readForParsing, type ParseInput } from '@/lib/file-input'
+import { readUploadedLoadProfile } from '@/lib/uploaded-load-profile'
 import { cn } from '@/lib/utils'
 import { FileDrop } from './file-drop'
 import { InvoiceScanPanel } from './invoice-scan-panel'
@@ -136,7 +136,7 @@ export function StepUpload({
     setMappingError(null)
 
     const input = await readForParsing(file)
-    const outcome = parseLoadProfile(input)
+    const outcome = readUploadedLoadProfile(input)
 
     if (outcome.ok) {
       // Delta 15, Regel B — VOR jeder Übernahme in den Flow.
@@ -183,7 +183,7 @@ export function StepUpload({
   function handleMappingConfirm(columns: ColumnMapping, unit: Unit | undefined) {
     if (!mapping) return
     setMappingError(null)
-    const outcome = parseLoadProfile(mapping.input, { columns, unit })
+    const outcome = readUploadedLoadProfile(mapping.input, { columns, unit })
     if (outcome.ok) {
       // Delta 15, Regel B — auch hier, und nicht nur im stillen Pfad: die bestätigte Zuordnung
       // erzeugt denselben Lastgang, und eine Regel, die nur einen von zwei Wegen abdeckt, ist keine.

@@ -4,11 +4,14 @@ import {
   AnalysisRefusedError,
   computeAnalysis,
   detectPvOutageMonths,
+  evaluationPeriodOf,
+  loadInPeriod,
   mapDraftToExistingBatteryInput,
   mapDraftToTariffParams,
   parseLoadProfile,
   parsePvProfile,
   pvGeneratorEligibility,
+  readingsInPeriod,
   utcMsToLocalFields,
   type CalculatorPayload,
   type ComputeAnalysisOptions,
@@ -56,6 +59,7 @@ import {
   type Country,
   type IntervalFileKind,
   type LoadProfile,
+  type MeasuredPeriod,
   type MonthlyCostComparison,
   type RatesAsOfGap,
   type RatesAsOfInfo,
@@ -386,8 +390,15 @@ export async function runAnalysisFromMeteringPointDraft(
     )
   }
 
-  // Bytec S9-3b: Anlagenberichte ergänzen die Einspeisung — ab hier ist `parsed` der gerechnete Lastgang.
-  const parsed = await combineLoadWithExportReports(point.draft, outcome, ports.readDocument)
+  // Anlagenberichte ergänzen die Einspeisung; danach zählt nur der gemeinsame Zeitraum.
+  const wholeLoad = await combineLoadWithExportReports(point.draft, outcome, ports.readDocument)
+  /*
+   * Mehr als 365 Tage werden auf die letzten 365 gekürzt — erst NACH den Anlagenberichten, weil deren
+   * Überlappung kürzer sein kann als die Datei. Ab hier ist `parsed` der gerechnete Lastgang;
+   * `wholeLoad` braucht nur noch die Kopplung der Schätzreihe (Zeitstempel der ganzen Datei).
+   */
+  const evaluationPeriod = evaluationPeriodOf(wholeLoad.profile)
+  const parsed = loadInPeriod(wholeLoad, evaluationPeriod)
 
   /*
    * ⚠ DIE NICHT GESETZTEN FELDER SIND DIE AUSSAGE DIESES WEGS. `estimatedPv` bleibt `undefined`
@@ -466,7 +477,11 @@ export async function runAnalysisFromMeteringPointDraft(
   const generatedSeries =
     generatedSeriesDocumentId === null || !(pvCoupling.offered || pvIsAlreadyInProfile)
       ? null
-      : await readCoupledGeneratedPvSeries(ports, generatedSeriesDocumentId, parsed)
+      : await readCoupledGeneratedPvSeries(ports, generatedSeriesDocumentId, {
+          whole: wholeLoad.profile,
+          period: evaluationPeriod,
+          dataQuality: parsed.dataQuality,
+        })
 
   /*
    * ⚠ DIE GEKOPPELTE FASSUNG GILT NUR BEI ERLAUBTEM ABZUG. Alles, was an dieser Variablen hängt —
@@ -532,7 +547,7 @@ export async function runAnalysisFromMeteringPointDraft(
     tariff: mapDraftToTariffParams(tariffDraft, { ...options, hasDemandTiers }),
     load: {
       fileName: document.fileName,
-      // ⚠ Die `dataQuality` bleibt die des URSPRUNGSLASTGANGS: die Kopplung legt Werte auf
+      // ⚠ Die `dataQuality` bleibt die des ungekoppelten Lastgangs: die Kopplung legt Werte auf
       // dieselben Zeitstempel, sie verändert weder Abdeckung noch Lücken.
       profile: loadProfile,
       dataQuality: appendWarnings(parsed.dataQuality, [existingBattery.warning, couplingWarning]),
@@ -943,11 +958,14 @@ export function tariffPricingSubject(
  * `timestamp_mismatch`) und wird hier weder abgefangen noch in eine Warnung umgeformt: er heisst,
  * dass die Reihe zu einem ANDEREN Lastgang gehört — typisch nach einer ersetzten Lastgang-Datei.
  * Als Warnung neben einem Ergebnis stünde eine um Stunden verschobene Erzeugung in jeder Zahl.
+ *
+ * ⚠ Gekoppelt wird mit dem GANZEN Lastgang (die Reihe trägt dessen Zeitstempel), erst danach werden
+ * beide Reihen auf den ausgewerteten Zeitraum gekürzt.
  */
 async function readCoupledGeneratedPvSeries(
   ports: MeteringPointAnalysisPorts,
   documentId: string,
-  consumption: { profile: LoadProfile; dataQuality: DataQuality },
+  load: { whole: LoadProfile; period: MeasuredPeriod | null; dataQuality: DataQuality },
 ): Promise<{ profile: LoadProfile; pv: ParsedPv; metadata: EstimatedPvSeriesMetadata }> {
   const file = await readParsableDocument(ports, documentId, {
     label: 'geschätzte PV-Erzeugungsreihe',
@@ -958,21 +976,25 @@ async function readCoupledGeneratedPvSeries(
   // Unsere eigene JSON-Datei — der Umweg über `readParsableDocument` bringt Grenze und Abbrüche mit.
   const text =
     typeof file.content === 'string' ? file.content : new TextDecoder().decode(file.content)
-  const coupled = coupleGeneratedPvSeries(consumption.profile, readGeneratedPvSeries(text))
+  const coupled = coupleGeneratedPvSeries(load.whole, readGeneratedPvSeries(text))
+  const evaluated = <S extends { readings: { ts: string }[] }>(series: S): S =>
+    load.period === null
+      ? series
+      : { ...series, readings: readingsInPeriod(series.readings, load.period) }
 
   return {
-    profile: coupled.profile,
+    profile: evaluated(coupled.profile),
     pv: {
       fileName: `Geschätzt · PVGIS ${coupled.weatherYears.from}–${coupled.weatherYears.to}`,
-      profile: coupled.pv,
+      profile: evaluated(coupled.pv),
       /*
        * Die erzeugte Reihe trägt DIESELBEN Zeitstempel wie der Lastgang — sie deckt genau dessen
        * Zeitraum ab, hat keine Lücke und braucht keine eigene Warnung. Wortgleich zum Rechner
        * (`pv-design-panel.tsx`).
        */
       dataQuality: {
-        coveredDays: consumption.dataQuality.coveredDays,
-        coveredMonths: consumption.dataQuality.coveredMonths,
+        coveredDays: load.dataQuality.coveredDays,
+        coveredMonths: load.dataQuality.coveredMonths,
         gapsInterpolated: 0,
         largestGapSlots: 0,
         warnings: [],
