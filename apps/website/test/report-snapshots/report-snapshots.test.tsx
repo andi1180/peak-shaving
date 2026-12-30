@@ -55,6 +55,7 @@ import { customerBriefCopy } from '@/lib/pdf-report/customer-brief-copy'
 import { customerBriefLayout, customerBriefPageFill } from '@/lib/pdf-report/customer-brief-document'
 import { buildGeneratedPvSeriesFile } from '../../../../packages/extractors/src/pv-reference/generated-series'
 import * as plannedPv from '../../../../packages/extractors/test/golden/gewerbe-geplante-pv-kappung/fixture'
+import * as lastYear from '../../../../packages/extractors/test/last-year/fixture'
 import { ReportDocument } from '@/lib/pdf-report/document'
 import { dailyPeaksOf } from '@/lib/pdf-report/daily-peaks'
 import { RECOMMENDATION_SECTION } from '@/lib/pdf-report/content'
@@ -166,8 +167,7 @@ const PLANNED_PV_LEVIES = JSON.parse(
 ) as { periods: LevyPeriodInput[] }
 
 /** Die Eingaben des Golden-Falls `gewerbe-geplante-pv-kappung`, aus derselben Fixture. */
-async function plannedPvInputs(): Promise<CaseInputs> {
-  const csv = plannedPv.buildLoadProfileCsv()
+async function plannedPvInputs(csv = plannedPv.buildLoadProfileCsv()): Promise<CaseInputs> {
   const parsed = parseLoadProfile({ content: csv, fileName: 'lastgang.csv' })
   if (!parsed.ok) throw new Error('Lastgang der Golden-Fixture nicht lesbar')
   return {
@@ -204,6 +204,18 @@ const PLANNED_PV: SnapshotCase = {
   priceDisplay: 'net',
   catalogMetaFile: null,
   executiveSummary: 'tarif-und-speicher',
+}
+
+/** Derselbe Fall aus einer Datei über 396 Tage, mit neuem Preis des eigenen Vertrags. */
+const LONG_FILE: SnapshotCase = {
+  ...PLANNED_PV,
+  name: 'lastgang-396-tage',
+  inputs: async () => {
+    const inputs = await plannedPvInputs(lastYear.buildLongCsv())
+    return { ...inputs, pricing: { ...inputs.pricing, spotPrices: lastYear.buildLongSpotPrices() } }
+  },
+  draftPatch: { ...lastYear.OWN_CONTRACT_PLANNED_PV_DRAFT, pvInvestmentEurNet: 145_000 },
+  pricingPatch: { dynamicTariff: AWATTAR_HOURLY_AT_DYNAMIC },
 }
 
 const FESTPREIS_SPEICHER_DRAFT = {
@@ -1374,6 +1386,19 @@ describe('Report-Snapshots der Referenzfälle', () => {
       await checkBriefSnapshot(c.name, input)
     })
   }
+
+  it('Lastgang über 396 Tage: Summen gehen auf, der Hinweis steht in PDF und Bildschirm-Report', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(LONG_FILE.runAt) })
+    const { pdfText, screenHtml, input } = await renderSnapshots(LONG_FILE)
+    const shown = reportInputForDisplay(input)
+    expect(costInvariantErrors(shown)).toEqual([])
+    expect(reportCostErrors(shown)).toEqual([])
+    const hint =
+      'Ihr Lastgang umfasst 396 Tage (31.10.2025–30.11.2026). Ausgewertet sind die letzten 365 Tage ' +
+      '(01.12.2025–30.11.2026), damit „pro Jahr“ genau ein Jahr ist.'
+    expect(pdfText.replace(/\s+/g, ' ')).toContain(hint)
+    expect(screenHtml).toContain(hint)
+  })
 
   it('Kontrollwerte des Kostenmodells: jeder gehört zu einem Fall dieser Datei', () => {
     expect(CASES.map((c) => c.name)).toEqual(expect.arrayContaining(Object.keys(SUMMARY_CONTROLS)))

@@ -5,6 +5,9 @@ import {
   SPOT_PRICE_ANCHOR_DATE,
   SPOT_PRICE_ANCHOR_ISO,
   analysisWindow,
+  lastYearPeriod,
+  measuredPeriodDates,
+  measuredPeriodDays,
   standardProfileYear,
   startsBeforeSpotPriceAnchor,
 } from './analysis-window'
@@ -171,5 +174,61 @@ describe('Delta 8 / 9b-1 — Zeitraum eines synthetischen Standardlastprofils', 
     const tage = ['2026-01-01', '2026-03-17', '2026-08-30', '2026-12-31']
     const jahre = new Set(tage.map((t) => standardProfileYear(new Date(`${t}T12:00:00Z`))))
     expect(jahre.size).toBe(1)
+  })
+})
+
+describe('Die letzten 365 Tage eines Zeitraums', () => {
+  const VIENNA = 'Europe/Vienna'
+  const DAY = 86_400_000
+  /** Zeitraum mit `days` Tagen (auch gebrochen) bis `toIso`. */
+  const ending = (toIso: string, days: number) => ({
+    fromIso: new Date(Date.parse(toIso) - days * DAY).toISOString(),
+    toIso,
+  })
+  const localTime = (iso: string) =>
+    new Intl.DateTimeFormat('de-AT', { timeZone: VIENNA, timeStyle: 'medium' }).format(new Date(iso))
+  const END = '2026-11-30T23:00:00.000Z' // 01.12.2026 00:00 Ortszeit
+
+  it.each([364, 365, 365 + 1 / 96, 365.4])('%d Tage: nichts zu kürzen', (days) => {
+    expect(lastYearPeriod(ending(END, days), VIENNA)).toBeNull()
+  })
+
+  it.each([366, 396, 730])('%d Tage: genau das letzte Jahr, Ende unverändert', (days) => {
+    const period = lastYearPeriod(ending(END, days), VIENNA)!
+    expect(period).toEqual({ fromIso: '2025-11-30T23:00:00.000Z', toIso: END })
+    expect(measuredPeriodDates(period, VIENNA)).toEqual({ from: '01.12.2025', to: '30.11.2026' })
+  })
+
+  it.each([
+    ['mitten am Tag, vormittags', '2026-06-15T07:30:00.000Z'],
+    ['mitten am Tag, nachmittags', '2026-06-15T15:45:00.000Z'],
+    ['am Tag der Umstellung auf Sommerzeit', '2026-03-29T10:00:00.000Z'],
+    ['am Tag nach der Umstellung auf Sommerzeit', '2026-03-29T22:00:00.000Z'],
+    ['ein Jahr nach der Umstellung auf Sommerzeit', '2026-03-30T09:15:00.000Z'],
+    ['in der doppelten Stunde im Herbst', '2026-10-25T00:30:00.000Z'],
+    ['am Tag nach der Umstellung auf Winterzeit', '2026-10-25T23:00:00.000Z'],
+  ])('Ende %s: Beginn ist die späteste passende Mitternacht', (_name, toIso) => {
+    const period = lastYearPeriod(ending(toIso, 400), VIENNA)!
+    expect(period.toIso).toBe(toIso)
+    expect(localTime(period.fromIso)).toBe('00:00:00')
+    expect(measuredPeriodDays(period)).toBe(365)
+    // Der nächste Tagesbeginn (frühestens 23 h später) liesse weniger als 365 Tage übrig.
+    const nextDay = new Date(Date.parse(period.fromIso) + 25 * 3_600_000).toISOString()
+    expect(measuredPeriodDays({ fromIso: nextDay, toIso })).toBeLessThan(365)
+  })
+
+  it('Jahr ab dem 25-Stunden-Tag, Ende am Vormittag: 365 Tage statt ganzer erster Tag', () => {
+    const toIso = '2026-10-26T10:30:00.000Z'
+    const period = lastYearPeriod(ending(toIso, 400), VIENNA)!
+    expect(localTime(period.fromIso)).toBe('01:00:00')
+    expect(measuredPeriodDays(period)).toBe(365)
+  })
+
+  it('jedes Ende über zwei Jahre, alle 15 Minuten eines Tages versetzt: immer 365 Tage', () => {
+    for (let i = 0; i < 730; i++) {
+      const toIso = new Date(Date.parse('2026-01-01T00:00:00Z') + i * DAY + (i % 96) * 900_000)
+      const period = lastYearPeriod(ending(toIso.toISOString(), 420), VIENNA)!
+      expect(measuredPeriodDays(period)).toBe(365)
+    }
   })
 })

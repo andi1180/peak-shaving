@@ -2,7 +2,6 @@
 
 import { useRef, useState } from 'react'
 import { AlertTriangle, ArrowRight, CheckCircle2, Loader2, Plus, X } from 'lucide-react'
-import { parseLoadProfile } from 'engine'
 import {
   INVOICE_MERGE_FIELD_LABELS,
   UPLOAD_DOCUMENT_TYPES,
@@ -26,6 +25,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { rejectIfBeforeAnchor } from '@/lib/anchor-rule'
+import { readUploadedLoadProfile } from '@/lib/uploaded-load-profile'
 import { readForParsing } from '@/lib/file-input'
 import { scanInvoice } from '@/lib/invoice-scan/actions'
 import {
@@ -130,7 +130,7 @@ function rowTitle(row: { label: string; file: File | null }): string {
  */
 async function classifyLocally(file: File): Promise<Omit<RowVerdict, 'key' | 'label' | 'file' | 'chosen'>> {
   const input = await readForParsing(file)
-  const outcome = parseLoadProfile(input)
+  const outcome = readUploadedLoadProfile(input)
 
   if (outcome.ok) {
     // Delta 15, Regel B — dieselbe Prüfung wie in den drei anderen Einstiegen, VOR jeder Übernahme.

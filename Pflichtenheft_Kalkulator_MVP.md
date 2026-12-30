@@ -358,6 +358,11 @@ Die drei Anteile sind **nicht von gleicher Art**, und das muss die Rechnung ber�
 
 **Abgrenzung zur Teiljahres-Warnung (§3.5).** Die beiden sagen Verschiedenes und haben verschiedene Bedingungen: die Teiljahres-Warnung betrifft den **abgerechneten Leistungswert** unter einem `monthly_*`-Modell (`coveredMonths < 12`), diese Regel betrifft die **Energie-Anteile** und gilt unabhängig vom Abrechnungsmodell.
 
+> **Nachtrag 30.12.2026 — mehr als 365 Tage.** `coveredDays > 365` kommt in der Rechnung nicht mehr vor: Ein Lastgang, der gerundet mehr als 365 Tage abdeckt, wird **vor** dem Rechnen auf die letzten 365 Tage gekürzt (vorher zählten 13 Monate als ein Jahr, und mit geplanter PV gingen die Summen nicht auf). Neuer Beginn ist die späteste lokale Mitternacht, ab der bis zum Ende gerundet noch 365 Tage bleiben; das Ende bleibt. Einzige Ausnahme: Fällt der Beginn auf den 25-Stunden-Tag der Herbstumstellung und endet die Datei zwischen etwa 11 und 12 Uhr, ergibt keine Mitternacht 365 Tage, dann beginnt das Jahr um 01:00.
+> - **Wo:** im Analyse-Lauf nach den Anlagenberichten (es zählt der gemeinsame Zeitraum) und nach der Kopplung der PV-Schätzreihe (sie trägt die Zeitstempel der ganzen Datei); im öffentlichen Rechner direkt nach dem Lesen, vor der Untergrenze 01.01.2025. **Nicht im Parser:** Rechnungsabgleich, Metadaten und PVGIS lesen die ganze Datei. Ein Standardprofil wird nie gekürzt.
+> - **Was der Kunde sieht:** einen Hinweis unter den Warnungen zur Datenqualität mit beiden Zeiträumen. `coveredDays`/`coveredMonths` beschreiben den gekürzten Zeitraum, Lückenangaben und übrige Warnungen die ganze Datei.
+> - `annualizationFactor` und die Hochrechnung unter 365 Tagen sind unverändert.
+
 #### 3.7.2 Ladeverluste sind eine Koste, nicht nur ein SoC-Effekt
 
 > ⚠ **Überholt durch die §3.7-Revision vom 25.09.2026** (Energie-Ersparnis als Reihendifferenz). Historisch stehen gelassen.

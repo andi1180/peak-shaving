@@ -248,6 +248,16 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Lastgang über 365 Tage: gerechnet werden die letzten 365 Tage (30.12.2026)
+
+EINE Regel, `lastYearPeriod` (`shared/analysis-window.ts`, halboffener Zeitraum + Zeitzone), gelesen von Rechnung und Admin; gekürzt wird mit
+`loadOfLastYear`/`loadInPeriod` (`engine/src/savings/last-year.ts`), bis 365 Tage kommt dasselbe Objekt zurück. `ENGINE_VERSION` 1.9.22-mvp, kein
+Bündel-Sprung. **Wizard:** in `run-from-draft.ts` nach `combineLoadWithExportReports`; die PV-Schätzreihe wird mit der ganzen Datei gekoppelt und danach mit
+demselben Zeitraum gekürzt. **Rechner:** nur über `readUploadedLoadProfile`, vor `rejectIfBeforeAnchor`. **⚠** Wer im Analyse-Lauf einen Lastgang braucht, nimmt
+`parsed`, nie `wholeLoad`. **⚠** Bewusst ganze Datei: Parser, Metadaten, `readDailyConsumption`, PVGIS-Zeitstempel und -Prüfung, `gridTariffReadOfPoint`.
+Hinweistexte: Report über `dataQuality.warnings`, Lastgang-Station und `tariffStichtag` über `apps/web/lib/admin/evaluated-period.ts`. Fachliche Tiefe:
+`Pflichtenheft_Kalkulator_MVP.md` §3.7.1.
+
 ### Kurzfassung: gemeinsames Kostenmodell und neuer Aufbau (29.12.2026)
 
 `buildReportCosts` (`apps/website/lib/pdf-report/report-costs.ts`) liefert Wasserfall bzw. Balken, Zusammensetzung und den Vermerk zur Spitzengebühr;

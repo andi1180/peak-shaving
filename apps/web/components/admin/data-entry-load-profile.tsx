@@ -62,6 +62,7 @@ import {
 import { uploadFileDirect, type DirectUploadStep } from '@/lib/project-documents/direct-upload-client'
 import { ADMIN_INITIAL_STATE, type AdminState } from '@/lib/admin/schema'
 import type { MeteringPointSummary } from '@/lib/admin/metering-points'
+import { evaluatedPeriodNote } from '@/lib/admin/evaluated-period'
 import { formatDateTime, formatKwh } from '@/lib/admin/format'
 import {
   MAX_HOUSEHOLD_PERSONS,
@@ -395,7 +396,7 @@ export function DataEntryLoadProfile({
  * `source: 'standard_profile'` ab (§3.6, `peakShavingBlockers`). Die Oberfläche muss denselben
  * Unterschied sichtbar machen, sonst erklärt niemand die € 0 im Report.
  */
-function LoadProfileSummary({
+export function LoadProfileSummary({
   point,
   number,
 }: {
@@ -404,6 +405,7 @@ function LoadProfileSummary({
 }) {
   const isStandard = point.profileSource === 'standard'
   const consumption = readStandardProfileConsumption(point.draft)
+  const evaluatedNote = evaluatedPeriodNote(point)
   return (
     <div>
       <p className="text-small font-medium text-ink">
@@ -418,6 +420,11 @@ function LoadProfileSummary({
 
         <dt className="text-caption text-text-muted">Zeitraum (Ende des letzten Intervalls)</dt>
         <dd className="text-small tabular-nums text-ink">{formatDateTime(point.coveredTo)}</dd>
+        {evaluatedNote && (
+          <dd className="max-w-prose text-small tabular-nums text-ink sm:col-start-2">
+            {evaluatedNote}
+          </dd>
+        )}
 
         <dt className="text-caption text-text-muted">Intervall</dt>
         <dd className="text-small tabular-nums text-ink">
