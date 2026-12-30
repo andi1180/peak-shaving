@@ -28,6 +28,16 @@ import {
   type ReportHeadline,
   type ReportToday,
 } from './customer-report'
+import {
+  chapterFootnotesOf,
+  reportPvCopy,
+  reportStorageCopy,
+  reportTariffCopy,
+  type ReportPvCopy,
+  type ReportStorageCopy,
+  type ReportTariffCopy,
+} from './customer-report-chapters-copy'
+import { fixed1, upTo, type ReportTableCopy, type ReportTile } from './customer-report-text'
 import type { CostPartKey } from './report-costs'
 
 /**
@@ -35,17 +45,7 @@ import type { CostPartKey } from './report-costs'
  * schon formuliert ist, wird von dort genommen (`brief`).
  */
 
-/** Eine Tabelle: Kopfzeile und Zeilen; Breiten und Ausrichtung legt das Dokument fest. */
-export type ReportTableCopy = {
-  columns: string[]
-  rows: ReportTableRowCopy[]
-}
-export type ReportTableRowCopy = {
-  cells: { text: string; bold?: boolean; part?: CostPartKey }[]
-  emphasis: boolean
-}
-
-export type ReportTile = { label: string; value: string; sub: string; accent: boolean }
+export type { ReportTableCopy, ReportTableRowCopy, ReportTile } from './customer-report-text'
 
 export type CustomerReportCopy = {
   headerRight: string
@@ -72,6 +72,9 @@ export type CustomerReportCopy = {
     table: ReportTableCopy
   } | null
   tiles: ReportTile[]
+  pv: ReportPvCopy | null
+  storage: ReportStorageCopy | null
+  tariff: ReportTariffCopy | null
   calculation: {
     subtitle: string
     paybackTitle: string
@@ -88,12 +91,6 @@ export type CustomerReportCopy = {
   footnotes: Record<CustomerReportChapterId, string[]>
 }
 
-const fixed1 = (value: number) =>
-  new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
-    value,
-  )
-const upTo = (upperBound: boolean, eur: number) =>
-  `${upperBound && eur >= 0 ? 'bis zu ' : ''}${exactEur(eur)}`
 const sum = (values: number[]) => values.reduce((total, v) => total + v, 0)
 
 const REPORT_TITLE = 'Wirtschaftlichkeitsanalyse'
@@ -148,7 +145,7 @@ function headlineOf(h: ReportHeadline): BriefRun[] {
             strong(exactEur(h.endEur)),
             plain(' gestiegen. Ohne die Maßnahmen wären es '),
             strong(exactEur(h.withoutMeasuresEur)),
-            plain('.'),
+            plain(' gewesen.'),
           ]
     case 'measured':
       return [
@@ -268,6 +265,47 @@ function todayOf(report: CustomerReport): CustomerReportCopy['today'] {
           : ''),
     ),
   ]
+  // Senkt keine Massnahme einen Teil, entfällt die Spalte „Das senkt".
+  const columnCount = t.parts.some((part) => part.levers.length > 0) ? 5 : 4
+  const table: ReportTableCopy = {
+    columns: ['Teil', 'Was Sie damit bezahlen', period, 'Anteil', 'Das senkt'],
+    rows: [
+      ...t.parts.map((part) => ({
+        cells: [
+          { text: PART_LABEL[part.key], bold: true, part: part.key },
+          { text: paidForText(part.key, report) },
+          { text: exactEur(part.eur) },
+          { text: `${fixed1(part.sharePercent)}\u00a0%` },
+          { text: part.levers.map((lever) => LEVER[lever]).join(', ') || '–' },
+        ],
+        emphasis: false,
+      })),
+      ...(t.feedInEur !== 0
+        ? [
+            {
+              cells: [
+                { text: 'Einspeisung', bold: true },
+                { text: 'Vergütung für Strom, den Sie ins Netz liefern' },
+                { text: exactEur(t.feedInEur) },
+                { text: '' },
+                { text: '' },
+              ],
+              emphasis: false,
+            },
+          ]
+        : []),
+      {
+        cells: [
+          { text: 'Zusammen' },
+          { text: '' },
+          { text: exactEur(t.totalEur) },
+          { text: `${fixed1(sum(t.parts.map((part) => part.sharePercent)))}\u00a0%` },
+          { text: '' },
+        ],
+        emphasis: true,
+      },
+    ],
+  }
   return {
     title: 'Ihre Stromkosten heute',
     note: t.peakFeeOmitted && !sentence ? WITHOUT_FEE : null,
@@ -275,43 +313,8 @@ function todayOf(report: CustomerReport): CustomerReportCopy['today'] {
     period,
     sentence,
     table: {
-      columns: ['Teil', 'Was Sie damit bezahlen', period, 'Anteil', 'Das senkt'],
-      rows: [
-        ...t.parts.map((part) => ({
-          cells: [
-            { text: PART_LABEL[part.key], bold: true, part: part.key },
-            { text: paidForText(part.key, report) },
-            { text: exactEur(part.eur) },
-            { text: `${fixed1(part.sharePercent)}\u00a0%` },
-            { text: part.levers.map((lever) => LEVER[lever]).join(', ') || '–' },
-          ],
-          emphasis: false,
-        })),
-        ...(t.feedInEur !== 0
-          ? [
-              {
-                cells: [
-                  { text: 'Einspeisung', bold: true },
-                  { text: 'Vergütung für Strom, den Sie ins Netz liefern' },
-                  { text: exactEur(t.feedInEur) },
-                  { text: '' },
-                  { text: '' },
-                ],
-                emphasis: false,
-              },
-            ]
-          : []),
-        {
-          cells: [
-            { text: 'Zusammen' },
-            { text: '' },
-            { text: exactEur(t.totalEur) },
-            { text: `${fixed1(sum(t.parts.map((part) => part.sharePercent)))}\u00a0%` },
-            { text: '' },
-          ],
-          emphasis: true,
-        },
-      ],
+      columns: table.columns.slice(0, columnCount),
+      rows: table.rows.map((r) => ({ ...r, cells: r.cells.slice(0, columnCount) })),
     },
   }
 }
@@ -321,10 +324,11 @@ const kwText = (kw: number) => `${fixed1(kw)}\u00a0kW`
 function tilesOf(report: CustomerReport): ReportTile[] {
   const t = report.peakTiles
   if (!t) return []
+  const withPv = report.peaksWithPv === 'after-pv'
   const [year, month, day] = localDateKey(t.highest.utcMs, t.highest.timeZone).split('-')
   return [
     {
-      label: 'Höchste Spitze',
+      label: withPv ? 'Höchste Spitze mit PV-Anlage' : 'Höchste Spitze',
       value: kwText(t.highest.kw),
       sub: `am ${day}.${month}.${year} um ${formatTimeLabel(t.highest.utcMs, t.highest.timeZone)} Uhr`,
       accent: false,
@@ -334,7 +338,7 @@ function tilesOf(report: CustomerReport): ReportTile[] {
           {
             label: 'Schnitt der Monatsspitzen',
             value: kwText(t.monthlyMeanKw),
-            sub: 'Grundlage der Gebühr heute',
+            sub: withPv ? 'mit PV-Anlage, geschätzt' : 'Grundlage der Gebühr heute',
             accent: false,
           },
         ]
@@ -410,6 +414,7 @@ function footnotesOf(
           ? 'Die PV-Anlage ist bei den Spitzen nicht angerechnet, weil die Sonne nicht verlässlich scheint, wenn die Spitze kommt.'
           : 'Spitzen nach Abzug der geschätzten PV-Erzeugung.',
     ]),
+    ...chapterFootnotesOf(report, copy),
     calculation: shown([
       f.tax,
       'Gleichbleibende Preise. Ohne Wartung und Versicherung. Schätzung, keine Zusage.',
@@ -427,6 +432,9 @@ export function customerReportCopy(report: CustomerReport): CustomerReportCopy {
   const titles: Record<CustomerReportChapterId, string> = {
     summary: 'Das Wichtigste auf einer Seite',
     costs: today ? today.title : 'Ihre Stromspitzen',
+    pv: 'Ihre PV-Anlage',
+    storage: 'Ihr Batteriespeicher',
+    tariff: 'Ihr Stromtarif',
     calculation: (b.steps?.plants.length ?? 0) > 1 ? 'Die Gesamtrechnung' : 'Die Rechnung',
   }
   const created = `Erstellt am ${cover.printedAt}`
@@ -451,6 +459,9 @@ export function customerReportCopy(report: CustomerReport): CustomerReportCopy {
     keyFigures: keyFiguresOf(report),
     today,
     tiles: tilesOf(report),
+    pv: reportPvCopy(report, brief),
+    storage: reportStorageCopy(report, brief),
+    tariff: reportTariffCopy(report),
     calculation: calculationOf(report),
     closing: {
       title: 'Sprechen wir über Ihre Zahlen.',

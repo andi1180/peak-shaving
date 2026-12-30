@@ -3,7 +3,7 @@ import { pdf } from '@react-pdf/renderer'
 import { buildCustomerBrief } from './customer-brief'
 import { customerBriefCopy } from './customer-brief-copy'
 import { CustomerBriefDocument, customerBriefLayout } from './customer-brief-document'
-import { registerReportFonts } from './fonts'
+import { prepareBaseLetters, registerReportFonts } from './fonts'
 import { reportInputForDisplay } from './price-display'
 import type { PdfReportInput } from './types'
 
@@ -17,6 +17,7 @@ export async function renderCustomerBriefPdf(
 ): Promise<{ blob: Blob; totalPages: number }> {
   const input = reportInputForDisplay(rawInput)
   registerReportFonts()
+  await prepareBaseLetters()
   const brief = buildCustomerBrief(input)
   const copy = customerBriefCopy(brief)
   const layout = customerBriefLayout(brief, copy)

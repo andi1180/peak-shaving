@@ -7,6 +7,7 @@ import {
   fitSize,
   GRID,
   linesOf,
+  MIN_PT,
   muted,
   PART_COLOR,
   ROW_TINT,
@@ -22,7 +23,7 @@ import { PDF_COLORS } from './theme'
 
 const W = BRIEF_CONTENT_WIDTH
 /** `textWidthAt` schätzt gut 5 % zu breit. */
-const WIDTH_FACTOR = 0.95
+export const WIDTH_FACTOR = 0.95
 
 // ── Tabelle ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -67,8 +68,21 @@ const tableRowH = (row: ReportTableCopy['rows'][number], columns: TableColumn[],
   return rowH + (lines - 1) * CELL_PT * CELL_LINE
 }
 
+/** Ohne Spaltentitel entfällt die Kopfzeile; lange Titel stehen in mehreren Zeilen. */
+function headH({ table, columns, rowH }: TableProps): number {
+  if (table.columns.length === 0) return 0
+  const lines = Math.max(
+    ...columns.map((column, i) =>
+      linesOf(table.columns[i]!, HEAD_PT * WIDTH_FACTOR, inner(column), true),
+    ),
+  )
+  // Text, Abstand, Linie und 1 pt Luft; knapper liesse react-pdf die Kopfzeile weg.
+  return Math.max(rowH, HEAD_PT * 1.2 + 7.8) + (lines - 1) * HEAD_PT * 1.2
+}
+
 export const tableH = ({ table, columns, rowH }: TableProps): number =>
-  rowH + table.rows.reduce((sum, row) => sum + tableRowH(row, columns, rowH), 0)
+  headH({ table, columns, rowH }) +
+  table.rows.reduce((sum, row) => sum + tableRowH(row, columns, rowH), 0)
 
 /** Alle Tabellen des Berichts: Kopfzeile, Zeilen mit Umbruch, hervorgehobene Zeilen, Farbpunkte. */
 export function ReportTable({ table, columns, rowH }: TableProps) {
@@ -76,33 +90,35 @@ export function ReportTable({ table, columns, rowH }: TableProps) {
   const padTop = (rowH - CELL_PT * CELL_LINE) / 2
   return (
     <View>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'flex-end',
-          height: rowH,
-          paddingBottom: 6,
-          borderBottomWidth: 0.8,
-          borderBottomColor: GRID,
-        }}
-      >
-        {columns.map((column, i) => (
-          <Text
-            key={i}
-            style={{
-              width: column.width,
-              paddingHorizontal: CELL_PAD,
-              fontSize: HEAD_PT,
-              lineHeight: 1.2,
-              fontWeight: 600,
-              textAlign: column.align,
-              color: muted,
-            }}
-          >
-            {table.columns[i]}
-          </Text>
-        ))}
-      </View>
+      {table.columns.length > 0 && (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-end',
+            height: headH({ table, columns, rowH }),
+            paddingBottom: 6,
+            borderBottomWidth: 0.8,
+            borderBottomColor: GRID,
+          }}
+        >
+          {columns.map((column, i) => (
+            <Text
+              key={i}
+              style={{
+                width: column.width,
+                paddingHorizontal: CELL_PAD,
+                fontSize: HEAD_PT,
+                lineHeight: 1.2,
+                fontWeight: 600,
+                textAlign: column.align,
+                color: muted,
+              }}
+            >
+              {table.columns[i]}
+            </Text>
+          ))}
+        </View>
+      )}
       {table.rows.map((row, r) => (
         <View
           key={r}
@@ -174,7 +190,8 @@ export function Lead({ runs, width = W }: { runs: BriefRun[]; width?: number }) 
   )
 }
 
-export const smallNoteH = (note: string): number => linesOf(note, SMALL_PT, W) * SMALL_PT * 1.4
+export const smallNoteH = (note: string): number =>
+  linesOf(note, SMALL_PT * WIDTH_FACTOR, W) * SMALL_PT * 1.4
 
 export function SmallNote({ note }: { note: string }) {
   return <Text style={text(SMALL_PT, { color: muted })}>{note}</Text>
@@ -224,12 +241,35 @@ export function RingRow({
 }
 
 /** Teil, Erklärung, Betrag, Anteil, „Das senkt". */
-export const TODAY_COLUMNS: TableColumn[] = [
+const TODAY_COLUMNS: TableColumn[] = [
   { width: 104, align: 'left' },
   { width: 178, align: 'left', wrap: true },
   { width: 82, align: 'right' },
   { width: 56, align: 'right' },
   { width: 91, align: 'left', wrap: true },
+]
+/** Ohne die letzte Spalte gehört ihr Platz der Erklärung. */
+export const todayColumns = (count: number): TableColumn[] =>
+  count === TODAY_COLUMNS.length
+    ? TODAY_COLUMNS
+    : TODAY_COLUMNS.slice(0, count).map((column, i) =>
+        i === 1 ? { ...column, width: column.width + TODAY_COLUMNS.at(-1)!.width } : column,
+      )
+
+/** Halbe Seitenbreite: Tabelle links, Diagramm rechts. */
+export const HALF_W = 246
+export const PAIR_COLUMNS: TableColumn[] = [
+  { width: 156, align: 'left', wrap: true },
+  { width: HALF_W - 156, align: 'right' },
+]
+/** Gerät, Größe, Kosten, Ersparnis, Rückzahlzeit, was bleibt. */
+export const DEVICE_COLUMNS: TableColumn[] = [
+  { width: 186, align: 'left', wrap: true },
+  { width: 62, align: 'right' },
+  { width: 66, align: 'right' },
+  { width: 76, align: 'right' },
+  { width: 56, align: 'right' },
+  { width: 65, align: 'right' },
 ]
 
 /** Bezeichnung und je Anlage eine Spalte, bei zwei Anlagen dazu „Zusammen". */
@@ -249,20 +289,32 @@ const TILE_LABEL_PT = 9.75
 const TILE_VALUE_PT = 19.5
 const TILE_SUB_PT = 9.4
 
+/** Zeilenabstand einer umbrechenden Unterzeile. */
+const SUB_LINE = 1.2
+const tileRoom = (tiles: ReportTile[]) =>
+  (W - (tiles.length - 1) * TILE_GAP) / tiles.length - 2 * TILE_PAD
+/** Lange Gerätenamen umbrechen, statt unter 9 pt zu schrumpfen. */
+const subLines = (tile: ReportTile, room: number) => linesOf(tile.sub, MIN_PT * WIDTH_FACTOR, room)
+
 /** Innenabstand, Rahmen und 1 pt Luft; ohne sie liesse react-pdf beim Runden eine Zeile weg. */
-export const TILES_H = 2 * 8 + 2.6 + (TILE_LABEL_PT + TILE_VALUE_PT + TILE_SUB_PT) * 1.3
+export const tilesH = (tiles: ReportTile[]): number =>
+  2 * 8 +
+  2.6 +
+  (TILE_LABEL_PT + TILE_VALUE_PT + TILE_SUB_PT) * 1.3 +
+  (Math.max(...tiles.map((tile) => subLines(tile, tileRoom(tiles)))) - 1) * MIN_PT * SUB_LINE
 
 export function Tiles({ tiles }: { tiles: ReportTile[] }) {
-  const width = (W - (tiles.length - 1) * TILE_GAP) / tiles.length
-  const room = width - 2 * TILE_PAD
+  const room = tileRoom(tiles)
+  const width = room + 2 * TILE_PAD
+  const height = tilesH(tiles)
   return (
-    <View style={{ flexDirection: 'row', height: TILES_H }}>
+    <View style={{ flexDirection: 'row', height }}>
       {tiles.map((tile, i) => (
         <View
           key={tile.label}
           style={{
             width,
-            height: TILES_H,
+            height,
             marginLeft: i === 0 ? 0 : TILE_GAP,
             paddingVertical: 8,
             paddingHorizontal: TILE_PAD,
@@ -272,7 +324,13 @@ export function Tiles({ tiles }: { tiles: ReportTile[] }) {
             backgroundColor: tile.accent ? ROW_TINT : undefined,
           }}
         >
-          <Text style={{ fontSize: TILE_LABEL_PT, lineHeight: 1.3, color: muted }}>
+          <Text
+            style={{
+              fontSize: fitSize([tile.label], room / WIDTH_FACTOR, TILE_LABEL_PT),
+              lineHeight: 1.3,
+              color: muted,
+            }}
+          >
             {tile.label}
           </Text>
           <Text
@@ -288,7 +346,7 @@ export function Tiles({ tiles }: { tiles: ReportTile[] }) {
           <Text
             style={{
               fontSize: fitSize([tile.sub], room / WIDTH_FACTOR, TILE_SUB_PT),
-              lineHeight: 1.3,
+              lineHeight: subLines(tile, room) > 1 ? SUB_LINE : 1.3,
               color: muted,
             }}
           >

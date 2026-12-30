@@ -10,17 +10,19 @@ Batteriespeicher
 
    Referenzfall Gewerbe
 
-Messzeitraum         01.01.2025 – 31.12.2025
-Erstellt am          27.09.2026
+Messzeitraum           01.01.2025 – 31.12.2025
+Erstellt am            27.09.2026
 
 
 
 
 Inhalt
 
-Das Wichtigste auf einer Seite                 2
+Das Wichtigste auf einer Seite                   2
 
-Die Rechnung                                   3
+Ihr Batteriespeicher                             3
+
+Die Rechnung                                     4
       COOLiN ENERGY                                                                 Bericht für Referenzfall Gewerbe
 
 
@@ -43,7 +45,7 @@ Was Sie zahlen und was Sie bekommen
 
  Das bleibt nach 15 Jahren                                                                                  −2.415 €
 
-Vor Förderung und Steuer. Die ganze Rechnung steht auf Seite 3.
+Vor Förderung und Steuer. Die ganze Rechnung steht auf Seite 4.
 
 
 
@@ -59,7 +61,65 @@ Unser Vorschlag
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Gerechnet mit Ihren
 Messwerten von 365 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 2 von 4
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 2 von 5
+      COOLiN ENERGY                                                               Bericht für Referenzfall Gewerbe
+
+
+
+
+Ihr Batteriespeicher
+Er lädt, wenn Strom günstig ist.
+
+
+  Sie investieren einmalig                Sie sparen jedes Jahr rund              Bezahlt nach
+
+  7.691 €                                 352 €                                   21,9 Jahren
+  Dyness Stack 100 30,72 kWh mit          günstiger laden                         mit Förderung und Steuer nach
+  Solinteg MHT-15K-40                                                             10,3 Jahren
+
+
+
+Was er kostet                                                So kommt das Geld zurück
+ Speicher (29 kWh, 15 kW)                      5.791 €       Die Rückzahlung dauert länger als 18 Jahre.
+                                                             Deshalb zeigen wir hier kein Diagramm.
+ Installation (Richtwert)                     1.900 €
+
+ Zusammen                                     7.691 €
+
+Was er bringt
+ Günstiger laden                                352 €
+
+ Ersparnis pro Jahr                             352 €
+
+
+Verglichen mit anderen Geräten
+34 Geräte geprüft, vor Förderung ist keines in 15 Jahren bezahlt.
+                                                                                              bezahlt    bleibt nach
+ Gerät                                           Größe         Kosten    spart pro Jahr         nach            15 J.
+
+ Dyness Stack 100 30,72 kWh mit               29 kWh          7.691 €            352 €        21,9 J.      −2.415 €
+ Solinteg MHT-15K-40
+
+ Kostal & Dyness Retrofit S                   29 kWh          8.550 €            348 €        24,5 J.      −3.323 €
+
+ Dyness Stack 100 40,96 kWh mit               39 kWh          9.099 €            356 €        25,5 J.      −3.755 €
+ Solinteg MHT-20K-40
+
+ Kostal & Dyness Retrofit M                   49 kWh         11.000 €            356 €        30,9 J.      −5.666 €
+
+
+
+  Was Sie wissen sollten
+  Ohne Förderung ist der Speicher in 15 Jahren nicht bezahlt. Die Alterung der Batterie ist nicht
+  eingerechnet.
+
+
+
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Ohne Wartung und
+Versicherung. Gerätepreise: Stand September 2026. Wirkungsgrad der Geräte angenommen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 3 von 5
          COOLiN ENERGY                                                             Bericht für Referenzfall Gewerbe
 
 
@@ -122,7 +182,7 @@ nach Förderung und Steuer
 Steuer: Richtwert mit 23 % Steuersatz, 20 % Freibetrag, Abschreibung 10 Jahre (Speicher). Gilt, wenn der Betrieb Gewinn
 macht. Keine Steuerberatung. Gleichbleibende Preise. Ohne Wartung und Versicherung. Schätzung, keine Zusage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 3 von 4
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 4 von 5
            COOLiN ENERGY
 
 

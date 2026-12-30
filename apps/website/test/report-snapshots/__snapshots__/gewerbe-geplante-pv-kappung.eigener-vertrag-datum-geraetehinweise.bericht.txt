@@ -21,6 +21,8 @@ Inhalt
 Das Wichtigste auf einer Seite                 2
 
 Ihre Stromkosten heute                         3
+
+Ihr Stromtarif                                 4
       COOLiN ENERGY                                                              Bericht für Referenzfall geplante PV
 
 
@@ -67,7 +69,7 @@ Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Er
 Höchstwert. Schätzung, keine Zusage. Stromkosten mit Gebühr für Stromspitzen. Gerechnet mit Ihren Messwerten von
 365 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 2 von 4
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 2 von 5
         COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
 
 
@@ -84,13 +86,13 @@ Ihre Stromkosten heute
 
  Teil                    Was Sie damit bezahlen                             pro Jahr        Anteil   Das senkt
 
-    Energie              Preis Ihres Lieferanten, mit                     32.337 €        59,5 % PV-Anlage
-                         Aufschlag und Grundgebühr
+    Energie              Preis Ihres Lieferanten, mit                     32.337 €        59,5 % PV-Anlage,
+                         Aufschlag und Grundgebühr                                               Speicher
 
     Netz                 Transport des Stroms,                              8.281 €       15,2 % PV-Anlage
                          Netzverluste, Zähler
 
-    Stromspitzen         Leistungspreis und Förderbeitrag                   9.764 €       18,0 % –
+    Stromspitzen         Leistungspreis und Förderbeitrag                   9.764 €       18,0 % Speicher
                          auf die höchste Viertelstunde im
                          Monat
 
@@ -124,7 +126,68 @@ Zahl: höchste Leistung im Monat in kW
 Alle Beträge netto. Die PV-Anlage ist bei den Spitzen nicht angerechnet, weil die Sonne nicht verlässlich scheint, wenn
 die Spitze kommt.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 3 von 4
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 3 von 5
+      COOLiN ENERGY                                                            Bericht für Referenzfall geplante PV
+
+
+
+
+Ihr Stromtarif
+Was Ihr Strom pro Jahr kostet, je nach Tarif. Alle Wege sind mit der PV-Anlage gerechnet.
+
+
+Ihr Vertrag, neuer Preis
+ab 01.01.2027
+                                                                                         29.760 €
+
+Ihr Vertrag, heutiger Preis
+gilt nur noch bis 31.12.2026
+                                                                                                  36.133 €
+
+Börsenpreis-Tarif
+aWATTar HOURLY
+                                                                                                       39.902 €
+
+
+Warum steht „Ihr Vertrag“ mehrmals da?
+Es ist immer derselbe Vertrag: einmal mit dem heutigen und einmal mit dem neuen Preis.
+
+
+Was wäre mit einem Börsenpreis-Tarif?
+Der Preis ändert sich jede Stunde. Im gemessenen Jahr wäre er ohne Speicher zusammen
+10.142 € teurer gewesen als Ihr eigener Vertrag mit dem neuen Preis. Er war in jedem Monat
+teurer.
+   Börsenpreis teurer          Börsenpreis billiger    in € je Monat
+ +1.254
+           +1.160                                                                                           +1.131
+
+                     +934                                                                          +918
+                                +864
+                                                                                         +752
+                                          +670                                 +641
+                                                      +621   +583      +614
+
+
+
+
+  Dez       Jän       Feb        Mär       Apr        Mai     Jun      Jul      Aug       Sep       Okt      Nov
+
+
+Warum passt ein Börsenpreis oft schlecht zu einer PV-Anlage?
+Ihre Anlage liefert vor allem mittags. Dann ist Strom an der Börse meist billig. Ihr eigener Strom
+erspart Ihnen dort also weniger.
+
+
+
+   Unser Rat
+   Bleiben Sie bei Ihrem Vertrag. Der neue Preis kommt von selbst, Sie müssen nichts tun.
+
+
+
+
+Alle Beträge netto. Stromkosten mit Gebühr für Stromspitzen. Börsenpreise aus der Vergangenheit, keine Vorhersage.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 4 von 5
            COOLiN ENERGY
 
 

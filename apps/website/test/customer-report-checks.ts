@@ -39,6 +39,22 @@ export function briefMismatches(copy: CustomerReportCopy, brief: CustomerBrief):
       if (!headline.includes(exactEur(eur))) out.push(`Satz ohne ${exactEur(eur)}`)
     }
   }
+  const shownPlants = expected.plants.map((plant) =>
+    plant.chapter.title === copy.pv?.plant.chapter.title ? copy.pv : copy.storage,
+  )
+  expected.plants.forEach((plant, i) => {
+    const page = shownPlants[i]
+    // Eine PV-Anlage ohne Preis und ohne Jahreswert hat keine eigene Seite.
+    if (!page) return out.push(`Anlage ${i + 1} ohne Kapitel`)
+    const { title } = plant.chapter
+    const numbers = (tiles: { label: string; value: string }[]) =>
+      tiles.map(({ label, value }) => ({ label, value }))
+    same(`${title}: Kacheln`, numbers(page.tiles), numbers(plant.figures))
+    same(`${title}: Investition`, page.tiles[0]!.sub, plant.figures[0]!.sub)
+    same(`${title}: Kapitel`, page.plant.chapter, plant.chapter)
+    same(`${title}: Rückfluss`, page.plant.payback, plant.payback)
+    same(`${title}: ohne Diagramm`, page.plant.noChart, plant.noChart)
+  })
   if (copy.keyFigures && expected.steps) {
     const [investment, saving, payback] = rowsOf(copy.keyFigures.table)
     const step1 = expected.steps.sections[0]!.rows
@@ -80,7 +96,91 @@ export function tableSumErrors(copy: CustomerReportCopy): string[] {
     check('Anteile', shares, percentIn(total[3]!))
     if (percentIn(total[3]!) !== 1000) out.push(`Anteile zusammen ${total[3]}`)
   }
+  for (const [label, t] of [
+    ['PV-Ersparnis', copy.pv?.parts],
+    ['Speicher-Kosten', copy.storage?.costs],
+    ['Speicher-Ersparnis', copy.storage?.benefits],
+  ] as const) {
+    const values = t ? rowsOf(t).map((row) => eurIn(row[1]!)) : []
+    if (values.length > 1) check(label, values.slice(0, -1), values.at(-1)!)
+  }
+  const spot = copy.tariff?.spot
+  if (spot) {
+    const signed = (text: string) => Number(text.replaceAll('.', '').replace('−', '-'))
+    const shown = spot.sentence.find((run) => run.bold)?.text ?? '0\u00a0€'
+    check(
+      'Börsenpreis je Monat',
+      spot.months.map((m) => signed(m.value)),
+      eurIn(shown)! * (shown.endsWith('billiger') ? -1 : 1),
+    )
+  }
   return out
+}
+
+/** Zeile 1 des Gerätevergleichs = die Zahlen des Speichers auf Seite 2. */
+export function deviceErrors(copy: CustomerReportCopy): string[] {
+  const first = copy.storage?.comparison?.table.rows[0]?.cells.map((cell) => cell.text)
+  if (!first || !copy.keyFigures) return []
+  const column = copy.keyFigures.table.columns.indexOf('Speicher')
+  const shown = rowsOf(copy.keyFigures.table).map((row) => row[column]!)
+  const years = (text: string) => /\d+(,\d)?/.exec(text)?.[0] ?? null
+  const pairs = [
+    ['Investition', eurIn(first[2]!), eurIn(shown[0]!)],
+    ['Ersparnis', eurIn(first[3]!), eurIn(shown[1]!)],
+    ['Rückzahlzeit', years(first[4]!), years(shown[2]!)],
+    ['bleibt', eurIn(first[5]!), eurIn(shown[3]!)],
+  ]
+  return pairs.flatMap(([label, a, b]) => (a === b ? [] : [`${label}: ${a} ≠ ${b}`]))
+}
+
+/** Ein Balken neben einem Stand des Wasserfalls (höchstens 2 €) zeigt genau dessen Betrag. */
+export function tariffBarErrors({ brief, tariff }: CustomerReport): string[] {
+  const w = brief.costs.waterfall
+  if (!w || !tariff) return []
+  const levels = w.stages.reduce(
+    (all, stage) => [...all, all.at(-1)! - stage.shownEur],
+    [w.startShownEur],
+  )
+  return tariff.bars.flatMap(({ id, shownEur }) => {
+    const near = levels.find((level) => Math.abs(level - shownEur) <= 2)
+    return near === undefined || levels.includes(shownEur) ? [] : [`${id}: ${shownEur} ≠ ${near}`]
+  })
+}
+
+/** Eigener PV-Strom und Netzbezug aller Säulen = Verbrauch auf „Ihre Stromkosten heute". */
+export function yieldErrors({ pv, today }: CustomerReport): string[] {
+  if (!pv) return []
+  const out: string[] = []
+  if (pv.months.length > 12) out.push(`${pv.months.length} Säulen`)
+  const kwh = sum(pv.months.map((m) => m.ownKwh + m.gridKwh))
+  if (today?.perKwh && Math.abs(kwh - today.perKwh.kwh) > 0.5) {
+    out.push(`Säulen ${kwh} ≠ Verbrauch ${today.perKwh.kwh}`)
+  }
+  return out
+}
+
+/** „Unser Rat" darf „Unser Vorschlag" nicht widersprechen. */
+export function adviceErrors({ brief, tariff }: CustomerReport): string[] {
+  const advice = tariff?.advice
+  if (!advice) return []
+  const change = brief.proposals.find((p) => p.kind === 'tariff')?.tariff
+  const has = (kind: string) => brief.proposals.some((p) => p.kind === kind)
+  const fits = {
+    'existing-storage': change?.existingStorage === true && change.supplier === null,
+    'spot-with-storage': brief.needsSpotTariff && !has('stay-contract') && !has('stay-tariff'),
+    spot: change?.supplier === null && !change.existingStorage && !brief.needsSpotTariff,
+    supplier: change !== undefined && change.supplier !== null,
+    'own-contract': change === undefined && !brief.needsSpotTariff && brief.ownContract,
+    stay: change === undefined && !brief.needsSpotTariff && !has('stay-contract'),
+  }[advice.kind]
+  return fits ? [] : [`Rat „${advice.kind}" gegen Vorschlag`]
+}
+
+/** Der Verweis „… steht auf Seite n" zeigt auf die Gesamtrechnung. */
+export function pageReferenceErrors(copy: CustomerReportCopy): string[] {
+  const shown = /Seite (\d+)\.$/.exec(copy.keyFigures?.note ?? '')?.[1]
+  const page = copy.cover.contents.find((row) => row.title === copy.titles.calculation)?.page
+  return shown === page ? [] : [`Verweis auf Seite ${shown}, Gesamtrechnung auf ${page}`]
 }
 
 /** Netzbezug mit PV + Eigenverbrauch = Netzbezug der gemessenen Reihe (Verbrauch ohne die geplante PV). */
@@ -99,6 +199,17 @@ export function resultChartErrors({ brief, resultPayback }: CustomerReport): str
   const netEur = Math.round(brief.steps.result.netEur)
   return end === netEur ? [] : [`Diagramm endet auf ${end}, Endergebnis ${netEur}`]
 }
+
+/** Alle Prüfungen, die ein Bericht für sich allein bestehen muss. */
+export const reportErrors = (report: CustomerReport, copy: CustomerReportCopy): string[] => [
+  ...tableSumErrors(copy),
+  ...resultChartErrors(report),
+  ...deviceErrors(copy),
+  ...tariffBarErrors(report),
+  ...yieldErrors(report),
+  ...adviceErrors(report),
+  ...pageReferenceErrors(copy),
+]
 
 /** Was auf jeder Kapitelseite gedruckt sein muss. */
 function chapterTexts(
@@ -120,7 +231,52 @@ function chapterTexts(
       ]
     : []
   const own = report.pages.includes('costs')
+  const { pv, storage, tariff } = copy
+  const plantTexts = (page: typeof pv | typeof storage) =>
+    page
+      ? textsIn([
+          page.plant.chapter.title,
+          page.plant.chapter.subtitle,
+          page.tiles,
+          // Bei Enge lässt die Achse einzelne Jahreszahlen weg.
+          page.plant.payback && { ...page.plant.payback, yearLabels: [] },
+          page.plant.noChart,
+          page.notice,
+        ])
+      : []
   return {
+    pv: pv
+      ? [
+          ...plantTexts(pv),
+          ...textsIn([pv.yieldTitle, pv.legend, pv.months, pv.partsTitle]),
+          sentence(pv.yield),
+          ...table(pv.parts),
+          sentence(pv.perKwh),
+          ...copy.footnotes.pv,
+        ]
+      : [],
+    storage: storage
+      ? [
+          ...plantTexts(storage),
+          ...textsIn([storage.costsTitle, storage.benefitsTitle]),
+          ...table(storage.costs),
+          ...table(storage.benefits),
+          ...textsIn([storage.comparison?.title, storage.comparison?.sentence]),
+          ...table(storage.comparison?.table),
+          ...copy.footnotes.storage,
+        ]
+      : [],
+    tariff: tariff
+      ? [
+          copy.titles.tariff,
+          ...textsIn([tariff.subtitle, tariff.note, tariff.whyTwice, tariff.spotAndPv]),
+          ...tariff.bars.flatMap((bar) => textsIn([bar.name, bar.sub, bar.amount])),
+          ...textsIn([tariff.spot?.title, tariff.spot?.legend, tariff.spot?.months]),
+          sentence(tariff.spot?.sentence ?? null),
+          ...textsIn([tariff.advice]),
+          ...copy.footnotes.tariff,
+        ]
+      : [],
     summary: [
       ...textsIn([copy.titles.summary, copy.keyFigures?.title, copy.keyFigures?.note]),
       sentence(copy.headline),

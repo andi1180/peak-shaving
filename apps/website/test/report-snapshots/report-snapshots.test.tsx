@@ -53,8 +53,7 @@ import {
   briefMismatches,
   consumptionErrors,
   printedErrors,
-  resultChartErrors,
-  tableSumErrors,
+  reportErrors,
 } from '@/test/customer-report-checks'
 import { renderCustomerReport } from '@/test/customer-report-render'
 import { reportCostErrors, shownCostsOf } from '@/test/report-cost-checks'
@@ -76,7 +75,13 @@ import { peakLoadProfileOf } from '@/lib/pdf-report/peak-load'
 import { peakShavingChartData } from '@/lib/pdf-report/peak-shaving-chart'
 import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
-import { REPORT_CONTROLS, REPORT_PAGES, shownControl } from './customer-report-controls'
+import {
+  CHAPTER_CONTROLS,
+  REPORT_CONTROLS,
+  REPORT_PAGES,
+  shownChapters,
+  shownControl,
+} from './customer-report-controls'
 
 vi.mock('server-only', () => ({}))
 
@@ -1277,11 +1282,12 @@ async function checkCustomerReport(name: string, raw: PdfReportInput): Promise<v
   })
   expect(printedErrors(report, copy, pdfText), name).toEqual([])
   expect(briefMismatches(copy, report.brief), name).toEqual([])
-  expect(tableSumErrors(copy), name).toEqual([])
   expect(consumptionErrors(input, report), name).toEqual([])
-  expect(resultChartErrors(report), name).toEqual([])
+  expect(reportErrors(report, copy), name).toEqual([])
   const control = REPORT_CONTROLS[name]
   if (control) expect(shownControl(copy), name).toMatchObject(control)
+  const chapters = CHAPTER_CONTROLS[name]
+  if (chapters) expect(shownChapters(report, copy), name).toMatchObject(chapters)
   if (REPORT_PAGES[name] === undefined) return
   expect(pages, name).toBe(REPORT_PAGES[name])
   checkSnapshot(`${name}.bericht.txt`, pdfText)

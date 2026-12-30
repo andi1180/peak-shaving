@@ -211,7 +211,7 @@ export type ExecutiveSummary = {
 }
 
 /** Jahreskosten je Weg, aus dem Jahresszenario oder aus einem ganzen gemessenen Jahr. */
-type YearlyWays = {
+export type YearlyWays = {
   basis: ExecutiveSummaryBasis
   measuredDays: number
   projectedDays: number
@@ -229,7 +229,7 @@ const DAYS_PER_YEAR = 365
 /** Untergrenze der linearen Hochrechnung: darunter fehlt zu viel vom Jahresgang. */
 export const MIN_DAYS_LINEAR_ANNUAL = 335
 
-function yearlyWaysOf(input: PdfReportInput): YearlyWays | null {
+export function yearlyWaysOf(input: PdfReportInput): YearlyWays | null {
   const analysis = input.analysis
   const measured = summaryWaysOf(analysis)
   const own = measured ? null : ownTariffCostTodayOf(analysis)

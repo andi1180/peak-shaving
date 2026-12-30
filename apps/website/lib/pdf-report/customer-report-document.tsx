@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { Document, Page, Text, View } from '@react-pdf/renderer'
 
 import {
@@ -18,7 +17,6 @@ import {
   contentBottom,
   FOOT_CLEARANCE,
   Footer,
-  growSpacing,
   Header,
 } from './customer-brief-page'
 import { ProposalList, proposalListH } from './customer-brief-proposal'
@@ -28,19 +26,10 @@ import {
   MARGIN,
   muted,
   PAGE_H,
-  SECTION_H,
-  sectionTitle,
   text,
   TEXT_PT,
 } from './customer-brief-style'
-import {
-  PageTitle,
-  pageTitleH,
-  ResultBox,
-  resultH,
-  StepsTable,
-  stepsH,
-} from './customer-brief-total'
+import { ResultBox, resultH, StepsTable, stepsH } from './customer-brief-total'
 import type { CustomerReport, CustomerReportChapterId } from './customer-report'
 import {
   keyFigureColumns,
@@ -49,14 +38,25 @@ import {
   ReportTable,
   RingRow,
   ringRowH,
-  SmallNote,
-  smallNoteH,
   tableH,
   Tiles,
-  TILES_H,
-  TODAY_COLUMNS,
+  tilesH,
+  todayColumns,
 } from './customer-report-blocks'
 import type { CustomerReportCopy } from './customer-report-copy'
+import {
+  gapBefore,
+  MIN,
+  noteBlock,
+  pageH,
+  sectionBlock,
+  spacingFor,
+  titleBlock,
+  type Block,
+  type Context,
+  type Spacing,
+} from './customer-report-layout'
+import { pvBlocks, storageBlocks, tariffBlocks } from './customer-report-chapters'
 import { NavyLockup } from './navy-lockup'
 import { PDF_COLORS, PDF_TYPE } from './theme'
 
@@ -68,96 +68,12 @@ import { PDF_COLORS, PDF_TYPE } from './theme'
 
 const W = BRIEF_CONTENT_WIDTH
 
-/** Was sich dem Platz anpasst. */
-type Spacing = {
-  gap: number
-  waterfall: number
-  barRow: number
-  row: number
-  ring: number
-  payback: number
-  peaks: number
-}
-
-const MIN: Spacing = {
-  gap: 11,
-  waterfall: 104,
-  barRow: 24,
-  row: 18.5,
-  ring: 98,
-  payback: 105,
-  peaks: 80,
-}
-const NORMAL: Spacing = {
-  gap: 20,
-  waterfall: 168,
-  barRow: 27,
-  row: 23.5,
-  ring: 118,
-  payback: 150,
-  peaks: 125,
-}
-const WIDE: Spacing = { ...NORMAL, waterfall: 272, payback: 230, peaks: 320 }
-/** Nur, wenn die Seite sonst sichtbar leer bliebe. */
-const LOOSE: Spacing = {
-  gap: 34,
-  waterfall: 300,
-  barRow: 38,
-  row: 28,
-  ring: 140,
-  payback: 270,
-  peaks: 400,
-}
-/** Ab hier gilt eine Seite als gut gefüllt. */
-const GOOD_FILL = 0.85
-const GROW_ORDER = Object.keys(MIN) as (keyof Spacing)[]
-
-type Block = {
-  id: string
-  /** Fester Abstand davor statt des wachsenden. */
-  tight?: number
-  uses?: (keyof Spacing)[]
-  h: (sp: Spacing) => number
-  view: (sp: Spacing) => ReactElement
-}
-
-type Context = { report: CustomerReport; copy: CustomerReportCopy }
-
-const gapBefore = (block: Block, sp: Spacing) => block.tight ?? sp.gap
-const pageH = (blocks: Block[], sp: Spacing) =>
-  blocks.reduce((sum, block, i) => sum + (i > 0 ? gapBefore(block, sp) : 0) + block.h(sp), 0)
-
-// ── Blöcke ──────────────────────────────────────────────────────────────────────────────────────
-
-const titleBlock = (title: string, subtitle?: string): Block => ({
-  id: 'title',
-  h: () => pageTitleH + (subtitle ? TEXT_PT * 1.4 + 2 : 0),
-  view: () => (
-    <View>
-      <PageTitle title={title} />
-      {subtitle && <Text style={text(TEXT_PT, { marginTop: 2, color: muted })}>{subtitle}</Text>}
-    </View>
-  ),
-})
-
-const sectionBlock = (title: string): Block => ({
-  id: `section-${title}`,
-  h: () => SECTION_H,
-  view: () => <Text style={sectionTitle}>{title}</Text>,
-})
-
-const noteBlock = (note: string, tight: number): Block => ({
-  id: `note-${note}`,
-  tight,
-  h: () => smallNoteH(note),
-  view: () => <SmallNote note={note} />,
-})
-
 /** Ring mit Satz und die Tabelle der Kostenteile. */
 function todayBlocks({ report, copy }: Context, small: boolean): Block[] {
   const today = copy.today
   if (!today) return []
   const { table } = today
+  const columns = todayColumns(table.columns.length)
   const ring = (sp: Spacing) => (small ? MIN.ring : sp.ring)
   return [
     ...(small ? [sectionBlock(today.title)] : []),
@@ -173,8 +89,8 @@ function todayBlocks({ report, copy }: Context, small: boolean): Block[] {
       id: 'parts',
       tight: 8,
       uses: ['row'],
-      h: (sp) => tableH({ table, columns: TODAY_COLUMNS, rowH: sp.row }),
-      view: (sp) => <ReportTable table={table} columns={TODAY_COLUMNS} rowH={sp.row} />,
+      h: (sp) => tableH({ table, columns, rowH: sp.row }),
+      view: (sp) => <ReportTable table={table} columns={columns} rowH={sp.row} />,
     },
   ]
 }
@@ -191,7 +107,7 @@ function peaksBlocks({ report, copy }: Context, withTitle: boolean, withTiles = 
           {
             id: 'tiles',
             tight: withTitle ? 8 : 14,
-            h: () => TILES_H,
+            h: () => tilesH(copy.tiles),
             view: () => <Tiles tiles={copy.tiles} />,
           },
         ]
@@ -341,23 +257,15 @@ function calculationBlocks({ report, copy }: Context): Block[] {
 const CHAPTERS: Record<CustomerReportChapterId, (ctx: Context) => Block[]> = {
   summary: summaryBlocks,
   costs: costsBlocks,
+  pv: pvBlocks,
+  storage: storageBlocks,
+  tariff: tariffBlocks,
   calculation: calculationBlocks,
 }
 
 // ── Seitenaufteilung ────────────────────────────────────────────────────────────────────────────
 
 type ChapterPage = { id: CustomerReportChapterId; blocks: Block[]; spacing: Spacing; fill: number }
-
-function spacingFor(blocks: Block[], room: number): Spacing {
-  const sp = { ...MIN }
-  const used = new Set<keyof Spacing>(['gap', ...blocks.flatMap((block) => block.uses ?? [])])
-  const keys = GROW_ORDER.filter((key) => used.has(key))
-  const heightOf = (x: Spacing) => pageH(blocks, x)
-  growSpacing({ sp, goal: NORMAL, min: MIN, keys, limit: room, heightOf })
-  growSpacing({ sp, goal: WIDE, min: MIN, keys, limit: room, heightOf })
-  growSpacing({ sp, goal: LOOSE, min: MIN, keys, limit: GOOD_FILL * room, heightOf })
-  return sp
-}
 
 const chapterPagesOf = (ctx: Context): ChapterPage[] =>
   ctx.report.pages.flatMap((id) => {

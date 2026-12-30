@@ -10,7 +10,7 @@ import { fitRasterToWidth, type ChartRaster } from './chart-raster'
 import { buildReportContext, type ReportBuildContext } from './context'
 import { ReportDocument } from './document'
 import { measureReport } from './fixed-storage-fit'
-import { registerReportFonts } from './fonts'
+import { prepareBaseLetters, registerReportFonts } from './fonts'
 import { reportInputForDisplay } from './price-display'
 import type { ReportBaukastenRegistry } from './registry'
 import type { ReportLayout } from './report-text'
@@ -183,6 +183,7 @@ export async function renderReportPdf(rawInput: PdfReportInput): Promise<RenderR
    */
   const fontsStarted = performance.now()
   registerReportFonts()
+  await prepareBaseLetters()
   const fontsMs = performance.now() - fontsStarted
 
   /*

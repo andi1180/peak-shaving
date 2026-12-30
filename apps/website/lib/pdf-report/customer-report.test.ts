@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   editRecommended,
+  existingBattery,
   EXECUTIVE_SUMMARY_CASES,
   fullYear,
   muster,
@@ -10,18 +11,27 @@ import {
   withPlannedPv,
 } from '@/test/executive-summary-cases'
 import {
+  adviceErrors,
   briefMismatches,
   consumptionErrors,
+  deviceErrors,
+  pageReferenceErrors,
   printedErrors,
+  reportErrors,
   resultChartErrors,
   tableSumErrors,
+  tariffBarErrors,
+  yieldErrors,
 } from '@/test/customer-report-checks'
 import { renderCustomerReport } from '@/test/customer-report-render'
+import { ownContractOnSpot, yearCase, YEARS } from '@/test/year-case'
 import { textsIn } from './customer-brief-copy'
 import { buildCustomerReport, type CustomerReport } from './customer-report'
 import { customerReportCopy, type CustomerReportCopy } from './customer-report-copy'
 import { customerReportPageFill } from './customer-report-document'
 import { buildExecutiveSummary } from './executive-summary'
+import { totalGridImportKwh } from './load'
+import { reportInputForDisplay } from './price-display'
 import type { PdfReportInput } from './types'
 
 /** Jahreskosten in Teilen, die „heute" ergeben; die Fixtures sind älter als das Feld. */
@@ -48,6 +58,11 @@ const CASES: Record<string, PdfReportInput> = {
   'privat (brutto, Bestands-PV) mit Kostenteilen': withCostParts(privatYear(), -200),
   'Speicher und Tarif mit Kostenteilen': withCostParts(fullYear()),
   'hochgerechnetes Jahr mit Kostenteilen': withCostParts(muster(true)),
+  Bestandsspeicher: existingBattery(),
+  '9 ct': yearCase(YEARS[0]),
+  '14 ct': yearCase(YEARS[1]),
+  '18 ct': yearCase(YEARS[2]),
+  'eigener Vertrag, Speicher nur am Börsenpreis': ownContractOnSpot(),
 }
 const build = (input: PdfReportInput) => {
   const report = buildCustomerReport(input)
@@ -71,8 +86,7 @@ describe('Bericht für den Kunden', () => {
         expect(fill, `Seite „${id}"`).toBeLessThanOrEqual(1.0001)
       }
       expect(briefMismatches(copy, report.brief)).toEqual([])
-      expect(tableSumErrors(copy)).toEqual([])
-      expect(resultChartErrors(report)).toEqual([])
+      expect(reportErrors(report, copy)).toEqual([])
     },
     30_000,
   )
@@ -97,6 +111,12 @@ describe('Bericht für den Kunden', () => {
       const cell = (c: CustomerReportCopy) => c.keyFigures!.table.rows[row]!.cells[1]!
       expect(tampered((c) => (cell(c).text = '1 €'))).toHaveLength(1)
     }
+    for (const plant of ['pv', 'storage'] as const) {
+      for (const tile of [0, 1, 2]) {
+        expect(tampered((c) => (c[plant]!.tiles[tile]!.value = '1 €'))).toHaveLength(1)
+      }
+      expect(tampered((c) => (c[plant]!.plant.payback!.endAmount = '1 €'))).toHaveLength(1)
+    }
   })
 
   it('Summe der gezeigten Teile = Gesamtwert (Positivkontrolle: eine verfälschte Zelle fällt auf)', () => {
@@ -113,6 +133,184 @@ describe('Bericht für den Kunden', () => {
     const share = structuredClone(today)
     share.today!.table.rows[0]!.cells[3]!.text = '1,0\u00a0%'
     expect(tableSumErrors(share)).toHaveLength(1)
+
+    const chapters: ((c: CustomerReportCopy) => void)[] = [
+      (c) => (c.pv!.parts.rows[0]!.cells[1]!.text = '1\u00a0€'),
+      (c) => (c.storage!.costs.rows[0]!.cells[1]!.text = '1\u00a0€'),
+      (c) => (c.storage!.benefits.rows[1]!.cells[1]!.text = '1\u00a0€'),
+      (c) => (c.tariff!.spot!.months[0]!.value = '+1'),
+    ]
+    for (const edit of chapters) {
+      const c = structuredClone(copy)
+      edit(c)
+      expect(tableSumErrors(c)).toHaveLength(1)
+    }
+  })
+
+  it('Zeile 1 des Gerätevergleichs = Speicher auf Seite 2 (Positivkontrolle)', () => {
+    const { copy } = build(CASES[BOTH]!)
+    expect(copy.storage!.comparison).not.toBeNull()
+    expect(deviceErrors(copy)).toEqual([])
+    for (const cell of [2, 3, 4, 5]) {
+      const wrong = structuredClone(copy)
+      wrong.storage!.comparison!.table.rows[0]!.cells[cell]!.text = '1\u00a0€'
+      expect(deviceErrors(wrong)).toHaveLength(1)
+    }
+  })
+
+  it('Balken = Stand des Wasserfalls (Positivkontrolle: 1 € daneben fällt auf)', () => {
+    const { report } = build(CASES['14 ct']!)
+    expect(report.tariff!.bars.map((bar) => bar.shownEur)).toEqual([22_443, 24_348, 27_472])
+    expect(tariffBarErrors(report)).toEqual([])
+    for (const i of [0, 1]) {
+      const wrong = structuredClone(report)
+      wrong.tariff!.bars[i]!.shownEur += 1
+      expect(tariffBarErrors(wrong)).toHaveLength(1)
+    }
+  })
+
+  it('Messung ab Monatsmitte: zwölf Säulen, eigener Strom + Netz = Verbrauch (Positivkontrolle)', () => {
+    const input = structuredClone(withCostParts(fullYear()))
+    const start = Date.UTC(2025, 2, 14, 23)
+    input.loadProfile.readings = Array.from({ length: 365 * 96 }, (_, i) => ({
+      ts: new Date(start + i * 900_000).toISOString(),
+      gridPowerKw: 10 + (i % 96) / 4,
+    }))
+    const planned = withPlannedPv(input)
+    const pv = planned.analysis.plannedPvValue!
+    const at = (k: number) => ({ year: 2025 + Math.floor((2 + k) / 12), month: ((2 + k) % 12) + 1 })
+    pv.months = Array.from({ length: 13 }, (_, k) => ({
+      ...at(k),
+      generationKwh: 1_000,
+      selfConsumptionKwh: 800 + k,
+      valueEur: 100,
+    }))
+    const ownKwh = pv.months.reduce((total, m) => total + m.selfConsumptionKwh, 0)
+    pv.annual!.selfConsumptionKwh = ownKwh
+    pv.measured.selfConsumptionKwh = ownKwh
+    const { report } = build(planned)
+    const months = report.pv!.months
+    expect(months.map((m) => m.month)).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2])
+    expect(months[0]!.ownKwh).toBe(800 + 812)
+    const kwh = months.reduce((total, m) => total + m.ownKwh + m.gridKwh, 0)
+    expect(kwh).toBeCloseTo(totalGridImportKwh(planned.loadProfile) + ownKwh, 3)
+    expect(report.today!.perKwh!.kwh).toBeCloseTo(kwh, 3)
+    expect(yieldErrors(report)).toEqual([])
+    const wrong = structuredClone(report)
+    wrong.pv!.months[4]!.gridKwh += 10
+    expect(yieldErrors(wrong)).toHaveLength(1)
+  })
+
+  it('„Unser Rat" passt zu „Unser Vorschlag", jede Verzweigung (Positivkontrolle: falscher Rat fällt auf)', () => {
+    const comparison = (factor: number, own: boolean) => {
+      const input = fullYear(({ analysis }) => {
+        analysis.recommendation = null
+        analysis.perBattery = []
+        const monthly = analysis.tariffOptimization!.monthlyComparison!
+        monthly.comparisonTariffEur = monthly.currentTariffEur!.map((v) => v && v * factor)
+        monthly.comparisonSupplier = 'Synthetik Energie'
+        if (own) monthly.comparisonRelation = 'own_contract'
+      })
+      return reportInputForDisplay(input)
+    }
+    const cheapToday = fullYear(({ analysis }) => {
+      analysis.recommendation = null
+      analysis.perBattery = []
+      const monthly = analysis.tariffOptimization!.monthlyComparison!
+      monthly.currentTariffEur = monthly.currentTariffEur!.map((v) => v && v / 2)
+    })
+    const inputs: Record<string, PdfReportInput> = {
+      'existing-storage': CASES.Bestandsspeicher!,
+      'spot-with-storage': CASES['14 ct']!,
+      spot: CASES['18 ct']!,
+      supplier: comparison(0.5, false),
+      'own-contract': comparison(0.5, true),
+      stay: cheapToday,
+    }
+    for (const [kind, input] of Object.entries(inputs)) {
+      const { report, copy } = build(input)
+      expect(report.tariff!.advice?.kind, kind).toBe(kind)
+      expect(adviceErrors(report), kind).toEqual([])
+      expect(copy.tariff!.advice, kind).not.toBeNull()
+      const wrong = structuredClone(report)
+      wrong.tariff!.advice = { kind: kind === 'spot' ? 'stay' : 'spot' }
+      expect(adviceErrors(wrong), kind).toHaveLength(1)
+    }
+  })
+
+  it('Verweis auf die Gesamtrechnung zeigt auf ihre Seite (Positivkontrolle)', () => {
+    const { report, copy } = build(CASES[BOTH]!)
+    expect(copy.keyFigures!.note).toContain(`Seite ${report.pages.indexOf('calculation') + 1}.`)
+    expect(pageReferenceErrors(copy)).toEqual([])
+    const wrong = structuredClone(copy)
+    wrong.keyFigures!.note = 'Die ganze Rechnung steht auf Seite 3.'
+    expect(pageReferenceErrors(wrong)).toHaveLength(1)
+  })
+
+  it('„Das senkt": Speicher neben einer PV-Anlage ohne Preis zählt mit, ohne Hebel keine Spalte', () => {
+    const offer = withCostParts(fullYear())
+    offer.analysis.assumptions.estimatedPvPeakMode = 'measured_peaks'
+    const { report } = build(withPlannedPv(offer, { investmentEur: null }))
+    expect(report.brief.storageAside?.kind).toBe('offer')
+    const levers = (key: string) => report.today!.parts.find((part) => part.key === key)!.levers
+    expect(levers('energy')).toContain('storage')
+    expect(levers('peaks')).toEqual(['storage'])
+    const none = withCostParts(
+      fullYear(({ analysis }) => {
+        analysis.recommendation = null
+        analysis.perBattery = []
+        const monthly = analysis.tariffOptimization!.monthlyComparison!
+        monthly.currentTariffEur = monthly.currentTariffEur!.map((v) => v && v / 2)
+      }),
+    )
+    expect(build(none).copy.today!.table.columns).toHaveLength(4)
+  })
+
+  it('Spitzen nach Abzug der geplanten PV: die Kacheln sagen es, das Datum bleibt', () => {
+    const tilesOf = (mode?: 'measured_peaks') => {
+      const input = fullYear()
+      input.analysis.assumptions.estimatedPvPeakMode = mode
+      return build(withPlannedPv(input)).copy.tiles
+    }
+    expect(tilesOf()[0]!.label).toBe('Höchste Spitze mit PV-Anlage')
+    expect(tilesOf()[0]!.sub).toMatch(/\d{4}/)
+    expect(tilesOf()[1]!.sub).toBe('mit PV-Anlage, geschätzt')
+    expect(tilesOf('measured_peaks')[0]!.label).toBe('Höchste Spitze')
+  })
+
+  it('Teiljahr mit teurerem Vertrag: der Satz steht in der Vergangenheit', () => {
+    const input = structuredClone(muster(false))
+    input.analysis.recommendation = null
+    input.analysis.perBattery = []
+    const monthly = input.analysis.tariffOptimization!.monthlyComparison!
+    monthly.comparisonTariffEur = monthly.currentTariffEur!.map((v) => v && v * 2)
+    monthly.comparisonSupplier = 'Synthetik Energie'
+    monthly.comparisonRelation = 'own_contract'
+    monthly.spotWithoutControlEur = monthly.currentTariffEur!.map((v) => v && v * 1.5)
+    const { copy } = build(reportInputForDisplay(input))
+    expect(sentence(copy.headline)).toMatch(
+      /gestiegen\. Ohne die Maßnahmen wären es [\d.]+ € gewesen\.$/,
+    )
+  })
+
+  it('Speicher nur am Börsenpreis: Kosten, Ersparnis, Balken und der Satz zum Tarif', () => {
+    const { report, copy } = build(CASES['14 ct']!)
+    expect(report.storage!.benefits.map((row) => row.eur)).toEqual([1_244, 3_785, -3_124])
+    expect(report.storage!.savingEur).toBe(1_905)
+    const texts = (c: CustomerReportCopy) =>
+      textsIn([c.brief.proposal, c.storage!.notice]).join(' ')
+    expect(texts(copy).split('Diese Rechnung gilt nur mit einem Börsenpreis-Tarif.')).toHaveLength(
+      3,
+    )
+    for (const name of ['9 ct', '18 ct']) {
+      expect(texts(build(CASES[name]!).copy)).not.toContain('gilt nur mit einem Börsenpreis-Tarif')
+    }
+  })
+
+  it('Jahreszahl ohne Jahreswerte je Gerät: kein Gerätevergleich', () => {
+    const { report, copy } = build(EXECUTIVE_SUMMARY_CASES['jahr (Müldür)']!)
+    expect(report.storage!.comparison).toBeNull()
+    expect(copy.storage!.comparison).toBeNull()
   })
 
   it('Diagramm der Gesamtrechnung endet auf dem Endergebnis (Positivkontrolle)', () => {
@@ -232,9 +430,9 @@ describe('Bericht für den Kunden', () => {
     expect(textsIn(copy).join(' ')).not.toMatch(/Steuer/)
   })
 
-  /** Einzige erlaubte Stelle: „Leistungspreis" in der Tabelle der Kostenteile. */
+  /** Erlaubt nur „Leistungspreis" in der Tabelle der Kostenteile und der Tarifname unter einem Balken. */
   const FORBIDDEN = /Amortisation|Lastgang|Leistungspreis|Kappung|Dispatch|EPEX|HOURLY/i
-  it('kein Fachbegriff ausser „Leistungspreis" in der Tabelle der Kostenteile', () => {
+  it('kein Fachbegriff ausser „Leistungspreis" bei den Kostenteilen und dem Tarifnamen', () => {
     expect(FORBIDDEN.test('der Leistungspreis')).toBe(true)
     let allowed = 0
     for (const [name, input] of Object.entries(CASES)) {
@@ -245,6 +443,7 @@ describe('Bericht für den Kunden', () => {
         row.cells[1]!.text = ''
         allowed += 1
       }
+      for (const bar of copy.tariff?.bars ?? []) bar.sub = null
       expect(textsIn(copy).join(' ').match(FORBIDDEN), name).toBeNull()
       expect(textsIn(copy).join(' '), name).not.toMatch(/Solaranlage/)
     }

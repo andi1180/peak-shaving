@@ -21,6 +21,8 @@ Inhalt
 Das Wichtigste auf einer Seite                 2
 
 Ihre Stromkosten heute                         3
+
+Ihr Stromtarif                                 4
       COOLiN ENERGY                                                            Bericht für Referenzfall geplante PV
 
 
@@ -39,12 +41,12 @@ ohne Gebühr für Stromspitzen
 
                                                                    −5.991 €
 
-                                                                                              27.284 €
+                                                                                               27.284 €
 
 
 
 
-          Heute                      PV-Anlage                   Tarifwechsel                    Künftig
+          Heute                      PV-Anlage                   Tarifwechsel                     Künftig
      gemessenes Jahr               Preis noch offen              ohne Investition        mit PV-Anlage und neuem
                                                                                                    Tarif
 
@@ -65,7 +67,7 @@ Unser Vorschlag
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt.
 Schätzung, keine Zusage. Gerechnet mit Ihren Messwerten von 365 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 2 von 4
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 5
         COOLiN ENERGY                                                        Bericht für Referenzfall geplante PV
 
 
@@ -80,15 +82,15 @@ Ihre Stromkosten heute
 
 
 
- Teil                   Was Sie damit bezahlen                          pro Jahr      Anteil   Das senkt
+ Teil                   Was Sie damit bezahlen                          pro Jahr       Anteil   Das senkt
 
-    Energie             Preis Ihres Lieferanten, mit                   43.628 €      78,1 % PV-Anlage,
-                        Aufschlag und Grundgebühr                                           Tarifwechsel
+    Energie             Preis Ihres Lieferanten, mit                   43.628 €        78,1 % PV-Anlage,
+                        Aufschlag und Grundgebühr                                             Tarifwechsel
 
     Netz                Transport des Stroms,                            8.281 €     14,8 % PV-Anlage
                         Netzverluste, Zähler
 
-    Abgaben             Gesetzliche Abgaben, zum                         3.957 €      7,1 % PV-Anlage
+    Abgaben             Gesetzliche Abgaben, zum                         3.957 €        7,1 % PV-Anlage
                         Beispiel Elektrizitätsabgabe und
                         Beiträge für Ökostrom
 
@@ -97,10 +99,10 @@ Ihre Stromkosten heute
 
 Ihre Stromspitzen
 
-  Höchste Spitze                                            Schnitt der Monatsspitzen
+  Höchste Spitze mit PV-Anlage                              Schnitt der Monatsspitzen
 
   162,0 kW                                                  101,4 kW
-  am 18.03.2026 um 12:15 Uhr                                Grundlage der Gebühr heute
+  am 18.03.2026 um 12:15 Uhr                                mit PV-Anlage, geschätzt
 
 
 Die höchste Viertelstunde eines Monats bestimmt die Gebühr für den ganzen Monat.
@@ -110,20 +112,72 @@ Zahl: höchste Leistung im Monat in kW
              139
 
                                                             116
-                                                                                                            109
-   101                99                                                                          97
-                                                                                        90
+                                                                                                             109
+   101                99                                                                           97
+                                                                                         90
                                          80                                    78
                                                    74                  71
 
 
 
 
-  Dez        Jän     Feb       Mär       Apr      Mai      Jun         Jul    Aug       Sep       Okt      Nov
+  Dez        Jän     Feb       Mär       Apr      Mai      Jun         Jul    Aug        Sep       Okt      Nov
 
 Alle Beträge netto. Spitzen nach Abzug der geschätzten PV-Erzeugung.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                         www.coolin.at · Seite 3 von 4
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 3 von 5
+      COOLiN ENERGY                                                          Bericht für Referenzfall geplante PV
+
+
+
+
+Ihr Stromtarif
+Was Ihr Strom pro Jahr kostet, je nach Tarif. Alle Wege sind mit der PV-Anlage gerechnet.
+ohne Gebühr für Stromspitzen
+
+
+Börsenpreis-Tarif
+aWATTar
+                                                                                           27.284 €
+
+
+Ihr Tarif heute                                                                                     33.275 €
+
+
+
+Was wäre mit einem Börsenpreis-Tarif?
+Der Preis ändert sich jede Stunde. Im gemessenen Jahr wäre er ohne Speicher zusammen 5.991 €
+billiger gewesen als Ihr heutiger Tarif. Er war in jedem Monat billiger.
+   Börsenpreis teurer        Börsenpreis billiger    in € je Monat
+
+
+
+
+                                                            −380
+                                                                      −395
+                                                    −413                     −415
+                                        −454
+
+                     −515                                                             −509
+                               −544                                                                      −538
+
+ −598                                                                                           −588
+           −642
+  Dez       Jän       Feb       Mär       Apr       Mai      Jun       Jul    Aug      Sep       Okt      Nov
+
+
+
+  Unser Rat
+  Der Börsenpreis-Tarif war im gemessenen Zeitraum günstiger. Er lohnt sich, wenn Sie
+  mit wechselnden Preisen leben können: In teuren Monaten zahlen Sie mehr, in günstigen
+  weniger.
+
+
+
+
+Alle Beträge netto. Börsenpreise aus der Vergangenheit, keine Vorhersage.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 4 von 5
            COOLiN ENERGY
 
 
