@@ -252,9 +252,9 @@ Voraussetzungen für diese Auswertung
 
 
 Ihr Verbrauch mit der geplanten PV
- Kosten heute, ohne PV (gemessen)                                                         € 44.575 (netto)
+ Kosten heute, ohne PV (gemessen)                                   € 44.575 (netto, ohne Spitzengebühr)
 
- Kosten mit der geplanten PV (geschätzt)                                                  € 26.369 (netto)
+ Kosten mit der geplanten PV (geschätzt)                           € 26.369 (netto, ohne Spitzengebühr)
 
  Zeitraum                                                                           365 gemessene Tage
 
@@ -317,22 +317,22 @@ denselben Lastgang mit der geschätzten Erzeugung.
 
 Was die geplante Anlage bringt
 € 14.159 weniger Stromkosten pro Jahr zum neuen Vertragspreis, geschätzt, netto
- Geschätzte Erzeugung                                                                            150 055 kWh
+ Geschätzte Erzeugung                                                                              150 055 kWh
  über 365 gemessene Tage
 
- Davon direkt im Betrieb verbraucht                                                  120 809 kWh (80,5 %)
+ Davon direkt im Betrieb verbraucht                                                    120 809 kWh (80,5 %)
 
- Einspeisung ins Netz                                                      29 246 kWh, Vergütung € 1.462
+ Einspeisung ins Netz                                                        29 246 kWh, Vergütung € 1.462
 
- Stromkosten zum heutigen Preis, ohne PV (gemessen)                                                   € 44.575
- über 365 gemessene Tage
+ Stromkosten zum heutigen Preis, ohne PV (gemessen)                                                     € 44.575
+ über 365 gemessene Tage, ohne Spitzengebühr
 
- Stromkosten mit der geplanten PV, zum heutigen Preis (geschätzt)                                     € 26.369
- derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen
+ Stromkosten mit der geplanten PV, zum heutigen Preis (geschätzt)                                       € 26.369
+ derselbe Zeitraum, derselbe Tarif, Einspeisevergütung abgezogen, ohne Spitzengebühr
 
- Wert der PV pro Jahr zum heutigen Preis                                                              € 18.206
+ Wert der PV pro Jahr zum heutigen Preis                                                                € 18.206
 
- Wert der PV pro Jahr zum neuen Vertragspreis                                                          € 14.159
+ Wert der PV pro Jahr zum neuen Vertragspreis                                                            € 14.159
 
 
 
@@ -352,7 +352,7 @@ Was die geplante Anlage bringt
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                        www.coolin.at · Seite 8 von 21
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 8 von 21
     COOLiN ENERGY          Referenzfall geplante PV
 
 
@@ -368,11 +368,11 @@ Was Ihr Strom mit der geplanten PV kostet — und was jeder der geprüften Wege 
 
 
 Ihr Vertrag, heutiger Preis
-Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag und der geplanten PV hätten Sie über die
-365 gemessenen Tage geschätzt € 26.369 für Energie, Netz und Abgaben gezahlt. Jeder der folgenden
-Wege wird gegen genau diesen Betrag gerechnet — mit demselben Lastgang, denselben Netzentgelten
-und denselben gesetzlichen Abgaben. Tatsächlich gezahlt, ohne PV, haben Sie in diesem Zeitraum € 44.575
-(gemessen).
+Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag und der geplanten PV hätten Sie über die 365
+gemessenen Tage geschätzt € 26.369 für Energie, Netz und Abgaben gezahlt, ohne Spitzengebühr. Jeder
+der folgenden Wege wird gegen genau diesen Betrag gerechnet — mit demselben Lastgang, denselben
+Netzentgelten und denselben gesetzlichen Abgaben. Ohne PV, so wie heute, sind es € 44.575 (gemessen).
+Mit Spitzengebühr kostet Ihr Strom heute € 54.339 pro Jahr.
 
 Ihr Vertrag, neuer Preis ab 01.01.2027
 Kein Wechsel, sondern Ihr laufender Vertrag zum künftigen Preis: Muster Energie – Preis ab 01.01.2027. Die
@@ -506,10 +506,12 @@ Gewinn und sind berücksichtigt.
         Tarifkosten sind ohne Leistungspreis angegeben. Im Festpreis lohnt Laden nach Börsenpreis nicht; der
         Speicher arbeitet für die Spitzen und für PV-Überschuss.
 
+3       Woher Preis und Wirkungsgrad stammen
+        Hardware-Listenpreis netto, Preisstand 22.09.2026. Installationspauschale (Richtwert), Preisstand
+        24.09.2026. Der Wirkungsgrad stammt aus dem Datenblatt des Herstellers.
 
-     Hinweise zu diesem Gerät
-     Betonsockel nötig (+€ 1.800).
-     Separater Wechselrichter nötig (+€ 2.400).
+
+     Hinweis zu diesem Gerät
      Leistung des Kandidaten reicht nicht für alle Spitzen (50 kW maximale Lade-/Entladeleistung) — die
      Kappung ist leistungs-, nicht energiebegrenzt.
 
@@ -744,7 +746,7 @@ Womit gerechnet wurde, woher die Tarifwerte stammen — und was an diesem Datens
 Annahmen & Rechenweise — Stand dieser Berechnung
  Betrachtungshorizont                                                                                        10 Jahre
 
- Wirkungsgrad (Synthetik 100 kWh / 50 kW)                                                                        90 %
+ Wirkungsgrad (Synthetik 100 kWh / 50 kW)                                                    90 % (laut Datenblatt)
 
  Batteriepreis (Synthetik 100 kWh / 50 kW)                                                           € 320,00 / kWh
 
@@ -846,10 +848,11 @@ Datenquellen
                                                                             auf den Börsenpreis: 1,50 ct/kWh netto.
 
  Batterie
- Synthetik 100 kWh / 50 kW       Nutzbare Kapazität, Lade-/Entladeleistung, Katalogstand nicht übergeben —
-                                 Wirkungsgrad und Preis je kWh.             Preisstand und Herkunft des
-                                                                            Wirkungsgrads liegen diesem Report nicht
-                                                                            bei.
+ Synthetik 100 kWh / 50 kW       Nutzbare Kapazität, Lade-/Entladeleistung, Katalogstand vom 22.09.2026
+                                 Wirkungsgrad und Preis je kWh.             — Hardware-Listenpreis netto.
+                                                                            Installationspauschale (Richtwert),
+                                                                            Preisstand 24.09.2026. Wirkungsgrad:
+                                                                            Datenblatt des Herstellers.
 
 
 Berechnungsmethodik je Kennzahl
@@ -865,8 +868,6 @@ eine Jahresgrösse und würde hier ein zweites Mal zählen. Die Zusammenfassung 
 Vergleiche über den gemessenen Zeitraum (365 Tage), ohne Leistungspreis, stehen im Kapitel „Sechs Wege
 zu weniger Stromkosten“. Darunter steht je Weg nur noch, was an ihm anders ist.
 
-Ihr Vertrag, heutiger Preis — die Bezugsgrösse. Gerechnet mit Ihrem festen Arbeitspreis und der
-Grundgebühr Ihres Lieferanten, auf dem gemessenen Lastgang nach Abzug der geschätzten PV-Erzeugung.
 
 
 
@@ -876,6 +877,8 @@ COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               
 
 
 
+Ihr Vertrag, heutiger Preis — die Bezugsgrösse. Gerechnet mit Ihrem festen Arbeitspreis und der
+Grundgebühr Ihres Lieferanten, auf dem gemessenen Lastgang nach Abzug der geschätzten PV-Erzeugung.
 Ihr Vertrag, neuer Preis ab 01.01.2027 — getauscht sind allein Arbeitspreis und Grundgebühr des Lieferanten;
 Netzseite, Abgaben und Lastgang bleiben bit-genau dieselben.
 aWATTar HOURLY ohne Steuerung — statt Ihres festen Arbeitspreises der Börsenpreis der jeweiligen

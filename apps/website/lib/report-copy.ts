@@ -179,6 +179,14 @@ export function hasDemandChargeComponent(
   return current.leistungspreisCostPerYear > 0 || current.networkTier !== undefined
 }
 
+/** Zusatz an Kosten, denen der Leistungsteil fehlt; leer, wo es keinen gibt. */
+export function withoutPeakFeeSuffix(
+  current: Pick<AnalysisResult['current'], 'leistungspreisCostPerYear' | 'networkTier'>,
+): string {
+  if (!hasDemandChargeComponent(current)) return ''
+  return current.networkTier ? ', ohne Netzentgelt aus Leistung und Stufe' : ', ohne Spitzengebühr'
+}
+
 /**
  * Worauf der EINE Fahrplan beruht (§3.6/§3.7, Revisionen 25.09.2026) — Methodik-Kapitel (PDF und
  * Druck) und Ersparnis-Aufschlüsselung lesen denselben Wortlaut.

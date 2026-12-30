@@ -375,7 +375,6 @@ Bestes Gerät im Katalog: Pylontech Force H3 10,24 kWh
      Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern
      eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der
      Lastverschiebung zur Verfügung.
-     Separater Wechselrichter nötig (+€ 1.597).
 
 
 

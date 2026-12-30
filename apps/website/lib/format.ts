@@ -85,6 +85,12 @@ export function formatYears(value: number): string {
   return `${de({ maximumFractionDigits: 1 }).format(value)} Jahre`
 }
 
+/** Dieselbe Zahl im Dativ: „bei 8,5 Jahren", „bei 1 Jahr". */
+export function formatYearsDative(value: number): string {
+  const years = de({ maximumFractionDigits: 1 }).format(value)
+  return years === '1' ? '1 Jahr' : `${years} Jahren`
+}
+
 export function formatPercent(value: number): string {
   return `${de({ maximumFractionDigits: 1 }).format(value)} %`
 }

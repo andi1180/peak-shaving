@@ -18,6 +18,7 @@ import {
   storageJudgementText,
   uncontrolledWayLabel,
   currentTariffLabel,
+  withoutPeakFeeSuffix,
 } from '@/lib/report-copy'
 import { WAYS_INTRO_PLANNED_PV } from './content'
 import { netOverHorizonRow, subsidyRows, totalInvestmentRow } from './investment-rows'
@@ -558,6 +559,7 @@ export function buildWaysChapter(
   // Mit gewähltem Stand ist Weg 1 gerechnet, nicht gezahlt.
   const ratesAsOfDate = ratesAsOfDateText(analysis)
   const ratesPart = ratesAsOfDate ? ` ${ratesAsOfPhrase(ratesAsOfDate)}` : ''
+  const withoutPeakFee = withoutPeakFeeSuffix(analysis.current)
 
   /* Weg 1 ist der erste Balken und der erste Absatz — nicht mehr nur die Kopfzahl in Kapitel 1. */
   const bars: WaysBar[] = [
@@ -628,18 +630,16 @@ export function buildWaysChapter(
         (plannedPv
           ? 'Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag und der geplanten PV ' +
             `hätten Sie über die ${days} gemessenen Tage${ratesPart} geschätzt ${formatEur(ways.costTodayEur)} ` +
-            'für Energie, Netz und Abgaben gezahlt. '
+            `für Energie, Netz und Abgaben gezahlt${withoutPeakFee}. `
           : ratesAsOfDate
             ? `Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag hätten Sie über die ${days} ` +
-              `gemessenen Tage${ratesPart} ${formatEur(ways.costTodayEur)} für Energie, Netz und Abgaben gezahlt. `
+              `gemessenen Tage${ratesPart} ${formatEur(ways.costTodayEur)} für Energie, Netz und Abgaben gezahlt${withoutPeakFee}. `
             : `Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag haben Sie über die ${days} ` +
-              `gemessenen Tage ${formatEur(ways.costTodayEur)} für Energie, Netz und Abgaben gezahlt. `) +
+              `gemessenen Tage ${formatEur(ways.costTodayEur)} für Energie, Netz und Abgaben gezahlt${withoutPeakFee}. `) +
         'Jeder der folgenden Wege wird gegen genau diesen Betrag gerechnet — mit demselben ' +
         'Lastgang, denselben Netzentgelten und denselben gesetzlichen Abgaben.' +
         (plannedPv && todayWithoutPv !== undefined
-          ? ratesAsOfDate
-            ? ` Ohne PV wären es ${formatEur(todayWithoutPv)}.`
-            : ` Tatsächlich gezahlt, ohne PV, haben Sie in diesem Zeitraum ${formatEur(todayWithoutPv)} (gemessen).`
+          ? costWithoutPvText(todayWithoutPv, withoutPeakFee !== '', ratesAsOfDate !== null, costs)
           : ''),
     },
     /* ⚠ Kein Gedankenstrich am Satzanfang: der Renderer setzt bereits einen zwischen Titel und
@@ -758,8 +758,8 @@ export function buildWaysChapter(
     figure: {
       caption:
         (plannedPv
-          ? `Was Sie über die ${days} gemessenen Tage mit der geplanten PV gezahlt hätten — je Weg ein Balken. `
-          : `Was Sie über die ${days} gemessenen Tage ${ratesAsOfDate ? '' : 'tatsächlich '}gezahlt hätten — je Weg ein Balken. `) +
+          ? `Was Sie über die ${days} gemessenen Tage mit der geplanten PV gezahlt hätten${withoutPeakFee} — je Weg ein Balken. `
+          : `Was Sie über die ${days} gemessenen Tage ${ratesAsOfDate ? '' : 'tatsächlich '}gezahlt hätten${withoutPeakFee} — je Weg ein Balken. `) +
         (peakWayShown(analysis)
           ? `Die ${peakShavingWayLabel(analysis)} ist hier nicht enthalten (Jahresgrösse, s. unten). `
           : '') +
@@ -785,6 +785,23 @@ function contractOutcomeWithPv(withPvEur: number, withoutPvEur: number | null): 
   if (withoutPvEur === null) return `${measured}.`
   const turned = direction(withoutPvEur) === direction(withPvEur) ? '' : ` ${direction(withoutPvEur)}`
   return `${measured}; ohne PV, so wie heute, sind es ${formatEur(Math.abs(withoutPvEur))}${turned} pro Jahr.`
+}
+
+/** Was der Kunde ohne die geplante PV zahlt; mit Wasserfall samt Spitzengebühr auch dessen Startwert. */
+function costWithoutPvText(
+  eur: number,
+  hasPeakFee: boolean,
+  dated: boolean,
+  costs: ReportCosts | null,
+): string {
+  const text = dated
+    ? ` Ohne PV wären es ${formatEur(eur)}.`
+    : hasPeakFee
+      ? ` Ohne PV, so wie heute, sind es ${formatEur(eur)} (gemessen).`
+      : ` Tatsächlich gezahlt, ohne PV, haben Sie in diesem Zeitraum ${formatEur(eur)} (gemessen).`
+  const startEur = costs?.peakFeeIncluded ? costs.waterfall?.startShownEur : undefined
+  if (!hasPeakFee || startEur === undefined) return text
+  return `${text} Mit Spitzengebühr ${dated ? 'wären es' : 'kostet Ihr Strom heute'} ${formatEur(startEur)} pro Jahr.`
 }
 
 /** Der Absatz zu Weg 5 — `inSummarySpan`: gibt es eine Ersparnis-Spanne, von der er sich abgrenzt? */
@@ -844,6 +861,7 @@ function buildUnknownTariffWaysChapter(
   const tiered = primaryEntryOf(analysis)?.networkTier !== undefined
 
   const ownContract = isOwnContract(analysis)
+  const withoutPeakFee = withoutPeakFeeSuffix(analysis.current)
 
   /** Gegenüber dem Vergleichstarif — leer ohne ihn. */
   const againstBaseline = (costEur: number): string => {
@@ -887,7 +905,7 @@ function buildUnknownTariffWaysChapter(
           'Ihren heutigen Tarif kennen wir ' +
           'nicht; dieser Tarif ist deshalb die Bezugsgrösse der folgenden Wege. Über die ' +
           `${days} gemessenen Tage hätte er ${formatEur(baseline.eur)} für Energie, Netz und ` +
-          'Abgaben gekostet — mit demselben Lastgang, denselben Netzentgelten und denselben ' +
+          `Abgaben gekostet${withoutPeakFee} — mit demselben Lastgang, denselben Netzentgelten und denselben ` +
           'gesetzlichen Abgaben wie die übrigen Wege.',
       },
       'die Bezugsgrösse, solange Ihr heutiger Tarif nicht bekannt ist. Gerechnet mit Arbeitspreis ' +
@@ -907,7 +925,7 @@ function buildUnknownTariffWaysChapter(
         (analysis.costsIncludePlannedPv ? 'nach Abzug der geschätzten PV-Erzeugung ' : '') +
         `zum Börsenpreis von ${tariffName}, ` +
         `ohne jede Umstellung an Speicher oder Verbrauch. Über die ${days} gemessenen Tage hätte ` +
-        `das ${formatEur(ways.uncontrolledEur)} für Energie, Netz und Abgaben gekostet.` +
+        `das ${formatEur(ways.uncontrolledEur)} für Energie, Netz und Abgaben gekostet${withoutPeakFee}.` +
         againstBaseline(ways.uncontrolledEur) +
         (baseline
           ? ''
@@ -985,7 +1003,7 @@ function buildUnknownTariffWaysChapter(
     methodNotes,
     figure: {
       caption:
-        `Was Ihr Strom über die ${days} gemessenen Tage gekostet hätte — je Weg ein Balken. ` +
+        `Was Ihr Strom über die ${days} gemessenen Tage gekostet hätte${withoutPeakFee} — je Weg ein Balken. ` +
         (peakWayShown(analysis)
           ? `Die ${peakShavingWayLabel(analysis)} ist hier nicht enthalten (Jahresgrösse, s. unten). `
           : '') +

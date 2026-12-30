@@ -375,7 +375,6 @@ Falls Sie stattdessen neu kaufen würden: SMA Home Storage 16.4
      Spitzenkappung wird deshalb nicht gerechnet und nicht kreditiert. Das ist kein fehlender Wert, sondern
      eine Eigenschaft Ihrer Abrechnung; die volle Batteriekapazität steht dafür dem Eigenverbrauch und der
      Lastverschiebung zur Verfügung.
-     Separater Wechselrichter nötig (+€ 1.739).
 
 
 

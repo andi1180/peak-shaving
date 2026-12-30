@@ -200,7 +200,7 @@ Voraussetzungen
 Womit gerechnet wird — Ihre Anlage, Ihr Netzanschluss, und der Rahmen, in dem sich Ihre Ersparnis bewegt.
 
 Voraussetzungen für diese Auswertung
- Ihr Netzanschluss                                               Niederspannung, mit Leistungsmessung
+ Ihr Netzanschluss                                                     Niederspannung, mit Leistungsmessung
 
 
 
@@ -210,11 +210,11 @@ Voraussetzungen für diese Auswertung
 
 
 Ihr Verbrauch heute
- Kosten                                                                                    € 58.244 (netto)
+ Kosten                                               € 58.244 (netto, ohne Netzentgelt aus Leistung und Stufe)
 
- Zeitraum                                                                           365 gemessene Tage
+ Zeitraum                                                                                365 gemessene Tage
 
- Höchste gemessene Verbrauchsspitze                                                                    49 kW
+ Höchste gemessene Verbrauchsspitze                                                                         49 kW
 
 
 
@@ -227,7 +227,7 @@ Ihr Verbrauch heute
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                      www.coolin.at · Seite 5 von 18
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 5 von 18
     COOLiN ENERGY          Referenzfall DE Gewerbe
 
 
@@ -274,9 +274,10 @@ Was Ihr Strom heute kostet — und was jeder der geprüften Wege daran ändern w
 
 
 Ihr Tarif heute
-Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag haben Sie über die 365 gemessenen Tage
-€ 58.244 für Energie, Netz und Abgaben gezahlt. Jeder der folgenden Wege wird gegen genau diesen Betrag
-gerechnet — mit demselben Lastgang, denselben Netzentgelten und denselben gesetzlichen Abgaben.
+Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag haben Sie über die 365 gemessenen
+Tage € 58.244 für Energie, Netz und Abgaben gezahlt, ohne Netzentgelt aus Leistung und Stufe. Jeder
+der folgenden Wege wird gegen genau diesen Betrag gerechnet — mit demselben Lastgang, denselben
+Netzentgelten und denselben gesetzlichen Abgaben.
 
 Spot-Test ohne Steuerung
 Der einfachste Weg mit Börsenpreis: derselbe Lastgang wie heute, aber zum Börsenpreis von Spot-Test statt

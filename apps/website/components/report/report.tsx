@@ -482,7 +482,7 @@ export function Report({
   /*
    * ⚠ DER KOSTENVERGLEICH ENTFÄLLT IM BESTANDSFALL ERSATZLOS.
    *
-   * Er zeigt kumulierte Kosten mit/ohne Batterie samt Break-even — und beide Linien BEGINNEN bei
+   * Er zeigt kumulierte Kosten mit/ohne Batterie samt Break-even — und die Linie MIT Batterie beginnt bei
    * `netInvestment` (s. `buildYearSeries` in `cost-chart.tsx`). Für ein Zusatzgerät wäre das die
    * falsche Kurvenform: verglichen würde dort nicht „mit gegen ohne Batterie", sondern „mit
    * gegen ohne ZUSATZgerät", also eine Differenz gegen eine Differenz. Diese Kurve gibt es nicht,
@@ -515,7 +515,8 @@ export function Report({
     <div className="rounded-lg border border-border bg-surface p-6 print:break-inside-avoid">
       <p className="mb-1 text-sm font-medium text-ink">Kostenvergleich mit/ohne Batterie</p>
       <p className="mb-3 text-xs text-text-muted">
-        Kumulierte Kosten über {a.horizonYears} Jahre, Ersparnis nach Kategorie
+        Nicht die ganzen Stromkosten, sondern nur was die Batterie daran ändert, über{' '}
+        {a.horizonYears} Jahre aufsummiert; darunter die Ersparnis nach Kategorie
       </p>
       <CostChart
         entry={recommended}
@@ -609,6 +610,7 @@ export function Report({
    * ein Katalog-Kandidat für das Annahmen-Panel (s. dort). Ein Dropdown, das diese Kennung
    * überschreiben könnte, würde das Panel auf einen Eintrag zeigen lassen, den es nicht führt.
    */
+  const measuredPeaks = result.assumptions.estimatedPvPeakMode === 'measured_peaks'
   const energyFlowBox = existingAnalysis ? (
     <EnergyFlowChart
       perBattery={[existingAnalysis.entry]}
@@ -616,6 +618,7 @@ export function Report({
       onSelectBattery={setSelectedBatteryId}
       timeZone={loadProfile.timezoneMeta}
       country={country}
+      measuredPeaks={measuredPeaks}
     />
   ) : result.perBattery.length > 0 && !dynamicTariffHint ? (
     <EnergyFlowChart
@@ -624,6 +627,7 @@ export function Report({
       onSelectBattery={setSelectedBatteryId}
       timeZone={loadProfile.timezoneMeta}
       country={country}
+      measuredPeaks={measuredPeaks}
     />
   ) : null
 

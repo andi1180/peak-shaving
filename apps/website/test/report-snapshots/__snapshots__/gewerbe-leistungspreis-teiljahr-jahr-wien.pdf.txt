@@ -222,7 +222,7 @@ Voraussetzungen für diese Auswertung
 
 
 Ihr Verbrauch heute
- Kosten                                                                                    € 14.864 (netto)
+ Kosten                                                             € 14.864 (netto, ohne Spitzengebühr)
 
  Zeitraum                                                                            157 gemessene Tage
 
@@ -288,8 +288,9 @@ Was Ihr Strom heute kostet — und was jeder der geprüften Wege daran ändern w
 
 Ihr Tarif heute
 Die Bezugsgrösse für alles Weitere: mit Ihrem heutigen Vertrag haben Sie über die 157 gemessenen Tage
-€ 14.864 für Energie, Netz und Abgaben gezahlt. Jeder der folgenden Wege wird gegen genau diesen Betrag
-gerechnet — mit demselben Lastgang, denselben Netzentgelten und denselben gesetzlichen Abgaben.
+€ 14.864 für Energie, Netz und Abgaben gezahlt, ohne Spitzengebühr. Jeder der folgenden Wege wird
+gegen genau diesen Betrag gerechnet — mit demselben Lastgang, denselben Netzentgelten und denselben
+gesetzlichen Abgaben.
 
 aWATTar ohne Steuerung
 Der einfachste Weg mit Börsenpreis: derselbe Lastgang wie heute, aber zum Börsenpreis von aWATTar statt

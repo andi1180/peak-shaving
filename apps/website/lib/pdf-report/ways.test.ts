@@ -127,6 +127,17 @@ describe('Wege-Kapitel (D7-Revision)', () => {
     expect(waysCountOf(analysis)).toBe(0)
   })
 
+  it('Unterschrift und Weg 1 nennen die fehlende Spitzengebühr nur, wo es sie gibt', () => {
+    const withFee = analysisWith({ comparison: comparisonWith({ current: 120, spot: 110, battery: 97 }) })
+    const without = { ...withFee, current: { ...withFee.current, leistungspreisCostPerYear: 0 } }
+    const [a, b] = [withFee, without].map((analysis) => buildWaysChapter(analysis)!)
+    const body = (chapter: typeof a) => chapter!.statements.find((s) => s.id === 'ways_current')!.body
+    expect(a!.figure.caption).toContain('gezahlt hätten, ohne Spitzengebühr — je Weg ein Balken.')
+    expect(body(a)).toContain('für Energie, Netz und Abgaben gezahlt, ohne Spitzengebühr. ')
+    expect(b!.figure.caption).toContain('gezahlt hätten — je Weg ein Balken.')
+    expect(body(b)).toContain('für Energie, Netz und Abgaben gezahlt. ')
+  })
+
   it('Leistungspreis + Bestandsbatterie: alle fünf Wege, Weg 5 mit einer Zahl > 0', () => {
     const analysis = analysisWith({
       comparison: comparisonWith({

@@ -3,7 +3,7 @@ import type { Country, PvSource, PvStage } from 'shared'
 
 import { formatEur, formatKw, formatKwh1, formatKwp, formatPercent } from '@/lib/format'
 import { ratesAsOfDateText, ratesAsOfLabel, ratesAsOfNoticeText } from '@/lib/rates-as-of-copy'
-import { dynamicTariffOf, hasDemandChargeComponent } from '@/lib/report-copy'
+import { dynamicTariffOf, hasDemandChargeComponent, withoutPeakFeeSuffix } from '@/lib/report-copy'
 import { peaksAreMeasured } from './peak-load'
 import type { ReportNotice, ReportRow, ReportStatement } from './statement'
 import { ownTariffCostTodayOf, summaryWaysOf, unknownTariffWaysOf } from './summary'
@@ -214,6 +214,8 @@ export function buildConsumptionTodayStatement(
   const ways = summaryWaysOf(analysis) ?? ownTariffCostTodayOf(analysis)
   const plannedPv = analysis.costsIncludePlannedPv === true
   const todayWithoutPv = analysis.plannedPvValue?.measured.withoutPvEur
+  const costText = (eur: number) =>
+    `${formatEur(eur)} (${displayedPriceLabel(analysis)}${withoutPeakFeeSuffix(analysis.current)})`
 
   /*
    * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -257,14 +259,14 @@ export function buildConsumptionTodayStatement(
         ? [
             neutralRow(
               `Kosten heute, ohne PV ${ratesAsOfLabelOf(analysis)}`,
-              `${formatEur(todayWithoutPv)} (${displayedPriceLabel(analysis)})`,
+              costText(todayWithoutPv),
             ),
           ]
         : []),
       neutralRow(
         plannedPv ? 'Kosten mit der geplanten PV (geschätzt)' : 'Kosten',
         ways
-          ? `${formatEur(ways.costTodayEur)} (${displayedPriceLabel(analysis)})`
+          ? costText(ways.costTodayEur)
           : unknownTariffWaysOf(analysis)
             ? 'unbekannt — Ihre Stromrechnung liegt uns nicht vor'
             : 'nicht berechenbar',
