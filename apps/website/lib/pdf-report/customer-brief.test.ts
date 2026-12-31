@@ -13,6 +13,7 @@ import {
   FIXED_STORAGE_SUPPLIER,
   FIXED_STORAGE_YEAR,
   ownContractOnSpot,
+  withStorageOnOwnTariff,
   yearCase,
   YEARS,
 } from '@/test/year-case'
@@ -334,6 +335,21 @@ describe('Kurzfassung für den Kunden', { timeout: 30_000 }, () => {
     // Positivkontrolle: Speicher und günstigster Weg im selben Tarif, der Satz fehlt.
     for (const year of YEARS) expect(textsOf(at(yearCase(year)).copy.proposal)).not.toContain(STAY)
     expect(textsOf(at(ownContractOnSpot('fixed')).copy.proposal)).not.toContain(STAY)
+  })
+
+  it('Balken im Teiljahr: „Börsenpreis und Speicher" nur, wenn der Speicher am Börsenpreis rechnet (Positivkontrolle)', () => {
+    const base = EXECUTIVE_SUMMARY_CASES['messzeitraum']!
+    const barsOf = (input: PdfReportInput) =>
+      customerBriefCopy(buildCustomerBrief(input)).costs!.bars!.map((bar) => [bar.label, bar.eur])
+    const dearerSpot = structuredClone(base)
+    const monthly = dearerSpot.analysis.tariffOptimization!.monthlyComparison!
+    monthly.spotWithoutControlEur = monthly.spotWithoutControlEur!.map((v) => v && v * 1.5)
+    expect(barsOf(withStorageOnOwnTariff(dearerSpot))).toEqual([
+      ['Heute', 14_864],
+      ['Mit Börsenpreis', 16_021],
+      ['Mit Speicher', 14_290],
+    ])
+    expect(barsOf(base)).toContainEqual(['Mit Börsenpreis und Speicher', 10_107])
   })
 
   it('„Solaranlage" kommt nirgends vor', () => {

@@ -105,6 +105,30 @@ export function yearCase(c: YearCase): PdfReportInput {
   })
 }
 
+/** Der empfohlene Speicher rechnet im heutigen Tarif; `best` ist der günstigste Weg ohne ihn. */
+export function withStorageOnOwnTariff(
+  base: PdfReportInput,
+  best: 'own' | 'dynamic' = 'own',
+): PdfReportInput {
+  const input = structuredClone(base)
+  const monthly = input.analysis.tariffOptimization!.monthlyComparison!
+  const costs = best === 'own' ? monthly.currentTariffEur! : monthly.spotWithoutControlEur!
+  editRecommended(input, (entry) =>
+    Object.assign(entry, {
+      storagePath: 'fixed',
+      fixedTariffSide: 'own',
+      bestWithoutStorage: {
+        side: best,
+        costPerYearEur: costs.reduce<number>((sum, v) => sum + (v ?? 0), 0),
+      },
+      savingVsBestWithoutStoragePerYear: entry.totalSavingPerYear,
+      amortizationVsBestYears: entry.amortizationYears,
+      netVsBestOverHorizon: entry.netSavingOverHorizon,
+    }),
+  )
+  return input
+}
+
 /** Eigener Vertrag, dessen neuer Preis ohne Speicher am günstigsten ist; der Speicher rechnet am Börsenpreis. */
 export function ownContractOnSpot(storagePath: 'dynamic' | 'fixed' = 'dynamic'): PdfReportInput {
   const input = fullYear(({ analysis }) => {

@@ -81,7 +81,6 @@ import {
   CHAPTER_CONTROLS,
   CONSUMPTION_CONTROL,
   LIMIT_CONTROLS,
-  LIMITS_UNDECIDED,
   OUTLOOK_CONTROLS,
   OUTLOOK_RATES,
   REPORT_CONTROLS,
@@ -1302,8 +1301,7 @@ async function checkCustomerReport(name: string, raw: PdfReportInput): Promise<v
   const chapters = CHAPTER_CONTROLS[name]
   if (chapters) expect(shownChapters(report, copy), name).toMatchObject(chapters)
   const shown = shownNewPages(report, copy)
-  if (name === LIMITS_UNDECIDED) expect(shown.limits, name).toHaveLength(3)
-  else expect(shown.limits, `${name}: Höchstpreise`).toEqual(LIMIT_CONTROLS[name])
+  expect(shown.limits, `${name}: Höchstpreise`).toEqual(LIMIT_CONTROLS[name])
   expect(shown.consumption, `${name}: Verbrauch`).toEqual(
     name.startsWith('gewerbe-ohne-rechnung-wien') ? CONSUMPTION_CONTROL : undefined,
   )

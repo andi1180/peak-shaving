@@ -10,7 +10,7 @@ import {
   type BriefTariff,
   type CustomerBrief,
 } from './customer-brief'
-import type { CostBarId, CostPartKey, CostStageId } from './report-costs'
+import type { CostBars, CostPartKey, CostStageId } from './report-costs'
 
 /**
  * Alle Texte der Kurzfassung. Leser ist ein Kunde ohne Fachwissen: kurze Sätze, „bezahlt nach",
@@ -387,20 +387,19 @@ function waterfallOf(b: CustomerBrief): BriefWaterfallColumn[] | null {
   ]
 }
 
-function barLabel(b: CustomerBrief, id: CostBarId, supplier: string | null): string {
-  switch (id) {
+function barLabel(b: CustomerBrief, bar: CostBars['bars'][number]): string {
+  switch (bar.id) {
     case 'today':
       return 'Heute'
     case 'with-pv':
       return 'Mit PV-Anlage'
     case 'comparison':
-      return b.ownContract ? 'Neuer Vertragspreis' : `Mit Tarif von ${supplier ?? 'einem Anbieter'}`
+      return b.ownContract ? 'Neuer Vertragspreis' : `Mit Tarif von ${bar.supplier ?? 'einem Anbieter'}`
     case 'spot':
       return 'Mit Börsenpreis'
     case 'storage':
-      return !b.fixedStorage &&
-        b.costs.bars!.bars.some((bar) => bar.id === 'spot') &&
-        supplier === null
+      return bar.storageWay === 'spot-storage' &&
+        b.costs.bars!.bars.some((other) => other.id === 'spot')
         ? 'Mit Börsenpreis und Speicher'
         : 'Mit Speicher'
     case 'existing-storage':
@@ -424,7 +423,7 @@ function costsOf(b: CustomerBrief): BriefCostsCopy | null {
     note,
     waterfall: null,
     bars: bars.bars.map((bar) => ({
-      label: barLabel(b, bar.id, bar.supplier),
+      label: barLabel(b, bar),
       eur: bar.shownEur,
       amount: exactEur(bar.shownEur),
       emphasis: bar.id !== 'today' && bar.shownEur === cheapest,

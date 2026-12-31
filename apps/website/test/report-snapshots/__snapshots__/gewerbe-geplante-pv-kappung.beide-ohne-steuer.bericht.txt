@@ -170,10 +170,13 @@ davon verbrauchen Sie selbst, den Rest speisen Sie ein.
   30.000
 
 
+
   20.000
 
 
+
    10.000
+
 
 
         0
@@ -188,20 +191,20 @@ Woher die Ersparnis kommt                                       So kommt das Gel
  Weniger Netzkosten                           2.960 €
                                                                 Start 1   2     3       4     5    6
  Weniger Abgaben                               1.280 €                                                  7    8    9 10 J.
+
  Einspeisevergütung                            1.462 €
 
  Zusammen pro Jahr                            22.591 €
 
 Jede selbst verbrauchte Kilowattstunde spart
-17,5 Cent.
-                                                                 −145.000 €
+17,5 Cent.                                                       −145.000 €
 
 
 
   Wie sicher ist die Schätzung?
-  Die Erzeugung ist aus Wetterdaten der Jahre 2014 bis 2023 berechnet, nicht gemessen. Die
-  Schätzung ist eher etwas günstig als vorsichtig.
-
+  Die Erzeugung ist aus Wetterdaten der Jahre 2014 bis 2023 berechnet, nicht gemessen.
+  Die Schätzung ist eher etwas günstig als vorsichtig. Gerechnet ist mit Ihrem heutigen Tarif.
+  Wechseln Sie in einen billigeren Tarif, spart die Anlage meist weniger.
 
 
 

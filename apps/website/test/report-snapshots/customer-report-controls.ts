@@ -524,6 +524,11 @@ const LIMITS_CONTRACT = [
   ['10 Jahren', '141.590 €', '976 €'],
 ]
 export const LIMIT_CONTROLS: Record<string, string[][]> = {
+  [`${PLANNED}.festpreis-speicher`]: [
+    ['6 Jahren', '109.236 €', '753 €'],
+    ['8 Jahren', '145.648 €', '1.004 €'],
+    ['10 Jahren', '182.060 €', '1.255 €'],
+  ],
   [`${PLANNED}.festpreis-speicher-eigener-vertrag`]: LIMITS_CONTRACT,
   [`${PLANNED}.eigener-vertrag-datum-geraetehinweise`]: LIMITS_CONTRACT,
   [`${PLANNED}.festpreis-speicher-eigener-vertrag-ausblick`]: LIMITS_CONTRACT,
@@ -531,11 +536,6 @@ export const LIMIT_CONTROLS: Record<string, string[][]> = {
   [`${PLANNED}.measured-peaks`]: LIMITS_TODAY,
   [`${PLANNED}.measured-peaks-monatsspitzen`]: LIMITS_TODAY,
 }
-/**
- * Offener Befund: vorgegeben sind 14.159 € (Preis des anderen Lieferanten), der Detailbericht rechnet
- * hier zum heutigen Tarif 18.206 €. Bis das entschieden ist, prüfen diesen Fall nur `limitErrors`.
- */
-export const LIMITS_UNDECIDED = `${PLANNED}.festpreis-speicher`
 
 /** Alle Fälle `gewerbe-ohne-rechnung-wien*`, sonst keiner. */
 export const CONSUMPTION_CONTROL = {
@@ -617,10 +617,13 @@ export const ASSUMPTION_CONTROLS: Record<
     rows: 15,
     values: { 'comparison-price': 'rund 7,00 ct/kWh, ohne weiteren Aufschlag | berechnet' },
   },
-  // Offener Befund: vorgegeben sind 15 Zeilen. Die Speicherseite zeigt aber „mit Steuer nach 9,4 Jahren",
-  // deshalb stehen hier auch Steuer und Abschreibung (17). Bis das entschieden ist, ohne Zeilenzahl.
   [`${PLANNED}.eigener-vertrag-datum-geraetehinweise`]: {
-    values: { 'comparison-price': 'rund 7,00 ct/kWh, ohne weiteren Aufschlag, ab 01.01.2027 |' },
+    rows: 17,
+    values: {
+      'comparison-price': 'rund 7,00 ct/kWh, ohne weiteren Aufschlag, ab 01.01.2027 |',
+      tax: '23 % Steuersatz, 15 % Freibetrag',
+      depreciation: '10 Jahre (Speicher)',
+    },
   },
   [`${PLANNED}.beide-ohne-steuer`]: { rows: 14 },
   [`${PLANNED}.measured-peaks-ausblick`]: { rows: 14 },

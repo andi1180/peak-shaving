@@ -183,10 +183,10 @@ Jede selbst verbrauchte Kilowattstunde spart                    vergleichen.
 
 
   Wie sicher ist die Schätzung?
-  Die Erzeugung ist aus Wetterdaten der Jahre 2014 bis 2023 berechnet, nicht gemessen. Die
-  Schätzung ist eher etwas günstig als vorsichtig. Lassen Sie beim Preis deshalb etwas Luft.
-
-
+  Die Erzeugung ist aus Wetterdaten der Jahre 2014 bis 2023 berechnet, nicht gemessen.
+  Die Schätzung ist eher etwas günstig als vorsichtig. Gerechnet ist mit Ihrem heutigen Tarif.
+  Wechseln Sie in einen billigeren Tarif, spart die Anlage meist weniger. Lassen Sie beim Preis
+  deshalb etwas Luft.
 
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt.
 Schätzung, keine Zusage. Ohne Wartung und Versicherung.

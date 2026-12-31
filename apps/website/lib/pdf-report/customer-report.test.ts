@@ -35,6 +35,7 @@ import {
   FIXED_STORAGE_SUPPLIER,
   FIXED_STORAGE_YEAR,
   ownContractOnSpot,
+  withStorageOnOwnTariff,
   yearCase,
   YEARS,
 } from '@/test/year-case'
@@ -552,6 +553,36 @@ describe('Bericht für den Kunden', { timeout: 30_000 }, () => {
     expect(tampered(2, `${eur(cells[2]!.text) + 1} €`)).toBe(1)
     const unsized = build({ ...PV_OPEN, pvPeakPowerKwp: undefined }).copy
     expect(unsized.pv!.limits!.table.columns).toHaveLength(2)
+  })
+
+  it('PV-Anlage: der Hinweis zum Tarif steht nur, wenn der Bericht zu einem Wechsel rät (Positivkontrolle)', () => {
+    const CHANGE = 'Wechseln Sie in einen billigeren Tarif, spart die Anlage meist weniger.'
+    const at = (input: PdfReportInput) => {
+      const { report, copy } = build(input)
+      return { report, copy, notice: copy.pv!.notice.text.replaceAll('\u00a0', ' ') }
+    }
+    const today = at(PV_OPEN)
+    expect(today.report.brief.proposals.map((p) => p.kind)).toContain('tariff')
+    expect(today.notice).toMatch(
+      new RegExp(
+        `als vorsichtig\\. Gerechnet ist mit Ihrem heutigen Tarif\\. ${CHANGE} Lassen Sie beim Preis deshalb etwas Luft\\.$`,
+      ),
+    )
+
+    const contractToSpot = at(withPlannedPv(fullYear(), { ownContract: true }))
+    expect(contractToSpot.notice).toContain(
+      `Gerechnet ist mit Ihrem neuen Vertragspreis. ${CHANGE}`,
+    )
+
+    // Eigener Vertrag ohne Wechsel; Speicher im Festpreis.
+    const contract = at(withPlannedPv(ownContractOnSpot('fixed'), { ownContract: false }))
+    expect(contract.report.brief.ownContract).toBe(true)
+    expect(contract.notice).not.toContain('Gerechnet ist')
+    const fixed = at(withPlannedPv(withStorageOnOwnTariff(fullYear(), 'dynamic')))
+    expect(textsIn(fixed.copy.brief.proposal).join(' ')).toContain(
+      'Mit dem Speicher bleiben Sie bei Ihrem Tarif.',
+    )
+    expect(fixed.notice).not.toContain('Gerechnet ist')
   })
 
   it('zurückgerechneter Preis des Vergleichstarifs auf 0,01 ct, mit und ohne Gebrauchsabgabe', () => {

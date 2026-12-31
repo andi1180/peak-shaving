@@ -188,6 +188,15 @@ function openPvOf(
   }
 }
 
+/** Ein Tarifwechsel aus demselben Bericht ändert den Preis, zu dem die Ersparnis der Anlage gerechnet ist. */
+function pvTariffNote(b: CustomerBrief, atContractPrice: boolean): string[] {
+  if (!b.needsSpotTariff && !b.proposals.some((p) => p.kind === 'tariff')) return []
+  return [
+    `Gerechnet ist mit Ihrem ${atContractPrice ? 'neuen Vertragspreis' : 'heutigen Tarif'}.`,
+    'Wechseln Sie in einen billigeren Tarif, spart die Anlage meist weniger.',
+  ]
+}
+
 export function reportPvCopy(
   report: CustomerReport,
   brief: CustomerBriefCopy,
@@ -244,6 +253,7 @@ export function reportPvCopy(
           ? [`Zwischen den Jahren schwankt sie um rund ${number(pv.spreadPercent, 1)}\u00a0%.`]
           : []),
         'Die Schätzung ist eher etwas günstig als vorsichtig.',
+        ...pvTariffNote(report.brief, pv.atContractPrice),
         ...(pv.open ? ['Lassen Sie beim Preis deshalb etwas Luft.'] : []),
       ].join(' '),
     },
