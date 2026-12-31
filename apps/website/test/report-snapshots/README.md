@@ -106,7 +106,8 @@ gleich ist (mit den ersten 10 Fundstellen). Sie ist kein Fehler; eine hohe Zahl 
 Fusszeile sich nicht in der Länge geändert hat, ist trotzdem einen Blick wert.
 
 **Bericht (`*.bericht.txt`):** wird für ALLE Fälle erzeugt und geprüft (Seiten wie in der Seitenliste, nichts läuft
-über, Inhaltsverzeichnis, gleiche Zahlen wie in der Kurzfassung); einen Text-Snapshot haben die 19 Fälle aus
+über, Inhaltsverzeichnis, gleiche Zahlen wie in der Kurzfassung); einen Text-Snapshot haben die 20 Fälle aus
 `REPORT_PAGES` (`customer-report-controls.ts`). Dort stehen auch die Kontrollwerte
-(`REPORT_CONTROLS`, je Kapitel `CHAPTER_CONTROLS`) — eine Abweichung ist ein Befund,
+(`REPORT_CONTROLS`, je Kapitel `CHAPTER_CONTROLS`, `LIMIT_CONTROLS`, `OUTLOOK_CONTROLS`,
+`ASSUMPTION_CONTROLS`) — eine Abweichung ist ein Befund,
 kein Anlass, sie anzupassen.

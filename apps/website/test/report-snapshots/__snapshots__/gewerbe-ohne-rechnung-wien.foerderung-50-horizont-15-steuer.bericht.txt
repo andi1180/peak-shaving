@@ -23,7 +23,9 @@ Das Wichtigste auf einer Seite                   2
 Ihr Batteriespeicher                             3
 
 Die Rechnung                                     4
-      COOLiN ENERGY                                                                 Bericht für Referenzfall Gewerbe
+
+Annahmen und Grenzen                             5
+         COOLiN ENERGY                                                              Bericht für Referenzfall Gewerbe
 
 
 
@@ -33,35 +35,53 @@ Ihren heutigen Stromtarif kennen wir nicht. Deshalb zeigen wir, was die Anlage s
 nicht Ihre Stromkosten.
 
 
-
 Was Sie zahlen und was Sie bekommen
-                                                                                                             Speicher
+                                                                                                              Speicher
 
- Einmalige Investition                                                                                        7.691 €
+ Einmalige Investition                                                                                         7.691 €
 
  Ersparnis pro Jahr                                                                                             352 €
 
  Bezahlt nach                                                                                           21,9 Jahren
 
- Das bleibt nach 15 Jahren                                                                                  −2.415 €
+ Das bleibt nach 15 Jahren                                                                                    −2.415 €
 
 Vor Förderung und Steuer. Die ganze Rechnung steht auf Seite 4.
 
 
+Ihr Stromverbrauch
+
+     Verbrauch im Jahr                     Im Schnitt pro Tag                       Höchste Leistung
+
+     11.110 kWh                            30 kWh                                   5,5 kW
+     alle 15 Minuten gemessen              aus 365 gemessenen Tagen                 am 06.10.2025 um 15:45 Uhr
+
+
+Am meisten Strom brauchen Sie im Oktober, am wenigsten im August.
+Zahl: Verbrauch im Monat in kWh
+                                                                                            1.154     1.122     1.135
+     1.115
+
+              952        931                                                      928
+                                822       793                 790
+                                                     701                667
+
+
+
+
+     Jän      Feb        Mär     Apr       Mai       Jun        Jul     Aug       Sep        Okt      Nov        Dez
 
 
 Unser Vorschlag
- 1    Stromrechnung nachreichen. Damit sehen wir, ob sich ein anderer Tarif für Sie lohnt.
+ 1      Stromrechnung nachreichen. Damit sehen wir, ob sich ein anderer Tarif für Sie lohnt.
 
- 2    Speicher einplanen. Mit Förderung ist er nach 10,9 Jahren bezahlt.
-
-
+ 2      Speicher einplanen. Mit Förderung ist er nach 10,9 Jahren bezahlt.
 
 
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Gerechnet mit Ihren
 Messwerten von 365 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 2 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 2 von 6
       COOLiN ENERGY                                                               Bericht für Referenzfall Gewerbe
 
 
@@ -119,7 +139,7 @@ Verglichen mit anderen Geräten
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Ohne Wartung und
 Versicherung. Gerätepreise: Stand September 2026. Wirkungsgrad der Geräte angenommen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 3 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 3 von 6
          COOLiN ENERGY                                                             Bericht für Referenzfall Gewerbe
 
 
@@ -182,7 +202,61 @@ nach Förderung und Steuer
 Steuer: Richtwert mit 23 % Steuersatz, 20 % Freibetrag, Abschreibung 10 Jahre (Speicher). Gilt, wenn der Betrieb Gewinn
 macht. Keine Steuerberatung. Gleichbleibende Preise. Ohne Wartung und Versicherung. Schätzung, keine Zusage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 4 von 5
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 4 von 6
+        COOLiN ENERGY                                                              Bericht für Referenzfall Gewerbe
+
+
+
+
+Annahmen und Grenzen
+Womit wir gerechnet haben und woher jeder Wert stammt.
+
+ Wert                                Größe                                       Herkunft
+
+ Stromverbrauch                      11.110 kWh in 365 Tagen, ohne Lücken gemessen, jede Viertelstunde
+
+
+ Energiepreis heute                  unbekannt                                   fehlt, Stromkosten nicht
+                                                                                 gerechnet
+
+ Netzpreise und Abgaben              Preisblatt gültig ab 01.01.2025             Netzbetreiber und Gesetz
+
+ Börsenpreis-Tarif                   aWATTar HOURLY: Stundenpreis +              hinterlegter Tarif, Stand
+                                     1,50 ct/kWh + 4,79 € im Monat               01.01.2025
+
+ Preis des Speichers                 7.691 € mit Einbau                          Gerätekatalog, September
+                                                                                 2026
+
+ Wirkungsgrad des Speichers          88 %                                        Annahme
+
+ Zeitraum der Rechnung               15 Jahre                                    Annahme
+
+ Förderung                           3.846 € (Speicher)                          Angabe im Projekt
+
+ Steuer                              23 % Steuersatz, 20 % Freibetrag            Angabe, bitte mit Steuerberater
+                                                                                 prüfen
+
+ Abschreibung                        10 Jahre (Speicher)                         Angabe im Projekt
+
+
+
+
+Nicht eingerechnet                                     Was Sie dazu wissen sollten
+• Wartung, Versicherung und                            • Börsenpreise sind erst im Nachhinein bekannt.
+  Reparaturen                                            In anderen Jahren kann der Vergleich anders
+• Zinsen für eine Finanzierung                           ausgehen.
+• Alterung der Batterie                                • Ändert sich Ihr Verbrauch, ändern sich auch
+• Künftige Preisänderungen                               diese Zahlen.
+                                                       • Beträge sind auf ganze Euro gerundet, deshalb
+                                                         sind kleine Abweichungen möglich.
+
+
+
+
+Alle Preise netto, wenn nicht anders genannt. Rechenweg und Datenquellen im Einzelnen stehen im Detailbericht, den Sie
+auf Wunsch bekommen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 5 von 6
            COOLiN ENERGY
 
 

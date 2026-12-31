@@ -25,6 +25,8 @@ Ihre Stromspitzen                                3
 Ihr Batteriespeicher                             4
 
 Ihr Stromtarif                                   5
+
+Annahmen und Grenzen                             6
       COOLiN ENERGY                                                                Bericht für Muster Gastro GmbH
 
 
@@ -75,7 +77,7 @@ Unser Vorschlag
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
 Zusage. Gerechnet mit Ihren Messwerten von 157 Tagen, Jahreswerte daraus hochgerechnet.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 6
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 7
       COOLiN ENERGY                                                   Bericht für Muster Gastro GmbH
 
 
@@ -105,7 +107,7 @@ Zahl: höchste Leistung im Monat in kW
 
 Alle Beträge netto.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               www.coolin.at · Seite 3 von 6
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich               www.coolin.at · Seite 3 von 7
       COOLiN ENERGY                                                                Bericht für Muster Gastro GmbH
 
 
@@ -168,7 +170,7 @@ Verglichen mit anderen Geräten
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
 Zusage. Ohne Wartung und Versicherung. Gerätepreise: Stand September 2026. Wirkungsgrad der Geräte angenommen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 4 von 6
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 4 von 7
       COOLiN ENERGY                                                               Bericht für Muster Gastro GmbH
 
 
@@ -230,7 +232,62 @@ zusammen 4.183 € billiger gewesen als Ihr heutiger Tarif. Er war in jedem Mona
 
 Alle Beträge netto. Speicher: Höchstwert. Börsenpreise aus der Vergangenheit, keine Vorhersage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 5 von 6
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 5 von 7
+        COOLiN ENERGY                                                              Bericht für Muster Gastro GmbH
+
+
+
+
+Annahmen und Grenzen
+Womit wir gerechnet haben und woher jeder Wert stammt.
+
+ Wert                                Größe                                       Herkunft
+
+ Stromverbrauch                      63.164 kWh in 157 Tagen, ohne               gemessen, jede Viertelstunde
+                                     Lücken
+
+ Stromspitzen                        höchste Viertelstunde je Monat              gemessen
+
+ Energiepreis heute                  16,20 ct/kWh                                Ihre Rechnungen
+
+ Grundgebühr des Lieferanten         3,99 € im Monat                             Ihre Rechnungen
+
+ Gebühr für Stromspitzen             82,92 € je kW und Jahr                      Preisblatt Wiener Netze
+
+ Netzpreise und Abgaben              Preisblatt gültig ab 01.01.2026             Netzbetreiber und Gesetz
+
+ Börsenpreis-Tarif                   aWATTar: Stundenpreis +                     hinterlegter Tarif, Stand
+                                     1,50 ct/kWh + 4,79 € im Monat               01.01.2025
+
+ Preis des Speichers                 8.550 € mit Einbau                          Gerätekatalog, September
+                                                                                 2026
+
+ Wirkungsgrad des Speichers          88 %                                        Annahme
+
+ Zeitraum der Rechnung               10 Jahre                                    Annahme
+
+
+
+
+Nicht eingerechnet                                     Was Sie dazu wissen sollten
+• Förderungen, sie sind noch offen                     • Die Ersparnis des Speichers ist ein Höchstwert:
+• Steuer                                                 Er müsste jede Spitze rechtzeitig erkennen.
+• Wartung, Versicherung und                            • Börsenpreise sind erst im Nachhinein bekannt.
+  Reparaturen                                            In anderen Jahren kann der Vergleich anders
+• Zinsen für eine Finanzierung                           ausgehen.
+• Alterung der Batterie                                • Gemessen sind 157 Tage, kein ganzes Jahr.
+• Künftige Preisänderungen                             • Ändert sich Ihr Verbrauch, ändern sich auch
+                                                         diese Zahlen.
+                                                       • Beträge sind auf ganze Euro gerundet, deshalb
+                                                         sind kleine Abweichungen möglich.
+
+
+
+
+Alle Preise netto, wenn nicht anders genannt. Rechenweg und Datenquellen im Einzelnen stehen im Detailbericht, den Sie
+auf Wunsch bekommen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 6 von 7
            COOLiN ENERGY
 
 

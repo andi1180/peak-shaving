@@ -123,7 +123,12 @@ export function customerBriefPdfFileName(now: Date): string {
   return reportPdfFileName(now).replace('coolin-report-', 'coolin-kurzfassung-')
 }
 
-/** Legt einen fertigen Blob als Download ab — für Report und Kurzfassung derselbe Weg. */
+/** Dateiname des Berichts — ebenfalls ohne Kundennamen. */
+export function customerReportPdfFileName(now: Date): string {
+  return reportPdfFileName(now).replace('coolin-report-', 'coolin-bericht-')
+}
+
+/** Legt einen fertigen Blob als Download ab — für alle drei PDFs derselbe Weg. */
 function saveBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
@@ -146,6 +151,18 @@ export async function downloadCustomerBriefPdf(
   const { renderCustomerBriefPdf } = await import('./customer-brief-render')
   const result = await renderCustomerBriefPdf(input)
   const fileName = customerBriefPdfFileName(now)
+  saveBlob(result.blob, fileName)
+  return { fileName, totalPages: result.totalPages }
+}
+
+/** Erzeugt den Bericht (höchstens zehn Seiten) und legt ihn als Download ab; Import wie oben. */
+export async function downloadCustomerReportPdf(
+  input: PdfReportInput,
+  now: Date,
+): Promise<{ fileName: string; totalPages: number }> {
+  const { renderCustomerReportPdf } = await import('./customer-report-render')
+  const result = await renderCustomerReportPdf(input)
+  const fileName = customerReportPdfFileName(now)
   saveBlob(result.blob, fileName)
   return { fileName, totalPages: result.totalPages }
 }

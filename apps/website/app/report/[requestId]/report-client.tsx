@@ -50,6 +50,15 @@ import {
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
+type PdfKind = 'brief' | 'report' | 'detail'
+
+/** Hervorgehoben ist der Bericht. */
+const PDF_BUTTONS: { kind: PdfKind; label: string }[] = [
+  { kind: 'brief', label: 'Kurzfassung (PDF)' },
+  { kind: 'report', label: 'Bericht (PDF)' },
+  { kind: 'detail', label: 'Detailbericht (PDF)' },
+]
+
 type ViewState =
   | { kind: 'loading' }
   | { kind: 'unavailable' }
@@ -57,7 +66,7 @@ type ViewState =
 
 export function ReportRenderView({ requestId }: { requestId: string }) {
   const [state, setState] = useState<ViewState>({ kind: 'loading' })
-  const [pending, setPending] = useState<'report' | 'brief' | null>(null)
+  const [pending, setPending] = useState<PdfKind | null>(null)
   const [fileName, setFileName] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -94,21 +103,21 @@ export function ReportRenderView({ requestId }: { requestId: string }) {
     }
   }, [requestId])
 
-  async function handleGenerate(request: ReportRenderRequest, kind: 'report' | 'brief') {
+  async function handleGenerate(request: ReportRenderRequest, kind: PdfKind) {
     setError(null)
     setFileName(null)
     setPending(kind)
     try {
       /* Zieht `@react-pdf/renderer` — deshalb erst hier, nicht auf Modulebene (s. `download.ts`). */
-      const { downloadCustomerBriefPdf, downloadReportPdf } = await import(
-        '@/lib/pdf-report/download'
-      )
+      const { downloadCustomerBriefPdf, downloadCustomerReportPdf, downloadReportPdf } =
+        await import('@/lib/pdf-report/download')
+      const download = {
+        brief: downloadCustomerBriefPdf,
+        report: downloadCustomerReportPdf,
+        detail: downloadReportPdf,
+      }[kind]
       const now = new Date()
-      const input = buildReportInputFromRenderRequest(request, now)
-      const outcome =
-        kind === 'brief'
-          ? await downloadCustomerBriefPdf(input, now)
-          : await downloadReportPdf(input, now)
+      const outcome = await download(buildReportInputFromRenderRequest(request, now), now)
       setFileName(outcome.fileName)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unbekannter Fehler')
@@ -149,21 +158,17 @@ export function ReportRenderView({ requestId }: { requestId: string }) {
 
       <div>
         <div className="flex flex-wrap gap-3">
-          <Button
-            onClick={() => void handleGenerate(state.request, 'report')}
-            disabled={pending !== null}
-          >
-            <FileText className="h-4 w-4" />
-            {pending === 'report' ? 'Wird erzeugt …' : 'Report als PDF herunterladen'}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => void handleGenerate(state.request, 'brief')}
-            disabled={pending !== null}
-          >
-            <FileText className="h-4 w-4" />
-            {pending === 'brief' ? 'Wird erzeugt …' : 'Kurzfassung für den Kunden (PDF)'}
-          </Button>
+          {PDF_BUTTONS.map(({ kind, label }) => (
+            <Button
+              key={kind}
+              variant={kind === 'report' ? 'default' : 'outline'}
+              onClick={() => void handleGenerate(state.request, kind)}
+              disabled={pending !== null}
+            >
+              <FileText className="h-4 w-4" />
+              {pending === kind ? 'Wird erzeugt …' : label}
+            </Button>
+          ))}
         </div>
         {fileName && (
           <p className="mt-2 text-sm text-text-muted">

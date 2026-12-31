@@ -31,6 +31,8 @@ export type ReportSpotComparison = {
 export type ReportTariffAdvice =
   | { kind: 'existing-storage'; eur: number }
   | { kind: 'spot-with-storage' }
+  /** Der Speicher bleibt im Festpreis, ohne ihn wäre ein anderer Tarif günstiger. */
+  | { kind: 'fixed-with-storage' }
   | { kind: 'spot' }
   | { kind: 'supplier'; supplier: string }
   | { kind: 'own-contract' }
@@ -145,6 +147,7 @@ function adviceOf(b: CustomerBrief, bars: ReportTariffBar[]): ReportTariffAdvice
   if (tariff?.existingStorage && tariff.supplier === null) {
     return { kind: 'existing-storage', eur: tariff.eur }
   }
+  if (b.fixedStorage) return { kind: 'fixed-with-storage' }
   if (b.needsSpotTariff) return { kind: 'spot-with-storage' }
   if (tariff) {
     return tariff.supplier === null

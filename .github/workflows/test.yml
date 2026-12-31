@@ -50,6 +50,9 @@ jobs:
       - name: Test web
         run: pnpm --filter web test
 
+      - name: Test website
+        run: pnpm --filter website test
+
       # UI-Gate: ein PR, der website/web bricht, wird hier rot — nicht erst auf Vercel.
       # (Lint + Typecheck oben laufen bereits root-weit über alle Packages inkl. apps/web.)
       # `portal` ist mit B10-3 entfallen: die App war ein leeres Gerüst, und der Portalteil

@@ -248,14 +248,15 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
-### Bericht: drittes PDF, noch ohne Knopf (30.12.2026)
+### Bericht: drittes PDF (30.12.2026)
 
-`renderCustomerReportPdf` (`apps/website/lib/pdf-report/customer-report*.ts(x)`): Deckblatt, „Das Wichtigste auf einer Seite", „Ihre Stromkosten heute",
-„Ihre PV-Anlage", „Ihr Batteriespeicher", „Ihr Stromtarif", „Die Gesamtrechnung", Schlussseite; Ausblick, Annahmen und der Knopf fehlen noch. Alle Zahlen aus `buildCustomerBrief` und
-`buildReportCosts`, Bausteine geteilt mit der Kurzfassung (`customer-brief-page.tsx`, `customer-brief-proposal.tsx`, `customer-brief-charts.tsx`) — wer dort etwas
-ändert, ändert beide PDFs. Ein Kapitel ist eine Seite: Platz in `CHAPTER_ORDER`, Eintrag in `CHAPTERS`, Prüfung in
-`reportErrors` (`test/customer-report-checks.ts`). **⚠** Vor dem Rendern `prepareBaseLetters` (`fonts.ts`), sonst
+`renderCustomerReportPdf` (`apps/website/lib/pdf-report/customer-report*.ts(x)`), Knopf „Bericht (PDF)" zwischen „Kurzfassung (PDF)" und „Detailbericht (PDF)" (= voller
+Report). Höchstens 10 Seiten: Deckblatt, „Das Wichtigste auf einer Seite", Stromkosten, PV-Anlage (auch ohne Preis), Speicher, Stromtarif, Gesamtrechnung, Ausblick (Baustein
+`outlook`), „Annahmen und Grenzen" (immer), Schlussseite. Alle Zahlen aus `buildCustomerBrief`, `buildReportCosts` und `buildOutlookModel`, Bausteine geteilt mit der
+Kurzfassung (`customer-brief-page.tsx`, `customer-brief-proposal.tsx`, `customer-brief-charts.tsx`) — wer dort etwas ändert, ändert beide PDFs. Ein Kapitel ist eine Seite:
+Platz in `CHAPTER_ORDER`, Eintrag in `CHAPTERS`, Prüfung in `reportErrors` (`test/customer-report-checks.ts`). **⚠** Vor dem Rendern `prepareBaseLetters` (`fonts.ts`), sonst
 fehlt ab dem zweiten PDF einer Sitzung ein Buchstabe („usammen"). **⚠** Feste Höhen in react-pdf brauchen 1 pt Luft, sonst verschwindet der Text der Zeile.
+CI-Schritt „Test website" (`pnpm --filter website test`) läuft im Job `test`.
 Fachliche Tiefe: `Pflichtenheft_Kalkulator_Delta_Report-Baukasten.md`, „Bericht (30.12.2026)".
 
 ### Lastgang über 365 Tage: gerechnet werden die letzten 365 Tage (30.12.2026)

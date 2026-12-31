@@ -29,6 +29,8 @@ Ihr Batteriespeicher                             5
 Ihr Stromtarif                                   6
 
 Die Gesamtrechnung                               7
+
+Annahmen und Grenzen                             8
         COOLiN ENERGY                                                            Bericht für Referenzfall geplante PV
 
 
@@ -84,7 +86,7 @@ Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Er
 Höchstwert. Schätzung, keine Zusage. Stromkosten mit Gebühr für Stromspitzen. Gerechnet mit Ihren Messwerten von
 365 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 2 von 8
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 2 von 9
         COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
 
 
@@ -142,7 +144,7 @@ Teil kann der Speicher bestenfalls abfangen.
 Rot ist der bestmögliche Fall im Rückblick. Alle Beträge netto. Die PV-Anlage ist bei den Spitzen nicht angerechnet, weil
 die Sonne nicht verlässlich scheint, wenn die Spitze kommt.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 3 von 8
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                www.coolin.at · Seite 3 von 9
       COOLiN ENERGY                                                                 Bericht für Referenzfall geplante PV
 
 
@@ -206,7 +208,7 @@ Jede selbst verbrauchte Kilowattstunde spart
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt.
 Schätzung, keine Zusage. Ohne Wartung und Versicherung.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                    www.coolin.at · Seite 4 von 8
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                    www.coolin.at · Seite 4 von 9
       COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
 
 
@@ -266,7 +268,7 @@ Verglichen mit anderen Geräten
 Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
 Zusage. Ohne Wartung und Versicherung.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 5 von 8
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                              www.coolin.at · Seite 5 von 9
       COOLiN ENERGY                                                             Bericht für Referenzfall geplante PV
 
 
@@ -330,7 +332,7 @@ erspart Ihnen dort also weniger.
 Alle Beträge netto. Stromkosten mit Gebühr für Stromspitzen. Speicher: Höchstwert. Börsenpreise aus der Vergangenheit,
 keine Vorhersage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 6 von 8
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 6 von 9
       COOLiN ENERGY                                                          Bericht für Referenzfall geplante PV
 
 
@@ -384,7 +386,58 @@ PV-Anlage und Speicher zusammen, nach Förderung
 
 Gleichbleibende Preise. Ohne Wartung und Versicherung. Schätzung, keine Zusage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 7 von 8
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 7 von 9
+        COOLiN ENERGY                                                           Bericht für Referenzfall geplante PV
+
+
+
+
+Annahmen und Grenzen
+Womit wir gerechnet haben und woher jeder Wert stammt.
+
+ Wert                                Größe                                       Herkunft
+
+ Stromverbrauch                      311.049 kWh in 365 Tagen, ohne              gemessen, jede Viertelstunde
+                                     Lücken
+ Stromspitzen                        höchste Viertelstunde je Monat              gemessen
+ Energiepreis heute                  8,00 ct/kWh                                 Ihre Angabe
+ Aufschlag des Lieferanten           2,35 ct/kWh                                 Ihre Angabe
+ Grundgebühr des Lieferanten         12,00 € im Monat                            Ihre Angabe
+ Neuer Vertragspreis                 rund 7,00 ct/kWh, ohne weiteren             berechnet aus Ihrer Angabe
+                                     Aufschlag
+ Gebühr für Stromspitzen             66,00 € je kW und Jahr                      Preisblatt Netz
+                                                                                 Niederösterreich
+ Netzpreise und Abgaben              Preisblatt gültig ab 01.01.2025             Netzbetreiber und Gesetz
+ Börsenpreis-Tarif                   aWATTar HOURLY: Stundenpreis +              hinterlegter Tarif, Stand
+                                     1,50 ct/kWh + 4,79 € im Monat               01.01.2025
+ Einspeisevergütung                  5,00 ct/kWh                                 Ihre Angabe
+ Erzeugung der PV-Anlage             150.055 kWh im Jahr                         geschätzt, EU-Dienst PVGIS
+ Preis der PV-Anlage                 145.000 €                                   Angabe im Projekt
+ Preis des Speichers                 32.000 €                                    Gerätekatalog
+ Wirkungsgrad des Speichers          90 %                                        Gerätekatalog
+ Zeitraum der Rechnung               10 Jahre                                    Annahme
+ Förderung                           20.000 € (PV-Anlage)                        Angabe im Projekt
+
+
+Nicht eingerechnet                                     Was Sie dazu wissen sollten
+• Förderung für den Speicher, sie ist noch             • Die Ersparnis des Speichers ist ein Höchstwert:
+  offen                                                  Er müsste jede Spitze rechtzeitig erkennen.
+• Steuer                                               • Die PV-Erzeugung schwankt mit dem Wetter.
+• Wartung, Versicherung und                            • Börsenpreise sind erst im Nachhinein bekannt.
+  Reparaturen                                            In anderen Jahren kann der Vergleich anders
+• Zinsen für eine Finanzierung                           ausgehen.
+• Alterung der Anlagen                                 • Ändert sich Ihr Verbrauch, ändern sich auch
+• Künftige Preisänderungen                               diese Zahlen.
+                                                       • Beträge sind auf ganze Euro gerundet, deshalb
+                                                         sind kleine Abweichungen möglich.
+
+
+
+
+Alle Preise netto, wenn nicht anders genannt. Rechenweg und Datenquellen im Einzelnen stehen im Detailbericht, den Sie
+auf Wunsch bekommen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 8 von 9
            COOLiN ENERGY
 
 

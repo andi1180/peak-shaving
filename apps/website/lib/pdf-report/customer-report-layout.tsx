@@ -36,6 +36,7 @@ export type Spacing = {
   yield: number
   tariffRow: number
   spot: number
+  outlook: number
 }
 
 export const MIN: Spacing = {
@@ -49,6 +50,7 @@ export const MIN: Spacing = {
   yield: 95,
   tariffRow: 29,
   spot: 84,
+  outlook: 104,
 }
 const NORMAL: Spacing = {
   gap: 20,
@@ -61,6 +63,7 @@ const NORMAL: Spacing = {
   yield: 136,
   tariffRow: 36,
   spot: 130,
+  outlook: 160,
 }
 const WIDE: Spacing = {
   ...NORMAL,
@@ -69,6 +72,7 @@ const WIDE: Spacing = {
   peaks: 320,
   yield: 200,
   spot: 240,
+  outlook: 230,
 }
 /** Nur, wenn die Seite sonst sichtbar leer bliebe. */
 const LOOSE: Spacing = {
@@ -82,6 +86,7 @@ const LOOSE: Spacing = {
   yield: 260,
   tariffRow: 46,
   spot: 320,
+  outlook: 300,
 }
 /** Ab hier gilt eine Seite als gut gefüllt. */
 const GOOD_FILL = 0.85

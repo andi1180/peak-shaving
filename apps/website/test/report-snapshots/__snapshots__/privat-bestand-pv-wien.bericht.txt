@@ -21,6 +21,8 @@ Inhalt
 Das Wichtigste auf einer Seite                 2
 
 Ihr Stromtarif                                 3
+
+Annahmen und Grenzen                           4
          COOLiN ENERGY                                                                Bericht für Referenzfall Privat
 
 
@@ -74,7 +76,7 @@ Unser Vorschlag
 Alle Beträge inkl. 20 % USt, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Gerechnet mit Ihren Messwerten von
 209 Tagen.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 4
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                            www.coolin.at · Seite 2 von 5
       COOLiN ENERGY                                                                  Bericht für Referenzfall Privat
 
 
@@ -134,7 +136,61 @@ zusammen 8 € teurer gewesen als Ihr heutiger Tarif. Teurer war er in 6 von 8 M
 
 Alle Beträge inkl. 20 % USt. Börsenpreise aus der Vergangenheit, keine Vorhersage.
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 3 von 4
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 3 von 5
+        COOLiN ENERGY                                                                  Bericht für Referenzfall Privat
+
+
+
+
+Annahmen und Grenzen
+Womit wir gerechnet haben und woher jeder Wert stammt.
+
+
+ Wert                                Größe                                        Herkunft
+
+ Strom aus dem Netz                  4.019 kWh in 209 Tagen, ohne                 gemessen, jede Viertelstunde
+                                     Lücken
+
+ Energiepreis heute                  15,70 ct/kWh                                 Ihre Angabe
+
+ Grundgebühr des Lieferanten         4,20 € im Monat                              Ihre Angabe
+
+ Vergleichstarif                     rund 17,40 ct/kWh                            berechnet aus Ihrer Angabe
+ gogreenenergy
+
+ Netzpreise und Abgaben              Preisblatt gültig ab 01.01.2025 und          Netzbetreiber und Gesetz
+                                     01.01.2026
+
+ Börsenpreis-Tarif                   aWATTar HOURLY: Stundenpreis +               hinterlegter Tarif, Stand
+                                     1,50 ct/kWh + 4,79 € im Monat, netto         01.01.2025
+
+
+ Einspeisevergütung                  4,56 ct/kWh netto                            Ihre Angabe
+
+ Ihr Speicher                        19 kWh nutzbar                               Ihre Angabe
+
+ Zeitraum der Rechnung               10 Jahre                                     Annahme
+
+
+
+
+Nicht eingerechnet                                      Was Sie dazu wissen sollten
+• Künftige Preisänderungen                              • Börsenpreise sind erst im Nachhinein bekannt.
+                                                          In anderen Jahren kann der Vergleich anders
+                                                          ausgehen.
+                                                        • Gemessen sind 209 Tage, kein ganzes Jahr.
+                                                        • Ändert sich Ihr Verbrauch, ändern sich auch
+                                                          diese Zahlen.
+                                                        • Beträge sind auf ganze Euro gerundet, deshalb
+                                                          sind kleine Abweichungen möglich.
+
+
+
+
+Alle Preise inkl. 20 % USt, wenn nicht anders genannt. Rechenweg und Datenquellen im Einzelnen stehen im Detailbericht,
+den Sie auf Wunsch bekommen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 4 von 5
            COOLiN ENERGY
 
 

@@ -34,7 +34,14 @@ export type CostBarId = 'today' | 'with-pv' | 'comparison' | 'spot' | 'storage' 
 /** Basis `measured`: Kosten je Weg über die gemessenen Tage, ohne Spitzengebühr. */
 export type CostBars = {
   measuredDays: number
-  bars: { id: CostBarId; shownEur: number; supplier: string | null; recommended: boolean }[]
+  bars: {
+    id: CostBarId
+    shownEur: number
+    supplier: string | null
+    recommended: boolean
+    /** Nur `storage`: der Tarif, in dem der Speicher rechnet (Börsenpreis oder Festpreis). */
+    storageWay?: 'spot-storage' | 'fixed-storage'
+  }[]
 }
 
 export type CostPartKey = 'energy' | 'grid' | 'peaks' | 'levies'
@@ -185,7 +192,10 @@ function barsOf(s: ExecutiveSummary, storageIsPurchase: boolean): CostBars | nul
       if (way.id === 'comparison') bars.push(bar('comparison', eur, way.isRecommended, way.supplier))
       if (way.id === 'spot') bars.push(bar('spot', eur, way.isRecommended))
       if ((way.id === 'spot-storage' || way.id === 'fixed-storage') && storageIsPurchase) {
-        bars.push(bar('storage', eur, way.isRecommended, way.supplier))
+        bars.push({
+          ...bar('storage', eur, way.isRecommended, way.supplier),
+          storageWay: way.id,
+        })
       }
     }
   }
