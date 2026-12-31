@@ -13,7 +13,6 @@ import { buildAdviceChapter } from './pdf-report/advice'
 import { buildAnnualScenarioChapter } from './pdf-report/annual-scenario'
 import { buildReportContext } from './pdf-report/context'
 import { buildExecutiveSummary } from './pdf-report/executive-summary'
-import { executiveSummaryCopy } from './pdf-report/executive-summary-copy'
 import { reportInputForDisplay } from './pdf-report/price-display'
 import { comparisonTariffHintsOf } from './pdf-report/seasonal-switch'
 import { buildReportSummary } from './pdf-report/summary'
@@ -37,10 +36,14 @@ function ownContract(source: PdfReportInput, factor: number): PdfReportInput {
 }
 
 const textOf = (input: PdfReportInput): string => {
-  const front = buildExecutiveSummary(input)
+  const context = buildReportContext(input)
+  const { headerRight, titles, headline, keyFigures, consumption, brief, footnotes } =
+    context.frontPage!.copy
   return JSON.stringify([
-    executiveSummaryCopy(front),
-    buildReportSummary(input, buildReportContext(input)),
+    // Was auf Seite 2 steht; dieselben Texte tragen auch die übrigen Kapitel des Berichts.
+    [headerRight, titles.summary, headline, keyFigures, consumption, footnotes.summary],
+    [brief.costs, brief.composition, brief.proposal],
+    buildReportSummary(input, context),
     buildWaysChapter(input.analysis, input),
     buildAdviceChapter(input),
     buildAnnualScenarioChapter(input),
@@ -88,9 +91,8 @@ describe('Vergleichstarif als künftiger Preis des eigenen Vertrags', () => {
       Math.abs(front.header.savingPerYearEur - plain.header.savingPerYearEur - increase),
     ).toBeLessThan(2)
     expect(front.ownContract!.changeEur).toBeCloseTo(-increase, 6)
-    expect(executiveSummaryCopy(front).contractNote).toMatch(
-      /^Ihr neuer Vertragspreis: rund .+ pro Jahr mehr, ohne Ihr Zutun\.$/,
-    )
+    const saving = buildReportSummary(input, buildReportContext(input)).kpis[1]!
+    expect(saving.note).toMatch(/^Ihr neuer Vertragspreis: rund .+ pro Jahr mehr, ohne Ihr Zutun\.$/)
     expect(buildAnnualScenarioChapter(input)!.totalSavingEur).toBe(front.header.savingPerYearEur)
   })
 
@@ -102,15 +104,14 @@ describe('Vergleichstarif als künftiger Preis des eigenen Vertrags', () => {
     const front = buildExecutiveSummary(input)
     expect(front.header.savingPerYearEur).toBe(0)
     expect(front.ways.some((way) => way.isRecommended)).toBe(false)
-    expect(executiveSummaryCopy(front).waysSentence).toContain('keiner der geprüften Tarifwege')
     const titles = buildAdviceChapter(input).proposal!.points!.map((p) => p.title)
     expect(titles[0]).toBe('Ihr neuer Vertragspreis')
     expect(titles).not.toContain('Wollen Sie es einfach halten')
   })
 
-  it('die Vorderseite bleibt mit Informationszeile und längsten Texten eine Seite', async () => {
+  it('die Vorderseite bleibt mit eigenem Vertrag und längsten Texten eine Seite', async () => {
     const input = ownContract(EXECUTIVE_SUMMARY_CASES['Worst Case']!, 1.2)
-    expect(executiveSummaryCopy(buildExecutiveSummary(input)).contractNote).toBeDefined()
+    expect(buildExecutiveSummary(input).ownContract).toBeDefined()
     expect(await executiveSummaryPages(input)).toBe(1)
   }, 30_000)
 

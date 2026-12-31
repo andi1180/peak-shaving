@@ -66,7 +66,3 @@ export const ratesAsOfPhrase = (date: string): string =>
 
 /** Ersatz für „(gemessen)" an Beschriftungen gerechneter Kosten. */
 export const ratesAsOfLabel = (date: string): string => `(Tarifstand ${date})`
-
-/** Vorderseite, geplante PV: die Kosten ohne PV als eigener Satz. */
-export const ratesAsOfWithoutPvSentence = (date: string, eur: string): string =>
-  `Ohne PV kostet Ihr gemessener Verbrauch mit den Netzentgelten und Abgaben ab ${date} rund ${eur}.`

@@ -13,7 +13,7 @@ import { number } from './customer-brief-copy'
 import { ReportTable, tableH, type TableColumn } from './customer-report-blocks'
 import { sectionBlock, titleBlock, type Block, type Context } from './customer-report-layout'
 import type { ReportOutlook, ReportOutlookCopy } from './customer-report-outlook'
-import { textWidthAt } from './executive-summary-charts'
+import { textWidthAt } from './chart-text'
 import type { OutlookScenarioKey } from './outlook-model'
 import { CHART_COLORS, PDF_COLORS } from './theme'
 

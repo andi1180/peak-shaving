@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { muster } from '@/test/executive-summary-cases'
-import { buildExecutiveSummary, type ExecutiveSummary } from './pdf-report/executive-summary'
-import { executiveSummaryCopy } from './pdf-report/executive-summary-copy'
+import { fullYear, muster, withPlannedPv } from '@/test/executive-summary-cases'
+import { buildReportContext } from './pdf-report/context'
 import { reportInputForDisplay } from './pdf-report/price-display'
+import { buildReportSummary } from './pdf-report/summary'
 import type { PdfReportAnalysis, PdfReportInput } from './pdf-report/types'
 import { buildWaysChapter } from './pdf-report/ways'
 import { monthlyComparisonTitle } from './report-copy'
@@ -35,51 +35,34 @@ function withRatesAsOf(source: PdfReportInput, ownContract = false): PdfReportIn
   return reportInputForDisplay(input)
 }
 
-const front = (input: PdfReportInput, plannedPv = false): ExecutiveSummary => {
-  const s = buildExecutiveSummary(input)!
-  return plannedPv ? { ...s, plannedPv: { todayWithoutPvEur: 54_671 } } : s
-}
-const waysSentence = (s: ExecutiveSummary) => nbsp(executiveSummaryCopy(s).waysSentence)
+const costToday = (input: PdfReportInput) =>
+  nbsp(buildReportSummary(input, buildReportContext(input)).kpis[0]!.caption.join(' | '))
+const frontNote = (input: PdfReportInput) =>
+  buildReportContext(input).frontPage!.copy.footnotes.summary.join(' ')
 
-describe('Vorderseite mit gewähltem Tarifstand', () => {
-  const plain = reportInputForDisplay(muster(true))
-  const dated = withRatesAsOf(muster(true))
+describe('Ergebnisseite und Zusammenfassung mit gewähltem Tarifstand', { timeout: 30_000 }, () => {
+  const plannedPv = withPlannedPv(fullYear())
 
-  it('ohne Tarifstand bleibt jeder Text gleich', () => {
-    const before = buildExecutiveSummary(plain)!
-    expect(before.ratesAsOfDate).toBeUndefined()
-    expect(waysSentence(front(plain, true))).toMatch(
-      /^Heute, ohne PV, zahlen Sie rund € 54.671 \(gemessen\)\. /,
-    )
-    expect(waysSentence(before)).not.toContain('Netzentgelten')
+  it('ohne Tarifstand nennt keine der beiden einen', () => {
+    for (const input of [reportInputForDisplay(muster(true)), reportInputForDisplay(plannedPv)]) {
+      expect(costToday(input)).toMatch(/^Ihre Stromkosten heute/)
+      expect(costToday(input) + frontNote(input)).not.toMatch(/Tarifstand|zum Stand/)
+    }
   })
 
-  it('geplante PV: der Satz ohne PV nennt den Tarifstand, der Folgesatz nicht noch einmal', () => {
-    const text = waysSentence(front(dated, true))
-    expect(text).toMatch(
-      /^Ohne PV kostet Ihr gemessener Verbrauch mit den Netzentgelten und Abgaben ab 01\.01\.2027 rund € 54\.671\. /,
+  it('mit Tarifstand steht er je einmal an den Kosten und unter der Ergebnisseite', () => {
+    const cases = {
+      'ohne PV': withRatesAsOf(muster(true)),
+      'eigener Vertrag': withRatesAsOf(muster(true), true),
+      'geplante PV': withRatesAsOf(plannedPv),
+    }
+    for (const [name, input] of Object.entries(cases)) {
+      expect(costToday(input).match(/Tarifstand 01\.01\.2027/g), name).toHaveLength(1)
+      expect(frontNote(input).match(/zum Stand 01\.01\.2027/g), name).toHaveLength(1)
+    }
+    expect(costToday(cases['geplante PV'])).toMatch(
+      /^Ihre Stromkosten ohne PV \(Tarifstand 01\.01\.2027\)/,
     )
-    expect(text).not.toContain('zahlen Sie')
-    expect(text.match(/01\.01\.2027/g)).toHaveLength(1)
-  })
-
-  it('ohne geplante PV: die Überschrift über den heutigen Kosten trägt den Tarifstand', () => {
-    // Im Wege-Satz bräche der Stand die zwei Zeilen; er steht einmal in der Überschrift darüber.
-    const copy = executiveSummaryCopy(front(dated))
-    expect(copy.waysTitle).toBe('Ihre Stromkosten pro Jahr (Tarifstand 01.01.2027)')
-    expect(copy.waysSentence).not.toContain('01.01.2027')
-    expect(executiveSummaryCopy(front(plain)).waysTitle).toBeUndefined()
-    expect(executiveSummaryCopy(front(dated, true)).waysTitle).toBeUndefined()
-  })
-
-  it('eigener Vertrag: mit geplanter PV vorangestellt, ohne PV kein Satz über heute', () => {
-    const own = withRatesAsOf(muster(true), true)
-    expect(waysSentence(front(own, true))).toMatch(
-      /^Ohne PV kostet Ihr gemessener Verbrauch mit den Netzentgelten und Abgaben ab 01\.01\.2027 rund € 54\.671\. Zum neuen Preis Ihres eigenen Vertrags/,
-    )
-    const noPv = waysSentence(front(own))
-    expect(noPv).toMatch(/^Zum neuen Preis Ihres eigenen Vertrags/)
-    expect(noPv).not.toContain('zahlen Sie')
   })
 })
 

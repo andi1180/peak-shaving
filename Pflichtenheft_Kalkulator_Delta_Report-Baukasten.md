@@ -476,8 +476,8 @@ Zusammenfassung (Ein-Spanne-Regel oben) sind davon nicht berührt.
 > des Detailberichts ist jetzt für jeden Fall (auch privat, Bestandsspeicher, unbekannter Tarif) das Kapitel „Das
 > Wichtigste auf einer Seite" des Berichts, aus demselben Code. Unterschiede: Kopfzeile „Detailbericht für …",
 > unter der Kennzahlentabelle nur „Vor Förderung und Steuer." (privat „Vor Förderung."), Seitenzahl des
-> Detailberichts. Texte, Diagramme und Masse der alten Seite sind entfallen, das Modell `buildExecutiveSummary` mit
-> seinen Zahlen und Stufenregeln bleibt. **Seite 4:** „Ihre Stromkosten heute" ist der Startwert des Wasserfalls
+> Detailberichts. Texte, Diagramme und Masse der alten Seite sind entfallen (`executive-summary-*.ts(x)`, `break-even-band.ts`),
+> das Modell `buildExecutiveSummary` mit seinen Zahlen und Stufenregeln bleibt. **Seite 4:** „Ihre Stromkosten heute" ist der Startwert des Wasserfalls
 > („Heute" auf Seite 2) mit dem Zusatz „mit Spitzengebühr (€ X)", sobald es die Kopfzahl der Ergebnisseite, eine
 > Jahresbasis und eine Spitzengebühr gibt; sonst bleibt der Wert des gemessenen Zeitraums. **Bericht:** Herkunft der
 > Einspeisevergütung „Ihre Angabe" nur bei bestehender PV-Anlage, sonst „Angabe im Projekt"; die Bezeichnung des

@@ -86,12 +86,9 @@ export function ownTariffOnlyComparisonOf(
     : undefined
 }
 
-/** Nur der erste Satz — für die Vorderseite, deren Satz davor den heutigen Tarif schon nennt (zwei Zeilen Platz). */
-export const NO_DYNAMIC_TARIFF_COMPARISON =
-  'Ein Vergleich mit einem dynamischen Börsentarif ist nicht gerechnet.'
-
 /** Der eine Hinweis eines Reports ohne dynamischen Tarif: was nicht gerechnet ist und womit stattdessen bewertet wird. */
-export const NO_DYNAMIC_TARIFF_TERMS_NOTE = `${NO_DYNAMIC_TARIFF_COMPARISON} Ihre Stromkosten und der Speicher sind mit Ihrem heutigen Tarif bewertet.`
+export const NO_DYNAMIC_TARIFF_TERMS_NOTE =
+  'Ein Vergleich mit einem dynamischen Börsentarif ist nicht gerechnet. Ihre Stromkosten und der Speicher sind mit Ihrem heutigen Tarif bewertet.'
 
 /** Zusatz im Hinweiskasten (PDF und Bildschirm), direkt hinter `NO_DYNAMIC_TARIFF_TERMS_NOTE`. */
 export const OWN_TARIFF_FULL_PRICE_NOTE =

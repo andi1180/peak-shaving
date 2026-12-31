@@ -21,7 +21,7 @@ export { SHOW_ANNUAL_SCENARIO_CHAPTER } from 'shared'
 export const SHOW_PV_VALUE_AMOUNTS = false
 
 /**
- * Vorderseite „Auf einen Blick" (Executive Summary) zwischen Deckblatt und Agenda, nur wo
- * `buildExecutiveSummary` sie liefert. Diagramm-Plätze vorerst leer (`EXEC_SLOTS`).
+ * Vorderseite zwischen Deckblatt und Agenda: „Das Wichtigste auf einer Seite" des Berichts
+ * (`SummaryPage`), samt den Jahreszahlen, die die Zusammenfassung von ihr übernimmt.
  */
 export const SHOW_EXECUTIVE_SUMMARY = true

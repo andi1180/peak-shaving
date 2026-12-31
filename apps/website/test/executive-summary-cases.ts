@@ -11,7 +11,7 @@ import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
 
 /**
- * Prüffälle der Vorderseite „Auf einen Blick": die anonymisierte Render-Anfrage der Report-Snapshots
+ * Prüffälle der Vorderseite: die anonymisierte Render-Anfrage der Report-Snapshots
  * (Gewerbe, Leistungspreis, 157 Tage, ohne PV) und daraus konstruierte Varianten.
  */
 const FIXTURES = path.join(import.meta.dirname, 'report-snapshots/fixtures')

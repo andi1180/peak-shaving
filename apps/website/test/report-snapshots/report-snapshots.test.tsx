@@ -71,7 +71,7 @@ import { RECOMMENDATION_SECTION } from '@/lib/pdf-report/content'
 import { measureReport, type PreparedReport } from '@/lib/pdf-report/fixed-storage-fit'
 import { buildRecommendationChapter } from '@/lib/pdf-report/recommendation'
 import { createPageNumberSink } from '@/lib/pdf-report/page-numbers'
-import { EXECUTIVE_SUMMARY_SECTION_ID } from '@/lib/pdf-report/executive-summary-layout'
+import { EXECUTIVE_SUMMARY_SECTION_ID } from '@/lib/pdf-report/content'
 import { peakLoadProfileOf } from '@/lib/pdf-report/peak-load'
 import { peakShavingChartData } from '@/lib/pdf-report/peak-shaving-chart'
 import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
@@ -118,7 +118,7 @@ type SnapshotCase = {
   pricingPatch?: Partial<TariffPricingInputs>
   /** Zusätzliche Prüfung am Ergebnis des Laufs (netto, wie gerechnet). */
   checkResult?: (result: AnalysisResult, input: PdfReportInput) => void
-  /** Variante der Vorderseite „Auf einen Blick". */
+  /** Variante der Vorderseite. */
   executiveSummary: ExecutiveSummaryVariant
   /** Baustein-Auswahl der Übergabe; fehlt sie, gilt die Vorgabe. */
   optionalSections?: readonly ReportOptionalSection[]
@@ -1482,7 +1482,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
       vi.useFakeTimers({ toFake: ['Date'], now: new Date(c.runAt) })
       const { pdfText, screenHtml, result, input } = await renderSnapshots(c)
       checkSnapshot(`${c.snapshot ?? c.name}.pdf.txt`, pdfText)
-      // Vorderseite „Auf einen Blick": jeder Fall hat eine; die Variante ist je Fall festgehalten.
+      // Vorderseite: jeder Fall hat eine; die Variante ist je Fall festgehalten.
       const front = buildExecutiveSummary(reportInputForDisplay(input))
       expect(front.variant).toBe(c.executiveSummary)
       // Mit Speicherempfehlung ist die Gesamtzahl nie kleiner als der beste Einzelweg ohne Speicher (± Rundung).

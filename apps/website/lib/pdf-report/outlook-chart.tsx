@@ -1,7 +1,7 @@
 import { Line, Polyline, Rect, Svg, Text, View } from '@react-pdf/renderer'
 
 import { formatEur } from '@/lib/format'
-import { label, LINE_PT } from './executive-summary-charts'
+import { label, LINE_PT } from './chart-text'
 import type { OutlookChartPanel } from './outlook'
 import { CHART_COLORS, PDF_COLORS, PDF_CONTENT_WIDTH_PT } from './theme'
 

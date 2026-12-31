@@ -321,12 +321,10 @@ mit Speicher" (`comparisonStorageWayLabel`). Report-Schriften: Unterschneidung �
 
 Nur mit geplanter PV in den Kosten UND Jahreswert > 0 (`plannedPvFirstOf`, `pdf-report/planned-pv.ts`), sonst bitgleich. PV-Wert und
 Amortisation kommen aus EINER Quelle, `plannedPvYearOf` (beim eigenen Vertrag zum neuen Vertragspreis, sonst der Kapitelwert).
-Vorderseite: Boxen „Geplante PV-Anlage" und „Speicher" (ohne Speicher die Tarifwechsel-Box bzw. PV über die volle Breite), Zeile
-„Dazu der Tarifwechsel …", Ring „(ohne PV)"; Zusammenfassung mit Hinweiszeile zur PV; „Unser Vorschlag" mit PV-Punkt auch neben
+Vorderseite: seit 31.12.2026 die Ergebnisseite des Berichts (s. oben). Zusammenfassung mit Hinweiszeile zur PV; „Unser Vorschlag" mit PV-Punkt auch neben
 dem Tarifvergleich. **Nie eine Summe aus PV, Speicher und Tarif.** Linke Kopfzahl der Zusammenfassung (29.12.2026): Start des Wasserfalls aus
-`buildReportCosts` und darunter der Kostenstand nach jeder Stufe — Stände, keine Ersparnisse. Das Lastgang-Diagramm gibt genau die Höhe her, die darüber
-dazukommt (Zusatzzeilen, zweizeilige Boxen); beim eigenen Vertrag gibt das Wege-Diagramm jede Zeile des Wege-Satzes über zwei her; die Achse lässt bei Platzmangel
-den mittleren Wert weg, „kW" steht frei. Der Snapshot-Lauf prüft jetzt je Fall, dass die Vorderseite eine Seite belegt.
+`buildReportCosts` und darunter der Kostenstand nach jeder Stufe — Stände, keine Ersparnisse.
+Der Snapshot-Lauf prüft je Fall, dass die Vorderseite eine Seite belegt.
 Kosten ohne Leistungsteil tragen im vollen Report den Zusatz aus `withoutPeakFeeSuffix` (`report-copy.ts`, 30.12.2026); wer dort eine solche Zahl neu
 zeigt, nimmt ihn. Der Hinweiskasten der Empfehlung steht nie allein auf einer Seite (Prüfung `deviceNotesError`).
 **⚠** Der Bildschirm-Report zeigt die geplante PV nicht in der Kernaussage (bewusst nicht umgebaut).
@@ -440,8 +438,7 @@ Preis voll stehen; die Energie-Ersparnis stimmt ohne Kappung jetzt mit `ownTarif
 
 ### Kappungs-Diagramm und Schwellenlinie ohne Wege-Kapitel (19.12.2026)
 
-`peakShavingChartData` hängt an der gerechneten Kappung (`peakWayShown`), nicht mehr am Wege-Kapitel — damit steht auch die Linie im Lastgang-Block
-der Vorderseite ohne Tarifvergleich. Wo das Diagramm steht, entscheidet allein `peakShavingChartPlacement`: bei Weg 5, sonst unter den Kapp-Zeilen in
+`peakShavingChartData` hängt an der gerechneten Kappung (`peakWayShown`), nicht mehr am Wege-Kapitel. Wo das Diagramm steht, entscheidet allein `peakShavingChartPlacement`: bei Weg 5, sonst unter den Kapp-Zeilen in
 „Empfehlung und Wirtschaftlichkeit". **⚠** Bestandsspeicher ohne Weg 5: kein Diagramm, weil die Empfehlung dort ein anderes Gerät beschreibt. Am
 Bildschirm zeichnet `load-chart.tsx` die Schwelle ohnehin immer.
 
@@ -450,8 +447,7 @@ Bildschirm zeichnet `load-chart.tsx` die Schwelle ohnehin immer.
 Nur Text, keine Zahl. **(1)** „Unser Vorschlag" ohne Tarifvergleich (`ownTariffPoints`, `advice.ts`): geplante PV (aus `plannedPvValue`) und empfohlener
 Speicher (`recommendationVerdictOf`, Hauptquelle der Ersparnis), der grössere Wert zuerst. Mit Tarifvergleich stehen beide Punkte NICHT da, dort nennt der
 Maximum-Punkt den Speicher; rechnet sich kein Gerät, bleibt der Verweis. **(2)** Der Einspeise-Hinweis zu reinem Bezug entfällt bei geplanter,
-geschätzt abgezogener PV im PDF (`dataQualityNoticeOf`) und am Bildschirm (`report.tsx`). **(3)** `NO_DYNAMIC_TARIFF_TERMS_NOTE` ist neutral; die Vorderseite nimmt nur dessen ersten Satz
-(`NO_DYNAMIC_TARIFF_COMPARISON`), weil ihr Slot zwei Zeilen fasst. Snapshot `gewerbe-geplante-pv-ohne-dyn-tarif`.
+geschätzt abgezogener PV im PDF (`dataQualityNoticeOf`) und am Bildschirm (`report.tsx`). **(3)** `NO_DYNAMIC_TARIFF_TERMS_NOTE` ist neutral. Snapshot `gewerbe-geplante-pv-ohne-dyn-tarif`.
 
 ### Monatszählung chronologisch (18.12.2026)
 

@@ -54,7 +54,6 @@ import {
 import { CANDIDATE_TABLE_ID, catalogVerdictIsNo } from './comparison'
 import type { ReportBuildContext } from './context'
 import type { ExecutiveSummary } from './executive-summary'
-import { PROJECTED_BASIS_WORDS } from './executive-summary-copy'
 import { feedInCreditEur } from './feed-in-credit'
 import { peaksAreMeasured } from './peak-load'
 import type { CostStageId, ReportCosts } from './report-costs'
@@ -705,6 +704,9 @@ function contractNoteOf(
       )
     : contractPriceNote(yearly, 'pro Jahr', withPlannedPv)
 }
+
+/** „Ihre Stromkosten heute" aus dem Jahreslauf. */
+const PROJECTED_BASIS_WORDS = 'geschätzt, hochgerechnet'
 
 const COST_STAGE_ROW: Record<CostStageId, { first: string; next: string }> = {
   contract: { first: 'neuem Vertragspreis', next: 'neuer Vertragspreis' },
