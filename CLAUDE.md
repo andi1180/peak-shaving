@@ -248,6 +248,15 @@ Details und der vollständige Stand: siehe `./Pflichtenheft_Kalkulator_MVP.md`, 
 
 > Lebendiger Handover-Anker. Neueste offene Punkte, die den Bau der Engine/Simulation berühren. Erledigtes wandert raus.
 
+### Detailbericht: Seite 2 ist die Ergebnisseite des Berichts (31.12.2026)
+
+Seite 2 des Detailberichts ist für JEDEN Fall das Kapitel „Das Wichtigste auf einer Seite" des Berichts, aus demselben Code (`SummaryPage`,
+`customer-report-document.tsx`; Texte `detailReportCopy`). Drei Unterschiede: Kopfzeile „Detailbericht für …", unter der Tabelle nur „Vor Förderung und
+Steuer." (privat „Vor Förderung."), Seitenzahl des Detailberichts; `frontPageErrors` vergleicht den Rest Wort für Wort. **⚠** Wer dort etwas ändert,
+ändert beide PDFs. `buildExecutiveSummary` liefert weiter die Zahlen (Zusammenfassung, Kurzfassung, Bericht), zeichnet aber keine Seite mehr. „Ihre
+Stromkosten heute" auf Seite 4 = Startwert des Wasserfalls mit „mit Spitzengebühr (€ X)", nur mit Jahresbasis und Ergebnisseite (`withPeakFee`,
+`summary.ts`). Fachliche Tiefe: `Pflichtenheft_Kalkulator_Delta_Report-Baukasten.md`, „Revision 31.12.2026: Ergebnisseite des Berichts".
+
 ### Bericht: drittes PDF (30.12.2026)
 
 `renderCustomerReportPdf` (`apps/website/lib/pdf-report/customer-report*.ts(x)`), Knopf „Bericht (PDF)" zwischen „Kurzfassung (PDF)" und „Detailbericht (PDF)" (= voller

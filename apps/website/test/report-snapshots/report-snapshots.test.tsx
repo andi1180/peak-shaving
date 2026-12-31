@@ -46,12 +46,13 @@ import {
   buildExecutiveSummary,
   type ExecutiveSummaryVariant,
 } from '@/lib/pdf-report/executive-summary'
-import { EXECUTIVE_SUMMARY_CASES } from '@/test/executive-summary-cases'
+import { EXECUTIVE_SUMMARY_CASES, PLANNED_PV_SUMMARY_CASES } from '@/test/executive-summary-cases'
 import { costInvariantErrors, shownAmountErrors } from '@/test/customer-brief-checks'
 import { renderCustomerBrief } from '@/test/customer-brief-render'
 import {
   briefMismatches,
   consumptionErrors,
+  frontPageErrors,
   printedErrors,
   reportErrors,
 } from '@/test/customer-report-checks'
@@ -439,7 +440,6 @@ const CASES: SnapshotCase[] = [
     pricingPatch: { dynamicTariff: AWATTAR_HOURLY_AT_DYNAMIC },
     textChecks: {
       contains: [
-        'Dazu der Tarifwechsel: rund € 6.373 pro Jahr, ohne Investition.',
         'Speicher im Festpreis € 497',
         'Sechs Wege zu weniger Stromkosten',
         'Kosten ohne Speicher pro Jahr, mit Spitzengebühr € 29.760',
@@ -494,7 +494,6 @@ const CASES: SnapshotCase[] = [
         'Ihr Vertrag, neuer Preis, mit Speicher',
         // Eine Kopfzahl: PV-Kapitel, Vorderseite und Vorschlag nennen denselben Wert zum neuen Vertragspreis.
         '€ 14.159 weniger Stromkosten pro Jahr zum neuen Vertragspreis',
-        'pro Jahr · € 125.000 Investition nach Förderung,',
         'senkt Ihre Stromkosten um geschätzt € 14.159 pro Jahr',
       ],
       absent: ['Ihr eigener Vertrag mit Speicher'],
@@ -542,7 +541,6 @@ const CASES: SnapshotCase[] = [
         'Ihr laufender Vertrag bekommt einen neuen Preis: Muster Energie – Preis ab 01.01.2027.',
         'Muster Energie – Preis ab 01.01.2027: Zum neuen Preis zahlen Sie rund € 10.420 pro Jahr weniger als heute.',
         'Vergleichstarif: Muster Energie – Preis ab 01.01.2027',
-        'Ihre Stromkosten pro Jahr, mit der geplanten PV',
       ],
       absent: ['Der Speicher im Festpreis ('],
     },
@@ -852,9 +850,15 @@ function pvPeakPowerKwp(draft: Record<string, unknown>): number | null {
   return total
 }
 
+/** Dieser Einzelfall liegt schon brutto vor; ein zweites Mal umgerechnet trüge er die USt doppelt. */
+const displayOf = (input: PdfReportInput): PdfReportInput =>
+  input === EXECUTIVE_SUMMARY_CASES['privat (brutto, Bestands-PV)']
+    ? input
+    : reportInputForDisplay(input)
+
 /** `keepAs`: Name, unter dem das PDF mit `REPORT_PDF_DIR` dort abgelegt wird (zum Ansehen). */
 async function renderPdfText(input: PdfReportInput, file: string, keepAs?: string): Promise<string> {
-  const display = reportInputForDisplay(input)
+  const display = displayOf(input)
   const pass = async (
     report: PreparedReport,
     agenda: ReturnType<typeof createPageNumberSink>['pages'] | null,
@@ -878,7 +882,7 @@ async function renderPdfText(input: PdfReportInput, file: string, keepAs?: strin
   expect(pages.agenda! - pages[EXECUTIVE_SUMMARY_SECTION_ID]!, 'Vorderseite belegt genau eine Seite').toBe(1)
   const final = await pass(report, measured.sink.pages)
   writeFileSync(file, final.pdf)
-  if (env.REPORT_PDF_DIR && keepAs) writeFileSync(path.join(env.REPORT_PDF_DIR, `${keepAs}.pdf`), final.pdf)
+  if (env.REPORT_PDF_DIR && keepAs) writeFileSync(path.join(env.REPORT_PDF_DIR, `${keepAs.replace(/[^a-z0-9.-]+/gi, '_')}.pdf`), final.pdf)
   return execFileSync('pdftotext', ['-layout', '-enc', 'UTF-8', file, '-'], { encoding: 'utf8' })
 }
 
@@ -1158,11 +1162,96 @@ function checkPeakFeeSentence(name: string, flat: string): void {
 /** Die Speicher-Tabelle im Wege-Kapitel: vorher endete sie auf 15.927 (19.996 ohne die Gebühr). */
 const FIXED_STORAGE_TABLE = [29_760, -497, -3_572, 25_691]
 
+/** „Ihre Stromkosten heute" in der Zusammenfassung: Betrag und was die Unterzeile nennt; `null` = keine Zeile. */
+type CostTodayControl = { eur: number; caption: string[] } | null
+const PROJECTED = ['pro Jahr', 'aus 157 gemessenen Tagen']
+const MEASURED_157 = ['über 157 gemessene Tage']
+const MEASURED_365 = ['über 365 gemessene Tage']
+const FEE = 'mit Spitzengebühr (€ 3.774)'
+const NO_FEE = 'ohne Leistungspreis'
+const PROJECTED_YEAR = { eur: 38_568, caption: [...PROJECTED, FEE] }
+const PERIOD_157 = { eur: 14_864, caption: [...MEASURED_157, NO_FEE] }
+const PLANNED_365 = { eur: 55_866, caption: [...MEASURED_365, NO_FEE] }
+
+const COST_TODAY_CONTROLS: Record<string, CostTodayControl> = {
+  'gewerbe-leistungspreis-teiljahr-jahr-wien': { eur: 38_568, caption: [FEE] },
+  'gewerbe-leistungspreis-teiljahr-jahr-steuer-wien': { eur: 38_568, caption: [FEE] },
+  'gewerbe-leistungspreis-teiljahr-wien': { eur: 14_864, caption: [NO_FEE] },
+  'de-gewerbe-benutzungsdauer-stufe1': { eur: 40_455, caption: ['mit Spitzengebühr (€ 1.289)'] },
+  'de-gewerbe-benutzungsdauer-stufe2': {
+    eur: 58_244,
+    caption: ['ohne Netzentgelt aus Leistung und Stufe'],
+  },
+}
+
+/** Dasselbe für die Einzelfälle; jeder steht hier. */
+const SINGLE_CASE_COST_TODAY: Record<string, CostTodayControl> = {
+  'jahr (Müldür)': PROJECTED_YEAR,
+  'nur-tarif (Katalog leer)': PROJECTED_YEAR,
+  'speicher-lohnt-nicht': PROJECTED_YEAR,
+  'mit Förderung': PROJECTED_YEAR,
+  'ohne Spitzenersparnis': PROJECTED_YEAR,
+  'Worst Case': PROJECTED_YEAR,
+  'volles Jahr (konstruiert)': { eur: 18_638, caption: [...MEASURED_365, FEE] },
+  'privat (brutto, Bestands-PV)': {
+    eur: 22_365,
+    caption: [...MEASURED_365, 'inkl. 20 % USt', 'mit Spitzengebühr (€ 4.529)'],
+  },
+  messzeitraum: PERIOD_157,
+  'messzeitraum-anderes-geraet': PERIOD_157,
+  bestandsspeicher: PERIOD_157,
+  'nur-kosten': PERIOD_157,
+  'geplante PV, Teiljahr (einfachere Fassung)': PERIOD_157,
+  'geplante PV mit Speicher und Tarifwechsel': PLANNED_365,
+  'geplante PV ohne Investition': PLANNED_365,
+  'geplante PV ohne Speicher': PLANNED_365,
+  'geplante PV, eigener Vertrag, Speicher, Tarifstand': PLANNED_365,
+  'tarif-unbekannt (konstruiert)': null,
+  'tarif-unbekannt Worst Case': null,
+  'tarif-unbekannt-messzeitraum': null,
+  'tarif-unbekannt-ohne-speicher': null,
+}
+
+/** Der PV-Wert stammt hier aus einem anderen Fall als die Kosten (s. `PLANNED_PV_SUMMARY_CASES`). */
+const EXPECTED_COST_ERRORS: Record<string, string[]> = {
+  'geplante PV, eigener Vertrag, Speicher, Tarifstand': [
+    'Vertragspreis = Stufe „contract": 5459 ≠ 23871',
+    'heute ohne PV − Änderung − PV-Wert = neuer Preis mit PV: 36248 ≠ 17836',
+  ],
+}
+const roundedNumbers = (text: string) =>
+  text.replace(/\d+\.\d+/g, (n) => String(Math.round(Number(n))))
+
+/** Die linke Kopfzahl auf Seite 4: gegen das Kostenmodell, gegen Seite 2 und gegen die Kontrollwerte. */
+function checkCostToday(
+  name: string,
+  raw: PdfReportInput,
+  pdfText: string,
+  control: CostTodayControl | undefined = COST_TODAY_CONTROLS[name],
+): void {
+  const input = displayOf(raw)
+  expect(reportCostErrors(input).map(roundedNumbers), name).toEqual(EXPECTED_COST_ERRORS[name] ?? [])
+  const { today } = shownCostsOf(input)
+  const [, front, , summary] = pdfText.split('\f').map((page) => page.replace(/\s+/g, ' '))
+  if (control === null) {
+    expect(today, name).toBeNull()
+    expect(summary, name).not.toContain('Ihre Stromkosten heute')
+  } else if (control) {
+    expect(today?.eur, name).toBe(control.eur)
+    const caption = today!.caption.replaceAll('\u00a0', ' ')
+    for (const words of control.caption) expect(caption, name).toContain(words)
+  }
+  if (!today) return
+  const amount = today.eur.toLocaleString('de-DE')
+  expect(summary, name).toContain(`€ ${amount}`)
+  if (today.caption.includes('mit Spitzengebühr')) expect(front, name).toContain(`${amount} €`)
+}
+
 /** Kostenstände des vollen Reports: Kontrollwerte, Kostenmodell und der gedruckte Text. */
 function checkReportCosts(name: string, raw: PdfReportInput, pdfText: string): void {
   const input = reportInputForDisplay(raw)
   const shown = shownCostsOf(input)
-  expect(reportCostErrors(input), name).toEqual([])
+  checkCostToday(name, raw, pdfText)
   expect(shown.summary?.chain, `${name}: Zusammenfassung`).toEqual(SUMMARY_CONTROLS[name])
   checkPeakFeeSentence(name, pdfText.replace(/\s+/g, ' '))
   if (shown.summary) {
@@ -1274,8 +1363,13 @@ async function checkBriefSnapshot(name: string, input: PdfReportInput): Promise<
  * Der Bericht: Seiten wie in der Seitenliste, höchstens zehn, keine läuft über, alles gedruckt,
  * Zahlen wie in der Kurzfassung. Text-Snapshot und Kontrollwerte nur für die Fälle in `REPORT_PAGES`.
  */
-async function checkCustomerReport(name: string, raw: PdfReportInput): Promise<void> {
-  const input = reportInputForDisplay(raw)
+async function checkCustomerReport(
+  name: string,
+  raw: PdfReportInput,
+  /** Text des Detailberichts desselben Falls: seine Seite 2 ist die des Berichts. */
+  detailText?: string,
+): Promise<void> {
+  const input = displayOf(raw)
   const { pdf, pages, report, copy } = await renderCustomerReport(input, name)
   expect(pages, `${name}: Seiten des Berichts`).toBe(report.pages.length)
   expect(pages, name).toBeLessThanOrEqual(10)
@@ -1288,6 +1382,10 @@ async function checkCustomerReport(name: string, raw: PdfReportInput): Promise<v
     encoding: 'utf8',
   })
   expect(printedErrors(report, copy, pdfText), name).toEqual([])
+  if (detailText !== undefined) {
+    const { customerName } = report.brief
+    expect(frontPageErrors(detailText, pdfText, customerName), name).toEqual([])
+  }
   // Positivkontrolle: fehlt auf den neuen Seiten ein Wort, fällt es auf.
   const LOST = report.outlook ? ['Herkunft', 'Szenarien'] : ['Herkunft']
   for (const word of LOST) {
@@ -1429,7 +1527,7 @@ describe('Report-Snapshots der Referenzfälle', () => {
       expect(flat, c.name).toContain('Unterpunkte sind eingerückt')
       for (const text of [pdfText, screenHtml]) expect(text, c.name).not.toMatch(/Ihr\s+eigener\s+Vertrag/)
       if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
-      await checkCustomerReport(c.name, input)
+      await checkCustomerReport(c.name, input, pdfText)
     })
   }
 
@@ -1470,7 +1568,8 @@ describe('Report-Snapshots der Referenzfälle', () => {
       expect(deviceNotesError(reportInputForDisplay(input), pdfText), c.name).toBeNull()
       checkCosts(c.name, input)
       if (BRIEF_SNAPSHOTS.has(c.name)) await checkBriefSnapshot(c.name, input)
-      await checkCustomerReport(c.name, input)
+      await checkCustomerReport(c.name, input, pdfText)
+      checkCostToday(c.name, input, pdfText)
       for (const text of c.textChecks?.contains ?? []) expect(pdfText, text).toContain(text)
       for (const text of c.textChecks?.absent ?? []) expect(pdfText, text).not.toContain(text)
       // Ein Leistungspreis-Satz mit negativem Betrag wäre ein zurückgerechneter Stufenwert.
@@ -1585,73 +1684,52 @@ describe('Report-Snapshots der Referenzfälle', () => {
     })
   }
 
-  /* Die Vorderseite als gerenderter Text (Seite 2): kein Fachbegriff, in jeder Variante. */
-  const FORBIDDEN =
-    /Kappung|Amortisation|Ladesteuerung|Leistungspreis|Dispatch|Hindsight|Lastspitzenkappung/i
-  /* Der Kasten „Wie sicher ist das?" ist seit PR 5b von der Vorderseite entfernt. */
-  const REMOVED_BOX = /Wie sicher/
-  it('Vorderseite: kein Fachbegriff im gerenderten Seitentext', async () => {
-    expect(FORBIDDEN.test('· Ladesteuerung des Speichers')).toBe(true)
-    expect(REMOVED_BOX.test('Wie sicher ist das?')).toBe(true)
-    const tmp = mkdtempSync(path.join(tmpdir(), 'report-snapshot-'))
-    for (const [name, input] of Object.entries(EXECUTIVE_SUMMARY_CASES)) {
-      const page = (await renderPdfText(input, path.join(tmp, 'vorderseite.pdf'))).split('\f')[1]!
-      expect(page, name).toContain('Auf einen Blick')
-      expect(page.match(FORBIDDEN), name).toBeNull()
-      expect(page.match(REMOVED_BOX), name).toBeNull()
-      const flat = page.replace(/\s+/g, ' ')
-      const count = (needle: string) => flat.split(needle).length - 1
-      const summary = buildExecutiveSummary(input)
-      if (summary.variant.startsWith('tarif-unbekannt')) {
-        // Ohne bekannten Tarif: weder Heute-Tarif noch Tarifwechsel, dafür einmal der Hinweis.
-        expect(count('Ihren aktuellen Tarif kennen wir nicht'), name).toBe(1)
-        expect(count('Ihr Tarif heute'), name).toBe(0)
-        expect(count('Wechsel zu aWATTar, ohne Anschaffung'), name).toBe(0)
-      } else {
-        expect(count('Ihr Tarif heute'), name).toBe(1)
-        // Die Teilzahlen sind entfallen; ohne Speicherblock steht der Tarifwechsel in der Box
-        // (zugleich die Positivkontrolle des Musters). Nur auf der vollen Seite: die einfachere
-        // Fassung nennt den Tarifwechsel je nach Variante anders oder gar nicht.
-        expect(count('mit einem Speicher dazu'), name).toBe(0)
-        if (!summary.simple) {
-          expect(count('Wechsel zu aWATTar, ohne Anschaffung'), name).toBe(summary.storage ? 0 : 1)
-        }
-      }
-      // Ein Höchstwert heisst „bis zu €“, nicht „bis zu rund €“ (auch über Zeilenumbrüche hinweg).
-      expect(page.replace(/\s+/g, ' '), name).not.toContain('bis zu rund')
-    }
-  })
+  /* Alle Fälle der Vorderseite, die es nicht als Wizard-Lauf gibt: dieselbe Seite wie im Bericht. */
+  for (const [name, input] of Object.entries({
+    ...EXECUTIVE_SUMMARY_CASES,
+    ...PLANNED_PV_SUMMARY_CASES,
+  })) {
+    it(`Seite 2 des Detailberichts = Seite 2 des Berichts, Stromkosten auf Seite 4: ${name}`, async () => {
+      const tmp = mkdtempSync(path.join(tmpdir(), 'report-snapshot-'))
+      const pdfText = await renderPdfText(input, path.join(tmp, 'detail.pdf'), `einzelfall ${name}`)
+      expect(Object.keys(SINGLE_CASE_COST_TODAY), 'Kontrollwert fehlt').toContain(name)
+      checkCostToday(name, input, pdfText, SINGLE_CASE_COST_TODAY[name])
+      await checkCustomerReport(name, input, pdfText)
+    })
+  }
 
-  it('Vorderseite: die Rückblick-Zeile hält auch im dichtesten Fall die eine Seite', async () => {
+  const monthly = (winterEur: number, summerEur: number) =>
+    Array.from({ length: 12 }, (_, m) => (m >= 3 && m <= 8 ? summerEur : winterEur))
+  const SWITCH_PLAN = computeSwitchPlan([
+    { id: 'comparison', monthlyEur: monthly(1500, 2000) },
+    { id: 'spot', monthlyEur: monthly(1700, 1650) },
+  ])
+  /** Vorderseite, Inhalt und Zusammenfassung. */
+  const frontPagesOf = async (input: PdfReportInput) => {
     const tmp = mkdtempSync(path.join(tmpdir(), 'report-snapshot-'))
-    const monthly = (winterEur: number, summerEur: number) =>
-      Array.from({ length: 12 }, (_, m) => (m >= 3 && m <= 8 ? summerEur : winterEur))
-    const tariffSwitchPlan = computeSwitchPlan([
-      { id: 'comparison', monthlyEur: monthly(1500, 2000) },
-      { id: 'spot', monthlyEur: monthly(1700, 1650) },
-    ])
+    return (await renderPdfText(input, path.join(tmp, 'detail.pdf'))).split('\f').slice(1, 4)
+  }
+
+  it('Zusammenfassung: die Rückblick-Zeile steht auch im dichtesten Fall', async () => {
     for (const name of ['Worst Case', 'tarif-unbekannt Worst Case']) {
       const input = EXECUTIVE_SUMMARY_CASES[name]!
-      const withPlan = { ...input, analysis: { ...input.analysis, tariffSwitchPlan } }
-      const pages = (await renderPdfText(withPlan, path.join(tmp, 'vorderseite.pdf'))).split('\f')
-      expect(pages[1], name).toContain('Rückblick Tarifwechsel')
-      expect(pages[2], name).toContain('Inhalt')
+      const [, contents, summary] = await frontPagesOf({
+        ...input,
+        analysis: { ...input.analysis, tariffSwitchPlan: SWITCH_PLAN },
+      })
+      expect(contents, name).toContain('Inhalt')
+      expect(summary, name).toContain('Rückblick Tarifwechsel')
     }
   })
 
-  it('Vorderseite: die Zeile zur Hochrechnung hält im dichtesten Fall die eine Seite', async () => {
-    const tmp = mkdtempSync(path.join(tmpdir(), 'report-snapshot-'))
-    const monthly = (winterEur: number, summerEur: number) =>
-      Array.from({ length: 12 }, (_, m) => (m >= 3 && m <= 8 ? summerEur : winterEur))
-    const switchPlan = computeSwitchPlan([
-      { id: 'comparison', monthlyEur: monthly(1500, 2000) },
-      { id: 'spot', monthlyEur: monthly(1700, 1650) },
-    ])
+  it('Zusammenfassung: die Zeile zur Hochrechnung steht im dichtesten Fall', async () => {
     const input = EXECUTIVE_SUMMARY_CASES['Worst Case']!
-    const scenario = { ...input.analysis.annualScenario!, switchPlan }
-    const withPlan = { ...input, analysis: { ...input.analysis, annualScenario: scenario } }
-    const pages = (await renderPdfText(withPlan, path.join(tmp, 'vorderseite.pdf'))).split('\f')
-    expect(pages[1]).toContain('Tarifwechsel (Hochrechnung)')
-    expect(pages[2]).toContain('Inhalt')
+    const annualScenario = { ...input.analysis.annualScenario!, switchPlan: SWITCH_PLAN }
+    const [, contents, summary] = await frontPagesOf({
+      ...input,
+      analysis: { ...input.analysis, annualScenario },
+    })
+    expect(contents).toContain('Inhalt')
+    expect(summary).toContain('Tarifwechsel (Hochrechnung)')
   })
 })

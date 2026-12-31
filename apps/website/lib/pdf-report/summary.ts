@@ -713,6 +713,9 @@ const COST_STAGE_ROW: Record<CostStageId, { first: string; next: string }> = {
   storage: { first: 'Speicher', next: 'Speicher' },
 }
 
+const withPeakFee = (costs: Pick<ReportCosts, 'peakFeeEur'>): string =>
+  `mit Spitzengebühr (${formatEur(costs.peakFeeEur)})`
+
 /** Die Kopfzahl mit geplanter PV: heute ohne sie, darunter der Kostenstand nach jeder Stufe des Modells. */
 function costStagesKpi(
   analysis: PdfReportAnalysis,
@@ -729,7 +732,7 @@ function costStagesKpi(
     caption: [
       date ? `Ihre Stromkosten ohne PV ${ratesAsOfLabel(date)}` : 'Ihre Stromkosten heute, ohne PV',
       costs.peakFeeIncluded
-        ? `${period}, mit Spitzengebühr (${formatEur(costs.peakFeeEur)})`
+        ? `${period}, ${withPeakFee(costs)}`
         : hasDemandChargeComponent(analysis.current)
           ? `${period}, ${withoutDemandCharge(analysis.current)}`
           : period,
@@ -783,10 +786,18 @@ export function buildSummaryKpis(
   const withoutPvFactor = costYear?.basis === 'linear' ? 365 / costYear.measuredDays : 1
   const ratesAsOfDate = ratesAsOfDateText(analysis)
   const stages = plannedPv && costs?.waterfall ? costStagesKpi(analysis, costs, costs.waterfall, periodOf(costs)) : null
+  /*
+   * Wie „Heute" auf der Vorderseite. Ohne Jahreswert daneben (Bestandsspeicher mit Teiljahr) bleibt die
+   * Zahl der gemessenen Tage: rechts steht dort die Ersparnis über denselben Zeitraum.
+   */
+  const front =
+    !plannedPv && costs?.waterfall && costs.peakFeeIncluded && (costYear || costs.basis === 'annual')
+      ? { eur: costs.waterfall.startShownEur, fee: withPeakFee(costs) }
+      : null
   const kpis: SummaryKpi[] = [
     stages ?? {
       id: 'cost_today',
-      value: formatEur(costYear ? costYear.eur : ways.costTodayEur),
+      value: formatEur(front?.eur ?? costYear?.eur ?? ways.costTodayEur),
       caption: [
         // Passt in eine Zeile (145,7 pt bei 8,5 pt Inter, Zelle 228,8 pt).
         plannedPv
@@ -794,9 +805,11 @@ export function buildSummaryKpis(
           : gridProfileContainsPv
             ? 'Ihre Stromkosten heute (Netzbezug)'
             : 'Ihre Stromkosten heute',
-        (hasDemandChargeComponent(analysis.current)
-          ? `${days}, ${withoutDemandCharge(analysis.current)}`
-          : days) +
+        (front
+          ? `${days}, ${front.fee}`
+          : hasDemandChargeComponent(analysis.current)
+            ? `${days}, ${withoutDemandCharge(analysis.current)}`
+            : days) +
           feedIn +
           // „heute" ist mit gewähltem Stand gerechnet; mit geplanter PV trägt die Zeile darunter das Datum.
           (ratesAsOfDate && !plannedPv ? `, Tarifstand ${ratesAsOfDate}` : ''),
@@ -1124,7 +1137,7 @@ export function buildOverview(
 
   if (!ways && ownTariffCostTodayOf(analysis)) {
     const annualPart: ReportText = summaryExplainsAnnualTotal(analysis, annualTotal)
-      ? ' Die Gesamtzahl entspricht der Seite „Auf einen Blick“ (Jahreswerte).'
+      ? ' Die Gesamtzahl oben ist ein Jahreswert.'
       : ''
     return t`${equipment} ${NO_DYNAMIC_TARIFF_TERMS_NOTE}${ref(
       block('recommendation'),
@@ -1144,7 +1157,7 @@ export function buildOverview(
 
   const primary = primaryEntryOf(analysis)
   const peakPart: ReportText = summaryExplainsAnnualTotal(analysis, annualTotal)
-    ? ' Die Gesamtzahl entspricht der Seite „Auf einen Blick“ (Jahreswerte). Wie sich die Werte ' +
+    ? ' Die Gesamtzahl oben ist ein Jahreswert. Wie sich die Werte ' +
       'im gemessenen Zeitraum zusammensetzen, steht in der Methodik.'
     : !annualTotal && primary && demandSavingShown(primary)
       ? t` ${peakSubject(primary)} ist in dieser Spanne nicht enthalten: sie hängt am ${peakDriver(primary)} Ihres Netzbetreibers und nicht am Stromvertrag${ref(

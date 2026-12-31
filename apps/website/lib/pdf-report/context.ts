@@ -16,6 +16,8 @@ import { hasOutlookChapter } from './outlook'
 import { hasPlannedPvChapter } from './planned-pv'
 import { hasPvValueChapter } from './pv-value'
 import { SHOW_ANNUAL_SCENARIO_CHAPTER, SHOW_EXECUTIVE_SUMMARY } from './report-flags'
+import { buildCustomerReport, type CustomerReport } from './customer-report'
+import { detailReportCopy, type CustomerReportCopy } from './customer-report-copy'
 import { buildExecutiveSummary, type ExecutiveSummary } from './executive-summary'
 import { buildReportCosts, type ReportCosts } from './report-costs'
 
@@ -49,8 +51,10 @@ import { buildReportCosts, type ReportCosts } from './report-costs'
  * ein Bild statt einer Messung an ihm. Sie reist deshalb weiterhin über `buildReportCharts`.
  */
 export type ReportBuildContext = {
-  /** Die Vorderseite „Auf einen Blick“; `null`, wenn es sie nicht gibt oder der Schalter aus ist. */
+  /** Die Jahreszahlen der Vorderseite; `null`, wenn der Schalter aus ist. */
   executiveSummary: ExecutiveSummary | null
+  /** Inhalt der Vorderseite: „Das Wichtigste auf einer Seite" des Berichts; `null` wie oben. */
+  frontPage: { report: CustomerReport; copy: CustomerReportCopy } | null
   /** Die Kostenstände der Vorderseite (`report-costs.ts`); `null` ohne sie. */
   costs: ReportCosts | null
   /** Der Festpreis-Satz fehlt in der Empfehlung, weil sonst die Gerätehinweise auf die nächste Seite rutschen (`render.tsx`). */
@@ -127,9 +131,14 @@ export function buildReportContext(input: PdfReportInput): ReportBuildContext {
   const insightPlan = insightChartPlan(analysis)
   const detailPlan = detailChartPlan(analysis, input)
   const executiveSummary = SHOW_EXECUTIVE_SUMMARY ? buildExecutiveSummary(input) : null
+  const customerReport = SHOW_EXECUTIVE_SUMMARY ? buildCustomerReport(input) : null
 
   return {
     executiveSummary,
+    frontPage: customerReport && {
+      report: customerReport,
+      copy: detailReportCopy(customerReport),
+    },
     costs: executiveSummary ? buildReportCosts(input, executiveSummary) : null,
     omitFixedStorageNote: false,
     primaryEntry: primaryEntryOf(analysis),

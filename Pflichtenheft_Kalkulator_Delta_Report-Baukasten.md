@@ -472,6 +472,18 @@ Zusammenfassung (Ein-Spanne-Regel oben) sind davon nicht berührt.
 
 ### Vorderseite „Auf einen Blick" (04.10.2026)
 
+> **Revision 31.12.2026: Ergebnisseite des Berichts.** Die hier beschriebene Seite gibt es nicht mehr. Seite 2
+> des Detailberichts ist jetzt für jeden Fall (auch privat, Bestandsspeicher, unbekannter Tarif) das Kapitel „Das
+> Wichtigste auf einer Seite" des Berichts, aus demselben Code. Unterschiede: Kopfzeile „Detailbericht für …",
+> unter der Kennzahlentabelle nur „Vor Förderung und Steuer." (privat „Vor Förderung."), Seitenzahl des
+> Detailberichts. Texte, Diagramme und Masse der alten Seite sind entfallen, das Modell `buildExecutiveSummary` mit
+> seinen Zahlen und Stufenregeln bleibt. **Seite 4:** „Ihre Stromkosten heute" ist der Startwert des Wasserfalls
+> („Heute" auf Seite 2) mit dem Zusatz „mit Spitzengebühr (€ X)", sobald es die Kopfzahl der Ergebnisseite, eine
+> Jahresbasis und eine Spitzengebühr gibt; sonst bleibt der Wert des gemessenen Zeitraums. **Bericht:** Herkunft der
+> Einspeisevergütung „Ihre Angabe" nur bei bestehender PV-Anlage, sonst „Angabe im Projekt"; die Bezeichnung des
+> Aufschlags folgt nach einem Komma; die Achse des Ausblicks reicht genau vom kleinsten bis zum grössten Wert der
+> Linien. Alles darunter ist der Stand davor.
+
 **Modell:** `buildExecutiveSummary` (`apps/website/lib/pdf-report/executive-summary.ts`) beschreibt die
 Seite als Daten, `executiveSummaryCopy` (`executive-summary-copy.ts`) liefert ihre Kundentexte. Es wird
 nichts neu gerechnet: Jahreskosten je Weg aus dem Jahresszenario (`annualScenarioSavingsOf`) oder aus

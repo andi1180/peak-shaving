@@ -18,75 +18,55 @@ Auf Basis Ihres Viertelstunden-Lastgangs
 
 Ausgewerteter Zeitraum             28.03.2026 – 31.08.2026
 Erstellt am                        30.09.2026
-     COOLiN ENERGY            Muster Gastro GmbH
+      COOLiN ENERGY                                                            Detailbericht für Muster Gastro GmbH
 
 
 
 
-Muster Gastro GmbH · Zeitraum 28.03.2026 – 31.08.2026 · Erstellt am 30.09.2026
-
-Auf einen Blick
-   Ersparnis pro Jahr                                                Rückzahlzeit des Speichers
-   bis zu                                                            frühestens
-
-   € 10.124                                                          ca. 3,7 Jahre
-   davon € 8.025 ohne Investition (Tarifwechsel)                     € 7.691 Investition, spart bis zu € 2.099/Jahr
-
-geschätzt, hochgerechnet aus 157 gemessenen Tagen (März bis August)
+Das Wichtigste auf einer Seite
+Ihre Stromkosten sinken von 38.568 € auf bestenfalls 28.444 € pro Jahr. Das sind bis zu
+10.124 € weniger.
 
 
-Ihr Lastgang
-  Höchste Leistung pro Tag            Spitzen, die der Speicher abfängt         Begrenzung mit Speicher (Höchstwert)
-50 kW
 
+       38.568 €                      −8.025 €
 
-    25
-
-
-       0
-           Mär       Apr                     Mai                    Jun                   Jul                      Aug
-
-Die Balken zeigen Ihre höchste Leistung pro Tag. Der höchste Balken im Monat bestimmt die
-Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert).
-
-Ihre Stromkosten pro Jahr
-Ihr Tarif heute
-                                                                                                                      € 34.794
-
-aWATTar (Börsenpreis)
-                                                                                          € 26.769
-
-aWATTar mit Speicher, der günstig lädt
-                                                                                        € 26.084
-
-
-Mit aWATTar und einem Speicher, der günstig lädt, sinken Ihre Kosten von rund € 34.794 auf rund
-€ 26.084 — ohne Spitzengebühr; deren Einsparung (bis zu € 1.415) kommt hinzu.
-
-
-   Ihr Speicher                                                      Woher die Ersparnis kommt
-   Ersparnis durch den Speicher: bis zu € 2.099                                                  Wechsel zu aWATTar
-   pro Jahr.                                                                                     € 8.025
-       Mit Stromspitzen (Höchstwert)                                         bis zu              Speicher lädt günstig
-       Nur günstiges Laden                                                                       € 684
-                                                                           € 10.124
-                                                                                                 Weniger Spitzen
-                                                                                                 (Höchstwert)
-    Investition € 7.691                                                                          € 1.415
-                           ca. 3,7 Jahre
-
-   0                             5                  10 Jahre
-
-
-Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40, 29,2 kWh nutzbar, Investition rund € 7.691
-netto. Nach 10 Jahren bleiben unterm Strich bis zu € 13.299. Allein durch günstiges Laden rechnet
-sich der Speicher innerhalb von 10 Jahren nicht.
-Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weiteren Bericht.
+                                                                      bis zu
+                                                                   −2.099 €                      bestenfalls
+                                                                                               28.444 €
 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                      www.coolin.at · Seite 2 von 20
+          Heute                     Tarifwechsel                    Speicher                      Künftig
+auf ein Jahr hochgerechnet          ohne Investition            Investition 7.691 €          mit neuem Tarif und
+                                                                                                   Speicher
+
+
+Was Sie zahlen und was Sie bekommen
+                                                                                                           Speicher
+
+ Einmalige Investition                                                                                      7.691 €
+
+ Ersparnis pro Jahr                                                                                 bis zu 2.099 €
+
+ Bezahlt nach                                                                              frühestens 3,7 Jahren
+
+ Das bleibt nach 10 Jahren                                                                         bis zu 13.299 €
+
+
+Unser Vorschlag
+ 1    Tarif wechseln. Der Börsenpreis-Tarif wäre, auf ein Jahr hochgerechnet, günstiger gewesen.
+      Sein Preis ändert sich jede Stunde.
+
+ 2    Speicher einplanen. Er ist nach frühestens 3,7 Jahren bezahlt. Er rechnet sich nur, wenn er
+      die Spitzen rechtzeitig abfängt.
+
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
+Zusage. Stromkosten mit Gebühr für Stromspitzen. Hochgerechnet aus 157 gemessenen Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 2 von 20
     COOLiN ENERGY          Muster Gastro GmbH
 
 
@@ -154,10 +134,10 @@ Die Zahlen, um die es geht — und was sie für Sie bedeuten.
 
 
 
-€ 34.794                                                        bis zu € 10.124
+€ 38.568                                                        bis zu € 10.124
 Ihre Stromkosten heute                                          Mögliche Ersparnis
 pro Jahr, geschätzt, hochgerechnet aus 157 gemessenen           alle Maßnahmen zusammen, pro Jahr hochgerechnet
-Tagen, netto, ohne Leistungspreis                               Tarifwechsel                           € 8.025
+Tagen, netto, mit Spitzengebühr (€ 3.774)                       Tarifwechsel                           € 8.025
                                                                 Ladesteuerung                            € 684
                                                                 Netzentgelt (Leistung/Stufe)            € 1.415
 
@@ -174,8 +154,8 @@ Tagen, netto, ohne Leistungspreis                               Tarifwechsel    
 Sie haben bislang weder einen Batteriespeicher noch eine PV-Anlage. Es gibt zwei unterschiedlich
 aufwändige Wege, Ihre Stromkosten zu senken: ein einfacher Tarifwechsel ohne jede Umstellung oder ein
 Tarif mit stündlich wechselndem Preis, kombiniert mit gezielter Ladesteuerung eines Speichers — alle weiter
-hinten im Detail erklärt. Die Gesamtzahl entspricht der Seite „Auf einen Blick“ (Jahreswerte). Wie sich die
-Werte im gemessenen Zeitraum zusammensetzen, steht in der Methodik.
+hinten im Detail erklärt. Die Gesamtzahl oben ist ein Jahreswert. Wie sich die Werte im gemessenen Zeitraum
+zusammensetzen, steht in der Methodik.
 
 Was der empfohlene Speicher zusätzlich bringt
  Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40                                                                € 7.691

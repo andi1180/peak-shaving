@@ -14,6 +14,8 @@ export const eurOf = (text: string): number => {
 
 /** Was der volle Report an Kostenständen zeigt; `null`, wo er es nicht zeigt. */
 export type ShownCosts = {
+  /** „Ihre Stromkosten heute" in der Zusammenfassung. */
+  today: { eur: number; caption: string } | null
   /** Änderung durch den neuen Vertragspreis ohne geplante PV. */
   contractChangeEur: number | null
   /** Linke Kopfzahl der Zusammenfassung und ihre Zeilen. */
@@ -34,6 +36,7 @@ export function shownCostsOf(input: PdfReportInput): ShownCosts {
   const change = contractChangeWithoutPvOf(input.analysis)
   const year1 = buildOutlookModel(input)?.scenarios.unchanged.years[0]
   return {
+    today: kpi ? { eur: eurOf(kpi.value), caption: kpi.caption[1] } : null,
     contractChangeEur: change === null ? null : Math.round(change),
     summary:
       staged && kpi
@@ -65,6 +68,18 @@ export function reportCostErrors(input: PdfReportInput, shown = shownCostsOf(inp
     (all, stage) => [...all, all.at(-1)! - stage.shownEur],
     [waterfall.startShownEur],
   )
+
+  // Ohne Jahreswert daneben (Bestandsspeicher mit Teiljahr) bleiben es die gemessenen Tage ohne Gebühr.
+  const yearly =
+    input.analysis.costsIncludePlannedPv ||
+    !executiveSummary!.simple ||
+    executiveSummary!.header.basis === 'annual'
+  if (shown.today && waterfall && costs!.peakFeeIncluded && yearly) {
+    check('Zusammenfassung heute = Vorderseite', shown.today.eur, waterfall.startShownEur)
+  }
+  if (shown.today?.caption.includes('mit Spitzengebühr') && !(waterfall && yearly)) {
+    errors.push('Zusammenfassung heute mit Spitzengebühr ohne Jahreswert')
+  }
 
   if (shown.contractChangeEur !== null && waterfall) {
     const stage = waterfall.stages.find((s) => s.id === 'contract')

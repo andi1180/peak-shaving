@@ -609,6 +609,19 @@ describe('Bericht für den Kunden', { timeout: 30_000 }, () => {
     }
   })
 
+  it('Einspeisevergütung: nur bei bestehender Anlage „Ihre Angabe"; Aufschlag-Bezeichnung nach einem Komma', () => {
+    const rowOf = (input: PdfReportInput, id: string) =>
+      build(input).report.assumptions.rows.find((row) => row.id === id)
+    const planned = withOutlook((a) => {
+      a.assumptions.supplierSurchargeCtPerKwh = 2.62
+      a.assumptions.supplierSurchargeLabel = 'Mehraufwand (Zone)'
+    })
+    expect(rowOf(planned, 'feed-in')?.source).toBe('Angabe im Projekt')
+    expect(rowOf({ ...planned, hasPv: false }, 'feed-in')?.source).toBe('Angabe im Projekt')
+    expect(rowOf({ ...planned, pvStage: 'existing' }, 'feed-in')?.source).toBe('Ihre Angabe')
+    expect(rowOf(planned, 'surcharge')?.value).toMatch(/^2,62\sct\/kWh, Mehraufwand \(Zone\)$/)
+  })
+
   it('altes Ergebnis ohne die neueren Felder: der Bericht entsteht, die Angaben entfallen', async () => {
     const input = withOutlook((a) => {
       delete a.annualCosts

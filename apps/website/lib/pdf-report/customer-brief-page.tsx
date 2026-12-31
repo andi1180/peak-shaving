@@ -102,7 +102,17 @@ export function Header({ right, emblem }: { right: string; emblem: string }) {
   )
 }
 
-export function Footer({ lines, page, total }: { lines: string[]; page: number; total: number }) {
+/**
+ * Seitenzahl der Fusszeile: vorab bekannt, oder beim Rendern gezählt (die Seite steht in einem Dokument,
+ * dessen Länge erst dort feststeht) und an `onTotalPages` gemeldet.
+ */
+export type PageNumbering =
+  { page: number; total: number } | { onTotalPages: (totalPages: number) => void }
+
+const pageText = (page: number, total: number) =>
+  `${PRINT_COMPANY.web} · Seite ${page} von ${total}`
+
+export function Footer({ lines, numbering }: { lines: string[]; numbering: PageNumbering }) {
   const small = { fontSize: FOOT_PT, lineHeight: 1.35, color: muted }
   return (
     <View
@@ -127,7 +137,18 @@ export function Footer({ lines, page, total }: { lines: string[]; page: number; 
         <Text style={small}>
           {`${PRINT_COMPANY.name} · ${PRINT_COMPANY.street} · ${PRINT_COMPANY.city}`}
         </Text>
-        <Text style={small}>{`${PRINT_COMPANY.web} · Seite ${page} von ${total}`}</Text>
+        {'onTotalPages' in numbering ? (
+          // Ohne `lineHeight`: Mit ihm erscheint ein Text mit `render` in react-pdf nicht.
+          <Text
+            style={{ fontSize: FOOT_PT, color: muted }}
+            render={({ pageNumber, totalPages }) => {
+              numbering.onTotalPages(totalPages)
+              return pageText(pageNumber, totalPages)
+            }}
+          />
+        ) : (
+          <Text style={small}>{pageText(numbering.page, numbering.total)}</Text>
+        )}
       </View>
     </View>
   )

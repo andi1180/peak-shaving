@@ -111,3 +111,7 @@ Fusszeile sich nicht in der Länge geändert hat, ist trotzdem einen Blick wert.
 (`REPORT_CONTROLS`, je Kapitel `CHAPTER_CONTROLS`, `LIMIT_CONTROLS`, `OUTLOOK_CONTROLS`,
 `ASSUMPTION_CONTROLS`) — eine Abweichung ist ein Befund,
 kein Anlass, sie anzupassen.
+
+**Seite 2 des Detailberichts** ist die Ergebnisseite des Berichts: `frontPageErrors` (`customer-report-checks.ts`)
+vergleicht sie je Fall Wort für Wort, die Kopfzeile prüft `detailHeaderErrors` für sich. „Ihre Stromkosten heute" auf
+Seite 4 steht je Fall in `COST_TODAY_CONTROLS` und `SINGLE_CASE_COST_TODAY`.

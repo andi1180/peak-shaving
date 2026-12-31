@@ -18,60 +18,59 @@ Auf Basis Ihres Viertelstunden-Lastgangs
 
 Ausgewerteter Zeitraum             01.01.2025 – 31.12.2025
 Erstellt am                        27.09.2026
-    COOLiN ENERGY          Referenzfall Gewerbe
+         COOLiN ENERGY                                                      Detailbericht für Referenzfall Gewerbe
 
 
 
 
-Referenzfall Gewerbe · Zeitraum 01.01.2025 – 31.12.2025 · Erstellt am 27.09.2026
-
-Auf einen Blick
-   Ersparnis
-
-   Ihren aktuellen Tarif kennen wir nicht; ein Tarifwechsel ist deshalb nicht bewertet.
+Das Wichtigste auf einer Seite
+Ihren heutigen Stromtarif kennen wir nicht. Deshalb können wir hier keine Ersparnis
+ausweisen.
 
 
+Ihr Stromverbrauch
 
-gerechnet mit Ihren Messwerten von 365 Tagen
+     Verbrauch im Jahr                    Im Schnitt pro Tag                     Höchste Leistung
 
-
-Ihr Lastgang
-  Höchste Leistung pro Tag
- 6 kW
-
-
-     3
+     11.110 kWh                           30 kWh                                 5,5 kW
+     alle 15 Minuten gemessen             aus 365 gemessenen Tagen               am 06.10.2025 um 15:45 Uhr
 
 
-     0
-           Jän      Feb       Mär      Apr       Mai       Jun      Jul       Aug      Sep      Okt       Nov       Dez
-
-Die Balken zeigen Ihre höchste Leistung pro Tag.
-
-Ihre Stromkosten pro Jahr
-aWATTar HOURLY (Börsenpreis)
-                                                                                                                  € 2.875
+Am meisten Strom brauchen Sie im Oktober, am wenigsten im August.
+Zahl: Verbrauch im Monat in kWh
+                                                                                         1.154
+                                                                                                   1.122     1.135
+     1.115
 
 
 
-aWATTar HOURLY mit Speicher, der günstig lädt
-                                                                                                   € 2.523
+              952
+                         931                                                    928
+
+                                822
+                                         793                790
+
+                                                   701
+                                                                      667
 
 
 
 
-Bei aWATTar HOURLY kostet Ihr Strom rund € 2.875, mit einem Speicher, der günstig lädt, rund
-€ 2.523.
-
-Ihr Speicher
-Ein neuer Speicher (Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40) würde rund € 352 pro
-Jahr sparen. Im Betrachtungszeitraum von 15 Jahren rechnet er sich damit nicht.
-Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weiteren Bericht.
+     Jän      Feb        Mär    Apr      Mai       Jun         Jul    Aug       Sep       Okt      Nov       Dez
 
 
+Unser Vorschlag
+ 1      Stromrechnung nachreichen. Damit sehen wir, ob sich ein anderer Tarif für Sie lohnt.
+
+ 2      Speicher vorerst nicht kaufen. Er rechnet sich innerhalb von 15 Jahren nicht.
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                 www.coolin.at · Seite 2 von 19
+
+
+Alle Beträge netto, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Gerechnet mit Ihren Messwerten von 365
+Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 2 von 19
     COOLiN ENERGY          Referenzfall Gewerbe
 
 

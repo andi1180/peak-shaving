@@ -411,7 +411,7 @@ Womit wir gerechnet haben und woher jeder Wert stammt.
  Börsenpreis-Tarif                   aWATTar: Stundenpreis +                     hinterlegter Tarif, Stand
                                      1,50 ct/kWh + 4,79 € im Monat               01.01.2025
 
- Einspeisevergütung                  5,00 ct/kWh                                 Ihre Angabe
+ Einspeisevergütung                  5,00 ct/kWh                                 Angabe im Projekt
 
  Erzeugung der PV-Anlage             150.055 kWh im Jahr                         geschätzt, EU-Dienst PVGIS
 

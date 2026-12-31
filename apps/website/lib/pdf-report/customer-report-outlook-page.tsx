@@ -37,15 +37,13 @@ const LINE_STYLE: Record<OutlookScenarioKey, { color: string; width: number }> =
   high: { color: CHART_COLORS.seriesSoft, width: 1.6 },
 }
 
-/** Runde Achsenwerte um die Null, höchstens sieben Stufen. */
-export function signedTicksOf(min: number, max: number): number[] {
-  const low = Math.min(0, min)
-  const high = Math.max(0, max)
+/** Die runden Achsenwerte zwischen `low` (≤ 0) und `high` (≥ 0). */
+export function signedTicksOf(low: number, high: number): number[] {
   const range = high - low || 1
   const power = 10 ** Math.floor(Math.log10(range / 4))
   const step = [1, 2, 2.5, 5, 10].map((f) => f * power).find((s) => range / s <= 5)!
-  const first = Math.floor(low / step)
-  const last = Math.ceil(high / step)
+  const first = Math.ceil(low / step)
+  const last = Math.floor(high / step)
   return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step + 0)
 }
 
@@ -78,10 +76,12 @@ export function outlookChartOf(
     bold: line.key === 'unchanged',
   }))
   const all = lines.flatMap((line) => line.points)
-  const values = signedTicksOf(Math.min(...all), Math.max(...all))
+  // Die Achse reicht genau so weit wie die Linien, sonst bliebe unter ihnen ein leerer Streifen.
+  const low = Math.min(0, ...all)
+  const high = Math.max(0, ...all)
+  const values = signedTicksOf(low, high)
   const pad = (AXIS_PT * LABEL_LINE) / 2 + 1
-  const y = (eur: number) =>
-    pad + ((values.at(-1)! - eur) / (values.at(-1)! - values[0]!)) * (height - 2 * pad)
+  const y = (eur: number) => pad + ((high - eur) / (high - low || 1)) * (height - 2 * pad)
   const nameW = Math.max(...lines.map((line) => textWidthAt(line.name, NAME_PT, line.bold)))
   const amountW = Math.max(...lines.map((line) => textWidthAt(line.amount, NAME_PT, true)))
   const plotRight = W - nameW - amountW - AMOUNT_GAP - NAME_GAP
@@ -236,6 +236,7 @@ const REASON_WIDTH_FACTOR = 0.92
 const REASON_TEXT_W = W - REASON_NAME_W - 10
 const REASON_PAD = 2.6
 
+/** Geschätzt, nur zum Planen der Seite; gesetzt wird jede Zeile so hoch wie ihr Text. */
 const reasonH = (reason: ReportOutlookCopy['reasons'][number]) =>
   Math.max(2, linesOf(reason.text, REASON_PT * REASON_WIDTH_FACTOR, REASON_TEXT_W)) *
     REASON_PT *
@@ -257,8 +258,7 @@ function Reasons({ reasons }: { reasons: ReportOutlookCopy['reasons'] }) {
           key={reason.name}
           style={{
             flexDirection: 'row',
-            height: reasonH(reason),
-            paddingTop: REASON_PAD,
+            paddingVertical: REASON_PAD,
             paddingHorizontal: 5,
             borderBottomWidth: 0.8,
             borderBottomColor: PDF_COLORS.border,

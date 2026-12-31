@@ -61,6 +61,7 @@ import {
 } from './basis'
 import { buildComparisonChapter, CANDIDATE_TABLE_ID } from './comparison'
 import type { ReportBuildContext } from './context'
+import { SummaryPage } from './customer-report-document'
 import { buildDetailChapter, buildMonthlyChapter } from './detail'
 import { loadChartCaption } from './derive'
 import { buildLoadMetrics } from './load'
@@ -910,7 +911,7 @@ function execWaysExtraPt(summary: ExecutiveSummary, waysSentence: string): numbe
   return Math.max(0, execLines(waysSentence, EXEC_TEXT_PT) - 2) * EXEC_TEXT_PT * PDF_TYPE.lineHeight
 }
 
-function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
+export function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
   const copy = executiveSummaryCopy(summary)
   const { customerName, period, printedAt } = summary.header
   const meta = [customerName, period && `Zeitraum ${period}`, `Erstellt am ${printedAt}`]
@@ -3108,7 +3109,7 @@ export function ReportDocument({
    * Funktion läuft zwei- bis dreimal (`render.tsx`) — sie LIEST die Antwort nur noch.
    */
   const {
-    executiveSummary,
+    frontPage,
     hasWays,
     hasAnnualScenario,
     hasPvValue,
@@ -3164,12 +3165,15 @@ export function ReportDocument({
         <Cover input={input} />
       </Page>
 
-      {executiveSummary && (
-        <Page size="A4" style={styles.page}>
-          <PageFurniture sink={sink} docLabel={docLabel} />
+      {/* Die Seite 2 des Berichts, mit dessen Seitenrahmen. */}
+      {frontPage && (
+        <SummaryPage
+          report={frontPage.report}
+          copy={frontPage.copy}
+          onTotalPages={(totalPages) => recordTotalPages(sink, totalPages)}
+        >
           <SectionAnchor id={EXECUTIVE_SUMMARY_SECTION_ID} sink={sink} />
-          <ExecutiveSummaryPage summary={executiveSummary} />
-        </Page>
+        </SummaryPage>
       )}
 
       <Page size="A4" style={styles.page}>

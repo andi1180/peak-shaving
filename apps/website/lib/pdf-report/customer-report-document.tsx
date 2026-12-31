@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Document, Page, Text, View } from '@react-pdf/renderer'
 
 import {
@@ -18,6 +19,7 @@ import {
   FOOT_CLEARANCE,
   Footer,
   Header,
+  type PageNumbering,
 } from './customer-brief-page'
 import { ProposalList, proposalListH } from './customer-brief-proposal'
 import {
@@ -294,14 +296,17 @@ const CHAPTERS: Record<CustomerReportChapterId, (ctx: Context) => Block[]> = {
 
 type ChapterPage = { id: CustomerReportChapterId; blocks: Block[]; spacing: Spacing; fill: number }
 
+function chapterPageOf(ctx: Context, id: CustomerReportChapterId): ChapterPage {
+  const blocks = CHAPTERS[id](ctx)
+  const room = available(ctx.copy.footnotes[id])
+  const spacing = spacingFor(blocks, room)
+  return { id, blocks, spacing, fill: pageH(blocks, spacing) / room }
+}
+
 const chapterPagesOf = (ctx: Context): ChapterPage[] =>
-  ctx.report.pages.flatMap((id) => {
-    if (id === 'cover' || id === 'closing') return []
-    const blocks = CHAPTERS[id](ctx)
-    const room = available(ctx.copy.footnotes[id])
-    const spacing = spacingFor(blocks, room)
-    return [{ id, blocks, spacing, fill: pageH(blocks, spacing) / room }]
-  })
+  ctx.report.pages.flatMap((id) =>
+    id === 'cover' || id === 'closing' ? [] : [chapterPageOf(ctx, id)],
+  )
 
 /** Wie voll jede Kapitelseite ist (0–1); über 1 passt sie auch im Mindestmass nicht. */
 export function customerReportPageFill(
@@ -453,6 +458,70 @@ function Closing({ copy }: { copy: CustomerReportCopy }) {
   )
 }
 
+// ── Kapitelseite ────────────────────────────────────────────────────────────────────────────────
+
+function ChapterPageView({
+  page: { id, blocks, spacing },
+  copy,
+  emblem,
+  numbering,
+  children,
+}: {
+  page: ChapterPage
+  copy: CustomerReportCopy
+  emblem: string
+  numbering: PageNumbering
+  children?: ReactNode
+}) {
+  const footnotes = copy.footnotes[id]
+  return (
+    <Page
+      size="A4"
+      style={{
+        fontFamily: PDF_TYPE.family,
+        paddingTop: CONTENT_TOP,
+        paddingHorizontal: MARGIN,
+        paddingBottom: PAGE_H - contentBottom(footnotes) - FOOT_CLEARANCE,
+      }}
+    >
+      <Header right={copy.headerRight} emblem={emblem} />
+      {children}
+      {blocks.map((block, i) => (
+        <View
+          key={block.id}
+          style={{ marginTop: i === 0 ? 0 : gapBefore(block, spacing) }}
+          wrap={false}
+        >
+          {block.view(spacing)}
+        </View>
+      ))}
+      <Footer lines={footnotes} numbering={numbering} />
+    </Page>
+  )
+}
+
+/**
+ * „Das Wichtigste auf einer Seite" als Seite des Detailberichts, mit dessen Seitenzählung; `copy` aus
+ * `detailReportCopy`, `children` für den Seitenanker.
+ */
+export function SummaryPage({
+  report,
+  copy,
+  onTotalPages,
+  children,
+}: Context & { onTotalPages: (totalPages: number) => void; children?: ReactNode }) {
+  return (
+    <ChapterPageView
+      page={chapterPageOf({ report, copy }, 'summary')}
+      copy={copy}
+      emblem={BRIEF_EMBLEM_SRC}
+      numbering={{ onTotalPages }}
+    >
+      {children}
+    </ChapterPageView>
+  )
+}
+
 // ── Dokument ────────────────────────────────────────────────────────────────────────────────────
 
 export function CustomerReportDocument({
@@ -470,33 +539,15 @@ export function CustomerReportDocument({
         <NavyLockup size="small" emblem={emblem} />
         <Cover report={report} copy={copy} />
       </Page>
-      {chapterPagesOf({ report, copy }).map(({ id, blocks, spacing }) => {
-        const footnotes = copy.footnotes[id]
-        return (
-          <Page
-            key={id}
-            size="A4"
-            style={{
-              fontFamily: PDF_TYPE.family,
-              paddingTop: CONTENT_TOP,
-              paddingHorizontal: MARGIN,
-              paddingBottom: PAGE_H - contentBottom(footnotes) - FOOT_CLEARANCE,
-            }}
-          >
-            <Header right={copy.headerRight} emblem={emblem} />
-            {blocks.map((block, i) => (
-              <View
-                key={block.id}
-                style={{ marginTop: i === 0 ? 0 : gapBefore(block, spacing) }}
-                wrap={false}
-              >
-                {block.view(spacing)}
-              </View>
-            ))}
-            <Footer lines={footnotes} page={report.pages.indexOf(id) + 1} total={total} />
-          </Page>
-        )
-      })}
+      {chapterPagesOf({ report, copy }).map((page) => (
+        <ChapterPageView
+          key={page.id}
+          page={page}
+          copy={copy}
+          emblem={emblem}
+          numbering={{ page: report.pages.indexOf(page.id) + 1, total }}
+        />
+      ))}
       <Page size="A4" style={navyPage}>
         <NavyLockup size="small" emblem={emblem} />
         <Closing copy={copy} />

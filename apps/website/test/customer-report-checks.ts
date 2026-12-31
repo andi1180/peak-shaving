@@ -4,6 +4,7 @@ import { totalGridImportKwh } from '@/lib/pdf-report/load'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
 import type { CustomerReport, CustomerReportChapterId } from '@/lib/pdf-report/customer-report'
 import type { CustomerReportCopy, ReportTableCopy } from '@/lib/pdf-report/customer-report-copy'
+import { outlookChartOf } from '@/lib/pdf-report/customer-report-outlook-page'
 
 /** Prüfungen des Berichts; jede liefert die gefundenen Fehler, leer = in Ordnung. */
 
@@ -205,6 +206,52 @@ export function resultChartErrors({ brief, resultPayback }: CustomerReport): str
   return end === netEur ? [] : [`Diagramm endet auf ${end}, Endergebnis ${netEur}`]
 }
 
+/** Kopfzeile von Seite 2 des Detailberichts: ein langer Name darf gekürzt sein, aber nur mit „…". */
+function detailHeaderErrors(line: string, customerName: string | null): string[] {
+  const start = 'COOLiN ENERGY Detailbericht'
+  const shown = line.startsWith(`${start} für `) ? line.slice(`${start} für `.length) : null
+  const ok =
+    customerName === null
+      ? line === start
+      : shown !== null &&
+        (shown === customerName ||
+          (/[^\s…]…$/.test(shown) && customerName.startsWith(shown.slice(0, -1))))
+  return ok ? [] : [`Kopfzeile: „${line}"`]
+}
+
+/**
+ * Seite 2 des Detailberichts gegen Seite 2 des Berichts (Text von `pdftotext`): gleich bis auf die
+ * Kopfzeile (für sich geprüft, einzeilig, weil danach jede Zeile stimmen muss), den Verweis auf die
+ * Gesamtrechnung und die Gesamtseitenzahl; danach folgt „Inhalt".
+ */
+export function frontPageErrors(
+  detailText: string,
+  reportText: string,
+  customerName: string | null,
+): string[] {
+  const detail = detailText.split('\f')
+  const linesOf = (page: string) =>
+    page
+      .split('\n')
+      .map((line) => line.replace(/\s+/g, ' ').trim())
+      .filter((line) => line !== '')
+  const total = detail.length - 1
+  const expected = linesOf(reportText.split('\f')[1]!)
+    .slice(1)
+    .map((line) =>
+      line
+        .replace(/^(Vor Förderung(?: und Steuer)?\.) Die ganze Rechnung steht auf Seite \d+\.$/, '$1')
+        .replace(/Seite 2 von \d+$/, `Seite 2 von ${total}`),
+    )
+  const [header, ...actual] = linesOf(detail[1]!)
+  const out = Array.from({ length: Math.max(expected.length, actual.length) }, (_, i) =>
+    expected[i] === actual[i] ? [] : [`Seite 2: „${actual[i]}" statt „${expected[i]}"`],
+  ).flat()
+  out.unshift(...detailHeaderErrors(header ?? '', customerName))
+  if (linesOf(detail[2]!)[1] !== 'Inhalt') out.push('Nach Seite 2 folgt nicht „Inhalt"')
+  return out
+}
+
 const yearsIn = (text: string) => /[\d.]+(,\d)?/.exec(text)?.[0] ?? null
 
 /** So weit darf das Modell des Ausblicks bei gleichen Preisen von Seite 2 abweichen (Rundung). */
@@ -235,6 +282,14 @@ export function outlookErrors(report: CustomerReport, copy: CustomerReportCopy):
   for (const line of copy.outlook!.lines) {
     const s = outlook.scenarios.find((scenario) => scenario.key === line.key)!
     same(`Name ${line.key}`, eurIn(line.amount), s.points.at(-1))
+  }
+  const shownPoints = copy.outlook!.lines.flatMap(
+    (line) => outlook.scenarios.find((scenario) => scenario.key === line.key)!.points,
+  )
+  for (const { eur } of outlookChartOf(outlook, copy.outlook!, 100).ticks) {
+    if (eur < Math.min(0, ...shownPoints) || eur > Math.max(0, ...shownPoints)) {
+      out.push(`Achsenwert ${eur} ausserhalb der Linien`)
+    }
   }
   const deviation = Math.abs(outlook.unchangedModelEur - eurIn(page2[3]!.at(-1)!)!)
   if (deviation > OUTLOOK_TOLERANCE_EUR) out.push(`Modell weicht um ${deviation} € ab`)

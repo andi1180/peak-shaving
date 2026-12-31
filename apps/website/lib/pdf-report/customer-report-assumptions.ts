@@ -139,6 +139,7 @@ function measuredRows(input: PdfReportInput, parts: Parts): ReportAssumption[] {
 
 const INVOICES = 'Ihre Rechnungen'
 const STATED = 'Ihre Angabe'
+const IN_PROJECT = 'Angabe im Projekt'
 
 function priceRows(input: PdfReportInput, parts: Parts): ReportAssumption[] {
   const { analysis } = input
@@ -172,7 +173,8 @@ function priceRows(input: PdfReportInput, parts: Parts): ReportAssumption[] {
       value:
         ctPerKwh(surcharge) +
         net +
-        (a.supplierSurchargeLabel ? ` (${a.supplierSurchargeLabel})` : ''),
+        // Mit Komma: Die Bezeichnung trägt oft selbst Klammern.
+        (a.supplierSurchargeLabel ? `, ${a.supplierSurchargeLabel}` : ''),
       source: STATED,
     })
   }
@@ -254,7 +256,8 @@ function priceRows(input: PdfReportInput, parts: Parts): ReportAssumption[] {
       id: 'feed-in',
       label: 'Einspeisevergütung',
       value: ctPerKwh(a.einspeiseverguetungCtPerKwh) + net,
-      source: STATED,
+      // Den Satz einer Anlage, die es noch nicht gibt, hat der Kunde nicht genannt.
+      source: input.hasPv && input.pvStage !== 'planned' ? STATED : IN_PROJECT,
     })
   }
   return rows
@@ -286,7 +289,7 @@ function plantRows(input: PdfReportInput, parts: Parts): ReportAssumption[] {
       label: 'Preis der PV-Anlage',
       ...(investmentEur === null
         ? { value: 'noch offen', source: 'fehlt' }
-        : { value: exactEur(investmentEur), source: 'Angabe im Projekt' }),
+        : { value: exactEur(investmentEur), source: IN_PROJECT }),
     })
   }
   const existing = analysis.existingBatteryAnalysis?.entry.battery
@@ -380,7 +383,7 @@ function calculationRows(parts: Parts): ReportAssumption[] {
       id: 'subsidy',
       label: 'Förderung',
       value: perPlant(subsidies),
-      source: 'Angabe im Projekt',
+      source: IN_PROJECT,
     })
   }
   const taxed = taxedOf(parts)
@@ -406,7 +409,7 @@ function calculationRows(parts: Parts): ReportAssumption[] {
         id: 'depreciation',
         label: 'Abschreibung',
         value: perPlant(years),
-        source: 'Angabe im Projekt',
+        source: IN_PROJECT,
       })
     }
   }
