@@ -18,77 +18,53 @@ Auf Basis Ihres Viertelstunden-Lastgangs
 
 Ausgewerteter Zeitraum             01.12.2025 – 30.11.2026
 Erstellt am                        18.12.2026
-     COOLiN ENERGY            Referenzfall geplante PV
+      COOLiN ENERGY                                                        Detailbericht für Referenzfall geplante PV
 
 
 
 
-Referenzfall geplante PV · Zeitraum 01.12.2025 – 30.11.2026 · Erstellt am 18.12.2026
-
-Auf einen Blick
-   Geplante PV-Anlage                                                Speicher
-   rund                                                              bis zu
-
-   € 14.159                                                          € 4.069
-   pro Jahr                                                          pro Jahr · € 32.000 Investition,
-                                                                     bezahlt nach frühestens ca. 7,9 Jahren
-
-gerechnet mit Ihren Messwerten von 365 Tagen; PV-Erzeugung geschätzt
-Ihr neuer Vertragspreis: rund € 10.420 pro Jahr weniger, ohne Ihr Zutun.
+Das Wichtigste auf einer Seite
+Ihre Stromkosten sinken von 54.339 € auf 29.760 € pro Jahr. 10.420 € davon bringt Ihr
+neuer Vertragspreis von selbst, ohne Investition.
 
 
-Ihr Lastgang
-   Höchste Leistung pro Tag           Spitzen, die der Speicher abfängt             Begrenzung mit Speicher (Höchstwert)
-   200
-    kW
 
-       0
-            Dez       Jän       Feb       Mär       Apr        Mai        Jun       Jul      Aug      Sep       Okt        Nov
-
-Die Balken zeigen Ihre höchste Leistung pro Tag. Der höchste Balken im Monat bestimmt die
-Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert).
-
-Ihre Stromkosten pro Jahr, mit der geplanten PV
-Ihr Vertrag, heutiger Preis
-                                                                                                        € 26.369
-Ihr Vertrag, neuer Preis
-                                                                                 € 19.996
-aWATTar HOURLY (Börsenpreis)
-                                                                                                                       € 30.138
-Ihr Vertrag, neuer Preis, mit Speicher
-                                                                                € 19.499
-
-Heute, ohne PV, zahlen Sie rund € 44.575 (gemessen). Zum neuen Preis Ihres eigenen Vertrags
-kostet Ihr Strom mit der geplanten PV rund € 19.996; mit einem Speicher dazu sind es rund € 19.499
-— ohne Spitzengebühr; deren Einsparung (bis zu € 3.572) kommt hinzu.
+       54.339 €                      −10.420 €
 
 
-   Ihr Speicher                                                      Woher die Ersparnis kommt (ohne PV)
-   Ersparnis durch den Speicher: bis zu € 4.069
-   pro Jahr gegenüber dem besten Tarif allein.                                                     Speicher im Festpreis
-                                                                                                   € 497
-       Mit Stromspitzen (Höchstwert)                                             bis zu
-       Ohne Stromspitzen
-                                                                            € 4.069                Weniger Spitzen
-                                                                                                   (Höchstwert)
-    Investition € 32.000         ca. 7,9 Jahre
-                                                                                                   € 3.572
+                                                                    −14.159 €
 
 
 
 
-   0                            5                   10 Jahre
-
-
-Synthetik 100 kWh / 50 kW, 100 kWh nutzbar, Investition rund € 32.000 netto. Nach 10 Jahren
-bleiben unterm Strich bis zu € 8.688. Ohne die Stromspitzen rechnet sich der Speicher innerhalb
-von 10 Jahren nicht.
-Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weiteren Bericht.
+                                                                                                 29.760 €
 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                       www.coolin.at · Seite 2 von 21
+           Heute               Neuer Vertragspreis                  PV-Anlage                       Künftig
+     gemessenes Jahr               kommt von selbst               Preis noch offen               mit PV-Anlage
+
+
+
+Unser Vorschlag
+ 1    PV-Anlage anbieten lassen. Sie spart rund 14.159 € pro Jahr. Mit dem Preis der Anlage
+      rechnen wir die Rückzahlzeit.
+
+ 2    Speicher mitplanen. Er kostet 32.000 € und ist nach frühestens 7,9 Jahren bezahlt. Er
+      rechnet sich nur, wenn er die Spitzen rechtzeitig abfängt.
+
+ 3    Beim Stromvertrag bleiben. Ihr neuer Preis kommt von selbst. Ein Börsenpreis-Tarif wäre im
+      gemessenen Jahr teurer gewesen.
+
+
+
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Erzeugung der PV-Anlage geschätzt. Speicher:
+Höchstwert. Schätzung, keine Zusage. Stromkosten mit Gebühr für Stromspitzen. Gerechnet mit Ihren Messwerten von
+365 Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 2 von 21
     COOLiN ENERGY          Referenzfall geplante PV
 
 
@@ -189,8 +165,8 @@ Sie haben bislang keinen Batteriespeicher. Eine PV-Anlage (145 kWp) ist geplant.
 bekommt einen neuen Preis: Synthetik Energie. Das kommt ohne Ihr Zutun; alle Ersparnisse sind deshalb
 gegenüber diesem neuen Preis gerechnet. Es gibt genau einen Weg, Ihre Stromkosten zu senken: ein
 Speicher zum neuen Preis Ihres eigenen Vertrags — weiter hinten im Detail erklärt. Die zusätzliche
-Ladesteuerung bringt in Ihrem Fall nichts darüber hinaus. Die Gesamtzahl entspricht der Seite „Auf einen
-Blick“ (Jahreswerte). Wie sich die Werte im gemessenen Zeitraum zusammensetzen, steht in der Methodik.
+Ladesteuerung bringt in Ihrem Fall nichts darüber hinaus. Die Gesamtzahl oben ist ein Jahreswert. Wie sich
+die Werte im gemessenen Zeitraum zusammensetzen, steht in der Methodik.
 
 Ihre geplante PV-Anlage ist bei den Energiekosten bereits berücksichtigt: ihre Erzeugung ist aus Standort und
 Anlagendaten geschätzt und vom gemessenen Netzbezug abgezogen — sie senkt Ihre Energiekosten in allen

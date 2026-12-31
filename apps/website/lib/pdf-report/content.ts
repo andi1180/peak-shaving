@@ -213,6 +213,9 @@ export const SECTION_ID = {
   basis: 'grundlage',
 } as const
 
+/** Seitenanker der Ergebnisseite; sie steht nicht im Inhaltsverzeichnis. */
+export const EXECUTIVE_SUMMARY_SECTION_ID = 'executive_summary'
+
 export const RESULTS_SECTION: ReportSection = {
   id: SECTION_ID.results,
   level: 1,

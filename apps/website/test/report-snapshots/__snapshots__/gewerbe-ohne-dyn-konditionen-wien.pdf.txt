@@ -17,55 +17,53 @@ Auf Basis Ihres Viertelstunden-Lastgangs
 
 Ausgewerteter Zeitraum             01.01.2025 – 31.12.2025
 Erstellt am                        27.09.2026
-     COOLiN ENERGY         Referenzfall Gewerbe
+        COOLiN ENERGY                                                       Detailbericht für Referenzfall Gewerbe
 
 
 
 
-Referenzfall Gewerbe · Zeitraum 01.01.2025 – 31.12.2025 · Erstellt am 27.09.2026
-
-Auf einen Blick
-   Ersparnis pro Jahr
-
-   Mit den heutigen Daten ergibt sich für Sie keine Ersparnis.
+Das Wichtigste auf einer Seite
+Mit den heutigen Daten finden wir für Sie keine Ersparnis. Einen Tarifvergleich konnten wir
+nicht rechnen.
 
 
 
-gerechnet mit Ihren Messwerten von 365 Tagen
+Ihre Stromkosten heute
 
 
-Ihr Lastgang
-  Höchste Leistung pro Tag
- 6 kW
 
-
-     3
-
-
-     0
-            Jän     Feb       Mär      Apr       Mai       Jun      Jul       Aug      Sep      Okt       Nov       Dez
-
-Die Balken zeigen Ihre höchste Leistung pro Tag.
-
-Ihre Stromkosten pro Jahr
-Ihr Tarif heute
-                                                                                                                  € 2.976
+        2.976 €           Umgerechnet zahlen Sie heute 26,8 Cent je Kilowattstunde, alles
+         pro Jahr         eingerechnet. Ihr Verbrauch: 11.110 kWh im Jahr.
 
 
 
 
-Mit Ihrem heutigen Tarif kostet Ihr Strom rund € 2.976. Ein Vergleich mit einem dynamischen
-Börsentarif ist nicht gerechnet.
+ Teil                   Was Sie damit bezahlen                                               pro Jahr        Anteil
 
-Ihr Speicher
-Ein neuer Speicher (Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40) würde rund € 4 pro
-Jahr sparen. Im Betrachtungszeitraum von 10 Jahren rechnet er sich damit nicht.
-Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weiteren Bericht.
+     Energie            Preis Ihres Lieferanten, mit Grundgebühr                              1.667 €      56,0 %
+
+     Netz               Transport des Stroms, Netzverluste, Zähler                            1.030 €      34,6 %
+
+     Abgaben            Gesetzliche Abgaben, zum Beispiel                                      279 €        9,4 %
+                        Elektrizitätsabgabe und Beiträge für Ökostrom
+
+ Zusammen                                                                                    2.976 €      100,0 %
 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                 www.coolin.at · Seite 2 von 15
+Unser Vorschlag
+ 1      Speicher vorerst nicht kaufen. Er rechnet sich innerhalb von 10 Jahren nicht.
+
+ 2      Tarif noch nicht wechseln. Erst ein Vergleich zeigt, ob sich ein anderer für Sie lohnt.
+
+
+
+
+Alle Beträge netto, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Gerechnet mit Ihren Messwerten von 365
+Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                          www.coolin.at · Seite 2 von 15
     COOLiN ENERGY          Referenzfall Gewerbe
 
 

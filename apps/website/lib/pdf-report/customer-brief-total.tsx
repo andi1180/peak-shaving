@@ -41,7 +41,7 @@ import {
   text,
   TEXT_PT,
 } from './customer-brief-style'
-import { textWidthAt } from './executive-summary-charts'
+import { textWidthAt } from './chart-text'
 import { PDF_COLORS } from './theme'
 
 /**

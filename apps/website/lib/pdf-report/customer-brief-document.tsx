@@ -414,7 +414,7 @@ export function CustomerBriefDocument({
               <Block id={id} brief={brief} copy={copy} spacing={page.spacing} emblem={emblem} />
             </View>
           ))}
-          <Footer lines={page.footnotes} page={i + 1} total={total} />
+          <Footer lines={page.footnotes} numbering={{ page: i + 1, total }} />
         </Page>
       ))}
     </Document>

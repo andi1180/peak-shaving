@@ -5,7 +5,7 @@ import { Font, renderToBuffer } from '@react-pdf/renderer'
 import type { ReportChartRasters } from '@/lib/pdf-report/charts'
 import { buildReportContext } from '@/lib/pdf-report/context'
 import { ReportDocument } from '@/lib/pdf-report/document'
-import { EXECUTIVE_SUMMARY_SECTION_ID } from '@/lib/pdf-report/executive-summary-layout'
+import { EXECUTIVE_SUMMARY_SECTION_ID } from '@/lib/pdf-report/content'
 import { buildReportLayout } from '@/lib/pdf-report/layout'
 import { createPageNumberSink } from '@/lib/pdf-report/page-numbers'
 import { buildReportRegistry } from '@/lib/pdf-report/registry'
@@ -22,7 +22,7 @@ Font.register({
 })
 Font.registerHyphenationCallback((word) => [word])
 
-/* Ohne Diagramm-Raster wie der Snapshot-Harness; die Plätze der Vorderseite haben feste Höhen. */
+/* Ohne Diagramm-Raster wie der Snapshot-Harness; die Vorderseite zeichnet ihre Diagramme selbst. */
 const CHARTS: ReportChartRasters = {
   load: null,
   loadError: null,

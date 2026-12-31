@@ -18,72 +18,63 @@ Auf Basis Ihres Viertelstunden-Lastgangs
 
 Ausgewerteter Zeitraum             01.01.2025 – 31.12.2025
 Erstellt am                        27.09.2026
-    COOLiN ENERGY             Referenzfall Gewerbe
+         COOLiN ENERGY                                                        Detailbericht für Referenzfall Gewerbe
 
 
 
 
-Referenzfall Gewerbe · Zeitraum 01.01.2025 – 31.12.2025 · Erstellt am 27.09.2026
-
-Auf einen Blick
-   Ersparnis pro Jahr                                                   Rückzahlzeit des Speichers
-   rund
-
-   € 352                                                                ca. 10,9 Jahre
-   durch einen Speicher gegenüber aWATTar HOURLY ohne Speicher          bei € 3.845 Investition nach Förderung
-
-gerechnet mit Ihren Messwerten von 365 Tagen · Ihren aktuellen Tarif kennen wir nicht; ein Tarifwechsel ist deshalb
-nicht bewertet.
+Das Wichtigste auf einer Seite
+Ihren heutigen Stromtarif kennen wir nicht. Deshalb zeigen wir, was die Anlage spart, aber
+nicht Ihre Stromkosten.
 
 
-Ihr Lastgang
-  Höchste Leistung pro Tag
- 6 kW
+Was Sie zahlen und was Sie bekommen
+                                                                                                              Speicher
+
+ Einmalige Investition                                                                                         7.691 €
+
+ Ersparnis pro Jahr                                                                                             352 €
+
+ Bezahlt nach                                                                                           21,9 Jahren
+
+ Das bleibt nach 15 Jahren                                                                                    −2.415 €
+
+Vor Förderung und Steuer.
 
 
-       3
+Ihr Stromverbrauch
+
+     Verbrauch im Jahr                     Im Schnitt pro Tag                       Höchste Leistung
+
+     11.110 kWh                            30 kWh                                   5,5 kW
+     alle 15 Minuten gemessen              aus 365 gemessenen Tagen                 am 06.10.2025 um 15:45 Uhr
 
 
-       0
-            Jän         Feb     Mär        Apr        Mai        Jun     Jul         Aug        Sep     Okt       Nov       Dez
+Am meisten Strom brauchen Sie im Oktober, am wenigsten im August.
+Zahl: Verbrauch im Monat in kWh
+                                                                                            1.154     1.122     1.135
+     1.115
 
-Die Balken zeigen Ihre höchste Leistung pro Tag.
-
-Ihre Stromkosten pro Jahr
-aWATTar HOURLY (Börsenpreis)
-                                                                                                                          € 2.875
-
-
-
-aWATTar HOURLY mit Speicher, der günstig lädt
-                                                                                                           € 2.523
-
-
-
-
-Mit einem Speicher, der günstig lädt, sinken Ihre Kosten bei aWATTar HOURLY von rund € 2.875
-auf rund € 2.523.
-
-
-   Ihr Speicher
-       Ihre Ersparnis
-
-   Investition nach Förderung € 3.845                                          ca. 10,9 Jahre
+              952        931                                                      928
+                                822       793                 790
+                                                     701                667
 
 
 
 
-   0                                                              7,5                                                   15 Jahre
+     Jän      Feb        Mär     Apr       Mai       Jun        Jul     Aug       Sep        Okt      Nov        Dez
 
 
-Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40, 29,2 kWh nutzbar, Investition rund € 7.691
-netto, nach Förderung rund € 3.845. Nach 15 Jahren bleiben unterm Strich rund € 1.431.
-Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weiteren Bericht.
+Unser Vorschlag
+ 1      Stromrechnung nachreichen. Damit sehen wir, ob sich ein anderer Tarif für Sie lohnt.
+
+ 2      Speicher einplanen. Mit Förderung ist er nach 10,9 Jahren bezahlt.
 
 
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Gerechnet mit Ihren
+Messwerten von 365 Tagen.
 
-
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                         www.coolin.at · Seite 2 von 19
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                             www.coolin.at · Seite 2 von 19
     COOLiN ENERGY          Referenzfall Gewerbe
 
 

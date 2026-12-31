@@ -535,6 +535,8 @@ export const LIMIT_CONTROLS: Record<string, string[][]> = {
   [`${PLANNED}.blocked`]: LIMITS_TODAY,
   [`${PLANNED}.measured-peaks`]: LIMITS_TODAY,
   [`${PLANNED}.measured-peaks-monatsspitzen`]: LIMITS_TODAY,
+  // Ohne Nennleistung: keine Spalte „je kWp".
+  'geplante PV ohne Investition': LIMITS_TODAY.map((row) => row.slice(0, 2)),
 }
 
 /** Alle Fälle `gewerbe-ohne-rechnung-wien*`, sonst keiner. */

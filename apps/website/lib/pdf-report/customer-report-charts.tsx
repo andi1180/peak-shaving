@@ -15,7 +15,7 @@ import {
 } from './customer-brief-style'
 import type { ReportPvMonth } from './customer-report-plants'
 import type { ReportTariffCopy, ReportTariffTone } from './customer-report-chapters-copy'
-import { textWidthAt } from './executive-summary-charts'
+import { textWidthAt } from './chart-text'
 import { CHART_COLORS, PDF_COLORS } from './theme'
 
 /** Die Diagramme, die nur der Bericht hat; neben jeder Komponente steht ihre Höhenschätzung. */

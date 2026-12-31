@@ -18,57 +18,52 @@ Auf Basis Ihres Viertelstunden-Lastgangs
 
 Ausgewerteter Zeitraum             30.01.2026 – 26.08.2026
 Erstellt am                        24.09.2026
-     COOLiN ENERGY         Referenzfall Privat
+         COOLiN ENERGY                                                          Detailbericht für Referenzfall Privat
 
 
 
 
-Referenzfall Privat · Zeitraum 30.01.2026 – 26.08.2026 · Erstellt am 24.09.2026
-
-Auf einen Blick
-   Ersparnis
-
-   Mit den heutigen Daten ergibt sich für Sie keine Ersparnis.
+Das Wichtigste auf einer Seite
+Ihr Tarif ist schon günstig. Wir haben keine Maßnahme gefunden, die sich lohnt.
 
 
 
-Beträge über 209 gemessene Tage (Jänner bis August), nicht hochgerechnet, inkl. 20 % USt
+Ihre Stromkosten heute
 
 
-Ihr Lastgang
-  Höchste Leistung pro Tag
-15 kW
 
-
-    7,5
-
-
-     0
-          Jän     Feb          Mär               Apr             Mai              Jun             Jul             Aug
-
-Die Balken zeigen Ihre höchste Leistung pro Tag.
-
-Ihre Stromkosten über 209 gemessene Tage
-Ihr Tarif heute
-                                                                                                            € 1.204
-gogreenenergy (Ihr gefundener Tarif)
-                                                                                                                  € 1.268
-aWATTar HOURLY (Börsenpreis)
-                                                                                                             € 1.212
-aWATTar HOURLY mit Speicher, der günstig lädt
-                                                                                              € 1.050
-
-Mit Ihrem heutigen Tarif kostet Ihr Strom rund € 1.204; keiner der geprüften Tarifwege ist günstiger.
-
-Ihr Speicher
-Ein neuer Speicher (Pylontech Force H3 10,24 kWh) würde rund € 268 pro Jahr (auf ein Jahr
-hochgerechnet) sparen. Im Betrachtungszeitraum von 10 Jahren rechnet er sich damit nicht.
-Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weiteren Bericht.
+         1.204 €           Umgerechnet zahlen Sie heute 30,0 Cent je Kilowattstunde, alles
+        in 209 Tagen       eingerechnet. Bezug aus dem Netz: 4.019 kWh in 209 Tagen.
 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                 www.coolin.at · Seite 2 von 22
+ Teil                    Was Sie damit bezahlen                                           in 209 Tagen        Anteil
+
+     Energie             Preis Ihres Lieferanten, mit Grundgebühr                                704 €      58,4 %
+
+     Netz                Transport des Stroms, Netzverluste, Zähler                              450 €      37,4 %
+
+     Abgaben             Gesetzliche Abgaben, zum Beispiel                                        50 €        4,2 %
+                         Elektrizitätsabgabe und Beiträge für Ökostrom
+
+ Zusammen                                                                                      1.204 €     100,0 %
+
+
+
+
+Unser Vorschlag
+ 1       Speicher vorerst nicht kaufen. Er rechnet sich innerhalb von 10 Jahren nicht.
+
+ 2       Beim Tarif bleiben. Sie müssen nichts tun.
+
+
+
+
+Alle Beträge inkl. 20 % USt, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Gerechnet mit Ihren Messwerten von
+209 Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 2 von 22
     COOLiN ENERGY          Referenzfall Privat
 
 

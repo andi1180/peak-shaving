@@ -2,7 +2,7 @@ import { Text } from '@react-pdf/renderer'
 
 import type { BriefRun } from './customer-brief-copy'
 import type { CostPartKey, CostStageId } from './report-costs'
-import { textWidthAt } from './executive-summary-charts'
+import { textWidthAt } from './chart-text'
 import { CHART_COLORS, PDF_COLORS } from './theme'
 
 /** Gemeinsame Masse, Textmasse, Farben und Stile der Kurzfassung (Dokument und Diagramme). */

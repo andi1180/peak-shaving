@@ -392,15 +392,16 @@ Ausblick: Wenn sich die Preise ändern
 So kommt Ihr Geld zurück, PV-Anlage und Speicher zusammen, vor Förderung und Steuer.
 
 
-200.000 €
                                                                                        viel teurer          +136.557 €
-100.000 €
-                                                                                       bleibt gleich        +100.306 €
-        0€                                                                             billiger              +74.225 €
+100.000 €                                                                              bleibt gleich        +100.306 €
+                                                                                       billiger              +74.225 €
+        0€
+
 
 −100.000 €
 
-−200.000 €
+
+
             Start    1    2      3      4       5         6   7        8      9   10
 
 
@@ -423,30 +424,24 @@ So kommt Ihr Geld zurück, PV-Anlage und Speicher zusammen, vor Förderung und S
 Warum diese Werte
  Energie, billiger         Annahme. Am Terminmarkt kostet Strom für 2028 und 2029 derzeit weniger als für
  −2 % pro Jahr             2027 (Stand November 2026). Die Höhe des Rückgangs ist unsere Annahme.
-
  Energie, etwas teurer Annahme. Der Energiepreis steigt mit dem Inflationsziel der Europäischen
  +2 % pro Jahr         Zentralbank von 2 % und bleibt damit real gleich.
-
  Energie, viel teurer      Annahme. Doppelte Inflation als obere Bandbreite. Das ist unsere Annahme.
  +4 % pro Jahr
-
  Netz, billiger            Belegt. Eine Branchenstudie (Juli 2025) erwartet bei stark steigendem Stromabsatz
  0 % pro Jahr              bis 2040 nahezu gleichbleibende Netzentgelte (+0,2 % pro Jahr), gerundet.
-
-
  Netz, etwas teurer        Belegt. Mitte aus der Entwicklung des Leistungspreises in Wien, Netzebene 6, von
  +2,5 % pro Jahr           2018 bis 2027 (+1,8 % pro Jahr) und einer Branchenstudie bis 2040 (+2,7 % pro
                            Jahr), auf halbe Prozent aufgerundet.
-
  Netz, viel teurer         Belegt. Dieselbe Branchenstudie für den Fall, dass der Stromabsatz nicht wächst
  +5 % pro Jahr             (+5,3 % pro Jahr), gerundet.
-
  Alterung PV-Anlage        Belegt. Fraunhofer ISE nennt im Mittel rund 0,15 % Leistungsverlust pro Jahr und
  −0,5 % pro Jahr           bezeichnet 0,5 % als eher vorsichtige Annahme.
-
  Alterung Speicher         Annahme. Hersteller sichern nach zehn Jahren meist 70 bis 80 % der Kapazität
  −2 % pro Jahr             zu. Die Ersparnis sinkt schwächer als die Kapazität; 2 % pro Jahr sind unsere
                            vorsichtige Annahme.
+
+
 
 Szenarien, keine Vorhersage. „Bleibt gleich“ sind die Zahlen dieses Berichts, ohne Alterung der Anlagen. Stand der
 Annahmen: 22.12.2026.
@@ -481,7 +476,7 @@ Womit wir gerechnet haben und woher jeder Wert stammt.
  Börsenpreis-Tarif                   aWATTar: Stundenpreis +                     hinterlegter Tarif, Stand
                                      1,50 ct/kWh + 4,79 € im Monat               01.01.2025
 
- Einspeisevergütung                  5,00 ct/kWh                                 Ihre Angabe
+ Einspeisevergütung                  5,00 ct/kWh                                 Angabe im Projekt
 
  Erzeugung der PV-Anlage             150.055 kWh im Jahr                         geschätzt, EU-Dienst PVGIS
 

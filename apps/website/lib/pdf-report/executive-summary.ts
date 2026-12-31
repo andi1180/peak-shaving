@@ -4,6 +4,7 @@ import {
   effectiveBillingModel,
   type BatteryRoiEntry,
   type BillingModel,
+  type Country,
   type FixedTariffSide,
 } from 'shared'
 
@@ -24,12 +25,11 @@ import { contractChangeWithoutPvOf, isOwnContract } from '@/lib/own-contract'
 import { ratesAsOfDateText } from '@/lib/rates-as-of-copy'
 import { isPlainDynamic, tariffSideName, type StoragePath, type TariffSide } from '@/lib/storage-economics'
 import { annualScenarioSavingsOf } from './annual-scenario'
-import { dailyPeaksOf } from './daily-peaks'
+import { dailyPeaksOf, type DailyPeak } from './daily-peaks'
 import { detailChartPlan } from './detail'
-import type { LoadInput } from './executive-summary-load-chart'
 import { amortizationYearsOf, headlineStorageOf } from './headline-storage'
 import { peakLoadProfileOf } from './peak-load'
-import { peakShavingChartData } from './peak-shaving-chart'
+import { peakShavingChartData, type PeakShavingCapSegment } from './peak-shaving-chart'
 import { plannedPvFirstOf, type PlannedPvYear } from './planned-pv'
 import { SHOW_ANNUAL_SCENARIO_CHAPTER } from './report-flags'
 import { seasonalSwitchReviewOf } from './seasonal-switch'
@@ -43,7 +43,7 @@ import {
 import type { PdfReportInput } from './types'
 
 /**
- * Die Vorderseite „Auf einen Blick" als Daten — sie rechnet nichts neu, jede Zahl kommt aus einer
+ * Die Zahlen der Vorderseite, von Kurzfassung und Bericht — nichts neu gerechnet, jede kommt aus einer
  * bestehenden Funktion. Jeder Report hat eine; die volle Fassung braucht eine Jahresbasis, sonst
  * steht eine einfachere (`measured`: Beträge über den gemessenen Zeitraum, nichts hochgerechnet).
  */
@@ -198,7 +198,12 @@ export type ExecutiveSummary = {
   storage: ExecutiveSummaryStorage | null
   /** Bewertung des Katalog-Speichers, wenn er sich nicht rechnet. */
   storageVerdict: { name: string; savingPerYearEur: number; judgement: string } | null
-  load: LoadInput
+  load: {
+    dailyPeaks: DailyPeak[]
+    capSegments: PeakShavingCapSegment[] | null
+    /** Fehlt = Vorgabeland. */
+    country?: Country
+  }
   confidence: {
     measuredDays: number
     projectedDays: number
@@ -631,7 +636,7 @@ function ratesAsOfOf(analysis: PdfReportInput['analysis']): Pick<ExecutiveSummar
 }
 
 /** Lastgang-Block: Tagesspitzen, mit Kappung die Linie des Speichers. */
-function loadOf(input: PdfReportInput, storage: ExecutiveSummaryStorage | null): LoadInput {
+function loadOf(input: PdfReportInput, storage: ExecutiveSummaryStorage | null): ExecutiveSummary['load'] {
   const analysis = input.analysis
   const capSegments =
     storage && storage.peakEur > 0

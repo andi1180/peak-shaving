@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { fullYear, muster, withPlannedPv } from '@/test/executive-summary-cases'
 import { buildProposal } from './advice'
-import { buildExecutiveSummary, type ExecutiveSummary } from './executive-summary'
-import { executiveSummaryCopy } from './executive-summary-copy'
 import { buildReportContext } from './context'
 import { buildReportSummary } from './summary'
 import type { PdfReportInput } from './types'
@@ -11,74 +9,59 @@ import type { PdfReportInput } from './types'
 /** Geplante PV als Hauptmaßnahme: eigene Box, nie Teil einer Summe. */
 
 const nbsp = (text: string) => text.replace(/\u00a0/g, ' ')
-const copyOf = (input: PdfReportInput, edit: (s: ExecutiveSummary) => void = () => {}) => {
-  const s = buildExecutiveSummary(input)
-  edit(s)
-  return JSON.parse(nbsp(JSON.stringify(executiveSummaryCopy(s)))) as ReturnType<
-    typeof executiveSummaryCopy
-  >
+/** Die Kennzahlentabelle der Ergebnisseite als Text, je Zeile die Spalten. */
+const tableOf = (input: PdfReportInput) => {
+  const table = buildReportContext(input).frontPage!.copy.keyFigures?.table
+  return table && [table.columns, ...table.rows.map((r) => r.cells.map((c) => nbsp(c.text)))]
 }
+const stagesOf = (input: PdfReportInput) =>
+  buildReportContext(input).frontPage!.copy.brief.costs!.waterfall!.map((c) =>
+    nbsp(`${c.name} ${c.amount}`),
+  )
 const noStorage = (input: PdfReportInput) => {
   input.analysis.recommendation = null
   input.analysis.perBattery = []
 }
 
-describe('Vorderseite mit geplanter PV', () => {
-  it('PV mit Investition, Speicher, Tarifwechsel: zwei Boxen und die Tarifwechsel-Zeile', () => {
-    const copy = copyOf(withPlannedPv(fullYear()))
-    expect(copy.savingBox).toEqual({
-      label: 'Geplante PV-Anlage',
-      qualifier: 'rund',
-      amount: '€ 22.591',
-      sub: 'pro Jahr · € 145.000 Investition,\nbezahlt nach ca. 6,4 Jahren',
-    })
-    expect(copy.paybackBox).toEqual({
-      label: 'Speicher',
-      prefix: 'bis zu',
-      value: '€ 2.495',
-      sub: 'pro Jahr · € 8.550 Investition,\nbezahlt nach frühestens ca. 3,4 Jahren',
-    })
-    expect(copy.switchLine).toBe('Dazu der Tarifwechsel: rund € 4.183 pro Jahr, ohne Investition.')
-    expect(copy.basisLine).toBe('gerechnet mit Ihren Messwerten von 365 Tagen; PV-Erzeugung geschätzt')
-    expect(copy.donutTitle).toBe('Woher die Ersparnis kommt (ohne PV)')
+describe('Ergebnisseite mit geplanter PV', () => {
+  it('PV mit Investition, Speicher, Tarifwechsel: eigene Spalten, der Tarifwechsel als Stufe', () => {
+    const input = withPlannedPv(fullYear())
+    expect(tableOf(input)!.slice(0, 4).map((row) => row.slice(0, 3))).toEqual([
+      ['', 'PV-Anlage', 'Speicher'],
+      ['Einmalige Investition', '145.000 €', '8.550 €'],
+      ['Ersparnis pro Jahr', '22.591 €', 'bis zu 2.495 €'],
+      ['Bezahlt nach', '6,4 Jahren', 'frühestens 3,4 Jahren'],
+    ])
+    expect(stagesOf(input)).toContain('Tarifwechsel −4.183 €')
+    expect(buildReportContext(input).frontPage!.copy.footnotes.summary.join(' ')).toContain(
+      'Erzeugung der PV-Anlage geschätzt.',
+    )
   })
 
-  it('ohne Investition nur die Ersparnis; ohne Tarifwechsel keine Zeile', () => {
-    const copy = copyOf(withPlannedPv(fullYear(), { investmentEur: null }), (s) => {
-      s.stages[0]!.savingPerYearEur = 0
-    })
-    expect(copy.savingBox.sub).toBe('pro Jahr')
-    expect(copy.switchLine).toBeUndefined()
-  })
-
-  it('ohne Speicher: rechts der Tarifwechsel, ohne Ersparnis die PV über die volle Breite', () => {
-    const withSwitch = copyOf(withPlannedPv(fullYear(noStorage)))
-    expect(withSwitch.paybackBox).toMatchObject({ label: 'Ersparnis pro Jahr', value: '€ 4.183' })
-    expect(withSwitch.switchLine).toBeUndefined()
-    const nothing = copyOf(withPlannedPv(fullYear(noStorage)), (s) => {
-      s.header.savingPerYearEur = 0
-    })
-    expect(nothing.paybackBox).toBeNull()
-    expect(nothing.savingBox.label).toBe('Geplante PV-Anlage')
+  it('ohne Investition nur die Ersparnis; ohne Speicher nur die PV-Spalte', () => {
+    const open = withPlannedPv(fullYear(), { investmentEur: null })
+    expect(tableOf(open)).toBeUndefined()
+    expect(stagesOf(open)).toContain('PV-Anlage −22.591 €')
+    const single = withPlannedPv(fullYear(noStorage))
+    expect(tableOf(single)![0]).toEqual(['', 'PV-Anlage'])
+    expect(stagesOf(single)).toContain('Tarifwechsel −4.183 €')
   })
 
   it('eigener Vertrag: Wert und Amortisation zum neuen Vertragspreis', () => {
-    const copy = copyOf(withPlannedPv(fullYear(), { ownContract: true }))
-    expect(copy.savingBox.amount).toBe('€ 14.159')
-    expect(copy.savingBox.sub).toBe('pro Jahr · € 145.000 Investition,\nbezahlt nach ca. 10,2 Jahren')
+    const table = tableOf(withPlannedPv(fullYear(), { ownContract: true }))!
+    expect(table[2]![1]).toBe('14.159 €')
+    expect(table[3]![1]).toBe('10,2 Jahren')
   })
 
-  it('ohne Jahreswert (unter 365 Tagen) und ohne PV in den Kosten bleibt alles wie heute', () => {
+  it('ohne Jahreswert (unter 365 Tagen) und ohne PV in den Kosten: keine PV-Spalte, keine PV-Stufe', () => {
     for (const input of [
       withPlannedPv(fullYear(), { withoutAnnual: true }),
       fullYear(),
       muster(true),
     ]) {
-      const copy = copyOf(input)
-      expect(copy.savingBox.label).not.toBe('Geplante PV-Anlage')
-      expect(copy.switchLine).toBeUndefined()
-      expect(copy.donutTitle).toBe('Woher die Ersparnis kommt')
-      expect(copy.basisLine).not.toContain('PV-Erzeugung geschätzt')
+      const { copy } = buildReportContext(input).frontPage!
+      expect(tableOf(input)![0]).toEqual(['', 'Speicher'])
+      expect(copy.brief.costs?.waterfall?.map((c) => c.id) ?? []).not.toContain('pv')
     }
   })
 })

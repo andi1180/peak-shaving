@@ -116,13 +116,18 @@ describe('„Ihre Stromkosten heute" mit Vorderseite', () => {
     )
   })
 
-  it('Basis annual und ohne Vorderseite: Wert und Untertitel exakt wie bisher', () => {
+  it('Basis annual: mit Vorderseite deren „Heute" samt Spitzengebühr, ohne sie die gemessenen Kosten', () => {
     const input = CASES['volles Jahr (konstruiert)']!
     const front = buildExecutiveSummary(input)!
     expect(front.header.basis).toBe('annual')
     const before = kpiOf(input)
-    expect(kpiOf(input, front)).toEqual(before)
     expect(kpiOf(input, null)).toEqual(before)
+    expect(plain(before.value)).toBe('€ 14.864')
     expect(plain(before.caption[1])).toBe('über 365 gemessene Tage, netto, ohne Leistungspreis')
+    const withFront = kpiOf(input, front)
+    expect(plain(withFront.value)).toBe('€ 18.638')
+    expect(plain(withFront.caption[1])).toBe(
+      'über 365 gemessene Tage, netto, mit Spitzengebühr (€ 3.774)',
+    )
   })
 })

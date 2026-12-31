@@ -4,7 +4,6 @@ import { analysisWithStorageEconomics, storageEconomicsOf } from '@/lib/storage-
 import { buildProposal } from '@/lib/pdf-report/advice'
 import { buildAnnualScenarioChapter } from '@/lib/pdf-report/annual-scenario'
 import { buildExecutiveSummary } from '@/lib/pdf-report/executive-summary'
-import { executiveSummaryCopy } from '@/lib/pdf-report/executive-summary-copy'
 import { headlineStorageOf } from '@/lib/pdf-report/headline-storage'
 import { reportInputForDisplay } from '@/lib/pdf-report/price-display'
 import type { PdfReportInput } from '@/lib/pdf-report/types'
@@ -37,10 +36,7 @@ describe('storageEconomicsOf', () => {
       expect(summary.storage!.savingPerYearEur).toBe(c.saving)
       expect(buildAnnualScenarioChapter(input)!.totalSavingEur).toBe(c.total)
 
-      const saving = executiveSummaryCopy(summary).storageSaving!
-      expect(saving.includes('gegenüber dem besten Tarif allein')).toBe(
-        c.best === 'own',
-      )
+      expect(summary.storage!.bestWithoutStorage?.side === 'own').toBe(c.best === 'own')
       expect(summary.ways.map((w) => w.id).at(-1)).toBe(
         c.path === 'fixed' ? 'fixed-storage' : 'spot-storage',
       )

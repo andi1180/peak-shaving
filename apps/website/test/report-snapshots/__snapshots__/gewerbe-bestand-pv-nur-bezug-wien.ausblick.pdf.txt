@@ -18,58 +18,57 @@ Auf Basis Ihres Viertelstunden-Lastgangs
 
 Ausgewerteter Zeitraum             01.01.2025 – 31.12.2025
 Erstellt am                        27.09.2026
-     COOLiN ENERGY         Referenzfall Gewerbe
+        COOLiN ENERGY                                                       Detailbericht für Referenzfall Gewerbe
 
 
 
 
-Referenzfall Gewerbe · Zeitraum 01.01.2025 – 31.12.2025 · Erstellt am 27.09.2026
-
-Auf einen Blick
-   Ersparnis pro Jahr
-   rund
-
-   € 102
-   durch den Wechsel zu aWATTar HOURLY, ohne Anschaffung
-
-gerechnet mit Ihren Messwerten von 365 Tagen
+Das Wichtigste auf einer Seite
+Ihre Stromkosten sinken von 2.976 € auf 2.874 € pro Jahr. Das sind 102 € weniger.
 
 
-Ihr Lastgang
-  Höchste Leistung pro Tag
- 6 kW
 
-
-     3
-
-
-     0
-            Jän     Feb       Mär      Apr       Mai       Jun      Jul       Aug      Sep      Okt        Nov       Dez
-
-Die Balken zeigen Ihre höchste Leistung pro Tag.
-
-Ihre Stromkosten pro Jahr
-Ihr Tarif heute
-                                                                                                                  € 2.976
-
-aWATTar HOURLY (Börsenpreis)
-                                                                                                              € 2.875
-
-aWATTar HOURLY mit Speicher, der günstig lädt
-                                                                                                € 2.523
-
-
-Mit dem Wechsel zu aWATTar HOURLY sinken Ihre Kosten von rund € 2.976 auf rund € 2.875.
-
-Ihr Speicher
-Ein neuer Speicher (Dyness Stack 100 30,72 kWh mit Solinteg MHT-15K-40) würde rund € 352 pro
-Jahr sparen. Im Betrachtungszeitraum von 10 Jahren rechnet er sich damit nicht.
-Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weiteren Bericht.
+              2.976 €                                  −102 €                             2.874 €
 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                 www.coolin.at · Seite 2 von 20
+                   Heute                            Tarifwechsel                            Künftig
+            gemessenes Jahr                         ohne Investition                    mit neuem Tarif
+
+
+Ihre Stromkosten heute
+
+
+
+        2.976 €             Umgerechnet zahlen Sie heute 26,8 Cent je Kilowattstunde, alles
+        pro Jahr            eingerechnet. Bezug aus dem Netz: 11.110 kWh im Jahr.
+
+
+
+ Teil                      Was Sie damit bezahlen                        pro Jahr       Anteil   Das senkt
+
+     Energie               Preis Ihres Lieferanten, mit                  1.667 €      56,0 % Tarifwechsel
+                           Grundgebühr
+     Netz                  Transport des Stroms,                         1.030 €      34,6 % –
+                           Netzverluste, Zähler
+     Abgaben               Gesetzliche Abgaben, zum                        279 €       9,4 % –
+                           Beispiel Elektrizitätsabgabe und
+                           Beiträge für Ökostrom
+ Zusammen                                                               2.976 €      100,0 %
+
+
+Unser Vorschlag
+ 1      Tarif wechseln. Der Börsenpreis-Tarif wäre im gemessenen Jahr günstiger gewesen. Sein
+        Preis ändert sich jede Stunde.
+
+ 2      Speicher vorerst nicht kaufen. Er rechnet sich innerhalb von 10 Jahren nicht.
+
+
+Alle Beträge netto, bei gleichbleibenden Preisen. Schätzung, keine Zusage. Gerechnet mit Ihren Messwerten von 365
+Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                         www.coolin.at · Seite 2 von 20
     COOLiN ENERGY          Referenzfall Gewerbe
 
 

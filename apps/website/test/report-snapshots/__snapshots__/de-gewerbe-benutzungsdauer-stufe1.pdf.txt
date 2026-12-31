@@ -19,76 +19,56 @@ Auf Basis Ihres Viertelstunden-Lastgangs
 Ausgewerteter Zeitraum             01.07.2025 – 30.06.2026
 Erstellt am                        15.10.2026
 Land                               Deutschland
-     COOLiN ENERGY         Referenzfall DE Gewerbe
+      COOLiN ENERGY                                                      Detailbericht für Referenzfall DE Gewerbe
 
 
 
 
-Referenzfall DE Gewerbe · Zeitraum 01.07.2025 – 30.06.2026 · Erstellt am 15.10.2026
-
-Auf einen Blick
-   Ersparnis pro Jahr                                                Rückzahlzeit des Speichers
-   bis zu                                                            frühestens
-
-   € 12.478                                                          ca. 7,5 Jahre
-   davon € 11.815 ohne Investition (Tarifwechsel)                    € 5.000 Investition, spart bis zu € 663/Jahr
-
-gerechnet mit Ihren Messwerten von 365 Tagen
+Das Wichtigste auf einer Seite
+Ihre Stromkosten sinken von 40.455 € auf bestenfalls 27.977 € pro Jahr. Das sind bis zu
+12.478 € weniger.
 
 
-Ihr Lastgang
-  Höchste Leistung pro Tag            Spitzen, die der Speicher abfängt            Begrenzung mit Speicher (Höchstwert)
-50 kW
+
+       40.455 €                      −11.815 €
 
 
-    25
 
-
-       0
-            Jul      Aug        Sep        Okt      Nov        Dez        Jan      Feb         Mär       Apr      Mai        Jun
-
-Die Balken zeigen Ihre höchste Leistung pro Tag. Die höchste Viertelstunde im Abrechnungsjahr
-bestimmt die Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert).
-
-Ihre Stromkosten pro Jahr
-Ihr Tarif heute
-                                                                                                                         € 39.166
-
-Spot-Test (Börsenpreis)
-                                                                                    € 27.351
-
-Spot-Test mit Speicher, der günstig lädt
-                                                                                   € 27.143
-
-
-Mit Spot-Test und einem Speicher, der günstig lädt, sinken Ihre Kosten von rund € 39.166 auf rund
-€ 27.143 — ohne Netzentgelt aus Leistung und Stufe; dessen Einsparung (bis zu € 454) kommt
-hinzu.
-
-
-   Ihr Speicher                                                      Woher die Ersparnis kommt
-   Ersparnis durch den Speicher: bis zu € 663                                                        Wechsel zu Spot-Test
-   pro Jahr.                                                                                         € 11.815
-       Mit Kappung und Stufe        Nur günstiges Laden                         bis zu               Speicher lädt günstig
-                                                                                                     € 209
-    Investition € 5.000        ca. 7,5 Jahre                                € 12.478
-                                                                                                     Weniger Spitzen und
-                                                                                                     günstigere Netzstufe
-                                                                                                     € 454
-
-
-   0                            5                   10 Jahre
-
-
-Testspeicher mittel, 10 kWh nutzbar, Investition rund € 5.000 netto. Nach 10 Jahren bleiben unterm
-Strich bis zu € 1.627. Allein durch günstiges Laden rechnet sich der Speicher innerhalb von 10
-Jahren nicht.
-Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weiteren Bericht.
+                                                                      bis zu                     bestenfalls
+                                                                    −663 €                      27.977 €
 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                         www.coolin.at · Seite 2 von 18
+          Heute                     Tarifwechsel                    Speicher                      Künftig
+     gemessenes Jahr                ohne Investition            Investition 5.000 €          mit neuem Tarif und
+                                                                                                   Speicher
+
+
+Was Sie zahlen und was Sie bekommen
+                                                                                                           Speicher
+
+ Einmalige Investition                                                                                      5.000 €
+
+ Ersparnis pro Jahr                                                                                   bis zu 663 €
+
+ Bezahlt nach                                                                              frühestens 7,5 Jahren
+
+ Das bleibt nach 10 Jahren                                                                           bis zu 1.627 €
+
+
+Unser Vorschlag
+ 1    Tarif wechseln. Der Börsenpreis-Tarif wäre im gemessenen Jahr günstiger gewesen. Sein
+      Preis ändert sich jede Stunde.
+
+ 2    Speicher einplanen. Er ist nach frühestens 7,5 Jahren bezahlt. Er rechnet sich nur, wenn er
+      die Spitzen rechtzeitig abfängt.
+
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
+Zusage. Stromkosten mit Gebühr für Stromspitzen. Gerechnet mit Ihren Messwerten von 365 Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 2 von 18
     COOLiN ENERGY          Referenzfall DE Gewerbe
 
 
@@ -153,10 +133,10 @@ Die Zahlen, um die es geht — und was sie für Sie bedeuten.
 
 
 
-€ 39.166                                                        bis zu € 12.478
+€ 40.455                                                        bis zu € 12.478
 Ihre Stromkosten heute                                          Mögliche Ersparnis
-über 365 gemessene Tage, netto, ohne Netzentgelt aus            alle Maßnahmen zusammen, pro Jahr
-Leistung und Stufe                                              Tarifwechsel                           € 11.815
+über 365 gemessene Tage, netto, mit Spitzengebühr               alle Maßnahmen zusammen, pro Jahr
+(€ 1.289)                                                       Tarifwechsel                           € 11.815
                                                                 Ladesteuerung                            € 209
                                                                 Netzentgelt (Leistung/Stufe)             € 454
 
@@ -165,8 +145,8 @@ Leistung und Stufe                                              Tarifwechsel    
 Sie haben bislang weder einen Batteriespeicher noch eine PV-Anlage. Es gibt zwei unterschiedlich
 aufwändige Wege, Ihre Stromkosten zu senken: ein einfacher Tarifwechsel ohne jede Umstellung oder ein
 Tarif mit stündlich wechselndem Preis, kombiniert mit gezielter Ladesteuerung eines Speichers — alle weiter
-hinten im Detail erklärt. Die Gesamtzahl entspricht der Seite „Auf einen Blick“ (Jahreswerte). Wie sich die
-Werte im gemessenen Zeitraum zusammensetzen, steht in der Methodik.
+hinten im Detail erklärt. Die Gesamtzahl oben ist ein Jahreswert. Wie sich die Werte im gemessenen Zeitraum
+zusammensetzen, steht in der Methodik.
 
 Was der empfohlene Speicher zusätzlich bringt
  Testspeicher mittel                                                                                               € 5.000

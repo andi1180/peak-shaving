@@ -182,6 +182,9 @@ function headlineOf(h: ReportHeadline): BriefRun[] {
   }
 }
 
+const headerRightOf = (name: string, { customerName }: CustomerBrief) =>
+  customerName ? `${name} für ${customerName}` : name
+
 const beforeText = (b: CustomerBrief) => (b.privat ? 'Vor Förderung.' : 'Vor Förderung und Steuer.')
 
 function keyFiguresOf(report: CustomerReport): CustomerReportCopy['keyFigures'] {
@@ -511,7 +514,7 @@ export function customerReportCopy(report: CustomerReport): CustomerReportCopy {
   }
   const created = `Erstellt am ${cover.printedAt}`
   return {
-    headerRight: b.customerName ? `Bericht für ${b.customerName}` : 'Bericht',
+    headerRight: headerRightOf('Bericht', b),
     brief,
     cover: {
       title: REPORT_TITLE,
@@ -555,6 +558,23 @@ export function customerReportCopy(report: CustomerReport): CustomerReportCopy {
       ...footnotesOf(report, brief),
       outlook: outlook?.footnotes ?? [],
       assumptions: assumptions.footnotes,
+    },
+  }
+}
+
+/**
+ * Dieselben Texte für „Das Wichtigste auf einer Seite" im Detailbericht: eigener Name in der Kopfzeile,
+ * und kein Verweis auf die Gesamtrechnung, weil es dort keine gibt.
+ */
+export function detailReportCopy(report: CustomerReport): CustomerReportCopy {
+  const copy = customerReportCopy(report)
+  const { keyFigures } = copy
+  return {
+    ...copy,
+    headerRight: headerRightOf('Detailbericht', report.brief),
+    keyFigures: keyFigures && {
+      ...keyFigures,
+      note: keyFigures.note === null ? null : beforeText(report.brief),
     },
   }
 }

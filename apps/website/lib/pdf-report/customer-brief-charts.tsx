@@ -25,8 +25,7 @@ import {
   TEXT_PT,
   type ChartLabel,
 } from './customer-brief-style'
-import { textWidthAt } from './executive-summary-charts'
-import { arcPath } from './executive-summary-donut'
+import { textWidthAt } from './chart-text'
 import { PDF_COLORS } from './theme'
 
 /** Die Diagramme der Kurzfassung: native react-pdf-Zeichnung, Beschriftung als Text, nichts unter 9 pt. */
@@ -274,6 +273,19 @@ export function CostsBlock({
 }
 
 // ── Ring ────────────────────────────────────────────────────────────────────────────────────────
+
+function pointOf(cx: number, cy: number, r: number, deg: number) {
+  const rad = (deg * Math.PI) / 180
+  return { x: cx + r * Math.sin(rad), y: cy - r * Math.cos(rad) }
+}
+
+/** Ein Ringsegment als Bogen (Mittellinie des Strichs). */
+function arcPath(cx: number, cy: number, r: number, startDeg: number, endDeg: number): string {
+  const a = pointOf(cx, cy, r, startDeg)
+  const b = pointOf(cx, cy, r, endDeg)
+  const large = endDeg - startDeg > 180 ? 1 : 0
+  return `M ${a.x} ${a.y} A ${r} ${r} 0 ${large} 1 ${b.x} ${b.y}`
+}
 
 /** Ring mit weissen Fugen; die Mitte trägt bis zu drei zentrierte Zeilen. */
 export function Ring({

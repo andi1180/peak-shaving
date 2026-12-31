@@ -45,6 +45,7 @@ import {
   WAYS_INTRO,
   WAYS_SECTION,
   waysSectionTitle,
+  EXECUTIVE_SUMMARY_SECTION_ID,
   SECTION_ID,
   ANNUAL_SCENARIO_INTRO,
   ANNUAL_SCENARIO_SECTION,
@@ -61,6 +62,7 @@ import {
 } from './basis'
 import { buildComparisonChapter, CANDIDATE_TABLE_ID } from './comparison'
 import type { ReportBuildContext } from './context'
+import { SummaryPage } from './customer-report-document'
 import { buildDetailChapter, buildMonthlyChapter } from './detail'
 import { loadChartCaption } from './derive'
 import { buildLoadMetrics } from './load'
@@ -89,28 +91,6 @@ import { buildOutlookChapter, OUTLOOK_TABLE_ID } from './outlook'
 import { OutlookChart } from './outlook-chart'
 import { buildPlannedPvChapter } from './planned-pv'
 import { buildPvValueChapter } from './pv-value'
-import { breakEvenBandOf } from './break-even-band'
-import type { ExecutiveSummary } from './executive-summary'
-import { EXECUTIVE_SUMMARY_FOOTER, executiveSummaryCopy } from './executive-summary-copy'
-import {
-  ExecBreakEvenChart,
-  ExecWaysChart,
-  fitFontSize,
-  textWidthAt,
-  waysMinHeightPt,
-} from './executive-summary-charts'
-import { ExecSavingsDonut, ExecSavingsDonutNotes, execDonutOf } from './executive-summary-donut'
-import { ExecLoadChart } from './executive-summary-load-chart'
-import {
-  EXEC_DIVIDER_GAP_PT,
-  EXEC_HERO,
-  EXEC_SLOTS,
-  EXEC_SWITCH_REVIEW_PT,
-  EXEC_SWITCH_REVIEW_TEXT_PT,
-  EXEC_STORAGE,
-  EXEC_TEXT_PT,
-  EXECUTIVE_SUMMARY_SECTION_ID,
-} from './executive-summary-layout'
 import { SHOW_PV_VALUE_AMOUNTS } from './report-flags'
 import {
   resolveReportSegments,
@@ -766,297 +746,7 @@ const styles = StyleSheet.create({
   },
 
   anchor: { height: 0 },
-
-  /* Vorderseite „Auf einen Blick" — Abstände knapp, die Seite muss in jeder Variante auf ein Blatt. */
-  execMeta: { fontSize: PDF_TYPE.small, lineHeight: PDF_TYPE.lineHeight, color: PDF_COLORS.textMuted },
-  execBoxes: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-  execBox: {
-    paddingVertical: EXEC_HERO.paddingVertical,
-    paddingHorizontal: EXEC_HERO.padding,
-    borderLeftWidth: EXEC_HERO.edge,
-    borderLeftColor: PDF_COLORS.accent,
-    backgroundColor: PDF_COLORS.surfaceAlt,
-  },
-  execBoxLabel: { fontSize: 9.5, lineHeight: 1.1, color: PDF_COLORS.textMuted },
-  /*
-   * Feste Zeilen: über der Zahl („bis zu", „frühestens") auch leer, damit die Zahlen beider Boxen auf
-   * einer Höhe stehen. ⚠ Passt der Inhalt nicht in die feste Boxhöhe, lässt react-pdf Text stumm weg.
-   */
-  execBoxPrefixRow: { height: EXEC_HERO.prefixRowPt, justifyContent: 'flex-end' },
-  execBoxPrefix: { fontSize: 11, lineHeight: 1.15, color: PDF_COLORS.text },
-  execBoxValueRow: { height: EXEC_HERO.valueRowPt },
-  execBoxValue: { lineHeight: 1.15, fontWeight: 700, color: PDF_COLORS.accent },
-  execBoxSub: { lineHeight: 1.15, color: PDF_COLORS.text },
-  /** Box im Speicherblock: Stil der Boxen oben, Innenabstand rundum gleich. */
-  execPanel: {
-    padding: EXEC_HERO.padding,
-    borderLeftWidth: EXEC_HERO.edge,
-    borderLeftColor: PDF_COLORS.accent,
-    backgroundColor: PDF_COLORS.surfaceAlt,
-  },
-  execPanelTitle: {
-    fontSize: EXEC_STORAGE.titlePt,
-    lineHeight: PDF_TYPE.lineHeight,
-    fontWeight: 700,
-    color: PDF_COLORS.accent,
-  },
-  execPanelLine: {
-    marginTop: 3,
-    fontSize: EXEC_STORAGE.linePt,
-    lineHeight: PDF_TYPE.lineHeight,
-    color: PDF_COLORS.text,
-  },
-  execBasis: {
-    marginTop: 4,
-    fontSize: 9,
-    lineHeight: PDF_TYPE.lineHeight,
-    color: PDF_COLORS.textMuted,
-  },
-  execSection: {
-    marginTop: 9,
-    marginBottom: 4,
-    fontSize: 12,
-    lineHeight: PDF_TYPE.lineHeight,
-    fontWeight: 700,
-    color: PDF_COLORS.accent,
-  },
-  execText: {
-    marginTop: 5,
-    fontSize: EXEC_TEXT_PT,
-    lineHeight: PDF_TYPE.lineHeight,
-    color: PDF_COLORS.text,
-  },
-  execReview: {
-    marginTop: 4,
-    fontSize: EXEC_SWITCH_REVIEW_TEXT_PT,
-    lineHeight: PDF_TYPE.lineHeight,
-    color: PDF_COLORS.text,
-  },
-  /** Trennlinie mittig in der Fuge zwischen zwei Bereichen; die Überschrift danach ohne eigenen Abstand. */
-  execDivider: {
-    marginVertical: EXEC_DIVIDER_GAP_PT,
-    borderTopWidth: 0.5,
-    borderTopColor: PDF_COLORS.border,
-  },
-  execFooter: {
-    marginTop: 6,
-    fontSize: 8,
-    lineHeight: PDF_TYPE.lineHeight,
-    color: PDF_COLORS.textMuted,
-  },
 })
-
-/**
- * Vorderseite „Auf einen Blick" (`executive-summary.ts`): genau eine Seite, ohne Agenda-Eintrag.
- * Die Diagramm-Plätze haben feste Masse (`EXEC_SLOTS`), damit der Umbruch nicht vom Raster abhängt.
- */
-/** Eine Box oben auf der Vorderseite: Label, Zusatz, grosse Zahl (an die Breite angepasst), Unterzeile. */
-function HeroBox({
-  width,
-  height,
-  label,
-  prefix,
-  value,
-  sub,
-}: {
-  width: number
-  height: number
-  label: string
-  prefix: string | null
-  value: string | null
-  sub: string
-}) {
-  const inner = width - 2 * EXEC_HERO.padding - EXEC_HERO.edge
-  const valuePt = value ? fitFontSize(value, inner, EXEC_HERO.valueMaxPt, true) : 0
-  // Eine zweizeilige Unterzeile (`\n`) bekommt EINE Grösse, passend für die längere Zeile.
-  const subPt = Math.min(...sub.split('\n').map((line) => fitFontSize(line, inner, EXEC_HERO.subMaxPt)))
-  return (
-    <View style={[styles.execBox, { width, height }]}>
-      {value ? (
-        <>
-          <Text style={styles.execBoxLabel}>{label}</Text>
-          <View style={styles.execBoxPrefixRow}>
-            {prefix && <Text style={styles.execBoxPrefix}>{prefix}</Text>}
-          </View>
-          <View style={styles.execBoxValueRow}>
-            <Text style={[styles.execBoxValue, { fontSize: valuePt }]}>{value}</Text>
-          </View>
-          <Text style={[styles.execBoxSub, { fontSize: subPt }]}>{sub}</Text>
-        </>
-      ) : (
-        <>
-          <Text style={styles.execBoxLabel}>{label}</Text>
-          <Text style={[styles.execText, { marginTop: 13 }]}>{sub}</Text>
-        </>
-      )}
-    </View>
-  )
-}
-
-const execLines = (text: string, fontPt: number): number =>
-  Math.max(1, Math.ceil(textWidthAt(text, fontPt) / EXEC_SLOTS.load.width))
-
-/** Höhe einer Zusatzzeile unter den Boxen (Abstand 4 pt + Zeilen), damit das Lastgang-Diagramm genau so viel abgibt. */
-function execInfoLinePt(text: string, fontPt: number): number {
-  return 4 + execLines(text, fontPt) * fontPt * PDF_TYPE.lineHeight
-}
-
-/**
- * Mit eigenem Vertrag: die Höhe jeder Zeile des Wege-Satzes über zwei (der Satz zum neuen Preis
- * kommt dazu) — das Wege-Diagramm darüber gibt sie her. Sonst 0, die übrigen Seiten bleiben unverändert.
- */
-function execWaysExtraPt(summary: ExecutiveSummary, waysSentence: string): number {
-  if (!summary.ownContract) return 0
-  return Math.max(0, execLines(waysSentence, EXEC_TEXT_PT) - 2) * EXEC_TEXT_PT * PDF_TYPE.lineHeight
-}
-
-function ExecutiveSummaryPage({ summary }: { summary: ExecutiveSummary }) {
-  const copy = executiveSummaryCopy(summary)
-  const { customerName, period, printedAt } = summary.header
-  const meta = [customerName, period && `Zeitraum ${period}`, `Erstellt am ${printedAt}`]
-    .filter(Boolean)
-    .join(' · ')
-  const band = breakEvenBandOf(summary.storage)
-  const donut = execDonutOf(summary)
-  // Beim eigenen Vertrag längerer Wege-Satz: erst das Wege-Diagramm bis zu seiner Mindesthöhe, den Rest das Lastgang-Diagramm.
-  const waysExtra = execWaysExtraPt(summary, copy.waysSentence)
-  const waysCut = Math.min(
-    waysExtra,
-    Math.max(0, EXEC_SLOTS.ways.height - waysMinHeightPt(summary.ways.length)),
-  )
-  const heroHeight = [copy.savingBox.sub, copy.paybackBox?.sub ?? ''].some((sub) => sub.includes('\n'))
-    ? EXEC_HERO.height + EXEC_HERO.subLinePt
-    : EXEC_HERO.height
-
-  return (
-    <View style={styles.body}>
-      <Text style={styles.execMeta}>{meta}</Text>
-      <Text style={[styles.h2, { marginTop: 4 }]}>Auf einen Blick</Text>
-      <View style={styles.execBoxes}>
-        <HeroBox
-          width={copy.paybackBox ? EXEC_HERO.boxWidth : EXEC_SLOTS.load.width}
-          height={heroHeight}
-          label={copy.savingBox.label}
-          prefix={copy.savingBox.qualifier}
-          value={copy.savingBox.amount}
-          sub={copy.savingBox.sub}
-        />
-        {copy.paybackBox && (
-          <HeroBox
-            width={EXEC_HERO.boxWidth}
-            height={heroHeight}
-            label={copy.paybackBox.label}
-            prefix={copy.paybackBox.prefix}
-            value={copy.paybackBox.value}
-            sub={copy.paybackBox.sub}
-          />
-        )}
-      </View>
-      {copy.switchLine && <Text style={styles.execBasis}>{copy.switchLine}</Text>}
-      <Text style={styles.execBasis}>{copy.basisLine}</Text>
-      {copy.contractNote && <Text style={styles.execReview}>{copy.contractNote}</Text>}
-
-      {summary.load.dailyPeaks.length > 0 && (
-        <>
-          <View style={styles.execDivider} />
-          <Text style={[styles.execSection, { marginTop: 0 }]}>Ihr Lastgang</Text>
-          <ExecLoadChart
-            load={summary.load}
-            slot={{
-              ...EXEC_SLOTS.load,
-              // Was über dem Diagramm hinzukommt, gibt es her: Rückblick-, Vertrags- und Tarifwechsel-Zeile, höhere Boxen.
-              height:
-                EXEC_SLOTS.load.height -
-                (summary.switchReview ? EXEC_SWITCH_REVIEW_PT : 0) -
-                (copy.contractNote ? execInfoLinePt(copy.contractNote, EXEC_SWITCH_REVIEW_TEXT_PT) : 0) -
-                (copy.switchLine ? execInfoLinePt(copy.switchLine, 9) : 0) -
-                (waysExtra - waysCut) -
-                (heroHeight - EXEC_HERO.height),
-            }}
-          />
-          <Text style={styles.execText}>{copy.loadSentence}</Text>
-        </>
-      )}
-
-      {summary.ways.length > 0 && (
-        <>
-          <View style={styles.execDivider} />
-          <Text style={[styles.execSection, { marginTop: 0 }]}>
-            {copy.waysTitle ?? 'Ihre Stromkosten pro Jahr'}
-          </Text>
-          <ExecWaysChart
-            ways={summary.ways}
-            labels={copy.wayLabels}
-            slot={{
-              ...EXEC_SLOTS.ways,
-              height: EXEC_SLOTS.ways.height - waysCut,
-            }}
-          />
-          <Text style={styles.execText}>{copy.waysSentence}</Text>
-        </>
-      )}
-      {summary.switchReview && <Text style={styles.execReview}>{summary.switchReview}</Text>}
-
-      {(copy.storageVerdict || band) && <View style={styles.execDivider} />}
-      {copy.storageVerdict && (
-        <Text style={[styles.execSection, { marginTop: 0 }]}>Ihr Speicher</Text>
-      )}
-      {band && (
-        <View style={[styles.execBoxes, copy.storageVerdict ? {} : { marginTop: 0 }]}>
-          <View
-            style={[
-              styles.execPanel,
-              donut
-                ? { width: EXEC_HERO.boxWidth, height: EXEC_STORAGE.height }
-                : { width: EXEC_SLOTS.load.width },
-            ]}
-          >
-            <Text style={styles.execPanelTitle}>Ihr Speicher</Text>
-            {copy.storageSaving && <Text style={styles.execPanelLine}>{copy.storageSaving}</Text>}
-            <View style={{ marginTop: 3 }}>
-              <ExecBreakEvenChart
-                band={band}
-                slot={donut ? EXEC_SLOTS.breakEvenHalf : EXEC_SLOTS.breakEven}
-              />
-            </View>
-          </View>
-          {donut && (
-            <View style={[styles.execPanel, { width: EXEC_HERO.boxWidth, height: EXEC_STORAGE.height }]}>
-              <Text
-                style={[
-                  styles.execPanelTitle,
-                  { fontSize: fitFontSize(copy.donutTitle, EXEC_SLOTS.donut.width, EXEC_STORAGE.titlePt, true) },
-                ]}
-              >
-                {copy.donutTitle}
-              </Text>
-              <View style={{ marginTop: 3 }}>
-                <ExecSavingsDonut donut={donut} slot={EXEC_SLOTS.donut} />
-              </View>
-              <ExecSavingsDonutNotes notes={donut.negativeNotes} width={EXEC_SLOTS.donut.width} />
-            </View>
-          )}
-        </View>
-      )}
-      {copy.storage && (
-        <Text style={styles.execText}>
-          {copy.storage.map((run, i) =>
-            run.bold ? (
-              <Text key={i} style={{ fontWeight: 700 }}>
-                {run.text}
-              </Text>
-            ) : (
-              run.text
-            ),
-          )}
-        </Text>
-      )}
-      {copy.storageVerdict && <Text style={styles.execText}>{copy.storageVerdict}</Text>}
-
-      <Text style={styles.execFooter}>{EXECUTIVE_SUMMARY_FOOTER}</Text>
-    </View>
-  )
-}
 
 /**
  * Der Sentinel, mit dem der erste Durchlauf misst, auf welcher Seite ein Kapitel beginnt.
@@ -3108,7 +2798,7 @@ export function ReportDocument({
    * Funktion läuft zwei- bis dreimal (`render.tsx`) — sie LIEST die Antwort nur noch.
    */
   const {
-    executiveSummary,
+    frontPage,
     hasWays,
     hasAnnualScenario,
     hasPvValue,
@@ -3164,12 +2854,15 @@ export function ReportDocument({
         <Cover input={input} />
       </Page>
 
-      {executiveSummary && (
-        <Page size="A4" style={styles.page}>
-          <PageFurniture sink={sink} docLabel={docLabel} />
+      {/* Die Seite 2 des Berichts, mit dessen Seitenrahmen. */}
+      {frontPage && (
+        <SummaryPage
+          report={frontPage.report}
+          copy={frontPage.copy}
+          onTotalPages={(totalPages) => recordTotalPages(sink, totalPages)}
+        >
           <SectionAnchor id={EXECUTIVE_SUMMARY_SECTION_ID} sink={sink} />
-          <ExecutiveSummaryPage summary={executiveSummary} />
-        </Page>
+        </SummaryPage>
       )}
 
       <Page size="A4" style={styles.page}>

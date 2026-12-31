@@ -3,23 +3,20 @@ import { describe, expect, it, vi } from 'vitest'
 import { EXECUTIVE_SUMMARY_CASES } from '@/test/executive-summary-cases'
 import { executiveSummaryPages } from '@/test/executive-summary-render'
 
-/* Positivkontrolle des Ein-Seiten-Tests: mit verdreifachten Speicher-Sätzen muss der Worst-Case überlaufen. */
-vi.mock('./executive-summary-copy', async (importOriginal) => {
-  const original = await importOriginal<typeof import('./executive-summary-copy')>()
+/* Positivkontrolle des Ein-Seiten-Tests: mit zwanzigfachem Satz muss der Worst-Case überlaufen. */
+vi.mock('./customer-report-copy', async (importOriginal) => {
+  const original = await importOriginal<typeof import('./customer-report-copy')>()
   return {
     ...original,
-    executiveSummaryCopy: (summary: Parameters<typeof original.executiveSummaryCopy>[0]) => {
-      const copy = original.executiveSummaryCopy(summary)
-      return {
-        ...copy,
-        storage: copy.storage && [...copy.storage, ...copy.storage, ...copy.storage],
-      }
+    detailReportCopy: (report: Parameters<typeof original.detailReportCopy>[0]) => {
+      const copy = original.detailReportCopy(report)
+      return { ...copy, headline: Array.from({ length: 20 }, () => copy.headline).flat() }
     },
   }
 })
 
 describe('Vorderseite: Positivkontrolle der Seitenmessung', () => {
-  it('schlägt an, wenn die Speicher-Sätze verdreifacht sind', async () => {
+  it('schlägt an, wenn der Satz oben zwanzigmal steht', async () => {
     expect(await executiveSummaryPages(EXECUTIVE_SUMMARY_CASES['Worst Case']!)).toBeGreaterThan(
       1,
     )

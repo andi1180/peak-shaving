@@ -19,75 +19,56 @@ Auf Basis Ihres Viertelstunden-Lastgangs
 Ausgewerteter Zeitraum             01.07.2025 – 30.06.2026
 Erstellt am                        15.10.2026
 Land                               Deutschland
-     COOLiN ENERGY         Referenzfall DE Gewerbe
+      COOLiN ENERGY                                                      Detailbericht für Referenzfall DE Gewerbe
 
 
 
 
-Referenzfall DE Gewerbe · Zeitraum 01.07.2025 – 30.06.2026 · Erstellt am 15.10.2026
-
-Auf einen Blick
-   Ersparnis pro Jahr                                                   Rückzahlzeit des Speichers
-   bis zu                                                               frühestens
-
-   € 17.896                                                             ca. 5,9 Jahre
-   davon € 17.053 ohne Investition (Tarifwechsel)                       € 5.000 Investition, spart bis zu € 843/Jahr
-
-gerechnet mit Ihren Messwerten von 365 Tagen
+Das Wichtigste auf einer Seite
+Ihre Stromkosten sinken von 58.244 € auf bestenfalls 40.348 € pro Jahr. Das sind bis zu
+17.896 € weniger.
 
 
-Ihr Lastgang
-  Höchste Leistung pro Tag           Spitzen, die der Speicher abfängt             Begrenzung mit Speicher (Höchstwert)
-50 kW
+ohne Gebühr für Stromspitzen
+
+       58.244 €                      −17.053 €
 
 
-    25
 
-
-       0
-            Jul      Aug       Sep         Okt         Nov        Dez     Jan      Feb          Mär       Apr      Mai        Jun
-
-Die Balken zeigen Ihre höchste Leistung pro Tag. Die höchste Viertelstunde im Abrechnungsjahr
-bestimmt die Spitzengebühr; ein Speicher kann Spitzen über der Linie abfangen (Höchstwert).
-
-Ihre Stromkosten pro Jahr
-Ihr Tarif heute
-                                                                                                                          € 58.244
-
-Spot-Test (Börsenpreis)
-                                                                                     € 41.191
-
-Spot-Test mit Speicher, der günstig lädt
-                                                                                     € 40.982
-
-
-Mit Spot-Test und einem Speicher, der günstig lädt, sinken Ihre Kosten von rund € 58.244 auf rund
-€ 40.982 — ohne Spitzengebühr; deren Einsparung (bis zu € 634) kommt hinzu.
-
-
-   Ihr Speicher                                                         Woher die Ersparnis kommt
-   Ersparnis durch den Speicher: bis zu € 843                                                         Wechsel zu Spot-Test
-   pro Jahr.                                                                                          € 17.053
-       Mit Stromspitzen (Höchstwert)                                            bis zu                Speicher lädt günstig
-       Nur günstiges Laden                                                                            € 209
-                                                                             € 17.896
-                                                                                                      Weniger Spitzen
-    Investition € 5.000                                                                               (Höchstwert)
-                                       ca. 5,9 Jahre                                                  € 634
-
-
-   0                          5                        10 Jahre
-
-
-Testspeicher mittel, 10 kWh nutzbar, Investition rund € 5.000 netto. Nach 10 Jahren bleiben unterm
-Strich bis zu € 3.429. Allein durch günstiges Laden rechnet sich der Speicher innerhalb von 10
-Jahren nicht.
-Schätzung, keine Zusage. Annahmen und Risiken, u. a. beim Börsenpreis, im weiteren Bericht.
+                                                                      bis zu                     bestenfalls
+                                                                    −843 €                     40.348 €
 
 
 
 
-COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                                          www.coolin.at · Seite 2 von 18
+          Heute                     Tarifwechsel                    Speicher                      Künftig
+     gemessenes Jahr                ohne Investition            Investition 5.000 €          mit neuem Tarif und
+                                                                                                   Speicher
+
+
+Was Sie zahlen und was Sie bekommen
+                                                                                                           Speicher
+
+ Einmalige Investition                                                                                      5.000 €
+
+ Ersparnis pro Jahr                                                                                   bis zu 843 €
+
+ Bezahlt nach                                                                              frühestens 5,9 Jahren
+
+ Das bleibt nach 10 Jahren                                                                          bis zu 3.429 €
+
+
+Unser Vorschlag
+ 1    Tarif wechseln. Der Börsenpreis-Tarif wäre im gemessenen Jahr günstiger gewesen. Sein
+      Preis ändert sich jede Stunde.
+
+ 2    Speicher einplanen. Er ist nach frühestens 5,9 Jahren bezahlt. Er rechnet sich nur, wenn er
+      die Spitzen rechtzeitig abfängt.
+
+Alle Beträge netto, vor Förderung und Steuer, bei gleichbleibenden Preisen. Speicher: Höchstwert. Schätzung, keine
+Zusage. Gerechnet mit Ihren Messwerten von 365 Tagen.
+
+COOLiN ENERGY · Karl-Popper-Straße 22 · 1100 Wien, Österreich                           www.coolin.at · Seite 2 von 18
     COOLiN ENERGY          Referenzfall DE Gewerbe
 
 
@@ -164,8 +145,8 @@ Leistung und Stufe                                              Tarifwechsel    
 Sie haben bislang weder einen Batteriespeicher noch eine PV-Anlage. Es gibt zwei unterschiedlich
 aufwändige Wege, Ihre Stromkosten zu senken: ein einfacher Tarifwechsel ohne jede Umstellung oder ein
 Tarif mit stündlich wechselndem Preis, kombiniert mit gezielter Ladesteuerung eines Speichers — alle weiter
-hinten im Detail erklärt. Die Gesamtzahl entspricht der Seite „Auf einen Blick“ (Jahreswerte). Wie sich die
-Werte im gemessenen Zeitraum zusammensetzen, steht in der Methodik.
+hinten im Detail erklärt. Die Gesamtzahl oben ist ein Jahreswert. Wie sich die Werte im gemessenen Zeitraum
+zusammensetzen, steht in der Methodik.
 
 Was der empfohlene Speicher zusätzlich bringt
  Testspeicher mittel                                                                                              € 5.000
